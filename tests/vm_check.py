@@ -222,7 +222,7 @@ def main():
         check("TPM + PIN: nada a selar no primeiro boot", seal.endswith("nada"), seal)
     out, _ = sudo("cat /efi/loader/loader.conf")
     check("menu de boot sem edição da linha do kernel (editor no)", re.search(r"^\s*editor\s+no\b", out, re.M) is not None, out)
-    for karg in ("init_on_alloc=1", "slab_nomerge", "vsyscall=none", "plymouth.use-simpledrm=1"):
+    for karg in ("init_on_alloc=1", "slab_nomerge", "vsyscall=none", "quiet", "loglevel=3", "rd.systemd.show_status=auto"):
         check(f"argumento do kernel {karg}", karg in cmdline.split(), cmdline)
     # O instalador acrescenta opções depois da compressão (",noatime"): vale o começo.
     check("argumento do kernel rootflags com subvol=root e compress=zstd:1",

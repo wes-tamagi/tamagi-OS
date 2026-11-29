@@ -155,7 +155,7 @@
     <text x="93" y="116" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#8FC98A">CAMADA 3</text>
     <text x="93" y="132" text-anchor="middle" class="sans" font-size="11.5" fill="#B8BAA9">IA &amp; ~/.local</text>
     <text x="192" y="113" class="sans" font-size="18" font-weight="800" fill="#EAE5D3">OpenCode + Agentes de IA em Jaula CoW (agent-jail) + Runtimes mise + GE-Proton</text>
-    <text x="192" y="136" class="sans" font-size="14" fill="#B8BAA9"><tspan class="mono" fill="#8FC98A">opencode</tspan>, Claude Code, Codex, Gemini, Qwen e <tspan class="mono" fill="#8FC98A">agy</tspan> sob <tspan class="mono" fill="#F2C14E">--shadow</tspan> (Btrfs reflink) + <tspan class="mono" fill="#F2C14E">--egress-guard</tspan> + <tspan class="mono" fill="#6FC3B3">mcp-tamagi-os</tspan> nativo</text>
+    <text x="192" y="136" class="sans" font-size="14" fill="#B8BAA9"><tspan class="mono" fill="#8FC98A">opencode</tspan>, Claude Code, Codex, Gemini, <tspan class="mono" fill="#8FC98A">qwen-code</tspan>, <tspan class="mono" fill="#8FC98A">hermes</tspan> e <tspan class="mono" fill="#8FC98A">agy</tspan> sob <tspan class="mono" fill="#F2C14E">--shadow</tspan> + <tspan class="mono" fill="#F2C14E">--egress-guard</tspan> + <tspan class="mono" fill="#6FC3B3">mcp-tamagi-os</tspan></text>
 
     <!-- Layer 2 -->
     <rect x="0" y="164" width="1472" height="72" rx="14" fill="#1B2822" stroke="#6FC3B3" stroke-opacity="0.55" stroke-width="1.5"/>
@@ -198,20 +198,20 @@
     <text x="42" y="148" class="sans" font-size="15" fill="#B8BAA9">na linha do kernel, raiz imutável somente-leitura e saúde de boot.</text>
     <text x="28" y="178" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">Proveniência &amp; Updates:</tspan> <tspan class="mono" fill="#6FC3B3">tamagi sys why</tspan> exibe selo <tspan class="mono" fill="#8FC98A">[composefs + fs-verity]</tspan></text>
     <text x="42" y="201" class="sans" font-size="15" fill="#B8BAA9">e <tspan class="mono">system-update</tspan> monta deploys staged direto via <tspan class="mono">bootc internals cfs</tspan>.</text>
-    <text x="28" y="231" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">Terminais enxutos &amp; sem bug:</tspan> Ptyxis abre 1 aba limpa (<tspan class="mono">Super+Enter</tspan>),</text>
-    <text x="42" y="254" class="sans" font-size="15" fill="#B8BAA9"><tspan class="mono" fill="#8FC98A">foot</tspan> assume popups instantâneos e <tspan class="mono">cosmic-term</tspan> sai da imagem (-37 MB).</text>
+    <text x="28" y="231" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">Boot silencioso sem Plymouth:</tspan> initramfs <tspan class="mono" fill="#8FC98A">282→128 MB</tspan> (-54%),</text>
+    <text x="42" y="254" class="sans" font-size="15" fill="#B8BAA9">boot VM <tspan class="mono" fill="#F2C14E">23s→16s</tspan> (-30%), ISO <tspan class="mono">6.4 GB</tspan>, Ptyxis 1 aba + <tspan class="mono" fill="#8FC98A">foot</tspan> leve.</text>
     <rect x="24" y="274" width="674" height="38" rx="9" fill="#121C17"/>
     <text x="40" y="298" class="mono" font-size="13" fill="#F2C14E">$ tamagi sys cfs status · $ tamagi sys cfs measure /usr/bin/bootc</text>
 
     <!-- Card 2 -->
     <rect x="750" y="0" width="722" height="330" rx="18" fill="#1B2822" stroke="#8FC98A" stroke-opacity="0.6" stroke-width="1.6"/>
     <text x="778" y="40" class="sans" font-size="21" font-weight="800" fill="#8FC98A">OpenCode + Servidor MCP do Sistema (mcp-tamagi-os)</text>
-    <text x="778" y="72" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">OpenCode pronto para uso:</tspan> <tspan class="mono" fill="#8FC98A">/usr/bin/opencode</tspan> baixa sob demanda com</text>
-    <text x="792" y="95" class="sans" font-size="15" fill="#B8BAA9">verificação SHA-256 e detecção automática de CPU AVX2 vs baseline.</text>
+    <text x="778" y="72" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">Agentes sob demanda:</tspan> <tspan class="mono" fill="#8FC98A">opencode</tspan>, <tspan class="mono" fill="#8FC98A">qwen-code</tspan>, <tspan class="mono" fill="#8FC98A">hermes</tspan>, Claude,</text>
+    <text x="792" y="95" class="sans" font-size="15" fill="#B8BAA9">Codex, Gemini, CLIO, OpenClaw e <tspan class="mono">agy</tspan> instalados sob demanda com verificação.</text>
     <text x="778" y="125" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">Sincronia visual automática:</tspan> tema Ipê / Nord / Gruvbox / Tokyo Night</text>
     <text x="792" y="148" class="sans" font-size="15" fill="#B8BAA9">sincroniza simultaneamente COSMIC, Ptyxis, foot, Neovim e OpenCode.</text>
     <text x="778" y="178" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">MCP Nativo (0 MB parado):</tspan> <tspan class="mono" fill="#6FC3B3">mcp-tamagi-os</tspan> expõe <tspan class="mono">doctor</tspan>, <tspan class="mono">composefs</tspan>,</text>
-    <text x="792" y="201" class="sans" font-size="15" fill="#B8BAA9"><tspan class="mono">why</tspan> e <tspan class="mono">layers</tspan> em JSON-RPC stdio para OpenCode, Claude, Gemini e Codex.</text>
+    <text x="792" y="201" class="sans" font-size="15" fill="#B8BAA9"><tspan class="mono">why</tspan> e <tspan class="mono">layers</tspan> para OpenCode, Claude, Gemini, Qwen Code e Codex.</text>
     <text x="778" y="231" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">Ícones 100% íntegros:</tspan> zero triângulo de exclamação; cadeia completa</text>
     <text x="792" y="254" class="sans" font-size="15" fill="#B8BAA9"><tspan class="mono">Papirus-Dark → Cosmic → Pop → Adwaita → hicolor</tspan> + 10 SVGs autorais.</text>
     <rect x="774" y="274" width="674" height="38" rx="9" fill="#121C17"/>

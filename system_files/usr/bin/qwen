@@ -1,0 +1,25 @@
+#!/usr/bin/bash
+# qwen — Qwen Code (@qwen-code/qwen-code), Alibaba's coding agent installed on demand.
+set -euo pipefail
+
+USER_BIN="${HOME}/.local/bin/qwen"
+SELF=$(readlink -f "$0")
+
+if [[ -x $USER_BIN && $(readlink -f "$USER_BIN") != "$SELF" ]]; then
+    exec "$USER_BIN" "$@"
+fi
+
+if [[ ${1:-} == --tamagi-stub-check ]]; then
+    echo "qwen-stub-ok"
+    exit 0
+fi
+
+# shellcheck source=/dev/null
+. /usr/libexec/tamagi/i18n
+echo "$(t "Installing Qwen Code (@qwen-code/qwen-code)…")"
+/usr/libexec/tamagi/agent-manager install qwen
+[[ -x $USER_BIN && $(readlink -f "$USER_BIN") != "$SELF" ]] || {
+    echo "$(t "error"): Qwen Code was not installed in $USER_BIN" >&2
+    exit 1
+}
+exec "$USER_BIN" "$@"

@@ -1349,3 +1349,10 @@ Intel Arc / Core Ultra compute — OpenCL and oneAPI Level Zero runtime for AI a
 Vulkan diagnostics & validation — vulkaninfo, vkcube and validation layers, native (asks for the password)	Diagnóstico y validación Vulkan — vulkaninfo, vkcube y capas de validación, nativo (pide la contraseña)
 Read-only Tamagi OS inspector (bootc, composefs, doctor, why; 0 MB idle)	Inspector de solo lectura de Tamagi OS (bootc, composefs, doctor, why; 0 MB en reposo)
 AMD Radeon video extras — 32-bit VA-API, diagnostics and GPU telemetry, native (asks for the password)	Extras de vídeo AMD Radeon — VA-API de 32 bits, diagnóstico y telemetría de GPU, nativo (pide la contraseña)
+Installing Qwen Code (@qwen-code/qwen-code)…	Instalando Qwen Code (@qwen-code/qwen-code)…
+Installing Hermes Agent (Nous Research)…	Instalando Hermes Agent (Nous Research)…
+Hermes Agent (Nous Research) is downloaded now, on your machine.	Hermes Agent (Nous Research) se descarga ahora en tu equipo.
+could not download the Hermes Agent installer	no se pudo descargar el instalador de Hermes Agent
+what came from Nous Research is not an install script; nothing was installed	lo que llegó de Nous Research no es un script de instalación; no se instaló nada
+Qwen Code (qwen-code) — Alibaba's coding agent (native via mise)	Qwen Code (qwen-code) — agente de código de Alibaba (nativo vía mise)
+Hermes Agent — Nous Research self-improving AI agent	Hermes Agent — agente de IA automejorable de Nous Research

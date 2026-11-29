@@ -1,11 +1,9 @@
-# Tela de boot gráfica (Plymouth, tema tamagi) em vez das mensagens do kernel.
-# Esc durante o boot mostra os detalhes. Vale também para instalações já
-# existentes: o bootc aplica a diferença no próximo update.
+# Boot silencioso e rápido sem Plymouth: o logotipo do firmware (BGRT) permanece
+# na tela até o cosmic-greeter assumir, sem carregar Cairo/Pango/60 quadros PNG
+# no initramfs nem aguardar plymouth-quit-wait.
 #
-# plymouth.use-simpledrm=1: o Plymouth desenha já no framebuffer do firmware
-# (simpledrm) em vez de esperar o driver da placa de vídeo, que pode só chegar
-# depois de o disco estar aberto (NVIDIA, cujo módulo não vai no initramfs).
-# Sem isso, quando o TPM não abre o disco, o pedido de senha/PIN fica numa tela
-# preta e parece que o computador não ligou. (Mesmo ajuste do Bluefin Dakota,
-# commit 2f84bd7.)
-kargs = ["rhgb", "quiet", "plymouth.use-simpledrm=1"]
+# Caso o disco criptografado (LUKS) peça senha ou PIN (sem desbloqueio automático
+# via TPM), o systemd-ask-password-console exibe o prompt limpo no console nativo,
+# funcionando de forma determinística em qualquer GPU (incluindo NVIDIA).
+# rd.systemd.show_status=auto só exibe mensagens se algum serviço falhar ou demorar.
+kargs = ["quiet", "loglevel=3", "rd.systemd.show_status=auto", "rd.udev.log_level=3"]

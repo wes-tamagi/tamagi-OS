@@ -103,13 +103,13 @@ The static Rust CLI suite (`tamagi`, `tamagi-doctor`, `tamagi-why`, `tamagi-laye
 ## AI agents: project-jailed and reversible
 
 ```bash
-tamagi agents install claude codex opencode   # or: tamagi apply ai
+tamagi ai agents install claude codex opencode qwen-code hermes  # or: tamagi sys apply ai
 cd ~/Projects/my-app
-tamagi agents run claude                      # run the agent jailed to this directory
-tamagi agents run --shadow claude             # run on an instant Btrfs CoW clone + Egress Guard
-tamagi agents shadow diff <id>                # inspect speculative changes before applying
-tamagi agents shadow apply <id>               # atomically promote shadow changes to live tree
-tamagi agents jail                            # open a shell inside the same jail
+tamagi ai run claude                             # run the agent jailed to this directory
+tamagi ai run --shadow claude                    # run on an instant Btrfs CoW clone + Egress Guard
+tamagi ai shadow diff <id>                       # inspect speculative changes before applying
+tamagi ai shadow apply <id>                      # atomically promote shadow changes to live tree
+tamagi ai jail                                   # open a shell inside the same jail
 ```
 
 Inside the bubblewrap sandbox (the isolation layer Flatpak uses), an agent can
@@ -543,10 +543,10 @@ Settings: `~/.config/tamagi/gamescope.conf` (`WIDTH`, `HEIGHT`, `REFRESH`, `CLIE
 
 ```bash
 tamagi ai setup                         # recommend a model for the hardware, download, start the server
-agent "why is my boot slow?"            # 100% local system agent (tamagi agent)
+tamagi ai ask "why is my boot slow?"    # 100% local system agent
 tamagi ai chat | code                   # llama.cpp web UI | opencode on the local model
-tamagi agents                           # coding agent catalog (none preinstalled)
-tamagi agents install claude antigravity codex clio qwen opencode gemini openclaw
+tamagi ai agents                        # coding agent catalog (none preinstalled)
+tamagi ai agents install claude antigravity codex clio qwen-code opencode gemini openclaw hermes
 ```
 
 | Agent | How it is installed |
@@ -554,9 +554,10 @@ tamagi agents install claude antigravity codex clio qwen opencode gemini opencla
 | Claude Code (`claude`) | official Anthropic installer, checksum-verified, in `~/.local/bin` |
 | Codex CLI (`codex`), opencode | official GitHub binary, SHA-256 verified, in `~/.local/bin` |
 | CLIO (`clio`) | pure Perl (GPL-3.0), GitHub release digest-verified; runs in the devbox against local llama.cpp |
-| Antigravity CLI (`agy`) | Google's installer (SHA-512 checked by it), one binary in `~/.local/bin`; the desktop IDE is separate: `tamagi antigravity` |
-| Qwen Code, Gemini CLI, OpenClaw | npm packages inside the devbox, with launchers in `~/.local/bin` |
-| Local AI | `tamagi agent` backed by local llama.cpp (`tamagi ai setup`) |
+| Antigravity CLI (`agy`) | Google's installer (SHA-512 checked by it), one binary in `~/.local/bin`; the desktop IDE is separate: `tamagi-antigravity` |
+| Qwen Code (`qwen` / `qwen-code`), Gemini CLI, OpenClaw | npm packages (native via host `mise` or devbox), with on-demand launchers in `~/.local/bin` |
+| Hermes Agent (`hermes`) | official Nous Research installer (`--non-interactive --skip-browser --skip-computer-use`), on-demand launcher in `~/.local/bin` |
+| Local AI | `tamagi ai ask` backed by local llama.cpp (`tamagi ai setup`) |
 
 - **llama.cpp v1.0.0:** compiled with Vulkan and runtime CPU dispatch; serves
   OpenAI- and Anthropic-compatible APIs on `127.0.0.1:9931`. Loads on demand

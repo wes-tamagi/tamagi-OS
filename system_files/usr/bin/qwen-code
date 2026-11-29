@@ -1,0 +1,4 @@
+#!/usr/bin/bash
+# qwen-code — alias for Qwen Code (/usr/bin/qwen).
+set -euo pipefail
+exec /usr/bin/qwen "$@"

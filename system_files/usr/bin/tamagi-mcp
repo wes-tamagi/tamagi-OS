@@ -181,8 +181,9 @@ def sync_json_mcp(path: pathlib.Path, top_key: str, style: str):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
-# Gemini CLI & Antigravity (~/.gemini/settings.json) and Claude Code (~/.claude.json)
+# Gemini CLI & Antigravity (~/.gemini/settings.json), Qwen Code (~/.qwen/settings.json) and Claude Code (~/.claude.json)
 sync_json_mcp(home / ".gemini/settings.json", "mcpServers", "standard")
+sync_json_mcp(home / ".qwen/settings.json", "mcpServers", "standard")
 sync_json_mcp(home / ".claude.json", "mcpServers", "standard")
 sync_json_mcp(cfg_home / "opencode/opencode.json", "mcp", "opencode")
 

@@ -20,7 +20,7 @@ SCRIPTS = [
     "tamagi-isolate", "tamagi-privacy",
     "tamagi-browser", "tamagi-harden", "tamagi-layer", "tamagi-webapp",
     "tamagi-perf", "tamagi-workspace", "tamagi-doctor", "tamagi-gaming",
-    "tamagi-cfs", "tamagi-skl", "opencode",
+    "tamagi-cfs", "tamagi-skl", "opencode", "qwen", "hermes",
 ]
 LIBEXEC_SCRIPTS = ["ai", "agent-manager", "flatpak-setup", "skl-browser-launch", "nvidia-setup"]
 STR = r'"((?:[^"\\$]|\\.)*)"'

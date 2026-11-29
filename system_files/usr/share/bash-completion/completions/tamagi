@@ -113,14 +113,14 @@ _tamagi() {
                         presets=$(_tamagi_ai_presets)
                         mapfile -t COMPREPLY < <(compgen -W "$presets" -- "$cur")
                         ;;
-                    run)     mapfile -t COMPREPLY < <(compgen -W "claude antigravity codex clio qwen opencode gemini openclaw --shadow --egress-guard" -- "$cur") ;;
+                    run)     mapfile -t COMPREPLY < <(compgen -W "claude antigravity codex clio qwen qwen-code opencode gemini openclaw hermes --shadow --egress-guard" -- "$cur") ;;
                 esac
             elif (( cword == 4 )) && [[ $sub == local ]] && [[ $prev == pull || $prev == setup ]]; then
                 local presets
                 presets=$(_tamagi_ai_presets)
                 mapfile -t COMPREPLY < <(compgen -W "$presets" -- "$cur")
             elif (( cword == 4 )) && [[ $sub == agents ]] && [[ $prev == install || $prev == remove ]]; then
-                mapfile -t COMPREPLY < <(compgen -W "claude antigravity codex clio qwen opencode gemini openclaw local" -- "$cur")
+                mapfile -t COMPREPLY < <(compgen -W "claude antigravity codex clio qwen qwen-code opencode gemini openclaw hermes local" -- "$cur")
             fi
             ;;
         dev)

@@ -19,8 +19,6 @@ bubblewrap
 openssl
 libnotify
 xdg-utils
-plymouth
-plymouth-theme-spinner
 tuned
 tuned-ppd
 zram-generator
