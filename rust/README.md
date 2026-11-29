@@ -8,8 +8,7 @@ Standalone static Rust CLI suite for **[Tamagi OS](https://github.com/wes-tamagi
 
 | Binary | Crate | Purpose |
 |---|---|---|
-| `tamagi` | `tamagi` | Primary command router, declarative state (`tamagi.toml`), and `dnf5`/`pacman`-style UI (`ui.rs`) |
-| `tamagi-install` | `tamagi` | Unified catalog + Flathub + reversible native `systemd-sysext` package manager with transaction tables and TTY animations |
+| `tamagi` | `tamagi` | Primary command router, unified catalog/Flathub/sysext package manager (`pkg`), declarative state (`tamagi.toml`), and `dnf5`/`pacman`-style UI (`ui.rs`) |
 | `tamagi-doctor` | `tamagi` | Autonomous health, integrity, network (`BBR` / Wi-Fi / NPU), and `--report` soak-test diagnostics |
 | `tamagi-why` | `tamagi` | Instant provenance inspector for any file, command, port, or service |
 | `tamagi-layer` | `tamagi-layer` | Reversible `systemd-sysext` native Fedora package layers over `/usr` |

@@ -13,8 +13,8 @@ import sys
 import tomllib
 
 SCRIPTS = [
-    "tamagi", "tamagi-firstrun", "tamagi-keys", "tamagi-lang", "tamagi-install",
-    "tamagi-panel", "tamagi-theme", "tamagi-ai", "tamagi-update", "tamagi-agent",
+    "tamagi", "tamagi-firstrun", "tamagi-keys", "tamagi-lang",
+    "tamagi-panel", "tamagi-theme", "tamagi-update",
     "tamagi-mcp", "tamagi-boot-report", "tamagi-windows", "tamagi-db", "tamagi-vm",
     "tamagi-devbox", "tamagi-font", "tamagi-antigravity", "tamagi-try",
     "tamagi-isolate", "tamagi-privacy",
@@ -22,7 +22,7 @@ SCRIPTS = [
     "tamagi-perf", "tamagi-workspace", "tamagi-doctor", "tamagi-gaming",
     "tamagi-cfs", "tamagi-skl", "opencode",
 ]
-LIBEXEC_SCRIPTS = ["agent-manager", "flatpak-setup", "skl-browser-launch", "nvidia-setup"]
+LIBEXEC_SCRIPTS = ["ai", "agent-manager", "flatpak-setup", "skl-browser-launch", "nvidia-setup"]
 STR = r'"((?:[^"\\$]|\\.)*)"'
 CALLS = re.compile(r'(?:\$\(|\b)(?:tl?|step|confirm|input|timer_line)\s+' + STR)
 PY_CALLS_DQ = re.compile(r'\bt\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,|\))')
@@ -120,7 +120,7 @@ def mcp_labels(root):
 
 
 def catalog(root):
-    """Categories and descriptions of catalog.tsv (tamagi install, first login)."""
+    """Categories and descriptions of catalog.tsv (tamagi pkg, first login)."""
     path = root / "usr/share/tamagi/catalog.tsv"
     found = []
     if path.is_file():

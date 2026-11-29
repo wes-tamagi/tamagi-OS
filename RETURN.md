@@ -1,36 +1,36 @@
-# RETURN.md — Tamagi OS 1.7 ("Kazunobu M") Project State
+# RETURN.md — Tamagi OS 1.7.1 ("Kazunobu M") Project State
 
-Last updated: 2026-11-28 (branch `feat/v1.7-composefs-opencode-ux` — **Tamagi OS 1.7 "Kazunobu M"** built and validated end-to-end across `Tamagi-DxAI`, `Tamagi-SKL`, and standalone `SKL` fork, plus 1.7 infographics and 1080p60 promotional video).
+Last updated: 2026-11-29 (branch `feat/v1.7-composefs-opencode-ux` — **Tamagi OS 1.7.1 "Kazunobu M"**).
 
-## Current Artifacts (`Tamagi-DxAI 1.7` + `Tamagi-SKL 1.7` + `SKL`)
+## Current Artifacts (`Tamagi-DxAI 1.7.1` + `Tamagi-SKL 1.7.1` + `SKL`)
 
 - **Local multi-edition ISO (`:dxai` + `:skl` + `:skl-os` deduplicated in `tamagi-oci/`):**
-  - `output/imagens_iso/tamagi_nova.iso` (**6.7 GB**, built 2026-11-28, COSMIC `1.12.0` + `bootc 1.17.5` + kernel `7.3.5-ogc3.1.fc45.x86_64`)
-  - **SHA-256:** `4c9e05358bbff03a055c615aa566eced7f86a63d8237e535bc3b54c67d9dabae` (`output/imagens_iso/tamagi_nova.iso.sha256`)
-- **OCI images built locally (`localhost/tamagi:latest`, `localhost/tamagi-skl:latest`, `localhost/skl:latest`):**
-  - Registry targets: `ghcr.io/wes-tamagi/tamagi:latest` (`Tamagi-DxAI 1.7`), `ghcr.io/wes-tamagi/tamagi-skl:latest` (`Tamagi-SKL 1.7`), and `ghcr.io/wes-tamagi/skl:latest` (`SKL` standalone fork in [`skl/`](./skl/README.md))
-- **Infographics & Promotional Video (`1.7`):**
-  - Technical & 1.7 release infographic: [`docs/infografico-tamagi-1.7.svg`](./docs/infografico-tamagi-1.7.svg), [`docs/infografico-tamagi-1.7.png`](./docs/infografico-tamagi-1.7.png) (also mirrored to `docs/infografico-tamagi-dev.{svg,png}`)
-  - Beginner / Windows switcher infographic (`1.7`): [`docs/infografico-tamagi-iniciantes.svg`](./docs/infografico-tamagi-iniciantes.svg), [`docs/infografico-tamagi-iniciantes.png`](./docs/infografico-tamagi-iniciantes.png)
-  - 1080p 60fps H.264 + AAC promotional video (36s): [`docs/tamagi-1.7-promo.mp4`](./docs/tamagi-1.7-promo.mp4) (generator: [`tools/make-promo-video.py`](./tools/make-promo-video.py))
+  - `output/imagens_iso/tamagi_nova.iso` (`6.8 GB`, SHA-256 `17d1baa053668da18c75b34c5760e93f858b5e0ab6e5ad258025dfff1597d80d`)
+- **OCI images built locally for `1.7.1`:** `localhost/tamagi:latest` (`Tamagi-DxAI 1.7.1`, `7.14 GB`), `localhost/tamagi-skl:latest` (`Tamagi-SKL 1.7.1`, `5.43 GB`), `localhost/skl:latest` (`SKL` fork `0.1`, `5.43 GB`)
+  - Registry targets: `ghcr.io/wes-tamagi/tamagi:latest` (`Tamagi-DxAI 1.7.1`), `ghcr.io/wes-tamagi/tamagi-skl:latest` (`Tamagi-SKL 1.7.1`), and `ghcr.io/wes-tamagi/skl:latest` (`SKL` standalone fork in [`skl/`](./skl/README.md))
+- **PDF Guide, Infographics & Promotional Video:**
+  - Official `1.7.1` PDF Guide (PT-BR): [`docs/tamagi-v1.7.1-guide.pdf`](./docs/tamagi-v1.7.1-guide.pdf)
+  - Technical & `1.7.1` release infographic: [`docs/infografico-tamagi-1.7.1.svg`](./docs/infografico-tamagi-1.7.1.svg), [`docs/infografico-tamagi-1.7.1.png`](./docs/infografico-tamagi-1.7.1.png)
+  - Beginner / Windows switcher infographic (`1.7.1`): [`docs/infografico-tamagi-iniciantes.svg`](./docs/infografico-tamagi-iniciantes.svg), [`docs/infografico-tamagi-iniciantes.png`](./docs/infografico-tamagi-iniciantes.png)
+  - 1080p 60fps H.264 + AAC promotional video (36s, `1.7`): [`docs/tamagi-1.7-promo.mp4`](./docs/tamagi-1.7-promo.mp4) (generator: [`tools/make-promo-video.py`](./tools/make-promo-video.py))
 
 > **Install with Secure Boot disabled in firmware.** The installer detects Secure Boot on screen 1 and blocks before touching the disk because installed systems boot unsigned `systemd-boot` (end-to-end Secure Boot is tracked in [ROADMAP-2.0.md](./ROADMAP-2.0.md)).
 
-### Validation Summary
+### Validation Summary (`1.7.1`)
 
 | Check | Result |
 |---|---|
 | `just lint` (ShellCheck + Python AST + anti-legacy CLI grep + i18n `pt/es/fr`) | **Passed** (`936 textos + actions.toml, 0 problema(s)`, `lint ok`) |
-| Rust unit tests (`cargo test --release --locked` on `rust/` + `welcome/`) | **Passed** (all unit tests in `tamagi`, `tamagi-boot`, `tamagi-doctor`, `tamagi-install`, `tamagi-why`, `tamagi-layer`, `agent-jail`, and `tamagi-welcome`) |
-| `just build` (`Tamagi-DxAI 1.7` + `bootc container lint` + `rechunk`) | **Passed** (COSMIC `1.12.0` + `bootc 1.17.5` + kernel `7.3.5-ogc3.1.fc45.x86_64`) |
-| `just test` (`tests/image.sh` on `Tamagi-DxAI 1.7`) | **Passed** (`443 ok, 0 falha(s)`) |
-| `just build-skl` + `just test-skl` (`Tamagi-SKL 1.7`) | **Passed** (`403 ok, 0 falha(s)`) |
-| `just build-skl-fork` + `just test-skl-fork` (`SKL` fork, `skl-os`) | **Passed** (`403 ok, 0 falha(s)`) |
-| `just test-installer-ui` (`tamagi-welcome --install`, dark + light themes) | **Passed** (`19 pages in dark + 19 pages in light`, `answers ok`) |
-| `just build-iso` (`output/imagens_iso/tamagi_nova.iso`, SHA-256 `4c9e0535…`) | **Passed** (`6.7 GB`, `:dxai` + `:skl` + `:skl-os` deduplicated) |
-| `just test-iso --extra-disks` (VM install on `1.7` + `/mnt/dados` secondary disk mount + `/var/home` SELinux `home_root_t` + Combustion) | **Passed** (`RESULTADO: ok`) |
-| `just test-iso-skl`, `just test-iso-skl-fork`, `just test-preserve-home` | **Passed** (`RESULTADO: ok` on branch; core `1.7` ISO re-verified with `test-iso --extra-disks` after version bump & Fedora 45 COSMIC 1.12 / SELinux 45.26 fixes) |
-| `just test-upgrade` / Real hardware soak test on `1.7` | **Not run yet** |
+| Rust unit tests (`cargo test --release --locked` on `rust/` + `welcome/` inside build) | **Passed** |
+| `just build` (`Tamagi-DxAI 1.7.1` + `bootc container lint` 14/14 + `rechunk`) | **Passed** (`localhost/tamagi:latest`, `7.14 GB`, kernel `7.3.5-ogc3.1.fc45.x86_64`) |
+| `just test` (`tests/image.sh` on `Tamagi-DxAI 1.7.1`) | **Passed** (`437 ok, 0 falha(s)`) |
+| Vulkan 64-bit GPU & Bash completion check (`podman run --rm --device /dev/dri localhost/tamagi:latest`) | **Passed** (`Vulkan0: AMD Radeon RX 7600 (RADV NAVI33) (8176 MiB, 8151 MiB free)`, `/usr/share/vulkan/icd.d/*x86_64.json`, `tamagi`/`tamagi pkg`/`tamagi ai pull` Tab completion) |
+| `just test-installer-ui` (`tamagi-welcome --install` on `1.7.1`, dark + light themes) | **Passed** (`19 pages in the dark and in the light theme`, `answers ok`) |
+| `just build-skl` + `just test-skl` (`Tamagi-SKL 1.7.1`) | **Passed** (`localhost/tamagi-skl:latest`, `5.43 GB`; `397 ok, 0 falha(s)`) |
+| `just build-skl-fork` + `just test-skl-fork` (`SKL` fork `0.1`, `skl-os`) | **Passed** (`localhost/skl:latest`, `5.43 GB`; `397 ok, 0 falha(s)`) |
+| `just build-iso` (`output/imagens_iso/tamagi_nova.iso`, SHA-256 `17d1baa0…`) | **Passed** (`6.8 GB`, `:dxai` + `:skl` + `:skl-os` deduplicated) |
+| `just test-iso` (VM unattended install & boot of `1.7.1` `Tamagi-DxAI` ISO) | **Passed** (`RESULTADO: ok`, `vm-install` 2 min, `cosmic-greeter` em 23s, SELinux Enforcing, composefs OK) |
+| `just test-iso-skl`, `just test-iso-skl-fork`, `just test-preserve-home`, `just test-upgrade`, real hardware boot | **Not run on `1.7.1`** |
 
 ---
 

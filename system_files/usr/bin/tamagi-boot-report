@@ -42,12 +42,13 @@ status() {
 }
 
 explain() { # explain <arquivo>: explicação do agente local, se houver modelo
-    if command -v tamagi-ai >/dev/null && [[ -n $(tamagi-ai list 2>/dev/null) ]]; then
+    if [[ -x /usr/libexec/tamagi/ai && -n $(/usr/libexec/tamagi/ai list 2>/dev/null) ]]; then
         echo; echo "── $(t "Local AI agent explanation") ──"
-        tamagi-agent "A system update failed the boot health check and automatically rolled back to the previous image. Below is the failure report. Explain simply, in up to six sentences, what broke and what the user can do next. Do not run any commands." < "$1" \
+        local prompt="A system update failed the boot health check and automatically rolled back to the previous image. Below is the failure report. Explain simply, in up to six sentences, what broke and what the user can do next. Do not run any commands."
+        tamagi ai ask "$prompt" < "$1" \
             || tl "(the agent did not respond; see the report above)"
     else
-        echo; tl "To get a local AI explanation: tamagi-ai setup"
+        echo; tl "To get a local AI explanation: tamagi ai setup"
     fi
 }
 

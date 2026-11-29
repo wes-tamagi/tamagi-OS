@@ -1,6 +1,6 @@
 # Tamagi
 
-**Tamagi 1.7 "Kazunobu M"** is an atomic, immutable Linux distribution designed
+**Tamagi 1.7.1 "Kazunobu M"** is an atomic, immutable Linux distribution designed
 for AI workflows and coding agents.
 
 Coding agents (Claude Code, Codex, CLIO, opencode, Qwen Code, Gemini CLI,
@@ -32,8 +32,9 @@ switch atomically, and the previous deployment stays on disk for rollback.
 > preserve your personal files Aeon-style while upgrading the OS layout.
 >
 > See the visual guides:
-> - [Update & clean install infographic](docs/tamagi-update-infographic.png)
-> - [Commands & innovations infographic](docs/tamagi-commands-innovations.png)
+> - [Tamagi OS 1.7.1 Architecture & Features infographic](docs/infografico-tamagi-1.7.1.png)
+> - [Tamagi OS Beginners infographic](docs/infografico-tamagi-iniciantes.png)
+> - [Tamagi OS 1.7.1 PDF Guide (PT-BR)](docs/tamagi-v1.7.1-guide.pdf)
 
 ## Contents
 
@@ -81,7 +82,7 @@ tamagi dev db add postgres                   # start a local development databas
 
 ## Tamagi CLI (`tamagi-cli`)
 
-The static Rust CLI suite (`tamagi`, `tamagi-install`, `tamagi-doctor`, `tamagi-why`, `tamagi-layer`, `agent-jail`) lives in its own standalone workspace and repository:
+The static Rust CLI suite (`tamagi`, `tamagi-doctor`, `tamagi-why`, `tamagi-layer`, `tamagi-boot`, `agent-jail`) lives in its own standalone workspace and repository:
 
 - **Standalone repository:** [github.com/wes-tamagi/tamagi-cli](https://github.com/wes-tamagi/tamagi-cli) (source tree in [`rust/`](rust/README.md))
 - **Tamagi OS:** [github.com/wes-tamagi/tamagi-OS](https://github.com/wes-tamagi/tamagi-OS)
@@ -91,7 +92,7 @@ The static Rust CLI suite (`tamagi`, `tamagi-install`, `tamagi-doctor`, `tamagi-
 - **Subcommands are always in English.** Output messages are English (the
   source language), Brazilian Portuguese, Spanish and French, from
   `/usr/share/tamagi/i18n`; other locales get English.
-- **Unified agents:** `tamagi ai` and `/usr/bin/tamagi-agent` unify the local `llama.cpp` agent (`ask`) and third-party coding agents (`install`, `run`, `shadow`, `flights`).
+- **Unified AI & agents:** `tamagi ai` unifies the local `llama.cpp` server & system agent (`ask`, `setup`, `presets`, `status`), `opencode` (`code`), coding agents (`agents`, `run`, `shadow`, `flights`), and MCP Quadlets (`mcp`).
 - **Languages used:** the entry point (`tamagi`), native layering
   (`tamagi layer`) and the agent jail are static Rust binaries (`rust/`, unit
   tested during the image build). Commands that only chain other commands are
@@ -136,7 +137,7 @@ NVIDIA GeForce/RTX, CUDA, AMD ROCm, Intel Arc/Core Ultra oneAPI compute, LACT,
 Vulkan diagnostics and extra codecs), and optional extra browsers (native
 Chromium ships pre-installed with ChromeDriver and Google Account sign-in;
 Opera GX, Chrome, Firefox and Vivaldi can be added on demand). Everything else
-stays one command away in `tamagi install`. **Every item shows how it is installed:**
+stays one command away in `tamagi pkg`. **Every item shows how it is installed:**
 
 | Badge | Meaning |
 |---|---|
@@ -152,9 +153,9 @@ installed. The shared Flatpak runtime starts downloading in the background
 while you choose. The same choices stay available later:
 
 ```bash
-tamagi install                                    # the catalog
-tamagi install wesnoth                            # not in the catalog? found on Flathub and installed
-tamagi install search strategy                    # what Flathub has for a text
+tamagi pkg                                        # the catalog
+tamagi pkg wesnoth                                # not in the catalog? found on Flathub and installed
+tamagi pkg search strategy                        # what Flathub has for a text
 tamagi profiles                                   # ai, dev, gamer, office
 tamagi apply ai                                   # AI agents + devbox (suggested)
 tamagi apply gamer                                # native Steam, gamescope HDR, MangoHud, Heroic
@@ -441,11 +442,11 @@ direnv, yq and ShellCheck are not in the image: `tamagi devbox create`
 installs them in the box and exports a launcher for each to `~/.local/bin`,
 so `nvim` or `gh` typed on the host runs the one of the box. `Super+Shift+N`
 and `Super+Shift+G` offer to create the box when it does not exist yet.
-rclone and COSMIC Player are optional native layers (`tamagi install rclone`,
-`tamagi install cosmic-player`).
+rclone and COSMIC Player are optional native layers (`tamagi pkg rclone`,
+`tamagi pkg cosmic-player`).
 
-**Containers:** Podman is the engine. Docker CE (`tamagi install docker`, a
-native layer) and lazydocker (`tamagi install lazydocker`) are optional.
+**Containers:** Podman is the engine. Docker CE (`tamagi pkg docker`, a
+native layer) and lazydocker (`tamagi pkg lazydocker`) are optional.
 
 **Local databases, reversible:**
 
@@ -568,24 +569,39 @@ tamagi agents install claude antigravity codex clio qwen opencode gemini opencla
   `--cap-drop=ALL --security-opt=no-new-privileges` (0 MB idle RAM, blind to
   `$HOME`), automatically synced into Claude Code, Antigravity, Gemini CLI,
   Codex and opencode.
-- **llm-scripts** (`tamagi install llm-scripts`): GPL-3.0 toolkit that reads
+- **llm-scripts** (`tamagi pkg llm-scripts`): GPL-3.0 toolkit that reads
   model metadata and VRAM to compute context and KV-cache profiles
   (`llm doctor`, `llm models`, `llm profile --model <model>`, `llm serve`),
   wired to Tamagi's llama.cpp.
 
-| Preset | Profile | Model | Size | Target hardware |
-|---|---|---|---:|---|
-| `mini` | general | Gemma 4 E2B | 2.8 GB | any machine |
-| `leve` | general | Gemma 4 E4B | 4.6 GB | 8–16 GB RAM |
-| `mistral` | reasoning | Ministral 3 8B Reasoning | 5.2 GB | fast reasoning (16 GB RAM) |
-| `agente` | agent | Ornith 1.5 9B | 5.8 GB | local agent / tool calling (16 GB RAM / 8 GB VRAM) |
-| `medio` | general | Gemma 4 12B | 7.2 GB | 16 GB+ RAM or 8–12 GB GPU |
-| `devstral` | code | Devstral Small 2 24B | 14.5 GB | multi-file software engineering |
-| `qwen38` | general | Qwen 3.8 27B | 16.5 GB | hybrid reasoning |
-| `codigo` | code | Qwen3 Coder 30B (MoE) | 18.0 GB | fast coding (32 GB+ RAM) |
-| `ornith` | agent | Ornith 1.5 35B (MoE) | 20.5 GB | top autonomous agent (48 GB RAM / 24 GB VRAM) |
-| `grande` | general | Qwen 3.6 35B (MoE) | 20.5 GB | 48 GB+ RAM or 24 GB GPU |
-| `workstation` | workstation | Mistral Small 4 119B | 68.0 GB | 96 GB+ RAM / multi-GPU |
+| Tier | Preset (`tamagi ai pull`) | Profile | Model | GGUF Size | Notes |
+|---|---|---|---|---:|---|
+| ≤ 2B | `qwen35-0.8b` | vision | Qwen 3.5 0.8B | 0.5 GB | multimodal (text, image) |
+| ≤ 2B | `qwen3-1.7b` | reasoning | Qwen 3 1.7B | 1.0 GB | text & reasoning |
+| ≤ 2B | `qwen35-2b` | vision | Qwen 3.5 2B | 1.2 GB | multimodal (text, image) |
+| ≤ 2B | `mini` | general | Gemma 4 E2B | 2.6 GB | multimodal (text, image, audio) |
+| 4B | `ministral-3b` / `ministral-3r` | vision / reasoning | Ministral 3 3B Instruct / Reasoning | 2.0 GB | 3.4B multimodal (vision) |
+| 4B | `qwen35-4b` | vision | Qwen 3.5 4B | 2.6 GB | multimodal (text, image) |
+| 4B | `leve` | general | Gemma 4 E4B | 4.3 GB | multimodal (text, image, audio) |
+| 8B | `deepseek-r1` | reasoning | DeepSeek-R1 0528 Qwen3 8B | 4.7 GB | step-by-step reasoning |
+| 8B | `mistral` | vision | Ministral 3 8B Instruct | 4.8 GB | 8.4B multimodal (vision) |
+| 8B | `qwen35-9b` | vision | Qwen 3.5 9B | 5.3 GB | 9B multimodal (text, image) |
+| 12B | `medio` | general | Gemma 4 12B | 6.7 GB | unified multimodal (text, image, audio) |
+| 12B | `mistral-14b` | vision | Ministral 3 14B Instruct | 7.7 GB | 14B multimodal (vision) |
+| 16B | `phi4` | reasoning | Microsoft Phi-4 14B | 8.3 GB | dense logic & math |
+| 16B | `qwen3-14b` | code | Qwen 3 14B | 8.4 GB | dense code & general |
+| 16B | `gpt-oss` | general | OpenAI GPT-OSS 20B | 10.8 GB | 21B MoE (3.6B active) |
+| 24B | `devstral` | agent | Devstral Small 2 24B | 13.3 GB | software engineering & agents |
+| 24B | `mistral-24b` | vision | Mistral Small 3.2 24B | 13.3 GB | 24B dense with vision |
+| 24B | `gemma26` | general | Gemma 4 26B-A4B | 13.6 GB | 25.2B MoE (3.8B active) with vision |
+| 32B | `qwen38` | general | Qwen 3.8 27B | 15.4 GB | dense multimodal & tool use (successor to Qwen3.6-27B) |
+| 32B | `gemma31` | vision | Gemma 4 31B | 16.8 GB | 30.7B dense multimodal |
+| 32B | `grande` | general | Qwen 3.6 35B-A3B | 19.1 GB | 35B MoE (3B active) multimodal |
+| 64B | `workstation` | workstation | Mistral Small 4 119B | 30.1 GB | granular MoE multimodal (instruct, reasoning, agents) |
+| 64B | `llama70` | workstation | Llama 3.3 70B Instruct | 39.6 GB | 70B dense general |
+| 64B | `qwen3-80b` | workstation | Qwen3-Next 80B-A3B | 45.2 GB | 80B MoE (3B active) |
+
+For **≥ 256B** datacenter/cloud-scale frontier models (`Qwen/Qwen3.8-2.4T-A95B`, `deepseek-ai/DeepSeek-V4-Pro-0813` / `DeepSeek-V4.1-Flash-1017`, `mistralai/Mistral-Large-4-1T-A52B`, `zai-org/GLM-5.4` / `GLM-5.2`, `moonshotai/Kimi-K2.7`), configure remote OpenAI/Anthropic-compatible endpoints in OpenCode (`tamagi ai code`) rather than single-machine local GGUFs.
 
 ## System tools
 
@@ -600,7 +616,7 @@ tamagi agents install claude antigravity codex clio qwen opencode gemini opencla
 | `tamagi isolate <file>` | runs an untrusted script, AppImage or binary in a disposable jail: no network, empty `$HOME`, read-only OS, no D-Bus; display, audio and GPU kept. `--keep` keeps the jail, `--net` allows networking. Also in COSMIC Files → Open With → "Run Isolated" |
 | `tamagi ai mcp` | sandboxed MCP servers (`os` built-in read-only Tamagi OS inspector, plus `fetch`, `memory`, `git`, `postgres`, `playwright`, `filesystem` in rootless Podman Quadlets) with 0 MB idle RAM and automatic agent config sync |
 | `tamagi privacy` | one-touch privacy mode (`Super+Ctrl+P`): camera drivers unbound, microphones muted, Bluetooth blocked, mDNS off, firewall zone `drop`, random Wi-Fi MAC, optional Tailscale exit node, Do Not Disturb |
-| `tamagi capture` | `text` (region OCR to the clipboard, via optional `tamagi install ocr`), `record` (screen recording) |
+| `tamagi capture` | `text` (region OCR to the clipboard, via optional `tamagi pkg ocr`), `record` (screen recording) |
 | `tamagi font` | monospace font across terminal, editor and desktop |
 
 **Home history:**
@@ -703,7 +719,7 @@ and always ask for confirmation.
   applets are installed automatically.
 - **Networking:** WireGuard, OpenVPN, OpenConnect, L2TP, PPTP, SSTP,
   IKEv2/IPsec, SSH, SMB, NFS, SSHFS, MTP, iPhone, mDNS, driverless
-  printing and scanning; Tailscale is opt-in (`tamagi install tailscale`).
+  printing and scanning; Tailscale is opt-in (`tamagi pkg tailscale`).
 
 ### Shortcuts
 
@@ -721,7 +737,7 @@ and always ask for confirmation.
 | `Super+B` / `E` | browser / files |
 | `Super+Shift+G` / `D` / `M` / `W` | lazygit (from the dev box; offers to create it) / databases / Mission Center / Windows |
 | `Super+Ctrl+P` | privacy mode |
-| `Shift+Print` / `Alt+Print` | OCR of a region (`tamagi install ocr`) / screen recording |
+| `Shift+Print` / `Alt+Print` | OCR of a region (`tamagi pkg ocr`) / screen recording |
 
 ## Build and test
 
@@ -765,10 +781,10 @@ just lint
 ```text
 Containerfile            stages: llama.cpp -> start menu + welcome -> Rust tools -> image
 build_files/             numbered build scripts; packages.txt
-rust/                    tamagi, tamagi-layer, tamagi-doctor, tamagi-install and agent-jail (static Rust binaries)
+rust/                    tamagi (update/pkg/ai/dev/sys), tamagi-layer, tamagi-doctor, tamagi-why, tamagi-boot and agent-jail (static Rust binaries)
 welcome/                 tamagi-welcome, the first-login window (Rust + libcosmic)
 system_files/            files overlaid onto the image root
-  usr/bin/tamagi-*       update, setup, install, browser, harden, ai, agents…
+  usr/bin/tamagi-*       update, setup, browser, harden, ai, agents…
   usr/libexec/tamagi/    container provisioners, firstboot, popups
   usr/share/backgrounds/tamagi/art/   illustrated wallpapers
 live/                    ISO: Containerfile, tamagi-install, tamagi-autoinstall, build-iso.sh

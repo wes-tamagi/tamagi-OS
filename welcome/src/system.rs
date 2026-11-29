@@ -295,7 +295,7 @@ pub fn run_plan(steps: &[Step], notification: Option<(String, String)>, send: im
 
 /// The end of the assistant, with or without anything installed.
 pub fn finish() {
-    run_quiet(&["tamagi-install".to_string(), "prefetch-cleanup".to_string()]);
+    run_quiet(&["tamagi".to_string(), "pkg".to_string(), "prefetch-cleanup".to_string()]);
     write_stamp();
 }
 

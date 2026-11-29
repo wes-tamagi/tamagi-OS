@@ -1,4 +1,4 @@
-# Tamagi — catalog of everything optional (`tamagi install`, first login).
+# Tamagi — catalog of everything optional (`tamagi pkg`, first login).
 # Native layers (systemd-sysext) cover drivers, ROCm, Bazzite gaming, hardware
 # monitors, and system tools that perform best outside Flatpak/containers.
 # Format: id <TAB> category <TAB> size <TAB> action <TAB> description
@@ -19,12 +19,12 @@ overlay	Games	60MB	gaming:overlay	GOverlay + vkBasalt, native (asks for the pass
 protontricks	Games	40MB	gaming:protontricks	Protontricks, native (asks for the password)
 video-nvidia	Drivers	450MB	run:/usr/libexec/tamagi/nvidia-setup	NVIDIA GeForce / RTX drivers — proprietary userspace, NVENC/VA-API and 32-bit gaming libs, native (asks for the password)
 nvidia-cuda	Drivers	1.4GB	run:/usr/libexec/tamagi/nvidia-setup cuda	NVIDIA CUDA compute — CUDA runtime and libraries for local AI, PyTorch and Blender, native (asks for the password)
-video-amd	Drivers	85MB	run:tamagi-layer add video-amd mesa-vdpau-drivers libva-utils radeontop	AMD Radeon video extras — VA-API/VDPAU diagnostics and GPU telemetry, native (asks for the password)
-rocm	Drivers	1.2GB	run:tamagi-layer add rocm rocm-hip rocm-opencl rocm-smi rocminfo	AMD ROCm compute stack — HIP, OpenCL and GPU compute for local AI and Blender, native (asks for the password)
-video-intel	Drivers	90MB	run:tamagi-layer add video-intel intel-media-driver libva-intel-driver intel-gpu-tools	Intel Arc / Iris Xe video — Quick Sync VA-API media acceleration and GPU telemetry, native (asks for the password)
-intel-compute	Drivers	220MB	run:tamagi-layer add intel-compute intel-compute-runtime level-zero	Intel Arc / Core Ultra compute — OpenCL and oneAPI Level Zero runtime for AI and media, native (asks for the password)
+video-amd	Drivers	85MB	run:tamagi-layer add video-amd --rpmfusion --allow-upgrade mesa-va-drivers-freeworld.i686 libva-utils radeontop	AMD Radeon video extras — 32-bit VA-API, diagnostics and GPU telemetry, native (asks for the password)
+rocm	Drivers	1.2GB	run:tamagi-layer add rocm --allow-upgrade rocm-hip rocm-opencl rocm-smi rocminfo	AMD ROCm compute stack — HIP, OpenCL and GPU compute for local AI and Blender, native (asks for the password)
+video-intel	Drivers	90MB	run:tamagi-layer add video-intel --rpmfusion --allow-upgrade intel-media-driver libva-intel-driver intel-gpu-tools	Intel Arc / Iris Xe video — Quick Sync VA-API media acceleration and GPU telemetry, native (asks for the password)
+intel-compute	Drivers	220MB	run:tamagi-layer add intel-compute --allow-upgrade intel-compute-runtime level-zero	Intel Arc / Core Ultra compute — OpenCL and oneAPI Level Zero runtime for AI and media, native (asks for the password)
 vulkan-tools	Drivers	30MB	run:tamagi-layer add vulkan-tools vulkan-tools vulkan-validation-layers	Vulkan diagnostics & validation — vulkaninfo, vkcube and validation layers, native (asks for the password)
-codecs-extra	Drivers	120MB	run:tamagi-layer add codecs-extra --rpmfusion gstreamer1-plugins-bad-freeworld gstreamer1-plugins-ugly	Extra multimedia codecs — full RPM Fusion GStreamer codecs, native (asks for the password)
+codecs-extra	Drivers	120MB	run:tamagi-layer add codecs-extra --rpmfusion --allow-upgrade gstreamer1-plugins-bad-freeworld gstreamer1-plugins-ugly gstreamer1-plugin-libav	Extra multimedia codecs — full RPM Fusion GStreamer codecs, native (asks for the password)
 lact	Hardware	35MB	run:tamagi-layer add lact --copr ilyaz/LACT --unit lactd.service lact	LACT (Rust) — GPU fan curves, power limits and undervolting for AMD/NVIDIA/Intel, native (asks for the password)
 openrgb	Hardware	40MB	run:tamagi-layer add openrgb openrgb	OpenRGB — motherboard and peripheral RGB control, native (asks for the password)
 solaar	Hardware	25MB	run:tamagi-layer add solaar solaar	Solaar — Logitech Unifying and Bolt receiver manager, native (asks for the password)

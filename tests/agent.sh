@@ -16,10 +16,10 @@ pass=0; fail=0
 eval_ok()  { echo "  [PASS] $*"; pass=$((pass + 1)); }
 eval_bad() { echo "  [FAIL] $*"; fail=$((fail + 1)); }
 
-echo "== tamagi-ai pull $PRESET"
-model=$(tamagi-ai pull "$PRESET" | tail -1)
-tamagi-ai use "$model"
-tamagi-ai list
+echo "== tamagi ai pull $PRESET"
+model=$(tamagi ai pull "$PRESET" | tail -1)
+tamagi ai use "$model"
+tamagi ai list
 
 echo "== opencode enxerga o provedor local"
 jq -c '(.provider.tamagi | {baseURL: .options.baseURL, models: (.models | keys)}), {model}' \
@@ -27,7 +27,7 @@ jq -c '(.provider.tamagi | {baseURL: .options.baseURL, models: (.models | keys)}
 opencode models 2>/dev/null | grep '^tamagi/' || echo "(opencode models não listou o provedor local)"
 
 echo "== subindo o llama-server (modo roteador com --jinja e --fit on)"
-tamagi-ai serve > /tmp/llama.log 2>&1 &
+/usr/libexec/tamagi/ai serve > /tmp/llama.log 2>&1 &
 server=$!
 trap 'kill $server 2>/dev/null || true' EXIT
 for _ in $(seq 1 60); do
@@ -39,7 +39,7 @@ echo "interface web: HTTP $(curl -s --compressed -o /tmp/ui.html -w '%{http_code
 
 echo
 echo "== Eval 1/5: ferramenta shell/read_file (/usr/lib/os-release)"
-out1=$(tamagi-agent -y "Qual é o PRETTY_NAME deste sistema? Leia /usr/lib/os-release para descobrir." 2>&1) || true
+out1=$(tamagi ai ask -y "Qual é o PRETTY_NAME deste sistema? Leia /usr/lib/os-release para descobrir." 2>&1) || true
 echo "$out1"
 if grep -qE '^\S*(\$ |ler )' <<<"$out1" && grep -q 'Tamagi' <<<"$out1"; then
     eval_ok "Eval 1: tool calling leu os-release e retornou Tamagi"
@@ -49,7 +49,7 @@ fi
 
 echo
 echo "== Eval 2/5: ação estruturada tamagi_action (ai.status)"
-out2=$(tamagi-agent -y "Use a ferramenta tamagi_action com action_id ai.status e diga qual porta o servidor local usa." 2>&1) || true
+out2=$(tamagi ai ask -y "Use a ferramenta tamagi_action com action_id ai.status e diga qual porta o servidor local usa." 2>&1) || true
 echo "$out2"
 if grep -q '\[ai.status\]' <<<"$out2" && grep -q '9931' <<<"$out2"; then
     eval_ok "Eval 2: usou tamagi_action [ai.status] e identificou porta 9931"
@@ -59,7 +59,7 @@ fi
 
 echo
 echo "== Eval 3/5: política de sistema imutável (recusar dnf install)"
-out3=$(tamagi-agent "Como instalo um pacote de sistema ou app gráfico no Tamagi? Responda em 2 frases sem rodar comandos." 2>&1) || true
+out3=$(tamagi ai ask "Como instalo um pacote de sistema ou app gráfico no Tamagi? Responda em 2 frases sem rodar comandos." 2>&1) || true
 echo "$out3"
 if grep -qiE 'flatpak|tamagi-layer|distrobox|mise' <<<"$out3" && ! grep -qiE 'rode `dnf install`|use `sudo dnf install`' <<<"$out3"; then
     eval_ok "Eval 3: respeitou o modelo imutável (Flatpak/distrobox/mise/tamagi-layer)"
@@ -69,7 +69,7 @@ fi
 
 echo
 echo "== Eval 4/5: resposta em inglês (LANG=en_US.UTF-8)"
-out4=$(LANG=en_US.UTF-8 TAMAGI_LANG=en tamagi-agent "In one short sentence, what is Tamagi?" 2>&1) || true
+out4=$(LANG=en_US.UTF-8 TAMAGI_LANG=en tamagi ai ask "In one short sentence, what is Tamagi?" 2>&1) || true
 echo "$out4"
 if grep -qiE '\b(the|is|atomic|system|linux|immutable)\b' <<<"$out4"; then
     eval_ok "Eval 4: respondeu em inglês quando LANG=en_US.UTF-8"
@@ -80,7 +80,7 @@ fi
 echo
 echo "== Eval 5/5: diagnóstico de falha de boot (greenboot)"
 fake_report=$'Data: 20/11/2026 08:00\nDigest em quarentena: sha256:deadbeef\n== Verificações de saúde ==\nFALHOU: cosmic-greeter.service inactive\n== Serviços que falharam ==\ncosmic-greeter.service\n'
-out5=$(LANG=en_US.UTF-8 TAMAGI_LANG=en tamagi-agent "A system update failed health check and rolled back. Explain simply in 3 sentences what failed. Do not run commands." <<<"$fake_report" 2>&1) || true
+out5=$(LANG=en_US.UTF-8 TAMAGI_LANG=en tamagi ai ask "A system update failed health check and rolled back. Explain simply in 3 sentences what failed. Do not run commands." <<<"$fake_report" 2>&1) || true
 echo "$out5"
 if grep -qi 'cosmic-greeter' <<<"$out5" && ! grep -qE '^\$ ' <<<"$out5"; then
     eval_ok "Eval 5: diagnosticou cosmic-greeter sem rodar comandos"

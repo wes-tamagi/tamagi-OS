@@ -33,7 +33,7 @@ That didn't work (no network?). Later: mise use -g node@lts	No se pudo ahora (¿
 Later: mise use -g node@lts python@latest   ·   mise ls	Después: mise use -g node@lts python@latest   ·   mise ls
 Encrypted disk	Disco cifrado
 Local AI (llama.cpp)	IA local (llama.cpp)
-Later: tamagi-ai setup	Después: tamagi-ai setup
+Later: tamagi ai setup	Después: tamagi ai setup
 Done	Listo
 Super+K shows the shortcuts · Super+A quick actions · Super+Alt+Space opens the menu.	Super+K muestra los atajos · Super+A acciones rápidas · Super+Alt+Espacio abre el menú.
 press any key to close	cualquier tecla cierra
@@ -104,17 +104,17 @@ no .gguf file found	no se encontró un archivo .gguf
 Already installed	Ya instalado
 Downloading	Descargando
 unknown preset	preajuste desconocido
-No models installed. Run: tamagi-ai setup	Ningún modelo instalado. Ejecute: tamagi-ai setup
+No models installed. Run: tamagi ai setup	Ningún modelo instalado. Ejecute: tamagi ai setup
 model is not installed	el modelo no está instalado
 Default model	Modelo predeterminado
 Removed	Eliminado
 Which model should be installed?	¿Qué modelo instalar?
 no model chosen	ningún modelo elegido
 what kernel version am I running and how much free disk space do I have?	¿qué versión del kernel tengo y cuánto espacio libre hay en disco?
-llama-server did not respond; check 'tamagi-ai logs'	llama-server no respondió; revise 'tamagi-ai logs'
+llama-server did not respond; check 'tamagi ai logs'	llama-server no respondió; revise 'tamagi ai logs'
 Server	Servidor
 Model	Modelo
-none — run 'tamagi-ai setup'	ninguno — ejecute 'tamagi-ai setup'
+none — run 'tamagi ai setup'	ninguno — ejecute 'tamagi ai setup'
 Context	Contexto
 Models	Modelos
 Memory	Memoria
@@ -155,7 +155,7 @@ Failure reports	Informes de fallo
 pending	pendiente(s)
 Local AI agent explanation	Explicación del agente de IA local
 (the agent did not respond; see the report above)	(el agente no respondió; consulte el informe anterior)
-To get a local AI explanation: tamagi-ai setup	Para obtener una explicación de la IA local: tamagi-ai setup
+To get a local AI explanation: tamagi ai setup	Para obtener una explicación de la IA local: tamagi ai setup
 No pending boot failures.	No hay fallos de arranque pendientes.
 An update failed the boot health check. The system rebooted,	Una actualización no superó la comprobación de salud. El equipo reinició,
 retried, and rolled back to the previous image, which is now active.	reintentó y volvió a la imagen anterior, que es la activa ahora.
@@ -618,7 +618,7 @@ agy is installed but missing from the menu	agy está instalado pero falta en el 
 menu and .desktop entries are valid	menú y entradas .desktop válidos
 llama.cpp Vulkan backend missing	falta el backend Vulkan de llama.cpp
 No issues found to explain.	No se encontraron problemas para explicar.
-Local AI unavailable (start with: tamagi-ai start).	IA local no disponible (inicia con: tamagi-ai start).
+Local AI unavailable (start with: tamagi ai start).	IA local no disponible (inicia con: tamagi ai start).
 Autonomous health, integrity, and performance diagnostics for Tamagi	Diagnóstico autónomo de salud, integridad y rendimiento de Tamagi
 structured JSON output	salida estructurada en JSON
 apply safe user-level fixes	aplica correcciones seguras en el usuario
@@ -698,7 +698,7 @@ Install how?	¿Cómo instalarlo?
 Flatpak — Flathub app, sandboxed (recommended)	Flatpak — app de Flathub, aislada (recomendado)
 native — RPM in a layer over the image (asks for the password)	nativo — RPM en una capa sobre la imagen (pide contraseña)
 box — in a Fedora box, with hardware video decoding	caja — en una caja Fedora, con vídeo por hardware
-Everything here is optional and stays available later in: tamagi install	Todo aquí es opcional y sigue disponible después en: tamagi install
+Everything here is optional and stays available later in: tamagi pkg	Todo aquí es opcional y sigue disponible después en: tamagi pkg
 Installing what you chose	Instalando lo que elegiste
 You can keep using the computer: this window tells you when it is done.	Puedes seguir usando el ordenador: esta ventana avisa cuando termine.
 What you chose at first login has been installed.	Lo que elegiste en el primer inicio de sesión se ha instalado.
@@ -837,7 +837,7 @@ Inside COSMIC	Dentro de COSMIC
 gamescope asks for HDR; it only comes out in HDR once COSMIC supports it	gamescope pide HDR; solo sale en HDR cuando COSMIC lo admita
 gamescope is not installed	gamescope no está instalado
 gamescope, MangoHud and GameMode, native, with the HDR gaming session (asks for the password)	gamescope, MangoHud y GameMode, nativos, con la sesión de juegos en HDR (pide contraseña)
-catalog items (tamagi install list): steam, gaming-tools, virt-manager, windows, tailscale…	elementos del catálogo (tamagi install list): steam, gaming-tools, virt-manager, windows, tailscale…
+catalog items (tamagi pkg list): steam, gaming-tools, virt-manager, windows, tailscale…	elementos del catálogo (tamagi pkg list): steam, gaming-tools, virt-manager, windows, tailscale…
 warning	aviso
 no longer exists (use a box: tamagi devbox); ignored	ya no existe (usa una caja: tamagi devbox); ignorado
 catalog	catálogo
@@ -936,7 +936,7 @@ In your user	En tu usuario
 its own Podman container	su propio contenedor Podman
 Native	Nativo
 Next	Siguiente
-No browser now. Later: tamagi install	Sin navegador ahora. Más tarde: tamagi install
+No browser now. Later: tamagi pkg	Sin navegador ahora. Más tarde: tamagi pkg
 Nothing here asks for the password.	Nada aquí pide la contraseña.
 Nothing in the catalog matches the search.	Nada en el catálogo coincide con la búsqueda.
 Nothing selected	Nada seleccionado
@@ -963,7 +963,7 @@ Unlock the disk with the TPM chip at boot	Desbloquear el disco con el chip TPM a
 Waiting for the shared Flatpak runtime	Esperando el runtime compartido de Flatpak
 Welcome	Bienvenido
 Nothing on Flathub for	Nada en Flathub para
-✓ = published by the app's own developer. Install with: tamagi install <app id>	✓ = publicado por el propio desarrollador de la app. Instale con: tamagi install <id de la app>
+✓ = published by the app's own developer. Install with: tamagi pkg <app id>	✓ = publicado por el propio desarrollador de la app. Instale con: tamagi pkg <id de la app>
 Not in the catalog. On Flathub	No está en el catálogo. En Flathub
 Install one with	Instale una con
 From Flathub	De Flathub
@@ -980,12 +980,12 @@ WhatsApp — web app in its own window, opened by your Chromium-based browser	Wh
 Antigravity CLI — Google's coding agent in the terminal (agy)	Antigravity CLI — agente de programación de Google en la terminal (agy)
 Apps to start with	Apps para empezar
 Browser and apps you chose	Navegador y apps elegidos
-More apps, by name: tamagi install (what the catalog does not list comes from Flathub).	Más apps, por nombre: tamagi install (lo que el catálogo no lista viene de Flathub).
-Nothing to offer here. Later: tamagi install	Nada que ofrecer aquí. Después: tamagi install
+More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub).	Más apps, por nombre: tamagi pkg (lo que el catálogo no lista viene de Flathub).
+Nothing to offer here. Later: tamagi pkg	Nada que ofrecer aquí. Después: tamagi pkg
 Ready-made sets (AI, development, games, office): tamagi profiles	Conjuntos listos (IA, desarrollo, juegos, oficina): tamagi profiles
 This browser exists for Linux only as a Flatpak.	Este navegador solo existe para Linux como Flatpak.
 Tick the basics and pick a browser, then review. Nothing is installed before you confirm.	Marque lo básico y elija un navegador; luego revise. Nada se instala antes de que confirme.
-Tick what you want now. Everything else is one command away: tamagi install	Marque lo que quiera ahora. Todo lo demás está a un comando: tamagi install
+Tick what you want now. Everything else is one command away: tamagi pkg	Marque lo que quiera ahora. Todo lo demás está a un comando: tamagi pkg
 rclone — cloud storage in the terminal: sync and mount, native (asks for the password)	rclone — almacenamiento en la nube en la terminal: sincronizar y montar, nativo (pide la contraseña)
 COSMIC Player — the COSMIC video player, native (asks for the password)	COSMIC Player — el reproductor de vídeo de COSMIC, nativo (pide la contraseña)
 On the host too, from this box	En el sistema también, desde esta caja
@@ -1293,7 +1293,7 @@ Keep in /run/media (on demand)	Mantener en /run/media (bajo demanda)
 Leave secondary disks untouched; mount them when clicked in COSMIC Files.	Deja los discos secundarios intactos; se montan al hacer clic en COSMIC Archivos.
 /mnt/… (mounted automatically, files kept)	/mnt/… (montado automáticamente, archivos conservados)
 Mount permanently in /mnt/…	Montar permanentemente en /mnt/…
-No matching apps in this list. Search the full catalog anytime with: tamagi install	No hay aplicaciones que coincidan en esta lista. Busca en todo el catálogo en cualquier momento con: tamagi install
+No matching apps in this list. Search the full catalog anytime with: tamagi pkg	No hay aplicaciones que coincidan en esta lista. Busca en todo el catálogo en cualquier momento con: tamagi pkg
 Open-source AMD Radeon and Intel Mesa/Vulkan drivers ship built in. Select NVIDIA drivers, GPU compute stacks (CUDA / ROCm / oneAPI), or extra codecs if needed.	Los controladores libres Mesa/Vulkan para AMD Radeon e Intel ya vienen integrados. Selecciona controladores NVIDIA, pilas de cómputo GPU (CUDA / ROCm / oneAPI) o códecs extra si los necesitas.
 open-source Mesa & 32/64-bit Vulkan are already active; compute stacks (ROCm / oneAPI) and extra codecs below are optional.	Mesa libre y Vulkan de 32/64 bits ya están activos; las pilas de cómputo (ROCm / oneAPI) y los códecs adicionales abajo son opcionales.
 Other disks	Otros discos
@@ -1304,7 +1304,7 @@ Standalone school & institutional fork: student auto-login, locked panel, manage
 Tamagi school edition with classroom policies and remote administration.	Edición escolar de Tamagi con políticas de aula y administración remota.
 tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acceleration.	marca los controladores NVIDIA GeForce / RTX abajo para aceleración completa en Wayland, Vulkan y NVENC.
 Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.	Marca las aplicaciones iniciales, los controladores GPU y un navegador, luego revisa. Nada se instala antes de confirmar.
-Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi install	Marca lo que quieras ahora (incluidos LibreOffice, GE-Proton u OpenCode). Todo lo demás está a un comando: tamagi install
+Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg	Marca lo que quieras ahora (incluidos LibreOffice, GE-Proton u OpenCode). Todo lo demás está a un comando: tamagi pkg
 Workstation, local AI, OpenCode, containers, VMs and native Steam gaming.	Estación de trabajo, IA local, OpenCode, contenedores, MV y juegos con Steam nativo.
 gaming on Tamagi (Bazzite-style: native Steam, GE-Proton, gamescope & MangoHud)	juegos en Tamagi (estilo Bazzite: Steam nativo, GE-Proton, gamescope y MangoHud)
 gaming menu: GE-Proton, MangoHud preset, extra native tools, or latency profile	menú de juegos: GE-Proton, ajuste de MangoHud, herramientas nativas extra o perfil de latencia
@@ -1348,3 +1348,4 @@ Intel Arc / Iris Xe video — Quick Sync VA-API media acceleration and GPU telem
 Intel Arc / Core Ultra compute — OpenCL and oneAPI Level Zero runtime for AI and media, native (asks for the password)	Cómputo Intel Arc / Core Ultra — entorno OpenCL y oneAPI Level Zero para IA y multimedia, nativo (pide la contraseña)
 Vulkan diagnostics & validation — vulkaninfo, vkcube and validation layers, native (asks for the password)	Diagnóstico y validación Vulkan — vulkaninfo, vkcube y capas de validación, nativo (pide la contraseña)
 Read-only Tamagi OS inspector (bootc, composefs, doctor, why; 0 MB idle)	Inspector de solo lectura de Tamagi OS (bootc, composefs, doctor, why; 0 MB en reposo)
+AMD Radeon video extras — 32-bit VA-API, diagnostics and GPU telemetry, native (asks for the password)	Extras de vídeo AMD Radeon — VA-API de 32 bits, diagnóstico y telemetría de GPU, nativo (pide la contraseña)

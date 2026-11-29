@@ -56,7 +56,7 @@
     <circle cx="96" cy="96" r="9.54" fill="#6FC3B3"/>
   </g>
 
-  <text x="230" y="94" class="sans" font-size="43" font-weight="800" fill="#EAE5D3">Tamagi OS 1.7 — Arquitetura &amp; Novidades</text>
+  <text x="230" y="94" class="sans" font-size="43" font-weight="800" fill="#EAE5D3">Tamagi OS 1.7.1 — Arquitetura &amp; Novidades</text>
   <text x="230" y="132" class="sans" font-size="19.5" fill="#B8BAA9">Codinome "Kazunobu M" · Sistema operacional Linux atômico (bootc + composefs-rs) para IA agêntica, Dev &amp; Gaming nativo</text>
 
   <!-- Tech Badges -->
@@ -96,7 +96,7 @@
 
     <!-- Node 2 -->
     <rect x="230" y="34" width="234" height="92" rx="14" fill="#24332C" stroke="#6FC3B3" stroke-width="1.5"/>
-    <text x="347" y="66" text-anchor="middle" class="sans" font-size="18" font-weight="800" fill="#6FC3B3">uBlue + Kernel OGC</text>
+    <text x="347" y="66" text-anchor="middle" class="sans" font-size="18" font-weight="800" fill="#6FC3B3">Kernel OGC (akmods)</text>
     <text x="347" y="90" text-anchor="middle" class="mono" font-size="12" fill="#EAE5D3">sched_ext · scx_rusty</text>
     <text x="347" y="109" text-anchor="middle" class="mono" font-size="11.5" fill="#B8BAA9">NPUs amdxdna + intel_vpu</text>
     <line x1="466" y1="80" x2="502" y2="80" stroke="#F2C14E" stroke-width="2.5" marker-end="url(#arrowGold)"/>
@@ -108,9 +108,9 @@
     <text x="627" y="109" text-anchor="middle" class="mono" font-size="11.5" fill="#B8BAA9">cfsctl · systemd-boot · Btrfs</text>
     <line x1="750" y1="80" x2="786" y2="80" stroke="#F2C14E" stroke-width="2.5" marker-end="url(#arrowGold)"/>
 
-    <!-- Node 4 (Tamagi 1.7 Core) -->
+    <!-- Node 4 (Tamagi 1.7.1 Core) -->
     <rect x="790" y="24" width="244" height="112" rx="16" fill="#2B2718" stroke="#F2C14E" stroke-width="2.5"/>
-    <text x="912" y="62" text-anchor="middle" class="sans" font-size="23" font-weight="800" fill="#F2C14E">Tamagi OS 1.7</text>
+    <text x="912" y="62" text-anchor="middle" class="sans" font-size="23" font-weight="800" fill="#F2C14E">Tamagi OS 1.7.1</text>
     <text x="912" y="86" text-anchor="middle" class="mono" font-size="12.5" fill="#FFE08D">COSMIC Rust · Tema Ipê M3</text>
     <text x="912" y="108" text-anchor="middle" class="mono" font-size="12" fill="#EAE5D3">Assinado via cosign (2 chaves)</text>
 
@@ -183,8 +183,8 @@
     <text x="192" y="400" class="mono" font-size="12" fill="#B8BAA9">Subvolumes Btrfs: root · home (Snapper) · var-containers · var-cache · var-log · var-libvirt (+C) · discos extras em /var/mnt/* (nofail)</text>
   </g>
 
-  <!-- ── SECTION 3: NOVIDADES DO TAMAGI 1.7 ───────────────────────────────── -->
-  <text x="64" y="1028" class="sans" font-size="23" font-weight="800" fill="#F2C14E" letter-spacing="0.5">3. O QUE HÁ DE NOVO NO TAMAGI OS 1.7 ("KAZUNOBU M")</text>
+  <!-- ── SECTION 3: NOVIDADES DO TAMAGI 1.7.1 ─────────────────────────────── -->
+  <text x="64" y="1028" class="sans" font-size="23" font-weight="800" fill="#F2C14E" letter-spacing="0.5">3. O QUE HÁ DE NOVO NO TAMAGI OS 1.7.1 ("KAZUNOBU M")</text>
   <line x1="64" y1="1042" x2="1536" y2="1042" stroke="#34423B" stroke-width="2"/>
 
   <!-- Grid 2x2 -->
@@ -226,8 +226,8 @@
     <text x="42" y="502" class="sans" font-size="15" fill="#B8BAA9">checagem SHA-512 e grava preset de FPS/frametime (<tspan class="mono">Right_Shift+F12</tspan>).</text>
     <text x="28" y="532" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">First Boot expandido:</tspan> oferece <tspan font-weight="700" fill="#FFE08D">LibreOffice</tspan>, GE-Proton, OpenCode, filtro</text>
     <text x="42" y="555" class="sans" font-size="15" fill="#B8BAA9">de busca ao vivo e página dedicada de <tspan font-weight="700" fill="#6FC3B3">GPU &amp; Drivers</tspan> com detecção PCI.</text>
-    <text x="28" y="585" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">Cobertura completa de GPU:</tspan> NVIDIA GeForce/RTX, CUDA, AMD ROCm,</text>
-    <text x="42" y="608" class="sans" font-size="15" fill="#B8BAA9">Intel Arc / Core Ultra oneAPI Level Zero, LACT e codecs multimídia.</text>
+    <text x="28" y="585" class="sans" font-size="15" fill="#EAE5D3">• <tspan font-weight="700">Cobertura completa de GPU:</tspan> Vulkan x86_64/i686 nativo (<tspan class="mono">llama.cpp</tspan> + jogos),</text>
+    <text x="42" y="608" class="sans" font-size="15" fill="#B8BAA9">NVIDIA/CUDA, AMD ROCm/<tspan class="mono">video-amd</tspan>, Intel Arc oneAPI, LACT e <tspan class="mono">codecs-extra</tspan>.</text>
     <rect x="24" y="628" width="674" height="38" rx="9" fill="#121C17"/>
     <text x="40" y="652" class="mono" font-size="13" fill="#F2C14E">$ tamagi pkg gaming ge-proton install · $ tamagi pkg gaming mangohud preset</text>
 
@@ -261,12 +261,12 @@
     <!-- Row 2 -->
     <rect x="0" y="60" width="230" height="44" rx="10" fill="#1C312D" stroke="#6FC3B3" stroke-opacity="0.6"/>
     <text x="115" y="88" text-anchor="middle" class="mono" font-size="17" font-weight="700" fill="#6FC3B3">tamagi pkg</text>
-    <text x="256" y="88" class="sans" font-size="16" fill="#EAE5D3">Catálogo + Flathub ao vivo, <tspan class="mono" fill="#F2C14E">gaming ge-proton|mangohud</tspan>, <tspan class="mono">layer</tspan> (<tspan class="mono">systemd-sysext</tspan>), <tspan class="mono">browser</tspan> e <tspan class="mono">webapp</tspan></text>
+    <text x="256" y="88" class="sans" font-size="16" fill="#EAE5D3">Catálogo + Flathub + <tspan class="mono" fill="#F2C14E">Tab</tspan> autocomplete, <tspan class="mono">gaming</tspan>, <tspan class="mono">layer</tspan> (RPM Fusion F45 corrigido), <tspan class="mono">browser</tspan> e <tspan class="mono">webapp</tspan></text>
 
     <!-- Row 3 -->
     <rect x="0" y="120" width="230" height="44" rx="10" fill="#1F3323" stroke="#8FC98A" stroke-opacity="0.6"/>
     <text x="115" y="148" text-anchor="middle" class="mono" font-size="17" font-weight="700" fill="#8FC98A">tamagi ai</text>
-    <text x="256" y="148" class="sans" font-size="16" fill="#EAE5D3">IA local (<tspan class="mono">llama.cpp</tspan> Vulkan), <tspan class="mono" fill="#8FC98A">opencode</tspan>, <tspan class="mono">agents</tspan>, jaula CoW (<tspan class="mono">--shadow</tspan>), <tspan class="mono">flights</tspan> e servidores <tspan class="mono" fill="#6FC3B3">mcp</tspan> (<tspan class="mono">os</tspan>, <tspan class="mono">git</tspan>, <tspan class="mono">memory</tspan>)</text>
+    <text x="256" y="148" class="sans" font-size="16" fill="#EAE5D3">IA local (<tspan class="mono">llama.cpp</tspan> Vulkan, <tspan class="mono">--parallel 1</tspan>, 25 presets ≤2B–64B+), <tspan class="mono" fill="#8FC98A">opencode</tspan>, <tspan class="mono">agents</tspan>, jaula (<tspan class="mono">--shadow</tspan>) e <tspan class="mono" fill="#6FC3B3">mcp</tspan></text>
 
     <!-- Row 4 -->
     <rect x="0" y="180" width="230" height="44" rx="10" fill="#1C312D" stroke="#6FC3B3" stroke-opacity="0.6"/>
@@ -280,10 +280,10 @@
 
     <!-- Quick Reference Box -->
     <rect x="0" y="310" width="1408" height="136" rx="12" fill="#121C17" stroke="#34423B"/>
-    <text x="24" y="340" class="sans" font-size="13.5" font-weight="800" fill="#F2C14E" letter-spacing="0.8">COMANDOS ESSENCIAIS DO TAMAGI 1.7</text>
-    <text x="24" y="372" class="mono" font-size="14" fill="#8FC98A">$ tamagi sys cfs status</text>
-    <text x="480" y="372" class="mono" font-size="14" fill="#6FC3B3">$ tamagi pkg gaming ge-proton install</text>
-    <text x="980" y="372" class="mono" font-size="14" fill="#F2C14E">$ opencode</text>
+    <text x="24" y="340" class="sans" font-size="13.5" font-weight="800" fill="#F2C14E" letter-spacing="0.8">COMANDOS ESSENCIAIS DO TAMAGI 1.7.1 (COM AUTOCOMPLETAR NO TAB)</text>
+    <text x="24" y="372" class="mono" font-size="14" fill="#8FC98A">$ tamagi &lt;Tab&gt; · $ tamagi sys cfs status</text>
+    <text x="480" y="372" class="mono" font-size="14" fill="#6FC3B3">$ tamagi pkg install codecs-extra video-amd</text>
+    <text x="980" y="372" class="mono" font-size="14" fill="#F2C14E">$ tamagi ai install leve</text>
     <text x="24" y="402" class="mono" font-size="14" fill="#8FC98A">$ tamagi ai mcp add os</text>
     <text x="480" y="402" class="mono" font-size="14" fill="#6FC3B3">$ tamagi pkg install libreoffice</text>
     <text x="980" y="402" class="mono" font-size="14" fill="#F2C14E">$ tamagi sys doctor --report</text>
@@ -291,6 +291,6 @@
   </g>
 
   <!-- Footer -->
-  <text x="64" y="2392" class="sans" font-size="16" font-weight="700" fill="#B8BAA9">Tamagi OS 1.7 ("Kazunobu M") · Open Source · Zero telemetria · 100% reproduzível (DxAI · Tamagi-SKL · SKL)</text>
+  <text x="64" y="2392" class="sans" font-size="16" font-weight="700" fill="#B8BAA9">Tamagi OS 1.7.1 ("Kazunobu M") · Open Source · Zero telemetria · 100% reproduzível (DxAI · Tamagi-SKL · SKL)</text>
   <text x="1536" y="2392" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F2C14E">github.com/wes-tamagi/tamagi-OS</text>
 </svg>

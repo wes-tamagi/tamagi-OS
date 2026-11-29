@@ -54,7 +54,7 @@ Language
 Log
 Looking at the disk…
 Looking at the disk… one moment.
-More apps, by name: tamagi install (what the catalog does not list comes from Flathub).
+More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub).
 Native
 Next
 no
@@ -63,7 +63,7 @@ Nothing found.
 Nothing here asks for the password.
 Nothing selected
 Nothing selected: nothing will be installed.
-Nothing to offer here. Later: tamagi install
+Nothing to offer here. Later: tamagi pkg
 Password
 Password needed
 Podman
@@ -108,7 +108,7 @@ This disk is too small: Tamagi needs at least 24 GB.
 This takes a few minutes. Do not turn the computer off.
 This will be the administrator account of the computer.
 Tick the basics and pick a browser, then review. Nothing is installed before you confirm.
-Tick what you want now. Everything else is one command away: tamagi install
+Tick what you want now. Everything else is one command away: tamagi pkg
 Time zone
 To only try the system, choose Just try it. The installer stays in the launcher: Install Tamagi.
 too small
@@ -137,7 +137,7 @@ Keep in /run/media (on demand)
 Leave secondary disks untouched; mount them when clicked in COSMIC Files.
 /mnt/… (mounted automatically, files kept)
 Mount permanently in /mnt/…
-No matching apps in this list. Search the full catalog anytime with: tamagi install
+No matching apps in this list. Search the full catalog anytime with: tamagi pkg
 Open-source AMD Radeon and Intel Mesa/Vulkan drivers ship built in. Select NVIDIA drivers, GPU compute stacks (CUDA / ROCm / oneAPI), or extra codecs if needed.
 open-source Mesa & 32/64-bit Vulkan are already active; compute stacks (ROCm / oneAPI) and extra codecs below are optional.
 Other disks
@@ -148,5 +148,5 @@ Standalone school & institutional fork: student auto-login, locked panel, manage
 Tamagi school edition with classroom policies and remote administration.
 tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acceleration.
 Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.
-Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi install
+Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg
 Workstation, local AI, OpenCode, containers, VMs and native Steam gaming.

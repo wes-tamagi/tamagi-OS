@@ -72,4 +72,10 @@ if command -v lazygit >/dev/null 2>&1; then alias lg='lazygit'; else alias lg='/
 alias ff='fastfetch'
 alias db='distrobox'
 alias dev='tamagi-devbox enter'
-alias agent='tamagi-agent'
+alias agent='tamagi ai ask'
+
+# Ensure `tamagi <Tab>` suggestions work even if bash-completion has not lazy-loaded it yet.
+if ! declare -F _completion_loader >/dev/null 2>&1 && ! complete -p tamagi >/dev/null 2>&1; then
+    # shellcheck source=/dev/null
+    [ -r /usr/share/bash-completion/completions/tamagi ] && . /usr/share/bash-completion/completions/tamagi
+fi

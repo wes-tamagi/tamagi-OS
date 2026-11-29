@@ -1,11 +1,38 @@
 #!/usr/bin/bash
-# Stub of `tamagi apply -y <profile>`: unnumbered stage lines, like the real one.
+# Stub of `tamagi apply -y <profile>` and `tamagi pkg`: prints stage lines and installs nothing.
 echo "tamagi $*" >> "${STUB_LOG:-/dev/null}"
-[[ ${1:-} == apply ]] || exit 0
-for stage in "agent: claude" "agent: codex" "agent: opencode" "agent: clio" "box: dev (fedora)"; do
-    printf '\n── %s\n' "$stage"
-    echo "  installing…"
-    sleep "${STUB_SLEEP:-1}"
-done
-echo
-echo "Done: the machine now matches the file."
+case "${1:-}" in
+    apply)
+        for stage in "agent: claude" "agent: codex" "agent: opencode" "agent: clio" "box: dev (fedora)"; do
+            printf '\n── %s\n' "$stage"
+            echo "  installing…"
+            sleep "${STUB_SLEEP:-1}"
+        done
+        echo
+        echo "Done: the machine now matches the file."
+        ;;
+    pkg)
+        shift
+        case "${1:-}" in
+            prefetch|prefetch-wait|prefetch-cleanup) sleep 0.2 ;;
+            --actions)
+                shift
+                total=$# n=0
+                for action in "$@"; do
+                    n=$(( n + 1 ))
+                    printf '\n\033[1;34m── [%d/%d] %s\033[0m\n' "$n" "$total" "${action#*:}"
+                    echo "  fetching ${action#*:}…"
+                    sleep "${STUB_SLEEP:-1}"
+                    echo "  ok"
+                done
+                echo
+                if [[ -n ${STUB_FAIL:-} ]]; then
+                    echo "Could not install: $STUB_FAIL"
+                    echo "Try again with: tamagi pkg"
+                    exit 1
+                fi
+                echo "Everything installed."
+                ;;
+        esac
+        ;;
+esac

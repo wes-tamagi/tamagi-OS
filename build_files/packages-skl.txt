@@ -79,6 +79,7 @@ langpacks-core-es
 langpacks-core-fr
 
 # ── Terminais escolhidos (Ptyxis + foot leve) + utilitários mínimos ──
+bash-completion
 ptyxis
 foot
 git-core

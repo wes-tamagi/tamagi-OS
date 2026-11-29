@@ -1,7 +1,7 @@
 # Apps Flatpak do Tamagi (Flathub e COSMIC).
 #   <remote> <ID> <tipo> <categoria> <tamanho aproximado> <descrição>
 #   essencial  instalado automaticamente no 1º login (Tamagi-DxAI)
-#   opcional   oferecido no 1º login (basics.list) e em `tamagi install`
+#   opcional   oferecido no 1º login (basics.list) e em `tamagi pkg`
 flathub com.github.tchx84.Flatseal               essencial   Sistema         2MB    Flatseal — permissões dos apps Flatpak
 flathub org.gnome.Loupe                          essencial   Sistema         15MB   Loupe — imagens (Rust)
 cosmic  io.github.cosmic_utils.minimon-applet    essencial   Sistema         5MB    Monitor de CPU e memória na barra

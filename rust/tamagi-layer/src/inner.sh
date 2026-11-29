@@ -26,14 +26,14 @@ while IFS='=' read -r id base key; do
 done < "$work/repos"
 if [[ $(cat "$work/rpmfusion" 2>/dev/null || echo 0) == 1 ]]; then
     repo+=(
-        "--repofrompath=rpmfusion-free,https://download1.rpmfusion.org/free/fedora/releases/$ver/Everything/$arch/os/"
-        "--setopt=rpmfusion-free.gpgcheck=0"
-        "--repofrompath=rpmfusion-free-updates,https://download1.rpmfusion.org/free/fedora/updates/$ver/$arch/"
-        "--setopt=rpmfusion-free-updates.gpgcheck=0"
-        "--repofrompath=rpmfusion-nonfree,https://download1.rpmfusion.org/nonfree/fedora/releases/$ver/Everything/$arch/os/"
-        "--setopt=rpmfusion-nonfree.gpgcheck=0"
-        "--repofrompath=rpmfusion-nonfree-updates,https://download1.rpmfusion.org/nonfree/fedora/updates/$ver/$arch/"
-        "--setopt=rpmfusion-nonfree-updates.gpgcheck=0"
+        "--repofrompath=tamagi-rpmfusion-free,https://download1.rpmfusion.org/free/fedora/releases/$ver/Everything/$arch/os/"
+        "--setopt=tamagi-rpmfusion-free.gpgcheck=0"
+        "--repofrompath=tamagi-rpmfusion-free-updates,https://download1.rpmfusion.org/free/fedora/updates/$ver/$arch/"
+        "--setopt=tamagi-rpmfusion-free-updates.gpgcheck=0"
+        "--repofrompath=tamagi-rpmfusion-nonfree,https://download1.rpmfusion.org/nonfree/fedora/releases/$ver/Everything/$arch/os/"
+        "--setopt=tamagi-rpmfusion-nonfree.gpgcheck=0"
+        "--repofrompath=tamagi-rpmfusion-nonfree-updates,https://download1.rpmfusion.org/nonfree/fedora/updates/$ver/$arch/"
+        "--setopt=tamagi-rpmfusion-nonfree-updates.gpgcheck=0"
     )
 fi
 

@@ -366,12 +366,12 @@ RON
 RON
 else
     # Tamagi-DxAI: WebApp Lark Suite pré-configurada (100% compatível com GHCR
-    # público; o instalador nativo sob demanda também está em `tamagi install lark`).
+    # público; o instalador nativo sob demanda também está em `tamagi pkg lark`).
     cat > /usr/share/applications/tamagi-lark.desktop <<'DESKTOP'
 [Desktop Entry]
 Type=Application
 Name=Lark Suite
-Comment=Lark Suite workspace (WebApp; native RPM via tamagi install lark)
+Comment=Lark Suite workspace (WebApp; native RPM via tamagi pkg lark)
 Exec=/usr/bin/tamagi-browser app --app=https://www.larksuite.com --class=tamagi-lark
 Icon=tamagi-lark
 Terminal=false
@@ -424,7 +424,7 @@ ours = [
     ("[Super]", "t", "ToggleWindowFloating"),
     ("[Super]", "a", 'Spawn("tamagi-menu")'),
     ("[Super, Alt]", "space", "System(Launcher)"),
-    ("[Super, Shift]", "a", f'Spawn("{popup} tamagi-agent")'),
+    ("[Super, Shift]", "a", f'Spawn("{popup} tamagi ai ask")'),
     ("[Super]", "k", f'Spawn("{popup} tamagi-keys")'),
     ("[Super, Shift]", "t", f'Spawn("{popup} btm")'),
     ("[Super, Shift]", "n", f'Spawn("{popup} --tile /usr/libexec/tamagi/dev-tool nvim")'),

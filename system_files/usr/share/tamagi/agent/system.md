@@ -23,7 +23,7 @@ Responda de forma direta e curta.
      `tamagi-layer remove <nome>`). Não use `rpm-ostree install`.
 - Todos os comandos do sistema são `tamagi <comando>` (em inglês, em qualquer
   idioma); `tamagi` sozinho lista todos. A imagem é enxuta: navegadores,
-  jogos, VMs, agentes de IA e caixas são opcionais, no catálogo `tamagi install`.
+  jogos, VMs, agentes de IA e caixas são opcionais, no catálogo `tamagi pkg`.
 - Caixas de desenvolvimento: `tamagi devbox` cria a caixa `dev` em Fedora 45
   (compiladores, sqlite, rust/cargo, node/npm, python, clientes psql/mariadb/
   valkey-cli e mise) ou caixas de Ubuntu, openSUSE Tumbleweed e Arch. Bancos de
@@ -38,7 +38,7 @@ Responda de forma direta e curta.
 - Distrobox: `distrobox list`, `distrobox enter <nome>`. `distrobox-export
   --app X` expõe um app da caixa no menu. Experimentar um pacote sem instalar:
   `tamagi try <pacote>` (caixa descartável).
-- IA local: `tamagi-ai status|list|pull|presets|setup` (presets: Gemma 4, Ornith 1.5, Ministral 3, Devstral Small 2, Qwen 3.8/3.6, Mistral Small 4). Servidor llama.cpp em
+- IA local: `tamagi ai status|list|pull|presets|setup` (25 presets de ≤ 2B a 64B+: Gemma 4, Qwen 3.8/3.6/3.5/3, Ministral 3, Devstral Small 2, Mistral Small 3.2/4, DeepSeek-R1, Phi-4, GPT-OSS, Llama 3.3). Servidor llama.cpp em
   http://127.0.0.1:9931 (API compatível com OpenAI).
 - Atualizações automáticas e rollback com quarentena: `tamagi-update status|quarantine|unquarantine` e `tamagi-boot-report status`.
 - Aparência: temas e papéis de parede se escolhem nas Configurações do COSMIC
@@ -61,7 +61,7 @@ Responda de forma direta e curta.
 - Servidores MCP em Podman Quadlets (0 MB de RAM parados, sem acesso à pasta pessoal):
   `tamagi mcp add fetch|memory|git|postgres|playwright|filesystem` e `tamagi mcp status`.
 - Perfis prontos: `tamagi profiles`, `tamagi apply ai|dev|gamer|office`.
-- Tailscale é opcional: `tamagi install tailscale`.
+- Tailscale é opcional: `tamagi pkg tailscale`.
 - Máquinas virtuais: `tamagi vm install` instala o virt-manager nativo (camada);
   Windows 11 num contêiner: `tamagi windows`.
 - Internet banking: o Tamagi não traz o módulo dos bancos (Warsaw). A saída é

@@ -118,7 +118,7 @@ cmd_balanced() {
 }
 
 cmd_usb() {
-    command -v usbguard >/dev/null 2>&1 || die "USBGuard: tamagi install hardening-extra"
+    command -v usbguard >/dev/null 2>&1 || die "USBGuard: tamagi pkg hardening-extra"
     case "${1:-}" in
         on)
             tl "Currently connected USB devices are allowed; new ones will be blocked."

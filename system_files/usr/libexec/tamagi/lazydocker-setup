@@ -3,7 +3,7 @@
 # volumes and logs. Works with Docker and with Podman (the system's engine):
 # without Docker, it is pointed at Podman's socket.
 #
-#   lazydocker-setup            install or update   (catalog: tamagi install lazydocker)
+#   lazydocker-setup            install or update   (catalog: tamagi pkg lazydocker)
 #   lazydocker-setup remove
 # The official binary of the latest GitHub release, checked against the
 # SHA-256 digest GitHub publishes for it, goes to ~/.local/bin.

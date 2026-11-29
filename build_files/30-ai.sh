@@ -9,3 +9,4 @@ fi
 ldconfig
 llama-server --version
 [[ -f /usr/lib64/ggml/libggml-vulkan.so ]] || { echo "backend Vulkan do llama.cpp ausente" >&2; exit 1; }
+compgen -G "/usr/share/vulkan/icd.d/*x86_64.json" >/dev/null || { echo "ICD Vulkan x86_64 ausente" >&2; exit 1; }

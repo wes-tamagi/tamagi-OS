@@ -1,0 +1,163 @@
+# shellcheck shell=bash
+# Bash completion for `tamagi` (auto-loaded by bash-completion on Tab).
+
+_tamagi_tsv_ids() {
+    local tsv=$1
+    if [[ -r $tsv ]]; then
+        local id _rest
+        while IFS=$'\t' read -r id _rest; do
+            [[ -z $id || $id == \#* ]] && continue
+            printf '%s\n' "$id"
+        done < "$tsv"
+    fi
+}
+
+_tamagi_catalog_ids() { _tamagi_tsv_ids /usr/share/tamagi/catalog.tsv; }
+_tamagi_ai_presets()  { _tamagi_tsv_ids /usr/share/tamagi/ai/presets.tsv; }
+
+_tamagi_layer_names() {
+    local dir="/var/lib/tamagi/layers" f
+    [[ -d $dir ]] || return 0
+    for f in "$dir"/*.request; do
+        [[ -e $f ]] || continue
+        f=${f##*/}
+        printf '%s\n' "${f%.request}"
+    done
+}
+
+_tamagi() {
+    local cur prev words cword
+    cur="${COMP_WORDS[COMP_CWORD]:-}"
+    prev=""
+    (( COMP_CWORD > 0 )) && prev="${COMP_WORDS[COMP_CWORD-1]:-}"
+    words=("${COMP_WORDS[@]}")
+    cword=$COMP_CWORD
+
+    if (( cword == 1 )); then
+        mapfile -t COMPREPLY < <(compgen -W "update pkg ai dev sys" -- "$cur")
+        return 0
+    fi
+
+    local top="${words[1]:-}"
+    local sub="${words[2]:-}"
+
+    case "$top" in
+        update)
+            if (( cword == 2 )); then
+                mapfile -t COMPREPLY < <(compgen -W "--reboot --soft-reboot --arch --system check rollback drop history status auto quarantine unquarantine changes" -- "$cur")
+            elif (( cword == 3 )) && [[ $sub == auto ]]; then
+                mapfile -t COMPREPLY < <(compgen -W "on off status" -- "$cur")
+            fi
+            ;;
+        pkg)
+            if (( cword == 2 )); then
+                local ids
+                ids=$(_tamagi_catalog_ids)
+                mapfile -t COMPREPLY < <(compgen -W "install add remove rm search list layer copr browser webapp gaming windows --native --flatpak $ids" -- "$cur")
+                return 0
+            fi
+            case "$sub" in
+                install|add|--native|native|--flatpak|flatpak)
+                    local ids
+                    ids=$(_tamagi_catalog_ids)
+                    mapfile -t COMPREPLY < <(compgen -W "--native --flatpak $ids" -- "$cur")
+                    ;;
+                remove|rm|uninstall)
+                    local layers ids
+                    layers=$(_tamagi_layer_names)
+                    ids=$(_tamagi_catalog_ids)
+                    mapfile -t COMPREPLY < <(compgen -W "$layers $ids" -- "$cur")
+                    ;;
+                layer|layers)
+                    if (( cword == 3 )); then
+                        mapfile -t COMPREPLY < <(compgen -W "add remove list rebuild off on temp build" -- "$cur")
+                    elif (( cword == 4 )) && [[ $prev == remove || $prev == rebuild ]]; then
+                        local layers
+                        layers=$(_tamagi_layer_names)
+                        mapfile -t COMPREPLY < <(compgen -W "$layers" -- "$cur")
+                    fi
+                    ;;
+                browser)
+                    (( cword == 3 )) && mapfile -t COMPREPLY < <(compgen -W "install remove list default profile fido app" -- "$cur")
+                    (( cword == 4 )) && [[ $prev == install || $prev == remove || $prev == default ]] && \
+                        mapfile -t COMPREPLY < <(compgen -W "chrome firefox vivaldi chromium opera-gx" -- "$cur")
+                    ;;
+                webapp)
+                    (( cword == 3 )) && mapfile -t COMPREPLY < <(compgen -W "install remove list" -- "$cur")
+                    ;;
+                gaming)
+                    (( cword == 3 )) && mapfile -t COMPREPLY < <(compgen -W "ge-proton mangohud native flatpak hdr run latency status remove" -- "$cur")
+                    ;;
+                windows)
+                    (( cword == 3 )) && mapfile -t COMPREPLY < <(compgen -W "install start stop status remove" -- "$cur")
+                    ;;
+                *)
+                    local ids
+                    ids=$(_tamagi_catalog_ids)
+                    mapfile -t COMPREPLY < <(compgen -W "$ids" -- "$cur")
+                    ;;
+            esac
+            ;;
+        ai)
+            if (( cword == 2 )); then
+                mapfile -t COMPREPLY < <(compgen -W "ask code agents run jail shadow flights mcp setup presets pull list use rm start stop restart status logs chat" -- "$cur")
+            elif (( cword == 3 )); then
+                case "$sub" in
+                    agents)  mapfile -t COMPREPLY < <(compgen -W "list install remove update installed" -- "$cur") ;;
+                    mcp)     mapfile -t COMPREPLY < <(compgen -W "list add remove sync status" -- "$cur") ;;
+                    shadow)  mapfile -t COMPREPLY < <(compgen -W "list diff apply drop" -- "$cur") ;;
+                    flights) mapfile -t COMPREPLY < <(compgen -W "list show clear" -- "$cur") ;;
+                    local)   mapfile -t COMPREPLY < <(compgen -W "setup presets pull list use rm start stop restart status logs chat" -- "$cur") ;;
+                    pull|setup)
+                        local presets
+                        presets=$(_tamagi_ai_presets)
+                        mapfile -t COMPREPLY < <(compgen -W "$presets" -- "$cur")
+                        ;;
+                    run)     mapfile -t COMPREPLY < <(compgen -W "claude antigravity codex clio qwen opencode gemini openclaw --shadow --egress-guard" -- "$cur") ;;
+                esac
+            elif (( cword == 4 )) && [[ $sub == local ]] && [[ $prev == pull || $prev == setup ]]; then
+                local presets
+                presets=$(_tamagi_ai_presets)
+                mapfile -t COMPREPLY < <(compgen -W "$presets" -- "$cur")
+            elif (( cword == 4 )) && [[ $sub == agents ]] && [[ $prev == install || $prev == remove ]]; then
+                mapfile -t COMPREPLY < <(compgen -W "claude antigravity codex clio qwen opencode gemini openclaw local" -- "$cur")
+            fi
+            ;;
+        dev)
+            if (( cword == 2 )); then
+                mapfile -t COMPREPLY < <(compgen -W "box db vm workspace try isolate" -- "$cur")
+            elif (( cword == 3 )); then
+                case "$sub" in
+                    box)       mapfile -t COMPREPLY < <(compgen -W "create enter lang list update remove distros gpu" -- "$cur") ;;
+                    db)        mapfile -t COMPREPLY < <(compgen -W "add url shell snapshot restore snapshots" -- "$cur") ;;
+                    vm)        mapfile -t COMPREPLY < <(compgen -W "install status open access" -- "$cur") ;;
+                    workspace) mapfile -t COMPREPLY < <(compgen -W "init status up enter run" -- "$cur") ;;
+                esac
+            fi
+            ;;
+        sys)
+            if (( cword == 2 )); then
+                mapfile -t COMPREPLY < <(compgen -W "doctor cfs status why rewind shield boot-report setup perf lang desktop skl init export diff apply profiles" -- "$cur")
+            elif (( cword == 3 )); then
+                case "$sub" in
+                    doctor)      mapfile -t COMPREPLY < <(compgen -W "--json --fix --explain --report" -- "$cur") ;;
+                    cfs)         mapfile -t COMPREPLY < <(compgen -W "status fsck images measure gc" -- "$cur") ;;
+                    status)      mapfile -t COMPREPLY < <(compgen -W "--json" -- "$cur") ;;
+                    rewind)      mapfile -t COMPREPLY < <(compgen -W "snap list restore" -- "$cur") ;;
+                    shield)      mapfile -t COMPREPLY < <(compgen -W "harden lease privacy tailscale" -- "$cur") ;;
+                    boot-report) mapfile -t COMPREPLY < <(compgen -W "show status" -- "$cur") ;;
+                    setup)       mapfile -t COMPREPLY < <(compgen -W "secure-boot-key tpm-unlock firmware bios clean lazyvim switch-image" -- "$cur") ;;
+                    perf)        mapfile -t COMPREPLY < <(compgen -W "status set pick bench --json" -- "$cur") ;;
+                    lang)        mapfile -t COMPREPLY < <(compgen -W "list pick set" -- "$cur") ;;
+                    desktop)     mapfile -t COMPREPLY < <(compgen -W "theme panel font tiling keys capture menu" -- "$cur") ;;
+                    skl)         mapfile -t COMPREPLY < <(compgen -W "status history open homepage lock unlock reset-session" -- "$cur") ;;
+                    apply|diff)
+                        mapfile -t COMPREPLY < <(compgen -W "ai dev gamer office" -f -- "$cur")
+                        ;;
+                esac
+            fi
+            ;;
+    esac
+}
+
+complete -F _tamagi tamagi

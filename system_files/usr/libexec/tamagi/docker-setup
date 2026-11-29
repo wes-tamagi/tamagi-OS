@@ -7,7 +7,7 @@
 # reversible layer, with buildx and the compose plugin, starts it by socket
 # and lets your user use it without sudo.
 #
-#   docker-setup            install            (catalog: tamagi install docker)
+#   docker-setup            install            (catalog: tamagi pkg docker)
 #   docker-setup remove     stops Docker and removes the layer (images and volumes stay in /var/lib/docker)
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
@@ -26,7 +26,7 @@ case "${1:-install}" in
         fi
         sudo usermod -aG docker "$USER"
         echo "$(t "Docker installed. Log out and back in to use it without sudo.")"
-        echo "$(t "A terminal view of containers, images and logs"): tamagi install lazydocker" ;;
+        echo "$(t "A terminal view of containers, images and logs"): tamagi pkg lazydocker" ;;
     remove)
         sudo systemctl stop docker.service docker.socket containerd.service 2>/dev/null || true
         tamagi-layer remove "$LAYER" ;;

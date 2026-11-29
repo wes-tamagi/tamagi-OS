@@ -4,7 +4,7 @@
 Compara a imagem em uso com a que está pronta para o próximo boot (as listas
 de pacotes que o system-update grava em /var/lib/tamagi/update) e mostra o que importa: kernel, desktop, drivers
 de vídeo, systemd, firmware… e quantos pacotes sobem de versão, entram e saem.
-Com a IA local ligada (tamagi-ai), ela escreve um resumo curto no seu idioma.
+Com a IA local ligada (`tamagi ai`), ela escreve um resumo curto no seu idioma.
 
   update-changes                     imagem em uso -> atualização pronta
   update-changes --curto             uma linha (para a notificação)

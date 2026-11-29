@@ -1,13 +1,26 @@
 # preset	repositório Hugging Face	arquivo_ou_auto	tamanho_GB	contexto	papel	descrição_pt	descrição_en
-mini	ggml-org/gemma-4-E2B-it-GGUF	gemma-4-E2B-it-Q4_0.gguf	2.8	8192	general	Gemma 4 E2B — qualquer máquina, respostas rápidas	Gemma 4 E2B — any machine, fast replies
-phi4	unsloth/Phi-4-mini-instruct-GGUF	auto:Q4_K_M	2.5	16384	reasoning	Phi-4 Mini — lógica, matemática e sintaxe leve (8 GB RAM)	Phi-4 Mini — lightweight logic, math and code syntax (8 GB RAM)
-leve	ggml-org/gemma-4-E4B-it-GGUF	gemma-4-E4B-it-Q4_0.gguf	4.6	16384	general	Gemma 4 E4B — equilíbrio com 8-16 GB de RAM	Gemma 4 E4B — balanced for 8-16 GB RAM
-mistral	unsloth/Ministral-3-8B-Reasoning-2512-GGUF	auto:Q4_K_M	5.2	32768	reasoning	Ministral 3 8B — raciocínio rápido da Mistral (16 GB RAM)	Ministral 3 8B — fast Mistral reasoning (16 GB RAM)
-agente	ornith-ai/Ornith-1.5-9B-GGUF	auto:Q4_K_M	5.8	32768	agent	Ornith 1.5 9B — agente local e tool calling (16 GB RAM / 8 GB VRAM)	Ornith 1.5 9B — local agent & tool calling (16 GB RAM / 8 GB VRAM)
-medio	ggml-org/gemma-4-12B-it-GGUF	gemma-4-12B-it-Q4_0.gguf	7.2	16384	general	Gemma 4 12B — 16 GB+ de RAM ou GPU de 8-12 GB	Gemma 4 12B — 16 GB+ RAM or 8-12 GB GPU
-devstral	unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF	auto:Q4_K_M	14.5	32768	code	Devstral Small 2 24B — agente de código Mistral (32 GB RAM / 16 GB VRAM)	Devstral Small 2 24B — Mistral coding agent (32 GB RAM / 16 GB VRAM)
-qwen38	unsloth/Qwen3.8-27B-GGUF	auto:Q4_K_M	16.5	32768	general	Qwen 3.8 27B — padrão ouro 2026: código, raciocínio e tool calling (24 GB VRAM)	Qwen 3.8 27B — 2026 gold standard: coding, reasoning & tool calling (24 GB VRAM)
-codigo	ggml-org/Qwen3-Coder-30B-A3B-Instruct-GGUF	Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf	18.0	32768	code	Qwen3 Coder 30B (MoE) — programação rápida; 32 GB+ de RAM	Qwen3 Coder 30B (MoE) — fast coding; 32 GB+ RAM
-ornith	ornith-ai/Ornith-1.5-35B-A3B-GGUF	auto:Q4_K_M	20.5	32768	agent	Ornith 1.5 35B (MoE) — agente autônomo de topo (48 GB RAM / 24 GB VRAM)	Ornith 1.5 35B (MoE) — top autonomous agent (48 GB RAM / 24 GB VRAM)
-grande	ggml-org/Qwen3.6-35B-A3B-GGUF	Qwen3.6-35B-A3B-Q4_K_M.gguf	20.5	32768	general	Qwen 3.6 35B (MoE) — 48 GB+ de RAM ou GPU de 24 GB	Qwen 3.6 35B (MoE) — 48 GB+ RAM or 24 GB GPU
-workstation	unsloth/Mistral-Small-4-119B-2603-GGUF	auto:Q4_K_M	68.0	65536	workstation	Mistral Small 4 119B — estação de trabalho (96 GB+ RAM / multi-GPU)	Mistral Small 4 119B — workstation class (96 GB+ RAM / multi-GPU)
+qwen35-0.8b	unsloth/Qwen3.5-0.8B-GGUF	Qwen3.5-0.8B-Q4_K_M.gguf	0.5	32768	vision	Qwen 3.5 0.8B — ultracompacto multimodal (texto, imagem)	Qwen 3.5 0.8B — ultracompact multimodal (text, vision)
+qwen3-1.7b	unsloth/Qwen3-1.7B-GGUF	Qwen3-1.7B-Q4_K_M.gguf	1.0	32768	reasoning	Qwen 3 1.7B — texto e raciocínio leve (≤ 2B)	Qwen 3 1.7B — lightweight text & reasoning (≤ 2B)
+qwen35-2b	unsloth/Qwen3.5-2B-GGUF	Qwen3.5-2B-Q4_K_M.gguf	1.2	32768	vision	Qwen 3.5 2B — multimodal compacto (texto, imagem)	Qwen 3.5 2B — compact multimodal (text, vision)
+mini	ggml-org/gemma-4-E2B-it-GGUF	gemma-4-E2B-it-Q4_0.gguf	2.6	8192	general	Gemma 4 E2B — multimodal (texto, imagem, áudio; ≤ 2B)	Gemma 4 E2B — multimodal (text, image, audio; ≤ 2B)
+ministral-3b	unsloth/Ministral-3-3B-Instruct-2512-GGUF	Ministral-3-3B-Instruct-2512-Q4_K_M.gguf	2.0	32768	vision	Ministral 3 3B Instruct — 3.4B multimodal (visão; 4B)	Ministral 3 3B Instruct — 3.4B multimodal (vision; 4B)
+ministral-3r	unsloth/Ministral-3-3B-Reasoning-2512-GGUF	Ministral-3-3B-Reasoning-2512-Q4_K_M.gguf	2.0	32768	reasoning	Ministral 3 3B Reasoning — 3.4B raciocínio e visão (4B)	Ministral 3 3B Reasoning — 3.4B reasoning & vision (4B)
+qwen35-4b	unsloth/Qwen3.5-4B-GGUF	Qwen3.5-4B-Q4_K_M.gguf	2.6	32768	vision	Qwen 3.5 4B — multimodal equilibrado (texto, imagem)	Qwen 3.5 4B — balanced multimodal (text, vision)
+leve	ggml-org/gemma-4-E4B-it-GGUF	gemma-4-E4B-it-Q4_0.gguf	4.3	16384	general	Gemma 4 E4B — multimodal (texto, imagem, áudio; 8–16 GB RAM)	Gemma 4 E4B — multimodal (text, image, audio; 8–16 GB RAM)
+deepseek-r1	unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF	DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf	4.7	32768	reasoning	DeepSeek-R1 0528 Qwen3 8B — raciocínio passo a passo (8B)	DeepSeek-R1 0528 Qwen3 8B — step-by-step reasoning (8B)
+mistral	unsloth/Ministral-3-8B-Instruct-2512-GGUF	Ministral-3-8B-Instruct-2512-Q4_K_M.gguf	4.8	32768	vision	Ministral 3 8B Instruct — 8.4B multimodal com visão (8B)	Ministral 3 8B Instruct — 8.4B multimodal vision (8B)
+qwen35-9b	unsloth/Qwen3.5-9B-GGUF	Qwen3.5-9B-Q4_K_M.gguf	5.3	32768	vision	Qwen 3.5 9B — 9B multimodal (texto, imagem; 8 GB VRAM)	Qwen 3.5 9B — 9B multimodal (text, vision; 8 GB VRAM)
+medio	ggml-org/gemma-4-12B-it-GGUF	gemma-4-12B-it-Q4_0.gguf	6.7	16384	general	Gemma 4 12B — multimodal unificado (texto, imagem, áudio; 8–12 GB VRAM)	Gemma 4 12B — unified multimodal (text, image, audio; 8–12 GB VRAM)
+mistral-14b	unsloth/Ministral-3-14B-Instruct-2512-GGUF	Ministral-3-14B-Instruct-2512-Q4_K_M.gguf	7.7	32768	vision	Ministral 3 14B Instruct — 14B multimodal com visão (12B)	Ministral 3 14B Instruct — 14B multimodal vision (12B)
+phi4	unsloth/phi-4-GGUF	phi-4-Q4_K_M.gguf	8.3	16384	reasoning	Phi-4 14B — denso para lógica e matemática (16B)	Phi-4 14B — dense logic & mathematics (16B)
+qwen3-14b	unsloth/Qwen3-14B-GGUF	Qwen3-14B-Q4_K_M.gguf	8.4	32768	code	Qwen 3 14B — denso para código e uso geral (16B)	Qwen 3 14B — dense code & general use (16B)
+gpt-oss	unsloth/gpt-oss-20b-GGUF	gpt-oss-20b-Q4_K_M.gguf	10.8	32768	general	GPT-OSS 20B — 21B MoE (3.6B ativos; 16 GB VRAM / 24 GB RAM)	GPT-OSS 20B — 21B MoE (3.6B active; 16 GB VRAM / 24 GB RAM)
+devstral	unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF	Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf	13.3	32768	agent	Devstral Small 2 24B — engenharia de software e agentes (24B)	Devstral Small 2 24B — software engineering & agents (24B)
+mistral-24b	unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF	Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf	13.3	32768	vision	Mistral Small 3.2 24B — denso com visão (24B)	Mistral Small 3.2 24B — dense with vision (24B)
+gemma26	ggml-org/gemma-4-26B-A4B-it-GGUF	gemma-4-26B-A4B-it-Q4_0.gguf	13.6	32768	general	Gemma 4 26B-A4B — 25.2B MoE (3.8B ativos) com visão (24B)	Gemma 4 26B-A4B — 25.2B MoE (3.8B active) with vision (24B)
+qwen38	unsloth/Qwen3.8-27B-GGUF	Qwen3.8-27B-UD-Q4_K_M.gguf	15.4	32768	general	Qwen 3.8 27B — denso multimodal e ferramentas (sucessor Qwen3.6-27B; 32B)	Qwen 3.8 27B — dense multimodal & tool calling (32B)
+gemma31	ggml-org/gemma-4-31B-it-GGUF	gemma-4-31B-it-Q4_0.gguf	16.8	32768	vision	Gemma 4 31B — 30.7B denso multimodal (32B)	Gemma 4 31B — 30.7B dense multimodal (32B)
+grande	ggml-org/Qwen3.6-35B-A3B-GGUF	Qwen3.6-35B-A3B-Q4_K_M.gguf	19.1	32768	general	Qwen 3.6 35B-A3B — 35B MoE (3B ativos) multimodal (48 GB RAM / 24 GB VRAM)	Qwen 3.6 35B-A3B — 35B MoE (3B active) multimodal (48 GB RAM / 24 GB VRAM)
+workstation	unsloth/Mistral-Small-4-119B-2603-GGUF	Mistral-Small-4-119B-2603-UD-IQ1_M.gguf	30.1	65536	workstation	Mistral Small 4 119B — MoE multimodal (instruct, raciocínio, agentes; 64B+)	Mistral Small 4 119B — granular MoE (instruct, reasoning, agents; 64B+)
+llama70	unsloth/Llama-3.3-70B-Instruct-GGUF	Llama-3.3-70B-Instruct-Q4_K_M.gguf	39.6	32768	workstation	Llama 3.3 70B — denso geral (80 GB+ RAM / multi-GPU; 64B+)	Llama 3.3 70B — general dense (80 GB+ RAM / multi-GPU; 64B+)
+qwen3-80b	unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF	Qwen3-Next-80B-A3B-Instruct-Q4_K_M.gguf	45.2	32768	workstation	Qwen3-Next 80B-A3B — 80B MoE (3B ativos; 96 GB+ RAM; 64B+)	Qwen3-Next 80B-A3B — 80B MoE (3B active; 96 GB+ RAM; 64B+)

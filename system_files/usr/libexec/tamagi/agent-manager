@@ -193,11 +193,11 @@ install_one() {
         claude)      claude --version </dev/null && menu_entry claude-code ;;
         antigravity) install_agy && menu_entry agy ;;
         opencode)    install_github opencode && menu_entry opencode
-                     command -v tamagi-ai >/dev/null 2>&1 && tamagi-ai sync 2>/dev/null || true
+                     /usr/libexec/tamagi/ai sync 2>/dev/null || true
                      command -v tamagi-mcp >/dev/null 2>&1 && { tamagi-mcp add --no-pull os >/dev/null 2>&1 || tamagi-mcp sync 2>/dev/null || true; } ;;
         codex|clio)  install_github "$name" ;;
         qwen|gemini|openclaw) install_npm "$name" ;;
-        local)       tamagi-ai setup ;;
+        local)       /usr/libexec/tamagi/ai setup ;;
     esac
 }
 

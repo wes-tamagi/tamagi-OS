@@ -536,10 +536,10 @@ fn explain_with_ai(results: &[CheckItem]) -> String {
         .args(["-fsSL", "-m", "20", "-H", "Content-Type: application/json", "-d", &body, "http://127.0.0.1:9931/v1/chat/completions"])
         .output()
     else {
-        return t("Local AI unavailable (start with: tamagi-ai start).");
+        return t("Local AI unavailable (start with: tamagi ai start).");
     };
     if !resp.status.success() {
-        return t("Local AI unavailable (start with: tamagi-ai start).");
+        return t("Local AI unavailable (start with: tamagi ai start).");
     }
     if let Ok(mut jq) = Command::new("jq")
         .args(["-r", ".choices[0].message.content // empty"])
@@ -558,7 +558,7 @@ fn explain_with_ai(results: &[CheckItem]) -> String {
             }
         }
     }
-    t("Local AI unavailable (start with: tamagi-ai start).")
+    t("Local AI unavailable (start with: tamagi ai start).")
 }
 
 fn check_network() -> CheckItem {

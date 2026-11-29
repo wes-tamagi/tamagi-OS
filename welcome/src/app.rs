@@ -3,7 +3,7 @@
 //! Like the first boot of openSUSE Aeon, expanded for workstations and gaming:
 //! a curated list of basics (including LibreOffice, GE-Proton, and OpenCode),
 //! hardware-aware GPU & compute drivers, and a browser choice. Everything else
-//! in the catalog stays one command away in `tamagi install`.
+//! in the catalog stays one command away in `tamagi pkg`.
 
 use crate::catalog::{self, format_size, pretty_size, short_name, tagline, Item};
 use crate::flow::{self, Page};
@@ -556,7 +556,7 @@ impl Welcome {
         let title = widget::row::with_capacity(2)
             .spacing(spacing.space_s)
             .align_y(Alignment::End)
-            .push(widget::container(heading(tr("Apps to start with"), tr("Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi install"))).width(Length::Fill))
+            .push(widget::container(heading(tr("Apps to start with"), tr("Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg"))).width(Length::Fill))
             .push(widget::text::heading(summary).size(NOTE));
 
         let search = widget::text_input::search_input(tr("Filter apps…"), &self.filter)
@@ -565,9 +565,9 @@ impl Welcome {
 
         let (sections, matched) = self.render_catalog_sections(&self.basics, &self.filter);
         let body: Element<'_, Message> = if self.basics.is_empty() {
-            panel(text(tr("Nothing to offer here. Later: tamagi install")).class(dim_class())).into()
+            panel(text(tr("Nothing to offer here. Later: tamagi pkg")).class(dim_class())).into()
         } else if matched == 0 {
-            panel(text(tr("No matching apps in this list. Search the full catalog anytime with: tamagi install")).class(dim_class())).into()
+            panel(text(tr("No matching apps in this list. Search the full catalog anytime with: tamagi pkg")).class(dim_class())).into()
         } else {
             sections
         };
@@ -623,7 +623,7 @@ impl Welcome {
             .spacing(spacing.space_m)
             .push(crate::m3::notice_card("video-display-symbolic", gpu_notice))
             .push(if self.drivers.is_empty() {
-                panel(text(tr("Nothing to offer here. Later: tamagi install")).class(dim_class())).into()
+                panel(text(tr("Nothing to offer here. Later: tamagi pkg")).class(dim_class())).into()
             } else {
                 sections
             });
@@ -705,7 +705,7 @@ impl Welcome {
                 widget::column::with_capacity(2)
                     .spacing(spacing.space_xxs)
                     .push(widget::text::heading(tr("Nothing selected: nothing will be installed.")).size(TEXT_HEADING))
-                    .push(note(tr("Everything here is optional and stays available later in: tamagi install")).class(dim_class())),
+                    .push(note(tr("Everything here is optional and stays available later in: tamagi pkg")).class(dim_class())),
             );
             return widget::column::with_capacity(2).spacing(spacing.space_s).push(title).push(fixed(nothing)).into();
         }
@@ -819,7 +819,7 @@ impl Welcome {
         } else if self.installed {
             (tr("Your apps are ready"), tr("What you chose at first login has been installed."))
         } else {
-            (tr("Done"), tr("Everything here is optional and stays available later in: tamagi install"))
+            (tr("Done"), tr("Everything here is optional and stays available later in: tamagi pkg"))
         };
         let mut column = widget::column::with_capacity(6).spacing(spacing.space_s).push(heading(title, subtitle));
         if problems {
@@ -827,14 +827,14 @@ impl Welcome {
             for failure in &self.failures {
                 lines = lines.push(text(failure.clone()));
             }
-            lines = lines.push(note(format!("{}: tamagi install", tr("Try again with"))).class(dim_class()));
+            lines = lines.push(note(format!("{}: tamagi pkg", tr("Try again with"))).class(dim_class()));
             column = column.push(panel(lines));
         }
         let mut tips = widget::settings::section().title(tr("Good to know"));
         for tip in [
             "Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts.",
             "Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper).",
-            "More apps, by name: tamagi install (what the catalog does not list comes from Flathub).",
+            "More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub).",
             "Ready-made sets (AI, development, games, office): tamagi profiles",
             "Every command of the system: tamagi",
         ] {

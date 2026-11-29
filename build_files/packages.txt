@@ -84,6 +84,7 @@ gnome-disk-utility
 rclone
 
 # ── Ferramentas de terminal em Rust + terminais (Ptyxis padrão + foot leve) ──
+bash-completion
 ripgrep
 fd-find
 bat
@@ -101,9 +102,12 @@ scx_rusty
 scx_rustland
 steam-devices
 gamescope
-mangohud
-gamemode
+mangohud.x86_64
+gamemode.x86_64
+mesa-dri-drivers.x86_64
 mesa-dri-drivers.i686
+mesa-vulkan-drivers.x86_64
+vulkan-loader.x86_64
 mesa-vulkan-drivers.i686
 vulkan-loader.i686
 gamemode.i686

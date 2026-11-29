@@ -7,6 +7,7 @@
 //!   5. tamagi sys      doctor, status, why, rewind, shield, setup, perf, desktop, skl, tamagi.toml
 
 mod i18n;
+mod pkg;
 mod plan;
 mod state;
 mod ui;
@@ -117,34 +118,19 @@ fn route_ai(args: &[String]) -> ! {
         None | Some("-h" | "--help" | "help") => {
             ui::phase(&format!("tamagi ai — {}", t("AI agents, Shadow CoW, flights, MCP Quadlets, and local llama.cpp")));
             println!();
-            println!("  tamagi ai run [opts] <agent>       run coding agent jailed (--shadow, --egress-guard)");
-            println!("  tamagi ai flights [list|show|clear] agent flight recorder (audit + rollback)");
-            println!("  tamagi ai shadow <list|diff|apply|drop>  manage CoW shadow workspaces");
-            println!("  tamagi ai jail [opts]              open a shell in the agent jail");
+            println!("  tamagi ai ask [prompt]                    chat with local system agent");
+            println!("  tamagi ai code [args]                     launch OpenCode connected to Tamagi AI & MCP");
             println!("  tamagi ai agents [list|install|remove|update]");
+            println!("  tamagi ai run [opts] <agent>              run coding agent jailed (--shadow, --egress-guard)");
+            println!("  tamagi ai flights [list|show|clear]       agent flight recorder (audit + rollback)");
+            println!("  tamagi ai shadow <list|diff|apply|drop>   manage CoW shadow workspaces");
+            println!("  tamagi ai jail [opts]                     open a shell in the agent jail");
             println!("  tamagi ai mcp [list|add|remove|sync|status]");
-            println!("  tamagi ai ask [prompt]             chat with local system agent");
-            println!("  tamagi ai code [args]              launch OpenCode connected to Tamagi AI & MCP");
-            println!("  tamagi ai local <setup|presets|chat|status|rm>  local llama.cpp models");
+            println!("  tamagi ai setup|presets|pull|list|use|rm|start|stop|status|logs|chat  local llama.cpp");
             exit(0);
         }
-        Some("run" | "jail" | "shadow" | "shadows" | "flights") => exec_helper("tamagi-agent", args),
-        Some("agents") => exec_helper("tamagi-agent", &args[1..]),
         Some("mcp") => exec_helper("tamagi-mcp", &args[1..]),
-        Some("opencode") => {
-            let mut forwarded = Vec::with_capacity(args.len());
-            forwarded.push("code".into());
-            forwarded.extend_from_slice(&args[1..]);
-            exec_helper("tamagi-ai", &forwarded)
-        }
-        Some("ask") => {
-            let mut forwarded = Vec::with_capacity(args.len());
-            forwarded.push("ask".into());
-            forwarded.extend_from_slice(&args[1..]);
-            exec_helper("tamagi-agent", &forwarded)
-        }
-        Some("local") => exec_helper("tamagi-ai", &args[1..]),
-        Some(_) => exec_helper("tamagi-ai", args),
+        Some(_) => exec_libexec("ai", args),
     }
 }
 
@@ -174,23 +160,15 @@ fn route_dev(args: &[String]) -> ! {
 fn route_pkg(args: &[String]) -> ! {
     match args.first().map(String::as_str) {
         Some("-h" | "--help" | "help") => {
-            ui::phase(&format!("tamagi pkg — {}", t("install, remove, search catalog/Flathub, and reversible sysext layers")));
-            println!();
-            println!("  tamagi pkg [install|add] [opts] <id|app>…  install from catalog, Flathub or --native");
-            println!("  tamagi pkg remove|rm [id|pkg|app]…         remove Flatpak, browser, agent or layer");
-            println!("  tamagi pkg search <text>                   search curated catalog + Flathub");
-            println!("  tamagi pkg list                            list curated catalog");
-            println!("  tamagi pkg layer [add|remove|list|rebuild] reversible systemd-sysext layers");
-            println!("  tamagi pkg copr <user/repo> <pkg>…         install COPR package(s) as a reversible layer");
-            println!("  tamagi pkg browser|webapp|gaming|windows   specialized installers");
+            pkg::print_help();
             exit(0);
         }
-        Some("install" | "add") => exec_helper("tamagi-install", &args[1..]),
+        Some("install" | "add") => exit(pkg::run(&args[1..])),
         Some("remove" | "uninstall" | "rm") => {
             let mut forwarded = Vec::with_capacity(args.len());
             forwarded.push("remove".into());
             forwarded.extend_from_slice(&args[1..]);
-            exec_helper("tamagi-install", &forwarded)
+            exit(pkg::run(&forwarded));
         }
         Some("layer" | "layers") => exec_helper("tamagi-layer", &args[1..]),
         Some("copr") => {
@@ -210,7 +188,7 @@ fn route_pkg(args: &[String]) -> ! {
         Some("webapp") => exec_helper("tamagi-webapp", &args[1..]),
         Some("gaming") => exec_helper("tamagi-gaming", &args[1..]),
         Some("windows") => exec_helper("tamagi-windows", &args[1..]),
-        _ => exec_helper("tamagi-install", args),
+        _ => exit(pkg::run(args)),
     }
 }
 

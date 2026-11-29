@@ -1,5 +1,5 @@
 //! From the choices to the commands that install them. Nothing is installed
-//! here: the back ends are `tamagi-install` and `tamagi-setup`, in the same
+//! here: the back ends are `tamagi pkg` and `tamagi-setup`, in the same
 //! order as the terminal assistant (`tamagi-firstrun`).
 
 /// The browsers offered: (id for `tamagi-browser`, name shown).
@@ -39,7 +39,7 @@ pub struct Choices {
 }
 
 impl Choices {
-    /// What goes to `tamagi-install --actions`: the browser first (a web app
+    /// What goes to `tamagi pkg --actions`: the browser first (a web app
     /// needs it), then the ticked items, without repeats.
     pub fn actions(&self) -> Vec<String> {
         let mut actions: Vec<String> = Vec::new();
@@ -70,7 +70,7 @@ pub struct Step {
     pub weight: u32,
 }
 
-/// How many `[n/total]` stages `tamagi-install --actions` will print: one for
+/// How many `[n/total]` stages `tamagi pkg --actions` will print: one for
 /// all the Flatpaks, one for the native gaming layer, one per `run:` command
 /// and one per agent (the same sum as its `run_actions`).
 pub fn install_stage_count(actions: &[String]) -> u32 {
@@ -91,7 +91,7 @@ pub fn steps(choices: &Choices) -> Vec<Step> {
     let actions = choices.actions();
     if !actions.is_empty() {
         let weight = install_stage_count(&actions).max(1);
-        let mut command = argv(&["tamagi-install", "--actions"]);
+        let mut command = argv(&["tamagi", "pkg", "--actions"]);
         command.extend(actions);
         steps.push(Step { argv: command, title: "Browser and apps you chose", weight });
     }
@@ -166,7 +166,7 @@ mod tests {
         let choices = Choices { browser: None, picked: s(&["flatpak:flathub:org.gimp.GIMP"]), tpm: true };
         let all = steps(&choices);
         assert_eq!(all[0].argv, s(&["foot", "--title", "Tamagi", "--", "tamagi-setup", "tpm-unlock", "pin"]));
-        assert_eq!(all[1].argv, s(&["tamagi-install", "--actions", "flatpak:flathub:org.gimp.GIMP"]));
+        assert_eq!(all[1].argv, s(&["tamagi", "pkg", "--actions", "flatpak:flathub:org.gimp.GIMP"]));
         assert_eq!(all.len(), 2);
         assert!(!choices.is_empty());
         let only_tpm = Choices { tpm: true, ..Choices::default() };
