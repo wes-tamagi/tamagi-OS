@@ -44,17 +44,24 @@ else
     fi
 fi
 
-cat > "$C/com.system76.CosmicBackground/v1/all" <<'RON'
+for bg_dir in com.system76.CosmicBackground com.system76.CosmicBackground.Dark com.system76.CosmicBackground.Light; do
+    bg_wall="/usr/share/backgrounds/tamagi/ipe-mon.png"
+    [[ $bg_dir == *.Light ]] && bg_wall="/usr/share/backgrounds/tamagi/ipe-light-mon.png"
+    mkdir -p "$C/$bg_dir/v1"
+    cat > "$C/$bg_dir/v1/all" <<RON
 (
     output: "all",
-    source: Path("/usr/share/backgrounds/tamagi/ipe-mon.png"),
+    source: Path("$bg_wall"),
     filter_by_theme: false,
     rotation_frequency: 3600,
+    transition_duration: 500,
     filter_method: Lanczos,
     scaling_mode: Zoom,
     sampling_method: Alphanumeric,
 )
 RON
+    echo true > "$C/$bg_dir/v1/same-on-all"
+done
 
 # ── Temas do COSMIC (.ron + miniaturas) ──
 python3 /ctx/build_files/make-cosmic-themes.py /usr/share/tamagi/themes /usr/share/cosmic-themes

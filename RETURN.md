@@ -5,7 +5,7 @@ Last updated: 2026-11-30 (branch `feat/v1.7-composefs-opencode-ux` — **Tamagi 
 ## Current Artifacts (`Tamagi-DxAI 1.7.2` + `Tamagi-SKL 1.7.2` + `SKL`)
 
 - **Local multi-edition ISO (`:dxai` + `:skl` + `:skl-os` deduplicated in `tamagi-oci/`):**
-  - `output/imagens_iso/tamagi_nova.iso` (`6.2 GB`, SHA-256 `f3143fe5ade0fb8347be98d89998a17436c8752b0f219d9b1c86b42e2d205182`)
+  - `output/imagens_iso/tamagi_nova.iso` (`6.2 GB`, SHA-256 `f9f4851aae28aef6719b3a835a6766868689f70e4736cd650c04c30a0e7fdc6c`)
 - **OCI images built locally for `1.7.2`:** `localhost/tamagi:latest` (`Tamagi-DxAI 1.7.2`, `6.98 GB`), `localhost/tamagi-skl:latest` (`Tamagi-SKL 1.7.2`, `5.27 GB`), `localhost/skl:latest` (`SKL` fork `0.1`, `5.27 GB`)
   - Registry targets: `ghcr.io/wes-tamagi/tamagi:latest` (`Tamagi-DxAI 1.7.2`), `ghcr.io/wes-tamagi/tamagi-skl:latest` (`Tamagi-SKL 1.7.2`), and `ghcr.io/wes-tamagi/skl:latest` (`SKL` standalone fork in [`skl/`](./skl/README.md))
 - **PDF Guide, Infographics & Promotional Video:**
@@ -24,18 +24,24 @@ Last updated: 2026-11-30 (branch `feat/v1.7-composefs-opencode-ux` — **Tamagi 
 | Rust unit tests (`cargo test --release --locked` on `rust/` + `welcome/` inside build) | **Passed** |
 | `just build` (`Tamagi-DxAI 1.7.2` + `bootc container lint` 14/14 + `rechunk`) | **Passed** (`localhost/tamagi:latest`, `6.98 GB`, kernel `7.3.6-ogc1.1.fc45.x86_64`) |
 | `just test` (`tests/image.sh` on `Tamagi-DxAI 1.7.2`) | **Passed** (`440 ok, 0 falha(s)`) |
+| `just test-desktop` (COSMIC session under Xvfb + `cosmic-bg` wallpaper verification) | **Passed** (`RESULTADO: ok`, `cosmic-bg` renders `ipe-mon.png` in `output/desktop.png`) |
 | `just test-installer-ui` (`tamagi-welcome --install` on `1.7.2`, dark + light themes) | **Passed** (`19 pages in the dark and in the light theme`, `answers ok`) |
 | `just build-skl` + `just test-skl` (`Tamagi-SKL 1.7.2`) | **Passed** (`localhost/tamagi-skl:latest`, `5.27 GB`; `400 ok, 0 falha(s)`) |
 | `just build-skl-fork` + `just test-skl-fork` (`SKL` fork `0.1`, `skl-os`) | **Passed** (`localhost/skl:latest`, `5.27 GB`; `400 ok, 0 falha(s)`) |
-| `just build-iso` (`output/imagens_iso/tamagi_nova.iso`, SHA-256 `f3143fe5…`) | **Passed** (`6.2 GB`, `:dxai` + `:skl` + `:skl-os` deduplicated) |
-| `just test-iso` (VM unattended install & boot of `1.7.2` `Tamagi-DxAI` ISO) | **Passed** (`RESULTADO: ok`, `vm-install` 1 min / `5.8 GiB`, `cosmic-greeter` in `28s`, SELinux Enforcing, composefs OK, no Plymouth) |
-| `just test-iso-skl`, `just test-iso-skl-fork`, `just test-preserve-home`, `just test-upgrade`, real laptop Wi-Fi/GUI DNS hardware tests | **Not run on `1.7.2`** |
+| `just build-iso` (`output/imagens_iso/tamagi_nova.iso`, SHA-256 `f9f4851a…`) | **Passed** (`6.2 GB`, `:dxai` + `:skl` + `:skl-os` deduplicated) |
+| `just test-iso` (VM unattended install & boot of `1.7.2` `Tamagi-DxAI` ISO) | **Passed** (`RESULTADO: ok`, `vm-install` 1 min / `5.8 GiB`, `cosmic-greeter` in `21s`, SELinux Enforcing, composefs OK, no Plymouth) |
+| `just test-iso-skl` (VM unattended install & boot of `1.7.2` `Tamagi-SKL` ISO) | **Passed** (`RESULTADO: ok`, `vm-install` 1 min / `4.5 GiB`, console in `11s`, student autologin + locked panel + Chromium policy) |
+| `just test-iso-skl-fork` (VM unattended install & boot of `SKL` fork `skl-os` ISO) | **Passed** (`RESULTADO: ok`, `vm-install` 1 min / `4.4 GiB`, console in `11s`, `skl-os` Chromium policy verified) |
+| `just test-preserve-home` (VM install preserving `/var/home` + Snapper `#1`) | **Passed** (`RESULTADO: ok`, `vm-install` 1 min / `5.7 GiB`, console in `11s`, preserved files + SELinux labels + `#1` snapshot) |
+| `just test-upgrade` (VM local OCI registry upgrade, drop, reboot, bad-image quarantine rollback) | **Passed** (`RESULTADO: ok`, staged 13s, booted `9.741s`, rolled back bad image in `82s`) |
+| Real laptop Wi-Fi/GUI DNS hardware tests | **Not run locally (hardware-dependent)** |
 
 ---
 
 ## Summary of Architectural & UX Upgrades
 
-0. **1.7.2 Laptop Wi-Fi Stability, Broad Firmware, 2-Click DNS Switcher, Dual Office Suites & Bug Fixes:**
+0. **1.7.2 Laptop Wi-Fi Stability, Broad Firmware, 2-Click DNS Switcher, Dual Office Suites, COSMIC 1.12 Wallpaper & Bug Fixes:**
+   - **COSMIC 1.12 Default Wallpaper Fix (`build_files/40-desktop.sh` + `tamagi-theme`):** Populated `com.system76.CosmicBackground`, `com.system76.CosmicBackground.Dark` (`ipe-mon.png`), and `com.system76.CosmicBackground.Light` (`ipe-light-mon.png`) with `transition_duration: 500` and `same-on-all = true` (fixing COSMIC 1.12 `cosmic-bg` failing on deleted `/usr/share/backgrounds/cosmic/system76-cosmic-dark.png`), and updated `tamagi-theme` to sync mode-specific `.Dark`/`.Light` configs while preserving custom wallpapers chosen in COSMIC Settings.
    - **Wi-Fi Firmware & Latency Tuning:** Added broad Wi-Fi/Bluetooth/WWAN firmware (`iwlwifi-dvm-firmware`, `iwlwifi-mld-firmware`, `iwlegacy-firmware`, `iwlbluetooth-firmware`, `mediatek-firmware`, `b43-openfwwf`, `libertas-firmware`, `nxpwireless-firmware`, `tiwilink-firmware`, `atmel-firmware`, `qcom-wwan-firmware`, `usb_modeswitch-data`, `iw`, `wireless-regdb`) in `packages.txt` + `packages-skl.txt`, added `system_files/usr/lib/modprobe.d/60-tamagi-wifi.conf` (verified `power_save`/`ASPM` parameters for `iwlwifi`, `iwlmvm`, `iwldvm`, `rtw88`, `rtw89`, `mt7921e`, `mt7925e`), tuned `resolved.conf.d/10-tamagi-dns.conf` (`Cache=yes`, `DNSSEC=no`, `DNSOverTLS=no`) to prevent 5s broken-router timeouts on DHCP, and set `net.ipv4.tcp_notsent_lowat = 131072` in `61-tamagi-performance.conf`.
    - **Omarchy-Style 2-Click DNS Switcher (`tamagi sys dns`):** Added `tamagi-dns` (themed GTK4/libadwaita popup + `gum` picker + CLI) backed by `/usr/libexec/tamagi/dns-helper` and polkit rule `50-tamagi-dns.rules` for Cloudflare, Google, Quad9, OpenDNS (with opportunistic DoT), DHCP reset, and validated custom IPs.
    - **OnlyOffice + LibreOffice:** Kept both `org.onlyoffice.desktopeditors` (`on` by default) and `org.libreoffice.LibreOffice` (`off` selectable) offered together in `flatpaks.list` and `basics.list`.
