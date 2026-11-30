@@ -5,6 +5,7 @@ on  dev.edfloreshz.Calculator
 on  dev.edfloreshz.CosmicTweaks
 on  dev.mariinkys.Cedilla
 on  org.kde.okular
+on  org.onlyoffice.desktopeditors
 off org.libreoffice.LibreOffice
 off io.github.cosmic_utils.Examine
 off dev.edfloreshz.Tasks

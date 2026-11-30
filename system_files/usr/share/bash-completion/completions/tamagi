@@ -137,7 +137,7 @@ _tamagi() {
             ;;
         sys)
             if (( cword == 2 )); then
-                mapfile -t COMPREPLY < <(compgen -W "doctor cfs status why rewind shield boot-report setup perf lang desktop skl init export diff apply profiles" -- "$cur")
+                mapfile -t COMPREPLY < <(compgen -W "doctor cfs status why rewind shield boot-report setup perf dns lang desktop skl init export diff apply profiles" -- "$cur")
             elif (( cword == 3 )); then
                 case "$sub" in
                     doctor)      mapfile -t COMPREPLY < <(compgen -W "--json --fix --explain --report" -- "$cur") ;;
@@ -148,6 +148,7 @@ _tamagi() {
                     boot-report) mapfile -t COMPREPLY < <(compgen -W "show status" -- "$cur") ;;
                     setup)       mapfile -t COMPREPLY < <(compgen -W "secure-boot-key tpm-unlock firmware bios clean lazyvim switch-image" -- "$cur") ;;
                     perf)        mapfile -t COMPREPLY < <(compgen -W "status set pick bench --json" -- "$cur") ;;
+                    dns)         mapfile -t COMPREPLY < <(compgen -W "status set pick gui cloudflare google quad9 opendns dhcp" -- "$cur") ;;
                     lang)        mapfile -t COMPREPLY < <(compgen -W "list pick set" -- "$cur") ;;
                     desktop)     mapfile -t COMPREPLY < <(compgen -W "theme panel font tiling keys capture menu" -- "$cur") ;;
                     skl)         mapfile -t COMPREPLY < <(compgen -W "status history open homepage lock unlock reset-session" -- "$cur") ;;

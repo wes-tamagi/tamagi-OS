@@ -89,7 +89,7 @@ def handle(req: dict) -> None:
                 "result": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "tamagi-os", "version": "1.7.1"},
+                    "serverInfo": {"name": "tamagi-os", "version": "1.7.2"},
                 },
             })
         return

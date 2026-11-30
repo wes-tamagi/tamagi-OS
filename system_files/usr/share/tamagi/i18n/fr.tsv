@@ -982,7 +982,7 @@ Apps to start with	Applications pour commencer
 Browser and apps you chose	Navigateur et applications choisis
 More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub).	Plus d'applications, par leur nom : tamagi pkg (ce que le catalogue ne liste pas vient de Flathub).
 Nothing to offer here. Later: tamagi pkg	Rien à proposer ici. Plus tard : tamagi pkg
-Ready-made sets (AI, development, games, office): tamagi profiles	Ensembles prêts (IA, développement, jeux, bureautique) : tamagi profiles
+Ready-made sets (AI, development, games, office): tamagi sys profiles	Ensembles prêts (IA, développement, jeux, bureautique) : tamagi sys profiles
 This browser exists for Linux only as a Flatpak.	Ce navigateur n'existe pour Linux qu'en Flatpak.
 Tick the basics and pick a browser, then review. Nothing is installed before you confirm.	Cochez l'essentiel et choisissez un navigateur, puis vérifiez. Rien n'est installé avant votre confirmation.
 Tick what you want now. Everything else is one command away: tamagi pkg	Cochez ce que vous voulez maintenant. Tout le reste est à une commande : tamagi pkg
@@ -1140,8 +1140,8 @@ Repeat the PIN	Répétez le PIN
 The disk password stays as the recovery key.	Le mot de passe du disque reste la clé de récupération.
 Unlock the disk with the TPM chip and a short PIN at boot, instead of the long password?	Déverrouiller le disque avec la puce TPM et un PIN court au démarrage, au lieu du mot de passe long ?
 Unlock the disk with the TPM chip and a PIN	Déverrouiller le disque avec la puce TPM et un PIN
-Later: tamagi setup tpm-unlock pin	Plus tard : tamagi setup tpm-unlock pin
-The TPM disk unlock is sealed to Secure Boot: after the blue screen the disk asks for its password once. Then run: tamagi setup tpm-unlock reseal	Le déverrouillage par TPM est lié à Secure Boot : après l'écran bleu, le disque demande son mot de passe une fois. Ensuite lancez : tamagi setup tpm-unlock reseal
+Later: tamagi sys setup tpm-unlock pin	Plus tard : tamagi sys setup tpm-unlock pin
+The TPM disk unlock is sealed to Secure Boot: after the blue screen the disk asks for its password once. Then run: tamagi sys setup tpm-unlock reseal	Le déverrouillage par TPM est lié à Secure Boot : après l'écran bleu, le disque demande son mot de passe une fois. Ensuite lancez : tamagi sys setup tpm-unlock reseal
 Opens by itself. Protects a disk taken out of the computer, not a stolen computer.	S'ouvre tout seul. Protège un disque retiré de l'ordinateur, pas un ordinateur volé.
 Podman Quadlets (MCP & containers)	Podman Quadlets (MCP et conteneurs)
 invalid shadow ID	identifiant d'ombre invalide
@@ -1245,7 +1245,7 @@ Could not resolve the dynamic Lark RPM URL automatically.	Impossible de résoudr
 Download the x86_64 RPM at https://www.larksuite.com/download and run:	Téléchargez le RPM x86_64 sur https://www.larksuite.com/download et lancez :
 Meanwhile, the Lark Suite WebApp is already ready in your launcher.	En attendant, la WebApp Lark Suite est déjà prête dans votre lanceur.
 Tailscale stopped and disabled.	Tailscale arrêté et désactivé.
-Tailscale is installed and off (enable with: tamagi shield tailscale on).	Tailscale est installé et désactivé (activez-le avec : tamagi shield tailscale on).
+Tailscale is installed and off (enable with: tamagi sys shield tailscale on).	Tailscale est installé et désactivé (activez-le avec : tamagi sys shield tailscale on).
 run with sudo	exécutez avec sudo
 No browsing history yet.	Aucun historique de navigation pour le moment.
 School homepage updated	Page d'accueil scolaire mise à jour
@@ -1356,3 +1356,24 @@ could not download the Hermes Agent installer	impossible de télécharger l'inst
 what came from Nous Research is not an install script; nothing was installed	ce qui est venu de Nous Research n'est pas un script d'installation ; rien n'a été installé
 Qwen Code (qwen-code) — Alibaba's coding agent (native via mise)	Qwen Code (qwen-code) — agent de code d'Alibaba (natif via mise)
 Hermes Agent — Nous Research self-improving AI agent	Hermes Agent — agent d'IA auto-améliorant de Nous Research
+specify at least one IP address	indiquez au moins une adresse IP
+Custom	Personnalisé
+Select DNS provider	Choisir le fournisseur DNS
+DNS Resolver	Serveur DNS
+One click to switch system-wide DNS (DNS-over-TLS enabled)	Un clic pour changer le DNS du système (DNS-over-TLS activé)
+Active	Actif
+Custom DNS (e.g. 1.1.1.2 9.9.9.11)	DNS personnalisé (ex. : 1.1.1.2 9.9.9.11)
+Apply	Appliquer
+DNS updated	DNS mis à jour
+open DNS chooser	ouvrir le sélecteur DNS
+choose in terminal	choisir dans le terminal
+unknown DNS provider	fournisseur DNS inconnu
+Servers	Serveurs
+Enter custom IPv4/IPv6 addresses	Saisissez des adresses IPv4/IPv6 personnalisées
+quick DNS resolver switcher	sélecteur rapide de serveur DNS
+DHCP (Automatic)	DHCP (Automatique)
+Fast, privacy-first DNS with DNS-over-TLS	DNS rapide axé sur la confidentialité avec DNS-over-TLS
+Global anycast DNS with DNS-over-TLS	DNS anycast global avec DNS-over-TLS
+Security & malware blocking with DNS-over-TLS	Sécurité et blocage des malwares avec DNS-over-TLS
+Cisco OpenDNS reliable resolver with DNS-over-TLS	Résolveur fiable Cisco OpenDNS avec DNS-over-TLS
+Use network-assigned DNS (best for captive portals)	Utiliser le DNS du réseau/routeur (idéal pour les portails captifs)

@@ -110,7 +110,7 @@ if lsblk -no TYPE 2>/dev/null | grep -qx crypt && [[ -e /sys/class/tpm/tpm0 ]] \
     if ask --no "Unlock the disk with the TPM chip and a short PIN at boot, instead of the long password?"; then
         tamagi-setup tpm-unlock pin || true
     else
-        tl "Later: tamagi setup tpm-unlock pin"
+        tl "Later: tamagi sys setup tpm-unlock pin"
     fi
 fi
 
@@ -129,6 +129,6 @@ step "Done"
 tl "Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts."
 tl "Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper)."
 tl "More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub)."
-tl "Ready-made sets (AI, development, games, office): tamagi profiles"
+tl "Ready-made sets (AI, development, games, office): tamagi sys profiles"
 tl "Every command of the system: tamagi"
 read -rsn1 -p "  ($(t "press any key to close"))"

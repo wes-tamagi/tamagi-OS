@@ -37,11 +37,25 @@ sane-airscan
 cifs-utils
 samba-client
 usb_modeswitch
+usb_modeswitch-data
+iw
+wireless-regdb
 iwlwifi-mvm-firmware
+iwlwifi-dvm-firmware
+iwlwifi-mld-firmware
+iwlegacy-firmware
+iwlbluetooth-firmware
 realtek-firmware
 mt7xxx-firmware
+mediatek-firmware
 atheros-firmware
 brcmfmac-firmware
+b43-openfwwf
+libertas-firmware
+nxpwireless-firmware
+tiwilink-firmware
+atmel-firmware
+qcom-wwan-firmware
 generic-logos
 
 # ── Navegador & Automação (Chromium nativo + ChromeDriver) ──

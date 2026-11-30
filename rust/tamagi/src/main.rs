@@ -202,19 +202,19 @@ fn route_rewind(args: &[String]) -> ! {
 fn route_shield(args: &[String]) -> ! {
     match args.first().map(String::as_str) {
         None | Some("-h" | "--help" | "help") => {
-            println!("tamagi shield — {}", t("security hardening, leases, privacy mode, and Tailscale"));
+            println!("tamagi sys shield — {}", t("security hardening, leases, privacy mode, and Tailscale"));
             println!();
-            println!("  tamagi shield harden [status|strict|balanced|usb|malloc]");
-            println!("  tamagi shield lease [vm|usb|port|end]");
-            println!("  tamagi shield privacy [on|off|status]");
-            println!("  tamagi shield tailscale [on|off|status]");
+            println!("  tamagi sys shield harden [status|strict|balanced|usb|malloc]");
+            println!("  tamagi sys shield lease [vm|usb|port|end]");
+            println!("  tamagi sys shield privacy [on|off|status]");
+            println!("  tamagi sys shield tailscale [on|off|status]");
             exit(0);
         }
         Some("harden") => exec_helper("tamagi-harden", &args[1..]),
         Some("lease") => exec_helper("tamagi-lease", &args[1..]),
         Some("privacy") => exec_helper("tamagi-privacy", &args[1..]),
         Some("tailscale") => exec_libexec("tailscale-setup", &args[1..]),
-        Some(other) => die(&format!("tamagi shield: {}: {other} (harden | lease | privacy | tailscale)", t("unknown command"))),
+        Some(other) => die(&format!("tamagi sys shield: {}: {other} (harden | lease | privacy | tailscale)", t("unknown command"))),
     }
 }
 
@@ -254,6 +254,7 @@ fn route_sys(args: &[String]) {
             println!("  tamagi sys boot-report [show]               boot health and rollback reports");
             println!("  tamagi sys setup <tpm-unlock|firmware|bios|clean|switch-image>");
             println!("  tamagi sys perf [status|set|pick|bench]     CPU & sched_ext (scx_rustland / scx_rusty)");
+            println!("  tamagi sys dns [status|set|pick|gui]        DNS resolver (Cloudflare/Google/Quad9/OpenDNS/DHCP)");
             println!("  tamagi sys lang [list|pick|set]             system language");
             println!("  tamagi sys desktop <theme|panel|font|tiling|keys|capture|menu>");
             println!("  tamagi sys skl <status|history|open|homepage|lock|unlock|reset-session>");
@@ -269,6 +270,7 @@ fn route_sys(args: &[String]) {
         Some("boot-report") => exec_helper("tamagi-boot-report", &args[1..]),
         Some("setup") => exec_helper("tamagi-setup", &args[1..]),
         Some("perf") => exec_helper("tamagi-perf", &args[1..]),
+        Some("dns") => exec_helper("tamagi-dns", &args[1..]),
         Some("lang") => exec_helper("tamagi-lang", &args[1..]),
         Some("desktop") => route_desktop(&args[1..]),
         Some("skl") => exec_helper("tamagi-skl", &args[1..]),

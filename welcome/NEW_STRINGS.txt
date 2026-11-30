@@ -68,7 +68,7 @@ Password
 Password needed
 Podman
 Preparing…
-Ready-made sets (AI, development, games, office): tamagi profiles
+Ready-made sets (AI, development, games, office): tamagi sys profiles
 Reinstall, keeping my files
 removable
 Remove the installation media when the computer restarts.

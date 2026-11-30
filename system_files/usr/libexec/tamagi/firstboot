@@ -129,9 +129,9 @@ if [[ -n $layout && $layout =~ ^[a-z0-9_,-]+$ ]]; then
     repeat_rate: 25,
 )
 RON
-        chown "$account:" "$dir/xkb_config"
+        chown "$account:$(id -gn "$account")" "$dir/xkb_config"
+        command -v restorecon >/dev/null && restorecon -R "$home/.config" 2>/dev/null || true
     done
-    command -v restorecon >/dev/null && restorecon -R "$(getent passwd "${user:-root}" | cut -d: -f6)/.config" 2>/dev/null || true
 fi
 
 if [[ -e /etc/tamagi/relabel-libvirt ]]; then

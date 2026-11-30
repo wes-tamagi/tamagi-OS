@@ -401,7 +401,7 @@ mod tests {
             "[appearance]\ntheme = \"nord\"\ntiling = false\n[browsers]\ninstall = [\"firefox\", \"chrome:native\", \"vivaldi:box\"]\ndefault = \"firefox\"\n\
              [flatpak]\napps = [\"a.b.C\", \"d.e.F\"]\n[mise]\ntools = [\"node@lts\", \"python@3.13\", \"go\"]\n[agents]\ninstall = [\"claude\", \"codex\"]\n\
              [mcp]\nservers = [\"memory\", \"git\"]\n\
-             [catalog]\ninstall = [\"steam\", \"vscode\", \"tailscale\"]\n[boxes]\ndev = \"fedora\"\nold = \"arch\"\n\
+             [catalog]\ninstall = [\"steam\", \"vscode\", \"sniffnet\"]\n[boxes]\ndev = \"fedora\"\nold = \"arch\"\n\
              [layers]\ntools = [\"ncdu\", \"htop\"]\nsame = [\"b\", \"a\"]\n[webapps]\n\"My Mail\" = \"https://mail.example\"\nDone = \"https://x\"\n\
              [services]\nautoupdate = true\nsecurity = \"strict\"\nperformance = \"eco\"\n",
         );
@@ -429,7 +429,7 @@ mod tests {
                 "mise: node@lts",
                 "agent: claude",
                 "MCP: memory",
-                "catalog: tailscale",
+                "catalog: sniffnet",
                 "box dev (fedora)",
                 "layer tools: ncdu htop",
                 "web app: My Mail",
@@ -443,7 +443,7 @@ mod tests {
         assert_eq!(cmd(3), "tamagi-browser install chrome --native");
         assert_eq!(cmd(5), "flatpak install --user -y --noninteractive a.b.C");
         assert_eq!(cmd(8), "tamagi-mcp add memory");
-        assert_eq!(cmd(9), "tamagi pkg tailscale");
+        assert_eq!(cmd(9), "tamagi pkg sniffnet");
         assert_eq!(cmd(10), "tamagi-devbox create fedora --name dev");
         assert_eq!(cmd(11), "tamagi-layer add tools ncdu htop");
         assert_eq!(cmd(12), "tamagi-webapp install My Mail https://mail.example");

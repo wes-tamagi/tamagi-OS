@@ -109,7 +109,7 @@ UI = {
 INTERACTIVE_NO_PAUSE = {
     "tamagi ai ask", "claude", "agy", "tamagi ai code", "tamagi-firstrun --force", "tamagi-fboot",
     "tamagi-keys", "tamagi-theme pick", "tamagi-panel pick", "tamagi-lang pick",
-    "tamagi-devbox", "tamagi-perf pick", "tamagi-gaming", "tamagi pkg", "tamagi pkg remove", "tamagi ai agents",
+    "tamagi-devbox", "tamagi-perf pick", "tamagi-dns pick", "tamagi-gaming", "tamagi pkg", "tamagi pkg remove", "tamagi ai agents",
     "tamagi-browser install", "tamagi-devbox lang", "tamagi-mcp",
 }
 

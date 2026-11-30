@@ -683,7 +683,7 @@ impl Welcome {
                 .icon(widget::icon::from_name(LOCK_ICON).size(24).icon())
                 .toggler(self.tpm, Message::Tpm),
         );
-        let hint = if self.tpm { tr("The password is asked for when this is set up.") } else { tr("Later: tamagi setup tpm-unlock on") };
+        let hint = if self.tpm { tr("The password is asked for when this is set up.") } else { tr("Later: tamagi sys setup tpm-unlock pin") };
         let column = widget::column::with_capacity(3)
             .spacing(spacing.space_m)
             .push(heading(tr("Encrypted disk"), String::new()))
@@ -835,7 +835,7 @@ impl Welcome {
             "Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts.",
             "Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper).",
             "More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub).",
-            "Ready-made sets (AI, development, games, office): tamagi profiles",
+            "Ready-made sets (AI, development, games, office): tamagi sys profiles",
             "Every command of the system: tamagi",
         ] {
             tips = tips.add(text(tr(tip)).width(Length::Fill));

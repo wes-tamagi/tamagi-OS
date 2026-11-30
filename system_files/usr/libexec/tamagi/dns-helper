@@ -1,0 +1,114 @@
+#!/usr/bin/bash
+# dns-helper — privileged backend for `tamagi-dns` (called via pkexec).
+# Manages /etc/systemd/resolved.conf.d/20-tamagi-dns.conf for systemd-resolved.
+#
+#   dns-helper set <cloudflare|google|quad9|opendns|dhcp|custom [ips...]>
+#   dns-helper status
+set -euo pipefail
+
+CONF_DIR=${TAMAGI_DNS_CONF_DIR:-/etc/systemd/resolved.conf.d}
+CONF_FILE="$CONF_DIR/20-tamagi-dns.conf"
+STATE_DIR=${TAMAGI_DNS_STATE_DIR:-/var/lib/tamagi}
+STATE_FILE="$STATE_DIR/dns-provider"
+DRY=${TAMAGI_DNS_DRYRUN:-}
+
+if [[ -z $DRY && $(id -u) -ne 0 ]]; then
+    echo "error: dns-helper requires root" >&2
+    exit 1
+fi
+
+apply_resolved() {
+    [[ -z $DRY ]] || return 0
+    if command -v restorecon >/dev/null 2>&1 && [[ -e $CONF_FILE ]]; then
+        restorecon "$CONF_FILE" 2>/dev/null || true
+    fi
+    if systemctl is-active --quiet systemd-resolved.service 2>/dev/null; then
+        systemctl restart systemd-resolved.service
+        resolvectl flush-caches 2>/dev/null || true
+    fi
+}
+
+write_conf() {
+    local provider=$1 dns_line=$2 dot=$3 dnssec=$4 state_val=$5
+    install -d -m 755 "$CONF_DIR" "$STATE_DIR"
+    cat > "$CONF_FILE" <<CONF
+# Managed by tamagi-dns (provider: ${provider}). Do not edit manually.
+[Resolve]
+DNS=${dns_line}
+Domains=~.
+DNSOverTLS=${dot}
+DNSSEC=${dnssec}
+Cache=yes
+CONF
+    chmod 644 "$CONF_FILE"
+    printf '%s\n' "$state_val" > "$STATE_FILE"
+    chmod 644 "$STATE_FILE"
+}
+
+cmd_set() {
+    local provider=${1:-}
+    shift || true
+    case "${provider,,}" in
+        cloudflare|cf)
+            write_conf "cloudflare" \
+                "1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com 2606:4700:4700::1111#cloudflare-dns.com 2606:4700:4700::1001#cloudflare-dns.com" \
+                "opportunistic" "allow-downgrade" "cloudflare"
+            ;;
+        google)
+            write_conf "google" \
+                "8.8.8.8#dns.google 8.8.4.4#dns.google 2001:4860:4860::8888#dns.google 2001:4860:4860::8844#dns.google" \
+                "opportunistic" "allow-downgrade" "google"
+            ;;
+        quad9)
+            write_conf "quad9" \
+                "9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net 2620:fe::fe#dns.quad9.net 2620:fe::9#dns.quad9.net" \
+                "opportunistic" "allow-downgrade" "quad9"
+            ;;
+        opendns)
+            write_conf "opendns" \
+                "208.67.222.222#dns.opendns.com 208.67.220.220#dns.opendns.com 2620:119:35::35#dns.opendns.com 2620:119:53::53#dns.opendns.com" \
+                "opportunistic" "allow-downgrade" "opendns"
+            ;;
+        dhcp|auto|default)
+            rm -f "$CONF_FILE"
+            install -d -m 755 "$STATE_DIR"
+            printf 'dhcp\n' > "$STATE_FILE"
+            chmod 644 "$STATE_FILE"
+            ;;
+        custom)
+            if (( $# == 0 )); then
+                echo "usage: dns-helper set custom <ip> [ip...]" >&2
+                exit 2
+            fi
+            python3 - "$@" <<'PY' || exit 2
+import ipaddress, sys
+for raw in sys.argv[1:]:
+    ipaddress.ip_address(raw)
+PY
+            write_conf "custom" "$*" "opportunistic" "allow-downgrade" "custom $*"
+            ;;
+        *)
+            echo "unknown DNS provider: $provider (cloudflare, google, quad9, opendns, dhcp, custom)" >&2
+            exit 2
+            ;;
+    esac
+    apply_resolved
+}
+
+case "${1:-}" in
+    set)
+        shift
+        cmd_set "$@"
+        ;;
+    status)
+        if [[ -r $STATE_FILE ]]; then
+            cat "$STATE_FILE"
+        else
+            echo "dhcp"
+        fi
+        ;;
+    *)
+        echo "usage: dns-helper set <cloudflare|google|quad9|opendns|dhcp|custom ...> | status" >&2
+        exit 2
+        ;;
+esac

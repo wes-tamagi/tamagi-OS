@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=DNS Resolver
+Name[pt_BR]=Servidor DNS
+Name[pt]=Servidor DNS
+Name[es]=Servidor DNS
+Name[fr]=Serveur DNS
+Comment=Switch DNS in one click (Cloudflare, Google, Quad9, OpenDNS, DHCP)
+Comment[pt_BR]=Troque o DNS em um clique (Cloudflare, Google, Quad9, OpenDNS, DHCP)
+Comment[pt]=Troque o DNS em um clique (Cloudflare, Google, Quad9, OpenDNS, DHCP)
+Comment[es]=Cambia el DNS en un clic (Cloudflare, Google, Quad9, OpenDNS, DHCP)
+Comment[fr]=Changez de DNS en un clic (Cloudflare, Google, Quad9, OpenDNS, DHCP)
+Exec=/usr/bin/tamagi-dns gui
+Icon=preferences-system-network
+Terminal=false
+Categories=Settings;System;Network;
+Keywords=dns;cloudflare;google;quad9;opendns;dhcp;network;wifi;
+StartupWMClass=org.tamagi.Dns
+SingleMainWindow=true

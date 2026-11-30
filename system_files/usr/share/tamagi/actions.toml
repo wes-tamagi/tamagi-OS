@@ -1343,6 +1343,27 @@ es = "Reinicia y activa cualquier imagen atómica preparada"
 fr = "Redémarre et active toute image atomique préparée"
 
 [[action]]
+id = "system.dns"
+category = "system"
+icon = "network-server-symbolic"
+risk = "system"
+terminal = false
+confirm = false
+agent = false
+command = "tamagi-dns gui"
+keywords = "dns cloudflare 1.1.1.1 google 8.8.8.8 quad9 9.9.9.9 opendns dhcp wifi rede network resolver"
+[action.title]
+pt = "Servidor DNS (Cloudflare, Google, Quad9, OpenDNS)"
+en = "DNS Resolver (Cloudflare, Google, Quad9, OpenDNS)"
+es = "Servidor DNS (Cloudflare, Google, Quad9, OpenDNS)"
+fr = "Serveur DNS (Cloudflare, Google, Quad9, OpenDNS)"
+[action.subtitle]
+pt = "Escolha ou alterne o DNS criptografado (DoT) ou DHCP em um clique"
+en = "Switch encrypted DNS (DoT) or DHCP in one click"
+es = "Cambia el DNS cifrado (DoT) o DHCP en un clic"
+fr = "Changez de DNS chiffré (DoT) ou DHCP en un clic"
+
+[[action]]
 id = "system.perf"
 category = "system"
 icon = "power-profile-performance-symbolic"
