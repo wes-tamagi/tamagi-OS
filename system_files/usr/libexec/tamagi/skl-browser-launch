@@ -5,8 +5,9 @@
 # de 15 dias / 360 h em /etc/chromium/policies/managed/tamagi-skl.json).
 set -euo pipefail
 
-# Apenas na edição Tamagi-SKL e fora da mídia live.
-[[ $(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai) == skl ]] || exit 0
+# Apenas nas edições escolares (Tamagi-SKL / SKL) e fora da mídia live.
+_skl_edition=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
+[[ $_skl_edition == skl || $_skl_edition == skl-os ]] || exit 0
 [[ ! -e /run/tamagi-live ]] || exit 0
 # Conta admin (grupo wheel) não abre em modo aluno automático.
 id -nG 2>/dev/null | grep -qw wheel && exit 0

@@ -47,7 +47,7 @@ HOME = os.path.realpath(os.path.expanduser("~"))
 # Segredos: nem leitura no modo "leitura"; só leitura no modo "usuario".
 SECRETS = [
     ".ssh", ".gnupg", ".password-store", ".pki", ".aws", ".azure", ".kube", ".docker",
-    ".netrc", ".git-credentials", ".claude", ".claude.json", ".gemini", ".codex",
+    ".netrc", ".git-credentials", ".claude", ".claude.json", ".gemini", ".codex", ".qwen", ".hermes",
     ".config/gh", ".config/rclone", ".config/google-chrome", ".config/chromium",
     ".config/BraveSoftware", ".config/opencode", ".config/github-copilot",
     ".config/Bitwarden", ".config/keepassxc", ".mozilla", ".config/mozilla",

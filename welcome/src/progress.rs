@@ -226,7 +226,7 @@ mod tests {
 
     fn plan() -> Vec<Step> {
         let choices = Choices { browser: Some(("chrome".into(), "flatpak".into())), picked: vec!["flatpak:flathub:a.b.C".into()], tpm: true };
-        // tamagi-setup (1 stage), tamagi-install (2 stages)
+        // tamagi-setup (1 stage), tamagi pkg (2 stages)
         steps(&choices)
     }
 

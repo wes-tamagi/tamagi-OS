@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # tailscale-setup — Tailscale (mesh VPN) pré-instalado na imagem, desligado por padrão.
 #
-#   tamagi shield tailscale [on|off|status]
+#   tamagi sys shield tailscale [on|off|status]
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 
@@ -19,10 +19,10 @@ case "${1:-on}" in
         if systemctl is-active --quiet tailscaled.service 2>/dev/null; then
             tailscale status || true
         else
-            tl "Tailscale is installed and off (enable with: tamagi shield tailscale on)."
+            tl "Tailscale is installed and off (enable with: tamagi sys shield tailscale on)."
         fi ;;
     -h|--help|help)
-        echo "usage: tamagi shield tailscale [on|off|status]" ;;
+        echo "usage: tamagi sys shield tailscale [on|off|status]" ;;
     *)
-        echo "usage: tamagi shield tailscale [on|off|status]" >&2; exit 2 ;;
+        echo "usage: tamagi sys shield tailscale [on|off|status]" >&2; exit 2 ;;
 esac

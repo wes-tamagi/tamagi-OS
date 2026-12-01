@@ -1,5 +1,5 @@
 # Tamagi — registro declarativo único de ações do sistema.
-# Alimenta tanto o `tamagi-menu` (Command Palette GTK4) quanto o `tamagi-agent`
+# Alimenta tanto o `tamagi-menu` (Command Palette GTK4) quanto o `tamagi ai ask`
 # (ferramenta estruturada `tamagi_action`).
 
 [categories.all]
@@ -60,7 +60,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-agent"
+command = "tamagi ai ask"
 keywords = "ai ia agent agente llama chat assistant assistente"
 [action.title]
 pt = "Conversar com o agente local"
@@ -81,7 +81,7 @@ risk = "read"
 terminal = false
 confirm = false
 agent = false
-command = "tamagi-ai chat"
+command = "tamagi ai chat"
 keywords = "ai ia chat web llama ui browser navegador"
 [action.title]
 pt = "Abrir chat web (llama.cpp)"
@@ -102,7 +102,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-ai code"
+command = "tamagi ai code"
 keywords = "opencode code codigo devstral qwen ornith programar ide"
 [action.title]
 pt = "Programar com opencode"
@@ -166,18 +166,18 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-ai setup"
-keywords = "model modelo gemma qwen 3.8 ornith mistral devstral download baixar"
+command = "tamagi ai setup"
+keywords = "model modelo gemma qwen 3.8 3.5 mistral ministral devstral deepseek phi4 gpt-oss llama download baixar"
 [action.title]
 pt = "Instalar ou trocar modelo de IA"
 en = "Install or switch AI model"
 es = "Instalar o cambiar modelo de IA"
 fr = "Installer ou changer de modèle d'IA"
 [action.subtitle]
-pt = "Gemma 4, Ornith 1.5, Mistral/Devstral e Qwen 3.8"
-en = "Gemma 4, Ornith 1.5, Mistral/Devstral, and Qwen 3.8"
-es = "Gemma 4, Ornith 1.5, Mistral/Devstral y Qwen 3.8"
-fr = "Gemma 4, Ornith 1.5, Mistral/Devstral et Qwen 3.8"
+pt = "Gemma 4, Qwen 3.8/3.5, Ministral 3, Devstral 2 e DeepSeek-R1"
+en = "Gemma 4, Qwen 3.8/3.5, Ministral 3, Devstral 2, and DeepSeek-R1"
+es = "Gemma 4, Qwen 3.8/3.5, Ministral 3, Devstral 2 y DeepSeek-R1"
+fr = "Gemma 4, Qwen 3.8/3.5, Ministral 3, Devstral 2 et DeepSeek-R1"
 
 [[action]]
 id = "ai.status"
@@ -187,7 +187,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-ai status && echo && tamagi-ai list"
+command = "tamagi ai status && echo && tamagi ai list"
 keywords = "ai ia status estado gpu vram models modelos llama"
 [action.title]
 pt = "Estado da IA local e modelos"
@@ -208,8 +208,8 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-ai presets"
-keywords = "presets catalogo catalog models modelos gemma qwen ornith mistral devstral"
+command = "tamagi ai presets"
+keywords = "presets catalogo catalog models modelos gemma qwen ministral devstral deepseek phi4 llama"
 [action.title]
 pt = "Catálogo de modelos locais"
 en = "Local model catalog"
@@ -250,7 +250,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-agent shadow list"
+command = "tamagi ai shadow list"
 keywords = "shadow workspaces cow btrfs reflink agents paralelo especulativo egress guard"
 [action.title]
 pt = "Shadow Workspaces dos agentes (CoW)"
@@ -273,7 +273,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-install"
+command = "tamagi pkg"
 keywords = "install instalar catalog catalogo opcional steam virt-manager onlyoffice windows browser agent devbox"
 [action.title]
 pt = "Catálogo: tudo o que é opcional"
@@ -588,7 +588,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-agent"
+command = "tamagi ai agents"
 keywords = "agent agente ia ai claude codex qwen opencode gemini openclaw antigravity"
 [action.title]
 pt = "Instalar agentes de IA"
@@ -1341,6 +1341,27 @@ pt = "Reinicia e ativa qualquer imagem atômica pendente"
 en = "Reboots and activates any staged atomic image"
 es = "Reinicia y activa cualquier imagen atómica preparada"
 fr = "Redémarre et active toute image atomique préparée"
+
+[[action]]
+id = "system.dns"
+category = "system"
+icon = "network-server-symbolic"
+risk = "system"
+terminal = false
+confirm = false
+agent = false
+command = "tamagi-dns gui"
+keywords = "dns cloudflare 1.1.1.1 google 8.8.8.8 quad9 9.9.9.9 opendns dhcp wifi rede network resolver"
+[action.title]
+pt = "Servidor DNS (Cloudflare, Google, Quad9, OpenDNS)"
+en = "DNS Resolver (Cloudflare, Google, Quad9, OpenDNS)"
+es = "Servidor DNS (Cloudflare, Google, Quad9, OpenDNS)"
+fr = "Serveur DNS (Cloudflare, Google, Quad9, OpenDNS)"
+[action.subtitle]
+pt = "Escolha ou alterne o DNS criptografado (DoT) ou DHCP em um clique"
+en = "Switch encrypted DNS (DoT) or DHCP in one click"
+es = "Cambia el DNS cifrado (DoT) o DHCP en un clic"
+fr = "Changez de DNS chiffré (DoT) ou DHCP en un clic"
 
 [[action]]
 id = "system.perf"

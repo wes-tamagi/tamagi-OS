@@ -7,7 +7,7 @@
 #
 #   tamagi ai agents                       choose from a list
 #   tamagi ai agents list                  what exists and what is installed
-#   tamagi ai agents install <name>…       claude antigravity codex clio qwen opencode gemini openclaw local
+#   tamagi ai agents install <name>…       claude antigravity codex clio qwen opencode gemini openclaw hermes local
 #   tamagi ai agents remove <name>
 #   tamagi ai agents update                updates the installed ones
 #   tamagi ai run [opts] <name> …          runs the agent JAILED in the current project
@@ -36,11 +36,11 @@ PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/tamagi/agents"   # npm prefix, used
 SHADOWS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/tamagi/shadows"
 FLIGHTS_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/tamagi/flights"
 BOX="${TAMAGI_AGENTS_BOX:-dev}"
-ORDER=(claude antigravity codex clio qwen opencode gemini openclaw local)
+ORDER=(claude antigravity codex clio qwen opencode gemini openclaw hermes local)
 declare -A TITLE=(
     [claude]="Claude Code — Anthropic" [antigravity]="Antigravity CLI (agy) — Google" [codex]="Codex CLI — OpenAI"
-    [clio]="CLIO — pure Perl, local models" [qwen]="Qwen Code — Alibaba" [opencode]="OpenCode — anomalyco open-source agent" [gemini]="Gemini CLI — Google"
-    [openclaw]="OpenClaw — open source" [local]="Tamagi agent + local model (llama.cpp)"
+    [clio]="CLIO — pure Perl, local models" [qwen]="Qwen Code (qwen-code) — Alibaba" [opencode]="OpenCode — anomalyco open-source agent" [gemini]="Gemini CLI — Google"
+    [openclaw]="OpenClaw — open source" [hermes]="Hermes Agent — Nous Research" [local]="Tamagi agent + local model (llama.cpp)"
 )
 declare -A NPM=([qwen]="@qwen-code/qwen-code" [gemini]="@google/gemini-cli" [openclaw]="openclaw")
 declare -A GH_REPO=([codex]="openai/codex" [opencode]="anomalyco/opencode" [clio]="SyntheticAutonomicMind/CLIO")
@@ -103,14 +103,14 @@ cleanup_runtime() {
 trap cleanup_runtime EXIT
 
 info() { echo -e "\033[1m$*\033[0m"; }
-canon() { case "${1:-}" in claude-code) echo claude ;; qwen-code) echo qwen ;; gemini-cli) echo gemini ;; claw|claws) echo openclaw ;; agy) echo antigravity ;; *) echo "${1:-}" ;; esac; }
+canon() { case "${1:-}" in claude-code) echo claude ;; qwen-code) echo qwen ;; gemini-cli) echo gemini ;; claw|claws) echo openclaw ;; hermes-agent) echo hermes ;; agy) echo antigravity ;; *) echo "${1:-}" ;; esac; }
 known() { [[ -n ${1:-} && -n ${TITLE[$1]:-} ]]; }
 
 is_installed() {
     case $1 in
         claude)      [[ -x $BIN_DIR/claude ]] ;;
         antigravity) [[ -x $BIN_DIR/agy ]] ;;
-        codex|opencode) [[ -x $BIN_DIR/$1 ]] ;;
+        codex|opencode|hermes) [[ -x $BIN_DIR/$1 ]] ;;
         clio)        [[ -x $CLIO_DIR/clio && -e $BIN_DIR/clio ]] ;;
         qwen|gemini|openclaw) [[ -x $BIN_DIR/$1 && -e $PREFIX/bin/$1 ]] ;;
         local)       compgen -G "${XDG_DATA_HOME:-$HOME/.local/share}/tamagi/models/*.gguf" >/dev/null \
@@ -162,6 +162,7 @@ install_npm() {
         PATH="$node_bin:$PATH" npm install -g --prefix "$PREFIX" "${NPM[$name]}"
         [[ -e $PREFIX/bin/$name ]] || die "$name: $(t "npm did not create the executable")"
         write_host_npm_launcher "$name" "$PREFIX/bin/$name"
+        [[ $name == qwen ]] && ln -sf qwen "$BIN_DIR/qwen-code"
         return 0
     fi
     ensure_box
@@ -169,6 +170,24 @@ install_npm() {
     distrobox enter "$BOX" -- "$JAIL_BOX" --root "$PREFIX" --cwd "$PREFIX" -- npm install -g --prefix "$PREFIX" "${NPM[$name]}"
     [[ -e $PREFIX/bin/$name ]] || die "$name: $(t "npm did not create the executable")"
     write_launcher "$name" "$PREFIX/bin/$name"
+    [[ $name == qwen ]] && ln -sf qwen "$BIN_DIR/qwen-code"
+}
+
+HERMES_INSTALLER=https://hermes-agent.nousresearch.com/install.sh
+install_hermes() {
+    local tmp; tmp=$(mktemp -d); DOWNLOAD_TMP=$tmp
+    echo "$(t "Hermes Agent (Nous Research) is downloaded now, on your machine.")"
+    curl -fsSL --proto '=https' --tlsv1.2 -o "$tmp/install.sh" "$HERMES_INSTALLER" \
+        || die "hermes: $(t "could not download the Hermes Agent installer")"
+    head -1 "$tmp/install.sh" | grep -q '^#!' || die "hermes: $(t "what came from Nous Research is not an install script; nothing was installed")"
+    mkdir -p "$BIN_DIR"
+    bash "$tmp/install.sh" --non-interactive --skip-browser --skip-computer-use </dev/null
+    rm -rf -- "${tmp:?}"; DOWNLOAD_TMP=""
+    if [[ ! -x $BIN_DIR/hermes && -x $HOME/.hermes/hermes-agent/venv/bin/hermes ]]; then
+        ln -sf "$HOME/.hermes/hermes-agent/venv/bin/hermes" "$BIN_DIR/hermes"
+    fi
+    [[ -x $BIN_DIR/hermes ]] || die "hermes: $(t "the installer did not leave the executable")"
+    echo "hermes: $("$BIN_DIR/hermes" --version 2>/dev/null </dev/null | head -1)"
 }
 
 AGY_INSTALLER=https://antigravity.google/cli/install.sh
@@ -193,11 +212,12 @@ install_one() {
         claude)      claude --version </dev/null && menu_entry claude-code ;;
         antigravity) install_agy && menu_entry agy ;;
         opencode)    install_github opencode && menu_entry opencode
-                     command -v tamagi-ai >/dev/null 2>&1 && tamagi-ai sync 2>/dev/null || true
+                     /usr/libexec/tamagi/ai sync 2>/dev/null || true
                      command -v tamagi-mcp >/dev/null 2>&1 && { tamagi-mcp add --no-pull os >/dev/null 2>&1 || tamagi-mcp sync 2>/dev/null || true; } ;;
         codex|clio)  install_github "$name" ;;
         qwen|gemini|openclaw) install_npm "$name" ;;
-        local)       tamagi-ai setup ;;
+        hermes)      install_hermes ;;
+        local)       /usr/libexec/tamagi/ai setup ;;
     esac
 }
 
@@ -210,13 +230,15 @@ remove_one() {
         opencode)    rm -f "$BIN_DIR/opencode" "$APPS/opencode.desktop" ;;
         codex)       rm -f "$BIN_DIR/$name" ;;
         clio)        rm -f "$BIN_DIR/clio"; [[ -d $CLIO_DIR ]] && rm -rf -- "${CLIO_DIR:?}" ;;
+        hermes)      rm -f "$BIN_DIR/hermes"; rm -rf "$HOME/.hermes" ;;
         qwen|gemini|openclaw)
             if has_host_mise && mise which npm >/dev/null 2>&1; then
                 PATH="$(dirname "$(mise which npm)"):$PATH" npm uninstall -g --prefix "$PREFIX" "${NPM[$name]}" || true
             elif podman container exists "$BOX" 2>/dev/null; then
                 distrobox enter "$BOX" -- npm uninstall -g --prefix "$PREFIX" "${NPM[$name]}" || true
             fi
-            rm -f "$BIN_DIR/$name" ;;
+            rm -f "$BIN_DIR/$name"
+            [[ $name == qwen ]] && rm -f "$BIN_DIR/qwen-code" ;;
         local)       echo "$(t "Local models are deleted with"): tamagi ai rm <model>"; return 0 ;;
     esac
     echo "$(t "Removed"): $name"
@@ -225,6 +247,7 @@ remove_one() {
 # ── The jail, Egress Guard & Shadow Workspaces ─────────────────────────────
 declare -A STATE=(
     [claude]=".claude" [codex]=".codex" [clio]=".clio" [qwen]=".qwen" [gemini]=".gemini" [openclaw]=".openclaw"
+    [hermes]=".hermes"
     [opencode]=".config/opencode .local/share/opencode .local/state/opencode .cache/opencode"
     [antigravity]=".gemini" [local]=""
 )
@@ -345,7 +368,7 @@ cmd_run() {
         cmd=("$@"); (( ${#cmd[@]} )) || cmd=(bash)
     else
         agent=$(canon "${1:-}"); shift || true
-        known "$agent" && [[ -n ${STATE[$agent]} ]] || die "usage: tamagi ai run [options] <claude|antigravity|codex|clio|qwen|opencode|gemini|openclaw> [args]"
+        known "$agent" && [[ -n ${STATE[$agent]} ]] || die "usage: tamagi ai run [options] <claude|antigravity|codex|clio|qwen|opencode|gemini|openclaw|hermes> [args]"
         is_installed "$agent" || die "$agent $(t "is not installed"): tamagi ai agents install $agent"
         cmd=("$home/.local/bin/$agent" "$@")
         [[ $agent == antigravity ]] && cmd=("$home/.local/bin/agy" "$@")
@@ -589,6 +612,7 @@ cmd_update() {
         case $name in
             claude)         "$BIN_DIR/claude" update </dev/null || rc=1 ;;
             codex|opencode|clio) install_github "$name" || rc=1 ;;
+            hermes)         "$BIN_DIR/hermes" update </dev/null || install_hermes || rc=1 ;;
             qwen|gemini|openclaw)
                 if has_host_mise; then
                     local node_bin

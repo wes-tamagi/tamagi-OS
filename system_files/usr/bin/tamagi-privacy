@@ -63,7 +63,7 @@ on() {
     # Nó de saída do Tailscale.
     local exit_node; exit_node=$(conf EXIT_NODE)
     if [[ -n $exit_node ]] && tailscale status >/dev/null 2>&1; then
-        tailscale set --exit-node="$exit_node" && touch "$RUN/tailscale"
+        { tailscale set --exit-node="$exit_node" 2>/dev/null || sudo -n tailscale set --exit-node="$exit_node" 2>/dev/null; } && touch "$RUN/tailscale"
     fi
     # Indicador: notificação fixa enquanto o modo estiver ligado.
     notify-send -a Tamagi -u critical -i security-high -p "$(t "Privacy mode on")" \
@@ -84,7 +84,7 @@ off() {
         nmcli connection modify "$uuid" 802-11-wireless.cloned-mac-address "${mac:-}" \
             && nmcli -w 20 connection up "$uuid" >/dev/null 2>&1 || true
     fi
-    [[ -f $RUN/tailscale ]] && tailscale set --exit-node= 2>/dev/null
+    [[ -f $RUN/tailscale ]] && { tailscale set --exit-node= 2>/dev/null || sudo -n tailscale set --exit-node= 2>/dev/null || true; }
     # Fecha a notificação fixa (substitui por uma curta).
     if [[ -s $RUN/notif-id ]]; then
         notify-send -a Tamagi -t 3000 -i security-low -r "$(cat "$RUN/notif-id")" \

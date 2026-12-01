@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# tamagi-ai — gerencia a IA local do Tamagi (llama.cpp).
+# tamagi ai (/usr/libexec/tamagi/ai) — unified local AI (llama.cpp) and coding agents.
 #
 # Modelos GGUF ficam em ~/.local/share/tamagi/models e são servidos pelo
 # llama-server em modo roteador (carrega o modelo pedido sob demanda) em
@@ -8,6 +8,8 @@ set -euo pipefail
 # shellcheck source=/dev/null
 . /usr/libexec/tamagi/i18n
 
+LOCAL_AGENT=/usr/libexec/tamagi/agent-local
+MGR=/usr/libexec/tamagi/agent-manager
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/tamagi"
 ENV_FILE="$CONF_DIR/ai.env"
 PRESET_INI="$CONF_DIR/llama-presets.ini"
@@ -27,37 +29,49 @@ info() { echo -e "\033[1m$*\033[0m"; }
 usage() {
     if [[ $TAMAGI_LANG == pt ]]; then
         cat <<'EOF'
-tamagi-ai — IA local (llama.cpp)
+tamagi ai — IA local (llama.cpp), agentes de código, Shadow CoW e MCP
 
-  setup [preset]     escolhe um modelo para esta máquina, baixa e liga o servidor
-  presets            lista os modelos recomendados (Gemma 4, Ornith 1.5, Mistral, Qwen 3.8)
+  ask [pedido]       conversa com o agente local de sistema (llama.cpp)
+  code [args]        abre o opencode conectado à IA local e MCP
+  agents [...]       gerencia agentes de código (list, install, remove, update)
+  run [opções] <ag>  roda agente isolado no projeto (--shadow, --egress-guard)
+  jail [opções]      abre um shell na jaula do agente
+  shadow <subcmd>    gerencia shadow workspaces CoW (list, diff, apply, drop)
+  flights [subcmd]   histórico/auditoria dos agentes (list, show, clear)
+  mcp [subcmd]       servidores MCP em Podman Quadlets
+  setup [preset]     escolhe um modelo local, baixa e liga o servidor
+  presets            lista os modelos recomendados (Gemma 4, Qwen 3.8/3.5, Ministral 3, Devstral 2, DeepSeek-R1)
   pull <modelo>      baixa um modelo: preset, usuario/repo[:QUANT] ou URL .gguf
-  list               modelos instalados
-  use <modelo>       define o modelo padrão dos agentes
-  rm <modelo>        apaga um modelo
+  list               modelos locais instalados
+  use <modelo>       define o modelo padrão
+  rm <modelo>        apaga um modelo local
   start|stop|restart controla o llama-server (serviço do usuário)
   status             estado do servidor, modelo padrão e GPU detectada
   logs               log do servidor
   chat               abre a interface web de conversa
-  agent [pedido]     abre o agente de sistema (tamagi-agent)
-  code               abre o opencode usando o modelo local
 EOF
     else
         cat <<'EOF'
-tamagi-ai — local AI (llama.cpp)
+tamagi ai — local AI (llama.cpp), coding agents, Shadow CoW, and MCP
 
+  ask [prompt]       chat with the local system agent (llama.cpp)
+  code [args]        launch opencode using the local model and MCP
+  agents [...]       manage coding agents (list, install, remove, update)
+  run [opts] <agent> run coding agent jailed (--shadow, --egress-guard)
+  jail [opts]        open a shell in the agent jail
+  shadow <subcmd>    manage CoW shadow workspaces (list, diff, apply, drop)
+  flights [subcmd]   agent flight recorder (list, show, clear)
+  mcp [subcmd]       MCP servers in Podman Quadlets
   setup [preset]     pick a model for this machine, download it and start the server
-  presets            list recommended models (Gemma 4, Ornith 1.5, Mistral, Qwen 3.8)
+  presets            list recommended models (Gemma 4, Qwen 3.8/3.5, Ministral 3, Devstral 2, DeepSeek-R1)
   pull <model>       download a model: preset, user/repo[:QUANT], or .gguf URL
-  list               installed models
-  use <model>        set the default model for agents
+  list               installed local models
+  use <model>        set the default model
   rm <model>         remove an installed model
   start|stop|restart control llama-server (user service)
   status             server status, active model, and detected GPU
   logs               server logs
   chat               open the local web chat interface
-  agent [prompt]     open the local system agent (tamagi-agent)
-  code               launch opencode using the local model
 EOF
     fi
 }
@@ -133,7 +147,7 @@ resolve_hf() { # resolve_hf usuario/repo[:QUANT] -> imprime "repo<TAB>arquivo"
     quant=""; [[ $spec == *:* ]] && quant=${spec#*:}
     file=$(curl -fsSL "https://huggingface.co/api/models/$repo" \
         | jq -r '.siblings[].rfilename | select(endswith(".gguf"))' \
-        | grep -viE '(^|/)(mmproj|mtp|dflash|eagle)|-of-[0-9]+\.gguf$' \
+        | grep -viE '(^|/)(mmproj|mtp|dflash|eagle|dspark)|-of-[0-9]+\.gguf$' \
         | { if [[ -n $quant ]]; then grep -iF -- "$quant" || grep -iE 'UD-Q4_K_XL|Q4_K_M|Q4_0'; else grep -iE 'UD-Q4_K_XL|Q4_K_M|Q4_0' || cat; fi; } \
         | head -1) || true
     [[ -n $file ]] || die "$(t "no .gguf file found")${quant:+ ($quant)} — $repo"
@@ -154,7 +168,7 @@ download() { # download URL arquivo-destino
 
 cmd_pull() { # imprime na última linha o id do modelo (nome do arquivo sem .gguf)
     local spec=${1:-} repo file url quant base
-    [[ -n $spec ]] || die "tamagi-ai pull <preset|user/repo[:QUANT]|URL>"
+    [[ -n $spec ]] || die "tamagi ai pull <preset|user/repo[:QUANT]|URL>"
     if repo=$(preset_field "$spec" 2 2>/dev/null); then
         file=$(preset_field "$spec" 3)
         if [[ $file == auto:* ]]; then
@@ -168,7 +182,7 @@ cmd_pull() { # imprime na última linha o id do modelo (nome do arquivo sem .ggu
         IFS=$'\t' read -r repo file < <(resolve_hf "$spec")
         url="https://huggingface.co/$repo/resolve/main/$file"
     else
-        die "'$spec' — $(t "unknown preset") ('tamagi-ai presets')"
+        die "'$spec' — $(t "unknown preset") ('tamagi ai presets')"
     fi
     base=$(basename "$file")
     download "$url" "$MODELS_DIR/$base" >&2
@@ -185,14 +199,14 @@ cmd_list() {
         printf '%s %-48s %6s\n' "$([[ $m == "${TAMAGI_AI_MODEL:-}" ]] && echo '*' || echo ' ')" \
             "$m" "$(du -h "$MODELS_DIR/$m.gguf" | cut -f1)"
     done < <(installed)
-    (( found )) || tl "No models installed. Run: tamagi-ai setup"
+    (( found )) || tl "No models installed. Run: tamagi ai setup"
 }
 
 cmd_use() {
     local want=${1:-} match
-    [[ -n $want ]] || die "tamagi-ai use <model>"
+    [[ -n $want ]] || die "tamagi ai use <model>"
     match=$(installed | grep -iF -- "$want" | head -1) || true
-    [[ -n $match ]] || die "'$want' — $(t "model is not installed") ('tamagi-ai list')"
+    [[ -n $match ]] || die "'$want' — $(t "model is not installed") ('tamagi ai list')"
     set_conf TAMAGI_AI_MODEL "$match"
     TAMAGI_AI_MODEL=$match
     sync_agents
@@ -201,7 +215,7 @@ cmd_use() {
 
 cmd_rm() {
     local want=${1:-} match
-    [[ -n $want ]] || die "tamagi-ai rm <model>"
+    [[ -n $want ]] || die "tamagi ai rm <model>"
     match=$(installed | grep -iF -- "$want" | head -1) || true
     [[ -n $match ]] || die "'$want' — $(t "model is not installed")"
     rm -f "$MODELS_DIR/$match.gguf"
@@ -264,15 +278,15 @@ cmd_setup() {
     systemctl --user restart "$UNIT"
     if wait_ready; then
         info "$(t "Done"). $URL ($model)"
-        echo "  ia \"$(t "what kernel version am I running and how much free disk space do I have?")\""
+        echo "  tamagi ai ask \"$(t "what kernel version am I running and how much free disk space do I have?")\""
     else
-        die "$(t "llama-server did not respond; check 'tamagi-ai logs'")"
+        die "$(t "llama-server did not respond; check 'tamagi ai logs'")"
     fi
 }
 
 cmd_status() {
     echo "$(t "Server") : $(systemctl --user is-active "$UNIT" 2>/dev/null || true) ($URL)"
-    echo "$(t "Model")   : ${TAMAGI_AI_MODEL:-($(t "none — run 'tamagi-ai setup'"))}"
+    echo "$(t "Model")   : ${TAMAGI_AI_MODEL:-($(t "none — run 'tamagi ai setup'"))}"
     echo "$(t "Context") : $CTX tokens"
     echo "$(t "Models")  : $MODELS_DIR ($(installed | wc -l))"
     echo "$(t "Memory")  : $(ram_gb) GB RAM, $(vram_gb) GB VRAM"
@@ -286,6 +300,7 @@ cmd_serve() { # usado pelo serviço systemd do usuário
     local -a args=(
         --host 127.0.0.1 --port "$PORT"
         --models-dir "$MODELS_DIR" --models-max 1
+        --parallel "${TAMAGI_AI_PARALLEL:-1}"
         --ctx-size "$CTX"
         --jinja
         --flash-attn auto
@@ -301,23 +316,35 @@ cmd_serve() { # usado pelo serviço systemd do usuário
     exec /usr/bin/llama-server "${args[@]}" ${TAMAGI_AI_EXTRA_ARGS:-}
 }
 
+dispatch_local() {
+    case "${1:-}" in
+        setup)    shift; cmd_setup "$@" ;;
+        presets)  cmd_presets ;;
+        recommend) recommend ;;
+        pull)     shift; cmd_pull "$@" >/dev/null; systemctl --user try-restart "$UNIT" 2>/dev/null || true; sync_agents ;;
+        list|ls)  cmd_list ;;
+        use)      shift; cmd_use "$@" ;;
+        rm)       shift; cmd_rm "$@" ;;
+        start|stop|restart) systemctl --user "$1" "$UNIT" ;;
+        status)   cmd_status ;;
+        logs)     journalctl --user -u "$UNIT" -n 80 --no-pager ;;
+        chat)     systemctl --user start "$UNIT"; wait_ready || die "$(t "llama-server did not respond; check 'tamagi ai logs'")"; xdg-open "$URL" ;;
+        code|opencode)
+                  shift; command -v opencode >/dev/null 2>&1 || "$MGR" install opencode
+                  sync_agents; systemctl --user start "$UNIT" || true; exec opencode "$@" ;;
+        serve)    cmd_serve ;;
+        sync)     sync_agents ;;
+        ""|help|-h|--help) usage ;;
+        *)        usage >&2; exit 2 ;;
+    esac
+}
+
 case "${1:-}" in
-    setup)    shift; cmd_setup "$@" ;;
-    presets)  cmd_presets ;;
-    recommend) recommend ;;
-    pull)     shift; cmd_pull "$@" >/dev/null; systemctl --user try-restart "$UNIT" 2>/dev/null || true; sync_agents ;;
-    list|ls)  cmd_list ;;
-    use)      shift; cmd_use "$@" ;;
-    rm)       shift; cmd_rm "$@" ;;
-    start|stop|restart) systemctl --user "$1" "$UNIT" ;;
-    status)   cmd_status ;;
-    logs)     journalctl --user -u "$UNIT" -n 80 --no-pager ;;
-    chat)     systemctl --user start "$UNIT"; wait_ready || die "$(t "llama-server did not respond; check 'tamagi-ai logs'")"; xdg-open "$URL" ;;
-    agent)    shift; exec tamagi-agent "$@" ;;
-    code)     shift; command -v opencode >/dev/null 2>&1 || tamagi-agent install opencode
-              sync_agents; systemctl --user start "$UNIT" || true; exec opencode "$@" ;;
-    serve)    cmd_serve ;;
-    sync)     sync_agents ;;
-    ""|help|-h|--help) usage ;;
-    *)        usage >&2; exit 2 ;;
+    ask|agent) shift; exec "$LOCAL_AGENT" "$@" ;;
+    agents)    shift; exec "$MGR" "$@" ;;
+    run|jail|shadow|shadows|flights|installed|install|remove|update) exec "$MGR" "$@" ;;
+    mcp)       shift; exec tamagi-mcp "$@" ;;
+    local)     shift; dispatch_local "$@" ;;
+    -y|--yes|-m|--model|-u|--url) exec "$LOCAL_AGENT" "$@" ;;
+    *)         dispatch_local "$@" ;;
 esac

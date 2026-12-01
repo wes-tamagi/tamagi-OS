@@ -1,0 +1,512 @@
+#!/usr/bin/python3
+"""tamagi-dns — Omarchy-style quick DNS switcher (GUI + CLI + gum picker).
+
+Switch between Cloudflare, Google, Quad9, OpenDNS, DHCP (automatic), or custom
+DNS servers in at most two clicks from the desktop or one CLI command:
+  tamagi sys dns              open GUI chooser (or status/pick in terminal)
+  tamagi sys dns set <name>   cloudflare | google | quad9 | opendns | dhcp | custom <ips...>
+  tamagi sys dns pick         interactive terminal chooser
+  tamagi sys dns status       show active DNS provider and servers
+"""
+import argparse
+import importlib.util
+import ipaddress
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+def _load_i18n():
+    for candidate in (
+        pathlib.Path("/usr/libexec/tamagi/tamagi_i18n.py"),
+        pathlib.Path(__file__).resolve().parents[1] / "libexec/tamagi/tamagi_i18n.py",
+    ):
+        if candidate.is_file():
+            spec = importlib.util.spec_from_file_location("tamagi_i18n", candidate)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+    return None
+
+
+_I18N = _load_i18n()
+
+
+def t(text):
+    return _I18N.t(text) if _I18N else text
+
+
+HELPER = os.environ.get("TAMAGI_DNS_HELPER", "/usr/libexec/tamagi/dns-helper")
+STATE_FILE = pathlib.Path(os.environ.get("TAMAGI_DNS_STATE_DIR", "/var/lib/tamagi")) / "dns-provider"
+CONF_FILE = pathlib.Path(os.environ.get("TAMAGI_DNS_CONF_DIR", "/etc/systemd/resolved.conf.d")) / "20-tamagi-dns.conf"
+THEMES_DIR = pathlib.Path(os.environ.get("TAMAGI_THEMES", "/usr/share/tamagi/themes"))
+CONFIG_DIR = pathlib.Path(os.environ.get("XDG_CONFIG_HOME", pathlib.Path.home() / ".config")) / "tamagi"
+
+PROVIDERS = [
+    {
+        "id": "cloudflare",
+        "name": "Cloudflare",
+        "ips": "1.1.1.1 · 1.0.0.1",
+        "desc": "Fast, privacy-first DNS with DNS-over-TLS",
+        "icon": "network-server-symbolic",
+    },
+    {
+        "id": "google",
+        "name": "Google",
+        "ips": "8.8.8.8 · 8.8.4.4",
+        "desc": "Global anycast DNS with DNS-over-TLS",
+        "icon": "network-server-symbolic",
+    },
+    {
+        "id": "quad9",
+        "name": "Quad9",
+        "ips": "9.9.9.9 · 149.112.112.112",
+        "desc": "Security & malware blocking with DNS-over-TLS",
+        "icon": "security-high-symbolic",
+    },
+    {
+        "id": "opendns",
+        "name": "OpenDNS",
+        "ips": "208.67.222.222 · 208.67.220.220",
+        "desc": "Cisco OpenDNS reliable resolver with DNS-over-TLS",
+        "icon": "network-workgroup-symbolic",
+    },
+    {
+        "id": "dhcp",
+        "name": "DHCP (Automatic)",
+        "ips": "Router / ISP",
+        "desc": "Use network-assigned DNS (best for captive portals)",
+        "icon": "network-wireless-symbolic",
+    },
+]
+
+ALIASES = {
+    "cf": "cloudflare",
+    "1.1.1.1": "cloudflare",
+    "8.8.8.8": "google",
+    "9.9.9.9": "quad9",
+    "208.67.222.222": "opendns",
+    "auto": "dhcp",
+    "default": "dhcp",
+    "router": "dhcp",
+}
+
+
+def current_provider():
+    if STATE_FILE.is_file():
+        raw = STATE_FILE.read_text(encoding="utf-8").strip()
+        if raw:
+            parts = raw.split()
+            return parts[0], parts[1:]
+    if CONF_FILE.is_file():
+        txt = CONF_FILE.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r"provider:\s*([a-z0-9_-]+)", txt)
+        if m:
+            return m.group(1), []
+    return "dhcp", []
+
+
+def provider_meta(pid):
+    for p in PROVIDERS:
+        if p["id"] == pid:
+            return p
+    return None
+
+
+def call_helper(args):
+    cmd = [HELPER] + args if os.geteuid() == 0 else ["pkexec", HELPER] + args
+    r = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if r.returncode != 0:
+        msg = (r.stderr or r.stdout or "failed").strip()
+        raise RuntimeError(msg)
+
+
+def set_provider(provider, custom_ips=None):
+    key = ALIASES.get(provider.lower(), provider.lower())
+    if key == "custom":
+        ips = [ip.strip() for ip in (custom_ips or []) if ip.strip()]
+        if not ips:
+            raise ValueError(t("specify at least one IP address"))
+        for ip in ips:
+            ipaddress.ip_address(ip)
+        call_helper(["set", "custom"] + ips)
+        return "custom", ips
+    if provider_meta(key) is None:
+        raise ValueError(f"{t('unknown DNS provider')}: {provider}")
+    call_helper(["set", key])
+    return key, []
+
+
+def current_theme():
+    try:
+        name = (CONFIG_DIR / "theme").read_text(encoding="utf-8").strip()
+    except OSError:
+        name = ""
+    if name and (THEMES_DIR / f"{name}.conf").is_file():
+        return name
+    return "ipe"
+
+
+def load_theme_colors():
+    theme_name = current_theme()
+    colors = {
+        "scheme": "dark",
+        "bg": "#16211c",
+        "surface": "#1f2e27",
+        "fg": "#e8e4d9",
+        "accent": "#f2c14e",
+        "border": "#3c5246",
+    }
+    conf = THEMES_DIR / f"{theme_name}.conf"
+    if conf.is_file():
+        text = conf.read_text(encoding="utf-8", errors="replace")
+        for key, pat in (("scheme", r"^SCHEME=(\w+)"), ("bg", r'^BG="([^"]+)"'), ("fg", r'^FG="([^"]+)"')):
+            m = re.search(pat, text, re.M)
+            if m:
+                colors[key] = m.group(1)
+        m_wall = re.search(r"^WALL=\(([^)]+)\)", text, re.M)
+        if m_wall:
+            vals = re.findall(r'"([^"]+)"', m_wall.group(1))
+            if len(vals) >= 3:
+                colors["surface"] = vals[0]
+                colors["accent"] = vals[2]
+        m_pal = re.search(r"^PALETTE=\(([^)]+)\)", text, re.M)
+        if m_pal:
+            vals = re.findall(r'"([^"]+)"', m_pal.group(1))
+            if len(vals) >= 9:
+                colors["border"] = vals[8]
+    return colors
+
+
+def cmd_status(as_json=False):
+    pid, ips = current_provider()
+    meta = provider_meta(pid)
+    label = t(meta["name"]) if meta else t("Custom")
+    servers = " ".join(ips) if ips else (meta["ips"] if meta else "-")
+    if as_json:
+        print(json.dumps({"provider": pid, "label": label, "servers": servers, "dot": pid != "dhcp"}))
+        return 0
+    print(f"DNS      : {label} ({pid})")
+    print(f"{t('Servers')}  : {servers}")
+    print(f"DoT      : {'opportunistic' if pid != 'dhcp' else 'off (DHCP)'}")
+    return 0
+
+
+def cmd_pick():
+    if not sys.stdin.isatty() or not shutil.which("gum"):
+        return cmd_status(False)
+    cur_id, _ = current_provider()
+    lines = []
+    selected = None
+    for p in PROVIDERS:
+        line = f"{p['id']:<12} {t(p['name']):<18} {p['ips']}"
+        lines.append(line)
+        if p["id"] == cur_id:
+            selected = line
+    custom_line = f"{'custom':<12} {t('Custom'):<18} {t('Enter custom IPv4/IPv6 addresses')}"
+    lines.append(custom_line)
+    if cur_id == "custom":
+        selected = custom_line
+
+    cmd = ["gum", "choose", "--header", t("Select DNS provider")]
+    if selected:
+        cmd += ["--selected", selected]
+    r = subprocess.run(cmd + lines, text=True, capture_output=True, check=False)
+    if r.returncode != 0 or not r.stdout.strip():
+        return 0
+    chosen = r.stdout.strip().split()[0]
+    ips = []
+    if chosen == "custom":
+        ri = subprocess.run(
+            ["gum", "input", "--placeholder", "1.1.1.1 9.9.9.9"],
+            text=True, capture_output=True, check=False,
+        )
+        if ri.returncode != 0 or not ri.stdout.strip():
+            return 0
+        ips = ri.stdout.replace(",", " ").split()
+    try:
+        pid, applied_ips = set_provider(chosen, ips)
+    except Exception as e:
+        print(f"{t('error')}: {e}", file=sys.stderr)
+        return 1
+    meta = provider_meta(pid)
+    name = t(meta["name"]) if meta else f"{t('Custom')} ({' '.join(applied_ips)})"
+    print(f"{t('DNS updated')}: {name}")
+    return 0
+
+
+def run_gui():
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gdk, GLib, Gtk
+
+    colors = load_theme_colors()
+    is_dark = colors["scheme"] == "dark"
+
+    class DnsWindow(Adw.ApplicationWindow):
+        def __init__(self, app):
+            super().__init__(application=app, title=t("DNS Resolver"))
+            self.set_default_size(460, -1)
+            self.set_resizable(False)
+            self.cur_id, self.cur_ips = current_provider()
+
+            sm = Adw.StyleManager.get_default()
+            sm.set_color_scheme(
+                Adw.ColorScheme.FORCE_DARK if is_dark else Adw.ColorScheme.FORCE_LIGHT
+            )
+            bg = colors["bg"]
+            surface = colors["surface"]
+            fg = colors["fg"]
+            accent = colors["accent"]
+            border = colors["border"]
+            acc_hex = accent.lstrip("#")
+            if len(acc_hex) == 6:
+                ar, ag, ab = int(acc_hex[0:2], 16), int(acc_hex[2:4], 16), int(acc_hex[4:6], 16)
+                active_bg = f"rgba({ar}, {ag}, {ab}, {'0.20' if is_dark else '0.14'})"
+            else:
+                active_bg = "rgba(242, 193, 78, 0.20)"
+            css = f"""
+            window {{
+                background-color: {bg};
+                color: {fg};
+            }}
+            .dns-root {{
+                padding: 18px 20px 16px 20px;
+                background-color: {bg};
+            }}
+            .dns-title {{
+                font-size: 16px;
+                font-weight: 700;
+                color: {fg};
+            }}
+            .dns-sub {{
+                font-size: 12px;
+                opacity: 0.72;
+                color: {fg};
+            }}
+            .dns-card {{
+                background-color: {surface};
+                border: 1px solid {border};
+                border-radius: 12px;
+                padding: 10px 14px;
+            }}
+            .dns-card:hover {{
+                border-color: {accent};
+            }}
+            .dns-card.active {{
+                background-color: {active_bg};
+                border: 1.5px solid {accent};
+            }}
+            .dns-badge {{
+                background-color: {accent};
+                color: {bg};
+                border-radius: 999px;
+                padding: 2px 9px;
+                font-size: 11px;
+                font-weight: 700;
+            }}
+            .dns-custom-entry {{
+                background-color: {surface};
+                color: {fg};
+                border: 1px solid {border};
+                border-radius: 10px;
+                padding: 6px 10px;
+            }}
+            """
+            prov = Gtk.CssProvider()
+            prov.load_from_string(css)
+            Gtk.StyleContext.add_provider_for_display(
+                Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            )
+
+            root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+            root.add_css_class("dns-root")
+
+            header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            title_box.set_hexpand(True)
+            lbl_title = Gtk.Label(label=t("DNS Resolver"), xalign=0)
+            lbl_title.add_css_class("dns-title")
+            lbl_sub = Gtk.Label(label=t("One click to switch system-wide DNS (DNS-over-TLS enabled)"), xalign=0)
+            lbl_sub.add_css_class("dns-sub")
+            title_box.append(lbl_title)
+            title_box.append(lbl_sub)
+            header.append(title_box)
+
+            btn_close = Gtk.Button.new_from_icon_name("window-close-symbolic")
+            btn_close.add_css_class("flat")
+            btn_close.connect("clicked", lambda _b: self.close())
+            header.append(btn_close)
+            root.append(header)
+
+            self.buttons = {}
+            for idx, p in enumerate(PROVIDERS, start=1):
+                btn = Gtk.Button()
+                btn.add_css_class("dns-card")
+                if p["id"] == self.cur_id:
+                    btn.add_css_class("active")
+                row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+                img = Gtk.Image.new_from_icon_name(p["icon"])
+                img.set_pixel_size(20)
+                row.append(img)
+
+                text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+                text_box.set_hexpand(True)
+                name_lbl = Gtk.Label(label=f"{idx}. {t(p['name'])}  ·  {p['ips']}", xalign=0)
+                name_lbl.set_markup(f"<b>{t(p['name'])}</b>  <span alpha='70%'>{p['ips']}</span>")
+                desc_lbl = Gtk.Label(label=t(p["desc"]), xalign=0)
+                desc_lbl.add_css_class("dns-sub")
+                text_box.append(name_lbl)
+                text_box.append(desc_lbl)
+                row.append(text_box)
+
+                if p["id"] == self.cur_id:
+                    badge = Gtk.Label(label=t("Active"))
+                    badge.add_css_class("dns-badge")
+                    badge.set_valign(Gtk.Align.CENTER)
+                    row.append(badge)
+
+                btn.set_child(row)
+                btn.connect("clicked", lambda _b, pid=p["id"]: self._choose(pid))
+                self.buttons[p["id"]] = btn
+                root.append(btn)
+
+            custom_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            self.custom_entry = Gtk.Entry()
+            self.custom_entry.set_hexpand(True)
+            self.custom_entry.set_placeholder_text(t("Custom DNS (e.g. 1.1.1.2 9.9.9.11)"))
+            self.custom_entry.add_css_class("dns-custom-entry")
+            if self.cur_id == "custom" and self.cur_ips:
+                self.custom_entry.set_text(" ".join(self.cur_ips))
+            self.custom_entry.connect("activate", lambda _e: self._choose_custom())
+            btn_apply = Gtk.Button(label=t("Apply"))
+            btn_apply.add_css_class("suggested-action")
+            btn_apply.connect("clicked", lambda _b: self._choose_custom())
+            custom_box.append(self.custom_entry)
+            custom_box.append(btn_apply)
+            root.append(custom_box)
+
+            self.feedback = Gtk.Label(label="", xalign=0)
+            self.feedback.add_css_class("dns-sub")
+            self.feedback.set_visible(False)
+            root.append(self.feedback)
+
+            key_ctrl = Gtk.EventControllerKey()
+            key_ctrl.connect("key-pressed", self._on_key)
+            self.add_controller(key_ctrl)
+
+            self.set_content(root)
+
+        def _on_key(self, _ctrl, keyval, _keycode, _state):
+            if keyval == Gdk.KEY_Escape:
+                self.close()
+                return True
+            if Gdk.KEY_1 <= keyval <= Gdk.KEY_5 and not self.custom_entry.has_focus():
+                idx = keyval - Gdk.KEY_1
+                self._choose(PROVIDERS[idx]["id"])
+                return True
+            return False
+
+        def _choose_custom(self):
+            raw = self.custom_entry.get_text().replace(",", " ").split()
+            self._choose("custom", raw)
+
+        def _choose(self, pid, custom_ips=None):
+            try:
+                applied_id, ips = set_provider(pid, custom_ips)
+            except Exception as e:
+                self.feedback.set_text(f"{t('error')}: {e}")
+                self.feedback.set_visible(True)
+                return
+            meta = provider_meta(applied_id)
+            label = t(meta["name"]) if meta else f"{t('Custom')} ({' '.join(ips)})"
+            if shutil.which("notify-send"):
+                subprocess.Popen(
+                    ["notify-send", "-a", "Tamagi", "-i", "preferences-system-network",
+                     t("DNS updated"), label],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+            self.feedback.set_text(f"{t('DNS updated')}: {label}")
+            self.feedback.set_visible(True)
+            GLib.timeout_add(180, lambda: (self.close(), False)[1])
+
+    app = Adw.Application(application_id="org.tamagi.Dns")
+    app.connect("activate", lambda a: DnsWindow(a).present())
+    return app.run(None)
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="tamagi-dns", add_help=False)
+    ap.add_argument("cmd", nargs="?")
+    ap.add_argument("rest", nargs=argparse.REMAINDER)
+    ns, unknown = ap.parse_known_args()
+    cmd = ns.cmd
+    rest = ns.rest
+
+    if cmd in ("-h", "--help", "help") or "--help" in unknown or "-h" in unknown:
+        print(f"tamagi-dns — {t('quick DNS resolver switcher')}\n")
+        print("  tamagi sys dns               " + t("open DNS chooser"))
+        print("  tamagi sys dns set <name>    cloudflare | google | quad9 | opendns | dhcp | custom <ips...>")
+        print("  tamagi sys dns pick          " + t("choose in terminal"))
+        print("  tamagi sys dns status [--json]")
+        return 0
+
+    if cmd == "--list":
+        for p in PROVIDERS:
+            print(f"{p['id']:<12} {p['name']:<18} {p['ips']}")
+        return 0
+
+    if cmd == "status" or "--json" in unknown:
+        return cmd_status(as_json="--json" in unknown or "--json" in rest)
+
+    if cmd == "set":
+        if not rest:
+            print("usage: tamagi sys dns set <cloudflare|google|quad9|opendns|dhcp|custom [ips...]>", file=sys.stderr)
+            return 2
+        try:
+            pid, ips = set_provider(rest[0], rest[1:])
+        except Exception as e:
+            print(f"{t('error')}: {e}", file=sys.stderr)
+            return 1
+        meta = provider_meta(pid)
+        name = t(meta["name"]) if meta else f"{t('Custom')} ({' '.join(ips)})"
+        print(f"{t('DNS updated')}: {name}")
+        return 0
+
+    if cmd == "pick":
+        return cmd_pick()
+
+    if cmd == "gui":
+        return run_gui()
+
+    if cmd is None:
+        if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY"):
+            try:
+                return run_gui()
+            except Exception:
+                pass
+        if sys.stdin.isatty() and shutil.which("gum"):
+            return cmd_pick()
+        return cmd_status(False)
+
+    # Shorthand: `tamagi sys dns cloudflare`
+    if cmd in ALIASES or provider_meta(cmd.lower()) is not None:
+        try:
+            pid, ips = set_provider(cmd, rest)
+        except Exception as e:
+            print(f"{t('error')}: {e}", file=sys.stderr)
+            return 1
+        meta = provider_meta(pid)
+        print(f"{t('DNS updated')}: {t(meta['name']) if meta else pid}")
+        return 0
+
+    print(f"tamagi-dns: {t('unknown command')}: {cmd}", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

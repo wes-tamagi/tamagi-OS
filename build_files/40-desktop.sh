@@ -44,17 +44,24 @@ else
     fi
 fi
 
-cat > "$C/com.system76.CosmicBackground/v1/all" <<'RON'
+for bg_dir in com.system76.CosmicBackground com.system76.CosmicBackground.Dark com.system76.CosmicBackground.Light; do
+    bg_wall="/usr/share/backgrounds/tamagi/ipe-mon.png"
+    [[ $bg_dir == *.Light ]] && bg_wall="/usr/share/backgrounds/tamagi/ipe-light-mon.png"
+    mkdir -p "$C/$bg_dir/v1"
+    cat > "$C/$bg_dir/v1/all" <<RON
 (
     output: "all",
-    source: Path("/usr/share/backgrounds/tamagi/ipe-mon.png"),
+    source: Path("$bg_wall"),
     filter_by_theme: false,
     rotation_frequency: 3600,
+    transition_duration: 500,
     filter_method: Lanczos,
     scaling_mode: Zoom,
     sampling_method: Alphanumeric,
 )
 RON
+    echo true > "$C/$bg_dir/v1/same-on-all"
+done
 
 # ── Temas do COSMIC (.ron + miniaturas) ──
 python3 /ctx/build_files/make-cosmic-themes.py /usr/share/tamagi/themes /usr/share/cosmic-themes
@@ -121,7 +128,7 @@ import sys
 path = sys.argv[1]
 text = open(path, encoding="utf-8").read().rstrip()
 assert text.endswith("]"), "tiling_exception_defaults mudou de formato"
-text = text[:-1].rstrip() + '\n\t// Tamagi\n\t(appid: "tamagi-popup", titles: [".*"]),\n\t(appid: "org.tamagi.Menu", titles: [".*"]),\n\t(appid: "org.tamagi.Welcome", titles: [".*"]),\n\t(appid: "zenity", titles: [".*"]),\n]\n'
+text = text[:-1].rstrip() + '\n\t// Tamagi\n\t(appid: "tamagi-popup", titles: [".*"]),\n\t(appid: "org.tamagi.Menu", titles: [".*"]),\n\t(appid: "org.tamagi.Dns", titles: [".*"]),\n\t(appid: "org.tamagi.Welcome", titles: [".*"]),\n\t(appid: "zenity", titles: [".*"]),\n]\n'
 open(path, "w", encoding="utf-8").write(text)
 PY
 
@@ -366,12 +373,12 @@ RON
 RON
 else
     # Tamagi-DxAI: WebApp Lark Suite pré-configurada (100% compatível com GHCR
-    # público; o instalador nativo sob demanda também está em `tamagi install lark`).
+    # público; o instalador nativo sob demanda também está em `tamagi pkg lark`).
     cat > /usr/share/applications/tamagi-lark.desktop <<'DESKTOP'
 [Desktop Entry]
 Type=Application
 Name=Lark Suite
-Comment=Lark Suite workspace (WebApp; native RPM via tamagi install lark)
+Comment=Lark Suite workspace (WebApp; native RPM via tamagi pkg lark)
 Exec=/usr/bin/tamagi-browser app --app=https://www.larksuite.com --class=tamagi-lark
 Icon=tamagi-lark
 Terminal=false
@@ -424,7 +431,7 @@ ours = [
     ("[Super]", "t", "ToggleWindowFloating"),
     ("[Super]", "a", 'Spawn("tamagi-menu")'),
     ("[Super, Alt]", "space", "System(Launcher)"),
-    ("[Super, Shift]", "a", f'Spawn("{popup} tamagi-agent")'),
+    ("[Super, Shift]", "a", f'Spawn("{popup} tamagi ai ask")'),
     ("[Super]", "k", f'Spawn("{popup} tamagi-keys")'),
     ("[Super, Shift]", "t", f'Spawn("{popup} btm")'),
     ("[Super, Shift]", "n", f'Spawn("{popup} --tile /usr/libexec/tamagi/dev-tool nvim")'),

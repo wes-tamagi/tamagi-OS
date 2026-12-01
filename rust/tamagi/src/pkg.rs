@@ -1,20 +1,17 @@
-//! tamagi-install — everything optional, in one catalog (+ live Flathub).
-//! Static Rust binary (replaces the former Go build stage).
+//! `tamagi pkg` — unified catalog, live Flathub search, and reversible native sysext layers.
 
-mod i18n;
-mod ui;
-
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::env;
 use std::fs;
 use std::io::{self, IsTerminal, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::{exit, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use i18n::t;
+use crate::i18n::t;
+use crate::ui;
 
 const FLATHUB_SEARCH_URL: &str = "https://flathub.org/api/v2/search";
 const DUAL_BROWSERS: &[&str] = &["chrome", "firefox", "vivaldi", "chromium"];
@@ -157,6 +154,21 @@ fn load_catalog() -> Vec<CatalogItem> {
     parse_catalog_files(&cat_text, &fp_text)
 }
 
+/// All item IDs in the curated catalog (for `tamagi sys` plan validation).
+pub fn catalog_ids() -> BTreeSet<String> {
+    load_catalog().into_iter().map(|it| it.id).collect()
+}
+
+/// Tab-separated `id\taction` lines of installed catalog items (for `tamagi sys`).
+pub fn catalog_installed_lines() -> String {
+    load_catalog()
+        .into_iter()
+        .filter(|it| is_installed(it))
+        .map(|it| format!("{}\t{}", it.id, it.action))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 impl CatalogItem {
     fn label(&self) -> String {
         format!("[{}] {} (≈ {})", t(&self.cat), t(&self.desc), self.size)
@@ -167,6 +179,13 @@ fn cmd_list(items: &[CatalogItem]) {
     for it in items {
         println!("  {:<18} {}", it.id, it.label());
     }
+}
+
+fn layer_installed(layer: &str) -> bool {
+    let ext_dir = env_or("TAMAGI_LAYER_DIR", "/var/lib/extensions");
+    let meta_dir = env_or("TAMAGI_LAYER_META", "/var/lib/tamagi/layers");
+    Path::new(&ext_dir).join(format!("{layer}.raw")).is_file()
+        || Path::new(&meta_dir).join(format!("{layer}.request")).is_file()
 }
 
 fn is_installed(it: &CatalogItem) -> bool {
@@ -198,7 +217,7 @@ fn is_installed(it: &CatalogItem) -> bool {
         return false;
     }
     if let Some(want) = a.strip_prefix("agent:") {
-        let (rc, out) = run_out(&[], "tamagi-agent", &["installed"]);
+        let (rc, out) = run_out(&[], "tamagi", &["ai", "agents", "installed"]);
         return rc == 0 && out.lines().any(|l| l.trim() == want);
     }
     if let Some(rest) = a.strip_prefix("run:tamagi-browser install ") {
@@ -222,9 +241,10 @@ fn is_installed(it: &CatalogItem) -> bool {
     if a.contains("tailscale-setup") {
         return which("tailscale");
     }
-    if a.starts_with("run:tamagi-layer add ") {
-        let pkg = a.split_whitespace().last().unwrap_or("");
-        return which(pkg);
+    if let Some(rest) = a.strip_prefix("run:tamagi-layer add ") {
+        let layer = rest.split_whitespace().next().unwrap_or("");
+        let pkg = rest.split_whitespace().last().unwrap_or("");
+        return (!layer.is_empty() && layer_installed(layer)) || (!pkg.is_empty() && which(pkg));
     }
     if a.contains("llm-scripts-setup") {
         return fs::metadata(user_home().join(".local/bin/llm")).map(|m| (m.permissions().mode() & 0o111) != 0).unwrap_or(false);
@@ -236,13 +256,13 @@ fn is_installed(it: &CatalogItem) -> bool {
         return fs::metadata(user_home().join(".local/bin/lazydocker")).map(|m| (m.permissions().mode() & 0o111) != 0).unwrap_or(false);
     }
     if a.contains("nvidia-setup cuda") {
-        return Path::new("/var/lib/tamagi/layers/nvidia-cuda.request").is_file();
+        return layer_installed("nvidia-cuda");
     }
     if a.contains("nvidia-setup") {
-        return Path::new("/var/lib/tamagi/layers/video-nvidia.request").is_file();
+        return layer_installed("video-nvidia");
     }
     if a.contains("lark-setup") {
-        return Path::new("/var/lib/tamagi/layers/lark.request").is_file();
+        return layer_installed("lark");
     }
     if a.contains("sniffnet-setup") {
         return which("sniffnet");
@@ -458,7 +478,7 @@ fn is_app_id(s: &str) -> bool {
 
 fn cmd_search(items: &[CatalogItem], query: &str) -> i32 {
     if query.trim().is_empty() {
-        eprintln!("usage: tamagi install search <text>");
+        eprintln!("usage: tamagi pkg search <text>");
         return 2;
     }
     let low = query.to_lowercase();
@@ -496,7 +516,7 @@ fn cmd_search(items: &[CatalogItem], query: &str) -> i32 {
             println!("  {:<44} {} — {}{}", h.id, h.name, h.summary, mark);
         }
         println!();
-        tl("✓ = published by the app's own developer. Install with: tamagi install <app id>");
+        tl("✓ = published by the app's own developer. Install with: tamagi pkg <app id>");
     }
     0
 }
@@ -528,7 +548,7 @@ fn choose_browser_action(id: &str) -> String {
 
 fn cmd_native_install(items: &[CatalogItem], pkgs: &[String]) -> i32 {
     if pkgs.is_empty() {
-        eprintln!("usage: tamagi install --native <package|id>…");
+        eprintln!("usage: tamagi pkg --native <package|id>…");
         return 2;
     }
     let mut actions = Vec::new();
@@ -559,7 +579,7 @@ fn cmd_native_install(items: &[CatalogItem], pkgs: &[String]) -> i32 {
 
 fn cmd_flatpak_install(items: &[CatalogItem], pkgs: &[String]) -> i32 {
     if pkgs.is_empty() {
-        eprintln!("usage: tamagi install --flatpak <app|id>…");
+        eprintln!("usage: tamagi pkg --flatpak <app|id>…");
         return 2;
     }
     let mut picked = Vec::new();
@@ -637,7 +657,7 @@ fn remove_one(items: &[CatalogItem], target: &str) -> bool {
             return Command::new("tamagi-gaming").arg("remove").status().is_ok_and(|s| s.success());
         }
         if let Some(agent) = it.action.strip_prefix("agent:") {
-            return Command::new("tamagi-agent").args(["remove", agent]).status().is_ok_and(|s| s.success());
+            return Command::new("tamagi").args(["ai", "agents", "remove", agent]).status().is_ok_and(|s| s.success());
         }
     }
     if ALL_BROWSERS.contains(&target) {
@@ -819,17 +839,12 @@ fn flathub_resolve(want: &str) -> (String, i32) {
             for lbl in labels {
                 eprintln!("  {lbl}");
             }
-            eprintln!("{}: tamagi install <app id>", t("Install one with"));
+            eprintln!("{}: tamagi pkg <app id>", t("Install one with"));
             return (String::new(), 2);
         }
     };
     println!("{}: {exact_name} ({exact_id})", t("From Flathub"));
     (format!("flatpak:flathub:{exact_id}"), 0)
-}
-
-fn last_line(path: &Path) -> String {
-    let Ok(text) = fs::read_to_string(path) else { return String::new() };
-    text.replace('\r', "\n").trim().lines().last().unwrap_or("").to_string()
 }
 
 fn print_tail(path: &Path, n: usize) {
@@ -970,7 +985,7 @@ fn run_actions(actions: &[String]) -> i32 {
 
     for ag in &agents {
         step(&format!("{}: {ag}", t("AI agent")));
-        if !Command::new("tamagi-agent").args(["install", ag]).status().is_ok_and(|s| s.success()) {
+        if !Command::new("tamagi").args(["ai", "agents", "install", ag]).status().is_ok_and(|s| s.success()) {
             failed.push(ag.clone());
         }
     }
@@ -1010,29 +1025,27 @@ fn run_actions(actions: &[String]) -> i32 {
     0
 }
 
-fn print_help() {
-    print!(
-        "tamagi install — unified catalog, live Flathub search, and native sysext packages.
-
-  tamagi install                 interactive catalog (Flathub + native layers + drivers + gaming)
-  tamagi install list            list everything in the curated catalog
-  tamagi install search <text>   search both the curated catalog and Flathub
-  tamagi install <id|name>…      install from catalog (asks Flatpak/native for browsers) or Flathub
-  tamagi install --native <pkg>… install browser/catalog app or Fedora RPM(s) natively (sysext)
-  tamagi install --flatpak <app>… install app or browser as a sandboxed Flatpak (--user)
-  tamagi remove [id|pkg|app]…    remove any installed Flatpak, browser, agent, or native layer
-  tamagi install browser|webapp|gaming|windows […]
-"
-    );
+pub fn print_help() {
+    ui::phase(&format!("tamagi pkg — {}", t("install, remove, search catalog/Flathub, and reversible sysext layers")));
+    println!();
+    println!("  tamagi pkg                                interactive catalog (Flathub + native layers + drivers + gaming)");
+    println!("  tamagi pkg list                           list everything in the curated catalog");
+    println!("  tamagi pkg search <text>                  search both the curated catalog and Flathub");
+    println!("  tamagi pkg [install|add] <id|name>…       install from catalog (asks Flatpak/native for browsers) or Flathub");
+    println!("  tamagi pkg --native <pkg|id>…             install browser/catalog app or Fedora RPM(s) natively (sysext)");
+    println!("  tamagi pkg --flatpak <app|id>…            install app or browser as a sandboxed Flatpak (--user)");
+    println!("  tamagi pkg remove|rm [id|pkg|app]…        remove any installed Flatpak, browser, agent, or native layer");
+    println!("  tamagi pkg layer [add|remove|list|rebuild]  reversible systemd-sysext layers");
+    println!("  tamagi pkg copr <user/repo> <pkg>…        install COPR package(s) as a reversible layer");
+    println!("  tamagi pkg browser|webapp|gaming|windows […]");
 }
 
-fn main() {
+pub fn run(args: &[String]) -> i32 {
     let items = load_catalog();
-    let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() {
         if !io::stdin().is_terminal() {
             cmd_list(&items);
-            return;
+            return 0;
         }
         let flathub_prompt = format!("[Flathub] {}", t("Search Flathub online…"));
         let native_prompt = format!("[Native] {}", t("Install Fedora package natively (sysext)…"));
@@ -1048,19 +1061,19 @@ fn main() {
             .stdout(Stdio::piped())
             .spawn()
         else {
-            return;
+            return 1;
         };
         if let Some(mut stdin) = child.stdin.take() {
             let _ = stdin.write_all(format!("{}\n", labels.join("\n")).as_bytes());
         }
-        let Ok(out) = child.wait_with_output() else { return };
+        let Ok(out) = child.wait_with_output() else { return 1 };
         if !out.status.success() {
-            return;
+            return 0;
         }
         let chosen = String::from_utf8_lossy(&out.stdout).trim().to_string();
         if chosen.is_empty() {
             tl("Nothing selected.");
-            return;
+            return 0;
         }
         let mut picked = Vec::new();
         for line in chosen.lines() {
@@ -1084,7 +1097,7 @@ fn main() {
                         let q = String::from_utf8_lossy(&q_out.stdout).trim().to_string();
                         let pkgs: Vec<String> = q.split_whitespace().map(str::to_string).collect();
                         if !pkgs.is_empty() {
-                            exit(cmd_native_install(&items, &pkgs));
+                            return cmd_native_install(&items, &pkgs);
                         }
                     }
                 }
@@ -1100,21 +1113,25 @@ fn main() {
         }
         if picked.is_empty() {
             tl("Nothing selected.");
-            return;
+            return 0;
         }
-        exit(run_actions(&picked));
+        return run_actions(&picked);
     }
 
     match args[0].as_str() {
-        "list" => cmd_list(&items),
-        "search" => exit(cmd_search(&items, &args[1..].join(" "))),
-        "--native" | "native" => exit(cmd_native_install(&items, &args[1..])),
-        "--flatpak" | "flatpak" => exit(cmd_flatpak_install(&items, &args[1..])),
-        "remove" | "uninstall" | "rm" => exit(cmd_remove(&items, &args[1..])),
+        "list" => {
+            cmd_list(&items);
+            0
+        }
+        "search" => cmd_search(&items, &args[1..].join(" ")),
+        "--native" | "native" => cmd_native_install(&items, &args[1..]),
+        "--flatpak" | "flatpak" => cmd_flatpak_install(&items, &args[1..]),
+        "remove" | "uninstall" | "rm" => cmd_remove(&items, &args[1..]),
         "ids" => {
             for it in &items {
                 println!("{}", it.id);
             }
+            0
         }
         "installed" => {
             for it in &items {
@@ -1122,15 +1139,28 @@ fn main() {
                     println!("{}\t{}", it.id, it.action);
                 }
             }
+            0
         }
-        "--actions" => exit(run_actions(&args[1..])),
-        "prefetch" => cmd_prefetch(),
-        "prefetch-wait" => prefetch_wait(),
-        "prefetch-cleanup" => cmd_prefetch_cleanup(),
-        "-h" | "--help" | "help" => print_help(),
+        "--actions" => run_actions(&args[1..]),
+        "prefetch" => {
+            cmd_prefetch();
+            0
+        }
+        "prefetch-wait" => {
+            prefetch_wait();
+            0
+        }
+        "prefetch-cleanup" => {
+            cmd_prefetch_cleanup();
+            0
+        }
+        "-h" | "--help" | "help" => {
+            print_help();
+            0
+        }
         _ => {
             let mut picked = Vec::new();
-            for want in &args {
+            for want in args {
                 if is_dual_browser(want) {
                     picked.push(choose_browser_action(want));
                     continue;
@@ -1145,12 +1175,16 @@ fn main() {
                     continue;
                 }
                 if rc == 2 {
-                    exit(2);
+                    return 2;
                 }
-                eprintln!("{}: {}: {want}  (tamagi install list · tamagi install search {want} · tamagi install --native {want})", t("error"), t("not in the catalog and not on Flathub"));
-                exit(2);
+                eprintln!(
+                    "{}: {}: {want}  (tamagi pkg list · tamagi pkg search {want} · tamagi pkg --native {want})",
+                    t("error"),
+                    t("not in the catalog and not on Flathub")
+                );
+                return 2;
             }
-            exit(run_actions(&picked));
+            run_actions(&picked)
         }
     }
 }
@@ -1199,6 +1233,27 @@ mod tests {
         assert_eq!(resolve_layer_target("htop", &dir, &dir), "pkg-htop");
         assert_eq!(resolve_layer_target("rocm", &dir, &dir), "rocm");
         assert_eq!(resolve_layer_target("missing", &dir, &dir), "missing");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn layer_installed_detects_extensions_and_meta() {
+        let dir = env::temp_dir().join("tamagi-test-layer-installed");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("codecs-extra.request"), "gstreamer1-plugins-ugly\n").unwrap();
+        env::set_var("TAMAGI_LAYER_DIR", &dir);
+        env::set_var("TAMAGI_LAYER_META", &dir);
+        let item = CatalogItem {
+            id: "codecs-extra".into(),
+            cat: "Drivers".into(),
+            size: "120MB".into(),
+            action: "run:tamagi-layer add codecs-extra --rpmfusion gstreamer1-plugins-ugly".into(),
+            desc: "Extra codecs".into(),
+        };
+        assert!(is_installed(&item));
+        env::remove_var("TAMAGI_LAYER_DIR");
+        env::remove_var("TAMAGI_LAYER_META");
         let _ = fs::remove_dir_all(&dir);
     }
 }

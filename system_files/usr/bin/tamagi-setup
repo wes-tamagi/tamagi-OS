@@ -31,7 +31,7 @@ case "${1:-}" in
         # A new MOK changes PCR 7: a TPM key sealed to it would stop opening
         # the disk. The automatic mode is sealed again on the next boots.
         if sudo /usr/libexec/tamagi/tpm-unlock status 2>/dev/null | grep -q "auto (PCR 7"; then
-            tl "The TPM disk unlock is sealed to Secure Boot: after the blue screen the disk asks for its password once. Then run: tamagi setup tpm-unlock reseal"
+            tl "The TPM disk unlock is sealed to Secure Boot: after the blue screen the disk asks for its password once. Then run: tamagi sys setup tpm-unlock reseal"
         fi ;;
     tpm-unlock)
         case "${2:-}" in

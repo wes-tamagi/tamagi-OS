@@ -40,7 +40,7 @@ MSG = {
     "copied": ("Texto copiado", "Text copied"),
     "no_text": ("Nenhum texto encontrado na área", "No text found in the area"),
     "cancel": ("Captura cancelada", "Capture cancelled"),
-    "no_ocr": ("Instale o OCR primeiro: tamagi install ocr", "Install OCR first: tamagi install ocr"),
+    "no_ocr": ("Instale o OCR primeiro: tamagi pkg ocr", "Install OCR first: tamagi pkg ocr"),
     "rec_on": ("Gravando a tela", "Recording the screen"),
     "rec_on_body": ("Alt+Print (ou tamagi-capture stop) para parar", "Alt+Print (or tamagi-capture stop) to stop"),
     "rec_off": ("Gravação salva", "Recording saved"),

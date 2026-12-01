@@ -19,7 +19,7 @@ flatpak remote-add --user --if-not-exists cosmic /etc/flatpak/remotes.d/cosmic.f
 # The assistant has the turn (up to 30 min; then this goes on anyway).
 DONE=${XDG_CONFIG_HOME:-$HOME/.config}/tamagi/firstrun-done
 for _ in $(seq 360); do
-    [[ -f $DONE ]] && ! pgrep -u "$UID" -x tamagi-install >/dev/null 2>&1 && break
+    [[ -f $DONE ]] && ! pgrep -u "$UID" -f "^tamagi pkg" >/dev/null 2>&1 && break
     sleep 5
 done
 note() { notify-send -a Tamagi -i system-software-install "$@" 2>/dev/null || true; }

@@ -90,95 +90,21 @@ grep -q "^LOGO=${LOGO_NAME}\$" "$OS_RELEASE" && [[ -f /usr/share/icons/hicolor/s
 grep -qi 'fedoraproject' <(grep -E '^(HOME|DOCUMENTATION|SUPPORT)_URL=' "$OS_RELEASE") \
     && { echo "os-release ainda aponta para o Fedora" >&2; exit 1; } || true
 
-# ── Tela de boot (Plymouth): o brasão do Tamagi ──
-T=/usr/share/plymouth/themes/tamagi
-python3 /ctx/build_files/make-plymouth.py "$T"
-for f in entry bullet lock capslock keyboard keymap-render; do
-    install -m644 "/usr/share/plymouth/themes/spinner/$f.png" "$T/$f.png"
-done
-cat > "$T/tamagi.plymouth" <<'THEME'
-[Plymouth Theme]
-Name=Tamagi
-Description=Tamagi crest: the ring (tamaki) with three jewels (tama)
-ModuleName=two-step
-
-[two-step]
-Font=Noto Sans 12
-TitleFont=Noto Sans Light 26
-ImageDir=/usr/share/plymouth/themes/tamagi
-DialogHorizontalAlignment=.5
-DialogVerticalAlignment=.70
-TitleHorizontalAlignment=.5
-TitleVerticalAlignment=.30
-HorizontalAlignment=.5
-VerticalAlignment=.45
-WatermarkHorizontalAlignment=.5
-WatermarkVerticalAlignment=.66
-Transition=none
-TransitionDuration=0.0
-BackgroundStartColor=0x101a15
-BackgroundEndColor=0x101a15
-ProgressBarBackgroundColor=0x3f5247
-ProgressBarForegroundColor=0xf2c14e
-DialogClearsFirmwareBackground=true
-MessageBelowAnimation=true
-
-[boot-up]
-UseEndAnimation=false
-UseFirmwareBackground=false
-
-[shutdown]
-UseEndAnimation=false
-UseFirmwareBackground=false
-
-[reboot]
-UseEndAnimation=false
-UseFirmwareBackground=false
-
-[updates]
-SuppressMessages=true
-ProgressBarShowPercentComplete=true
-UseProgressBar=true
-Title=Installing updates...
-SubTitle=Do not turn off your computer
-
-[system-upgrade]
-SuppressMessages=true
-ProgressBarShowPercentComplete=true
-UseProgressBar=true
-Title=Upgrading the system...
-SubTitle=Do not turn off your computer
-
-[firmware-upgrade]
-SuppressMessages=true
-ProgressBarShowPercentComplete=true
-UseProgressBar=true
-Title=Upgrading firmware...
-SubTitle=Do not turn off your computer
-
-[system-reset]
-SuppressMessages=true
-ProgressBarShowPercentComplete=true
-UseProgressBar=true
-Title=Resetting the system...
-SubTitle=Do not turn off your computer
-THEME
-plymouth-set-default-theme tamagi
-[[ $(plymouth-set-default-theme) == tamagi ]] || { echo "Plymouth: o tema padrão não virou tamagi" >&2; exit 1; }
+# ── Initramfs enxuto (sem Plymouth para boot mais rápido e prompt LUKS determinístico) ──
+dnf -y remove plymouth 'plymouth-*' 2>/dev/null || true
+rm -rf /usr/share/plymouth
 
 kver=$(ls /usr/lib/modules)
 img="/usr/lib/modules/$kver/initramfs.img"
-before=$(lsinitrd -m "$img" 2>/dev/null | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=)' | sort)
+before=$(lsinitrd -m "$img" 2>/dev/null | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=|plymouth$)' | sort)
 [[ $(wc -l <<<"$before") -gt 20 ]] || { echo "não consegui ler os módulos do initramfs da base" >&2; exit 1; }
-dracut --force --no-hostonly --reproducible --zstd --add ostree --kver "$kver" "$img"
+dracut --force --no-hostonly --reproducible --zstd --add ostree --omit plymouth --kver "$kver" "$img"
 chmod 0600 "$img"
 after=$(lsinitrd -m "$img" | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=)' | sort)
 missing=$(comm -23 <(echo "$before") <(echo "$after"))
 [[ -z $missing ]] || { echo "initramfs novo perdeu módulos: $missing" >&2; exit 1; }
-listing=$(lsinitrd "$img")
-grep -q 'usr/share/plymouth/themes/tamagi/throbber-0001.png' <<<"$listing" \
-    || { echo "o tema do Plymouth não entrou no initramfs" >&2; exit 1; }
-echo "Plymouth: tema tamagi no initramfs ($(wc -l <<<"$after") módulos do dracut)"
+grep -qx plymouth <<<"$after" && { echo "plymouth ainda entrou no initramfs" >&2; exit 1; } || true
+echo "Initramfs: sem Plymouth ($(wc -l <<<"$after") módulos do dracut)"
 
 # ── Só imagens do Tamagi assinadas ──
 POLICY=/etc/containers/policy.json

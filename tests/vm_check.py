@@ -222,7 +222,7 @@ def main():
         check("TPM + PIN: nada a selar no primeiro boot", seal.endswith("nada"), seal)
     out, _ = sudo("cat /efi/loader/loader.conf")
     check("menu de boot sem edição da linha do kernel (editor no)", re.search(r"^\s*editor\s+no\b", out, re.M) is not None, out)
-    for karg in ("init_on_alloc=1", "slab_nomerge", "vsyscall=none", "plymouth.use-simpledrm=1"):
+    for karg in ("init_on_alloc=1", "slab_nomerge", "vsyscall=none", "quiet", "loglevel=3", "rd.systemd.show_status=auto"):
         check(f"argumento do kernel {karg}", karg in cmdline.split(), cmdline)
     # O instalador acrescenta opções depois da compressão (",noatime"): vale o começo.
     check("argumento do kernel rootflags com subvol=root e compress=zstd:1",
@@ -311,8 +311,8 @@ def main():
         check("atualização automática: os três timers ligados", out.split() == ["enabled"] * 3, out)
         out, _ = run("systemctl --user list-timers --all --no-legend 2>/dev/null | grep -c tamagi-autoupdate")
         check("timer de atualização do usuário agendado", out == "1", out)
-    out, _ = run("grep -c 'ipe-mon.png' /usr/share/cosmic/com.system76.CosmicBackground/v1/all")
-    check("papel de parede padrão é o brasão", out == "1", out)
+    out, _ = run("grep -hc 'ipe-mon.png' /usr/share/cosmic/com.system76.CosmicBackground/v1/all /usr/share/cosmic/com.system76.CosmicBackground.Dark/v1/all; grep -c 'ipe-light-mon.png' /usr/share/cosmic/com.system76.CosmicBackground.Light/v1/all")
+    check("papel de parede padrão é o brasão", out.splitlines()[-3:] == ["1", "1", "1"], out)
     out, _ = run("tamagi-harden status | head -1")
     check("tamagi-harden: modo equilibrado", "equilibrado" in out or "balanced" in out, out)
     if args.skl:

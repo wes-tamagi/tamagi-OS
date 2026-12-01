@@ -1,10 +1,10 @@
 //! tamagi-welcome — the first-login choices of TamagiOS, as a native COSMIC
 //! window: a short list of basics to tick and a browser, like the first boot
 //! of openSUSE Aeon. Every item says how it is installed; the rest of the
-//! catalog is `tamagi install`.
+//! catalog is `tamagi pkg`.
 //!
 //! It only collects the choices. Installing is done by the same back ends the
-//! terminal assistant (`tamagi-firstrun`) uses: `tamagi-install --actions`
+//! terminal assistant (`tamagi-firstrun`) uses: `tamagi pkg --actions`
 //! and `tamagi-setup tpm-unlock on`.
 
 mod app;
@@ -82,7 +82,7 @@ fn main() -> std::process::ExitCode {
             // The big part of the first Flatpak app is the shared runtime: it
             // starts downloading now, while the choices are made. If nothing
             // ends up using it, it is removed at the end.
-            system::spawn_quiet(&["tamagi-install", "prefetch"]);
+            system::spawn_quiet(&["tamagi", "pkg", "prefetch"]);
             // Clock: 24 hours, except in English, which uses AM/PM.
             system::write_clock(i18n::lang());
             // The terminal apps start in step with the COSMIC theme.

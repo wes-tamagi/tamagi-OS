@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""tamagi-agent — agente de IA local do Tamagi.
+"""agent-local — agente de IA local do Tamagi (via `tamagi ai ask`).
 
 Conversa com o llama-server (llama.cpp) local pela API compatível com OpenAI
 e usa ferramentas (tamagi_action, shell, leitura e escrita de arquivos) para
@@ -54,7 +54,6 @@ READ_ONLY_SUB = {
     "docker": {"ps", "images", "info", "version", "inspect", "logs"},
     "git": {"status", "log", "diff", "show"},
     "brew": {"list", "info", "search"},
-    "tamagi-ai": {"status", "list", "presets", "recommend"},
     "tamagi-theme": {"list", "current", "styles"},
     "tamagi-update": {"status", "quarantine"},
     "tamagi": {"sys", "update", "rewind"},
@@ -109,8 +108,8 @@ REPLY_LANG = {"pt": "português do Brasil", "en": "English", "es": "español", "
 
 MESSAGES = {
     "pt": {
-        "no_server": "Não consegui falar com o servidor de IA em {base}.\nRode `tamagi-ai setup` para baixar um modelo e ligar o llama-server.",
-        "no_model": "Nenhum modelo instalado. Rode `tamagi-ai setup` primeiro.",
+        "no_server": "Não consegui falar com o servidor de IA em {base}.\nRode `tamagi ai setup` para baixar um modelo e ligar o llama-server.",
+        "no_model": "Nenhum modelo instalado. Rode `tamagi ai setup` primeiro.",
         "run_cmd": "Executar este comando?",
         "run_action": "Executar a ação '{id}'?",
         "write_file": "Gravar este arquivo?",
@@ -122,8 +121,8 @@ MESSAGES = {
         "yn": "[s/N]",
     },
     "en": {
-        "no_server": "Could not reach the local AI server at {base}.\nRun `tamagi-ai setup` to download a model and start llama-server.",
-        "no_model": "No local models installed. Run `tamagi-ai setup` first.",
+        "no_server": "Could not reach the local AI server at {base}.\nRun `tamagi ai setup` to download a model and start llama-server.",
+        "no_model": "No local models installed. Run `tamagi ai setup` first.",
         "run_cmd": "Run this command?",
         "run_action": "Run action '{id}'?",
         "write_file": "Write this file?",
@@ -135,8 +134,8 @@ MESSAGES = {
         "yn": "[y/N]",
     },
     "es": {
-        "no_server": "No pude conectar con el servidor de IA en {base}.\nEjecute `tamagi-ai setup` para descargar un modelo e iniciar llama-server.",
-        "no_model": "Ningún modelo instalado. Ejecute `tamagi-ai setup` primero.",
+        "no_server": "No pude conectar con el servidor de IA en {base}.\nEjecute `tamagi ai setup` para descargar un modelo e iniciar llama-server.",
+        "no_model": "Ningún modelo instalado. Ejecute `tamagi ai setup` primero.",
         "run_cmd": "¿Ejecutar este comando?",
         "run_action": "¿Ejecutar la acción '{id}'?",
         "write_file": "¿Guardar este archivo?",
@@ -148,8 +147,8 @@ MESSAGES = {
         "yn": "[s/N]",
     },
     "fr": {
-        "no_server": "Impossible de joindre le serveur d'IA sur {base}.\nLancez `tamagi-ai setup` pour télécharger un modèle et démarrer llama-server.",
-        "no_model": "Aucun modèle installé. Lancez d'abord `tamagi-ai setup`.",
+        "no_server": "Impossible de joindre le serveur d'IA sur {base}.\nLancez `tamagi ai setup` pour télécharger un modèle et démarrer llama-server.",
+        "no_model": "Aucun modèle installé. Lancez d'abord `tamagi ai setup`.",
         "run_cmd": "Exécuter cette commande ?",
         "run_action": "Exécuter l'action '{id}' ?",
         "write_file": "Écrire ce fichier ?",
@@ -324,6 +323,10 @@ def is_read_only(command):
                     and words[0] not in READ_ONLY_SUB[prog]:
                 plain = [w for w in words if not w.startswith("-")]
                 sub = plain[0] if plain else None
+            if prog == "tamagi" and sub == "ai":
+                if len(words) < 2 or words[1] not in {"status", "list", "presets", "recommend"}:
+                    return False
+                continue
             if sub not in READ_ONLY_SUB[prog]:
                 return False
             continue
@@ -624,7 +627,7 @@ def main():
     env = load_env_file(CONFIG_ENV)
     env.update(load_ai_toml(CONFIG_TOML))
     parser = argparse.ArgumentParser(
-        prog="tamagi-agent", description="Tamagi local AI agent (llama.cpp).")
+        prog="tamagi ai ask", description="Tamagi local AI agent (llama.cpp).")
     parser.add_argument("prompt", nargs="*", help="prompt; omit for interactive chat")
     parser.add_argument("-y", "--yes", action="store_true",
                         help="auto-confirm non-root commands (sudo/system always asks)")

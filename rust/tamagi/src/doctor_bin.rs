@@ -536,10 +536,10 @@ fn explain_with_ai(results: &[CheckItem]) -> String {
         .args(["-fsSL", "-m", "20", "-H", "Content-Type: application/json", "-d", &body, "http://127.0.0.1:9931/v1/chat/completions"])
         .output()
     else {
-        return t("Local AI unavailable (start with: tamagi-ai start).");
+        return t("Local AI unavailable (start with: tamagi ai start).");
     };
     if !resp.status.success() {
-        return t("Local AI unavailable (start with: tamagi-ai start).");
+        return t("Local AI unavailable (start with: tamagi ai start).");
     }
     if let Ok(mut jq) = Command::new("jq")
         .args(["-r", ".choices[0].message.content // empty"])
@@ -558,7 +558,7 @@ fn explain_with_ai(results: &[CheckItem]) -> String {
             }
         }
     }
-    t("Local AI unavailable (start with: tamagi-ai start).")
+    t("Local AI unavailable (start with: tamagi ai start).")
 }
 
 fn check_network() -> CheckItem {
@@ -568,17 +568,29 @@ fn check_network() -> CheckItem {
     let wifi_ps = fs::read_to_string("/usr/lib/NetworkManager/conf.d/51-tamagi-network-perf.conf")
         .map(|s| s.contains("wifi.powersave = 2"))
         .unwrap_or(false);
+    let wifi_drv = Path::new("/usr/lib/modprobe.d/60-tamagi-wifi.conf").is_file();
+    let dns_prov = fs::read_to_string("/var/lib/tamagi/dns-provider")
+        .ok()
+        .and_then(|s| s.split_whitespace().next().map(str::to_string))
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "dhcp".into());
     let npu = if Path::new("/dev/accel/accel0").exists() {
         " · NPU detected"
     } else {
         ""
     };
     let status = if bbr == "bbr" { "OK" } else { "WARN" };
-    let ps_label = if wifi_ps { "wifi-powersave=off" } else { "wifi-powersave=default" };
+    let ps_label = if wifi_ps && wifi_drv {
+        "wifi-powersave=off (NM+driver)"
+    } else if wifi_ps {
+        "wifi-powersave=off"
+    } else {
+        "wifi-powersave=default"
+    };
     CheckItem {
         id: "network",
         status,
-        summary: format!("TCP={}, {ps_label}{npu}", if bbr.is_empty() { "?" } else { &bbr }),
+        summary: format!("TCP={}, {ps_label}, DNS={dns_prov}{npu}", if bbr.is_empty() { "?" } else { &bbr }),
         fix: if status == "OK" { String::new() } else { "sysctl -w net.ipv4.tcp_congestion_control=bbr".into() },
     }
 }

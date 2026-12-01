@@ -38,8 +38,29 @@ current() {
 # (one style drawn in the colours of each theme), changing theme keeps the
 # style and brings the new colours; any other wallpaper is left alone.
 wall_file() { # wall_file <theme>: path to swap to, or nothing
-    local bg="$CONFIG/cosmic/com.system76.CosmicBackground/v1/all" cur style
-    [[ -f $bg ]] || bg="$COSMIC_SYS/com.system76.CosmicBackground/v1/all"
+    local mode_dir="com.system76.CosmicBackground.Dark"
+    [[ $SCHEME == light ]] && mode_dir="com.system76.CosmicBackground.Light"
+    local bg="" cur style f
+    for f in \
+        "$CONFIG/cosmic/com.system76.CosmicBackground/v1/all" \
+        "$CONFIG/cosmic/$mode_dir/v1/all" \
+        "$CONFIG/cosmic/com.system76.CosmicBackground.Dark/v1/all" \
+        "$CONFIG/cosmic/com.system76.CosmicBackground.Light/v1/all"
+    do
+        [[ -f $f ]] || continue
+        if [[ -z $bg || $f -nt $bg ]]; then
+            bg=$f
+        fi
+    done
+    if [[ -z $bg ]]; then
+        for f in \
+            "$COSMIC_SYS/$mode_dir/v1/all" \
+            "$COSMIC_SYS/com.system76.CosmicBackground/v1/all"
+        do
+            [[ -f $f ]] && { bg=$f; break; }
+        done
+    fi
+    [[ -n $bg ]] || return 0
     cur=$(sed -n 's/.*source: Path("\(.*\)").*/\1/p' "$bg" 2>/dev/null | head -1)
     [[ $cur == "$WALLS"/* ]] || return 0
     style=$(basename "$cur" .png); style=${style##*-}
@@ -181,23 +202,29 @@ apply_nvim() { # só se você usa LazyVim (tamagi setup lazyvim) e não personal
 }
 
 apply_cosmic() { # COSMIC keeps its configuration in files, one per key
-    local name=$1 cfg="$CONFIG/cosmic" wall
-    mkdir -p "$cfg/com.system76.CosmicTheme.Mode/v1" "$cfg/com.system76.CosmicBackground/v1"
+    local name=$1 cfg="$CONFIG/cosmic" wall bg_dir mode_dir="com.system76.CosmicBackground.Dark"
+    [[ $SCHEME == light ]] && mode_dir="com.system76.CosmicBackground.Light"
+    mkdir -p "$cfg/com.system76.CosmicTheme.Mode/v1"
     [[ $SCHEME == dark ]] && echo true > "$cfg/com.system76.CosmicTheme.Mode/v1/is_dark" \
                           || echo false > "$cfg/com.system76.CosmicTheme.Mode/v1/is_dark"
     wall=$(wall_file "$name")
     if [[ -n $wall ]]; then
-        cat > "$cfg/com.system76.CosmicBackground/v1/all" <<RON
+        for bg_dir in "$mode_dir" "com.system76.CosmicBackground"; do
+            mkdir -p "$cfg/$bg_dir/v1"
+            cat > "$cfg/$bg_dir/v1/all" <<RON
 (
     output: "all",
     source: Path("$wall"),
     filter_by_theme: false,
     rotation_frequency: 3600,
+    transition_duration: 500,
     filter_method: Lanczos,
     scaling_mode: Zoom,
     sampling_method: Alphanumeric,
 )
 RON
+            echo true > "$cfg/$bg_dir/v1/same-on-all"
+        done
     fi
     # The colours of COSMIC itself: every Tamagi theme has a COSMIC theme made
     # at build time (make-cosmic-themes.py), the same file that Settings ›

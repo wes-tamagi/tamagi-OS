@@ -36,7 +36,7 @@ pub struct Step {
 /// What the plan needs to ask the machine beyond the state already read.
 pub trait Probe {
     fn box_exists(&self, name: &str) -> bool;
-    /// Every item `tamagi-install installed` lists.
+    /// Every item `tamagi pkg installed` lists.
     fn catalog_installed(&self) -> BTreeSet<String>;
     /// Whether the .desktop file of the web app with this slug exists.
     fn webapp_exists(&self, slug: &str) -> bool;
@@ -223,7 +223,7 @@ pub fn plan(wanted: &Table, now: &State, probe: &dyn Probe) -> Vec<Step> {
     for name in list(wanted, "agents", "install") {
         if !name.as_str().is_some_and(|n| now.agents.iter().any(|x| x == n)) {
             let name = pystr(name);
-            steps.push(step(format!("{}: {name}", t("agent")), &["tamagi-agent", "install", &name], false));
+            steps.push(step(format!("{}: {name}", t("agent")), &["tamagi", "ai", "agents", "install", &name], false));
         }
     }
 
@@ -240,7 +240,7 @@ pub fn plan(wanted: &Table, now: &State, probe: &dyn Probe) -> Vec<Step> {
         missing.retain(|i| !installed.contains(i));
     }
     if !missing.is_empty() {
-        let mut cmd = vec!["tamagi-install"];
+        let mut cmd = vec!["tamagi", "pkg"];
         cmd.extend(missing.iter().map(String::as_str));
         steps.push(step(format!("{}: {}", t("catalog"), missing.join(" ")), &cmd, true));
     }
@@ -401,7 +401,7 @@ mod tests {
             "[appearance]\ntheme = \"nord\"\ntiling = false\n[browsers]\ninstall = [\"firefox\", \"chrome:native\", \"vivaldi:box\"]\ndefault = \"firefox\"\n\
              [flatpak]\napps = [\"a.b.C\", \"d.e.F\"]\n[mise]\ntools = [\"node@lts\", \"python@3.13\", \"go\"]\n[agents]\ninstall = [\"claude\", \"codex\"]\n\
              [mcp]\nservers = [\"memory\", \"git\"]\n\
-             [catalog]\ninstall = [\"steam\", \"vscode\", \"tailscale\"]\n[boxes]\ndev = \"fedora\"\nold = \"arch\"\n\
+             [catalog]\ninstall = [\"steam\", \"vscode\", \"sniffnet\"]\n[boxes]\ndev = \"fedora\"\nold = \"arch\"\n\
              [layers]\ntools = [\"ncdu\", \"htop\"]\nsame = [\"b\", \"a\"]\n[webapps]\n\"My Mail\" = \"https://mail.example\"\nDone = \"https://x\"\n\
              [services]\nautoupdate = true\nsecurity = \"strict\"\nperformance = \"eco\"\n",
         );
@@ -429,7 +429,7 @@ mod tests {
                 "mise: node@lts",
                 "agent: claude",
                 "MCP: memory",
-                "catalog: tailscale",
+                "catalog: sniffnet",
                 "box dev (fedora)",
                 "layer tools: ncdu htop",
                 "web app: My Mail",
@@ -443,7 +443,7 @@ mod tests {
         assert_eq!(cmd(3), "tamagi-browser install chrome --native");
         assert_eq!(cmd(5), "flatpak install --user -y --noninteractive a.b.C");
         assert_eq!(cmd(8), "tamagi-mcp add memory");
-        assert_eq!(cmd(9), "tamagi-install tailscale");
+        assert_eq!(cmd(9), "tamagi pkg sniffnet");
         assert_eq!(cmd(10), "tamagi-devbox create fedora --name dev");
         assert_eq!(cmd(11), "tamagi-layer add tools ncdu htop");
         assert_eq!(cmd(12), "tamagi-webapp install My Mail https://mail.example");

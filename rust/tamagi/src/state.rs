@@ -12,7 +12,7 @@ use crate::i18n::t;
 pub const BROWSERS: &[&str] = &["chrome", "firefox", "vivaldi", "chromium"];
 pub const BROWSER_METHODS: &[&str] = &["flatpak", "native", "box"];
 pub const BOX_DISTROS: &[&str] = &["fedora", "ubuntu", "opensuse", "arch"];
-pub const AGENTS: &[&str] = &["claude", "antigravity", "codex", "clio", "qwen", "opencode", "gemini", "openclaw"];
+pub const AGENTS: &[&str] = &["claude", "antigravity", "codex", "clio", "qwen", "opencode", "gemini", "openclaw", "hermes"];
 pub const MCP_SERVERS: &[&str] = &["os", "fetch", "memory", "git", "postgres", "playwright", "filesystem"];
 pub const PERF_PROFILES: &[&str] = &["eco", "balanced", "performance", "latency", "ai"];
 /// Layers made by other commands (tamagi vm, gaming, browser --native,
@@ -165,7 +165,7 @@ fn browsers_installed() -> Vec<String> {
 }
 
 fn agents_installed() -> Vec<String> {
-    out(&["tamagi-agent", "installed"]).split_whitespace().filter(|a| AGENTS.contains(a)).map(String::from).collect()
+    out(&["tamagi", "ai", "agents", "installed"]).split_whitespace().filter(|a| AGENTS.contains(a)).map(String::from).collect()
 }
 
 fn mcp_installed() -> Vec<String> {
@@ -173,17 +173,20 @@ fn mcp_installed() -> Vec<String> {
 }
 
 pub fn catalog_ids() -> BTreeSet<String> {
-    out(&["tamagi-install", "ids"]).split_whitespace().map(String::from).collect()
+    crate::pkg::catalog_ids()
 }
 
-/// Every item `tamagi-install installed` lists (first column).
+/// Every item `tamagi pkg installed` lists (first column).
 pub fn catalog_installed_all() -> BTreeSet<String> {
-    out(&["tamagi-install", "installed"]).lines().map(|l| l.split('\t').next().unwrap_or("").to_string()).collect()
+    crate::pkg::catalog_installed_lines()
+        .lines()
+        .map(|l| l.split('\t').next().unwrap_or("").to_string())
+        .collect()
 }
 
 /// Catalog items on this machine that no other section describes (native
 /// games, virtual machines, Windows, Tailscale): from the output of
-/// `tamagi-install installed`, one "item<TAB>action" per line.
+/// `tamagi pkg installed`, one "item<TAB>action" per line.
 pub fn catalog_own(listing: &str) -> Vec<String> {
     let mut found = Vec::new();
     for line in listing.lines() {
@@ -317,7 +320,7 @@ pub fn current_state() -> State {
         mise: mise_global(),
         agents: agents_installed(),
         mcp: mcp_installed(),
-        catalog: catalog_own(&out(&["tamagi-install", "installed"])),
+        catalog: catalog_own(&crate::pkg::catalog_installed_lines()),
         boxes: user_boxes(),
         layers: layers(),
         webapps: webapps(),
@@ -351,7 +354,7 @@ pub fn to_toml(state: &State) -> String {
             "languages and tools in the development box, as in `mise use -g`",
             one("tools", quoted_list(&state.mise.iter().map(|(n, v)| format!("{n}@{v}")).collect::<Vec<_>>())),
         ),
-        ("agents", "AI agents: claude, antigravity, codex, qwen, opencode, gemini, openclaw", one("install", quoted_list(&state.agents))),
+        ("agents", "AI agents: claude, antigravity, codex, qwen, opencode, gemini, openclaw, hermes", one("install", quoted_list(&state.agents))),
         (
             "mcp",
             "sandboxed MCP servers in Podman Quadlets: fetch, memory, git, postgres, playwright, filesystem",
@@ -359,7 +362,7 @@ pub fn to_toml(state: &State) -> String {
         ),
         (
             "catalog",
-            "catalog items (tamagi install list): steam, gaming-tools, virt-manager, windows, tailscale…",
+            "catalog items (tamagi pkg list): steam, gaming-tools, virt-manager, windows, sniffnet…",
             one("install", quoted_list(&state.catalog)),
         ),
         ("boxes", "name = distro (fedora, ubuntu, opensuse, arch)", pairs(&state.boxes)),

@@ -292,9 +292,9 @@ run_all() {
             update_arch
         fi
     fi
-    if [[ -n $(tamagi-agent installed 2>/dev/null) ]]; then
+    if [[ -n $(tamagi ai agents installed 2>/dev/null) ]]; then
         step "AI agents"
-        run_anim "tamagi-agent update" tamagi-agent update || failed+=(agents)
+        run_anim "tamagi ai agents update" tamagi ai agents update || failed+=(agents)
     fi
     if command -v mise >/dev/null 2>&1 && [[ -s "${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml" ]]; then
         step "Runtimes (mise)"

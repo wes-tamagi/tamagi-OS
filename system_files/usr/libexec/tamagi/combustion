@@ -12,7 +12,7 @@
 # No primeiro boot do sistema instalado, antes da tela de login, o script é
 # copiado para o disco e executado com a pasta dele como pasta atual. Serve
 # para deixar uma máquina pronta sem tocar nela: usuários, chaves SSH, Wi-Fi,
-# nome do computador, `tamagi install …`.
+# nome do computador, `tamagi pkg …`.
 #
 # Diferenças para o Combustion original (lá ele roda no initrd, dentro de um
 # snapshot do transactional-update):

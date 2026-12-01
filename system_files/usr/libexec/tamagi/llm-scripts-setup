@@ -8,7 +8,7 @@
 # `llm doctor`, `llm pull`. Nothing is compiled here: the runner is pointed at
 # the system's llama-server (Vulkan) and at the models of `tamagi ai`.
 #
-#   llm-scripts-setup            install or update   (catalog: tamagi install llm-scripts)
+#   llm-scripts-setup            install or update   (catalog: tamagi pkg llm-scripts)
 #   llm-scripts-setup remove
 # Its other engine (gufo, for AMD APUs) and the ROCm build need compilers:
 # do those inside the development box (`tamagi dev box enter`, then `llm build`).

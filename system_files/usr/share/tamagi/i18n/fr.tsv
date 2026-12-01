@@ -33,7 +33,7 @@ That didn't work (no network?). Later: mise use -g node@lts	Impossible pour l'in
 Later: mise use -g node@lts python@latest   ·   mise ls	Plus tard : mise use -g node@lts python@latest   ·   mise ls
 Encrypted disk	Disque chiffré
 Local AI (llama.cpp)	IA locale (llama.cpp)
-Later: tamagi-ai setup	Plus tard : tamagi-ai setup
+Later: tamagi ai setup	Plus tard : tamagi ai setup
 Done	Terminé
 Super+K shows the shortcuts · Super+A quick actions · Super+Alt+Space opens the menu.	Super+K affiche les raccourcis · Super+A actions rapides · Super+Alt+Espace ouvre le menu.
 press any key to close	une touche pour fermer
@@ -104,17 +104,17 @@ no .gguf file found	aucun fichier .gguf trouvé
 Already installed	Déjà installé
 Downloading	Téléchargement
 unknown preset	profil inconnu
-No models installed. Run: tamagi-ai setup	Aucun modèle installé. Lancez : tamagi-ai setup
+No models installed. Run: tamagi ai setup	Aucun modèle installé. Lancez : tamagi ai setup
 model is not installed	le modèle n'est pas installé
 Default model	Modèle par défaut
 Removed	Supprimé
 Which model should be installed?	Quel modèle installer ?
 no model chosen	aucun modèle choisi
 what kernel version am I running and how much free disk space do I have?	quelle est la version du noyau et l'espace disque disponible ?
-llama-server did not respond; check 'tamagi-ai logs'	llama-server n'a pas répondu ; consultez 'tamagi-ai logs'
+llama-server did not respond; check 'tamagi ai logs'	llama-server n'a pas répondu ; consultez 'tamagi ai logs'
 Server	Serveur
 Model	Modèle
-none — run 'tamagi-ai setup'	aucun — lancez 'tamagi-ai setup'
+none — run 'tamagi ai setup'	aucun — lancez 'tamagi ai setup'
 Context	Contexte
 Models	Modèles
 Memory	Mémoire
@@ -155,7 +155,7 @@ Failure reports	Rapports d'échec
 pending	en attente
 Local AI agent explanation	Explication de l'agent d'IA local
 (the agent did not respond; see the report above)	(l'agent n'a pas répondu ; consultez le rapport ci-dessus)
-To get a local AI explanation: tamagi-ai setup	Pour obtenir une explication par l'IA locale : tamagi-ai setup
+To get a local AI explanation: tamagi ai setup	Pour obtenir une explication par l'IA locale : tamagi ai setup
 No pending boot failures.	Aucun échec de démarrage en attente.
 An update failed the boot health check. The system rebooted,	Une mise à jour a échoué au contrôle de santé. Le système a redémarré,
 retried, and rolled back to the previous image, which is now active.	réessayé et est revenu à l'image précédente, actuellement active.
@@ -618,7 +618,7 @@ agy is installed but missing from the menu	agy est installé mais absent du menu
 menu and .desktop entries are valid	menu et entrées .desktop valides
 llama.cpp Vulkan backend missing	backend Vulkan de llama.cpp absent
 No issues found to explain.	Aucun problème trouvé à expliquer.
-Local AI unavailable (start with: tamagi-ai start).	IA locale indisponible (démarrez avec : tamagi-ai start).
+Local AI unavailable (start with: tamagi ai start).	IA locale indisponible (démarrez avec : tamagi ai start).
 Autonomous health, integrity, and performance diagnostics for Tamagi	Diagnostic autonome de santé, d'intégrité et de performance de Tamagi
 structured JSON output	sortie structurée en JSON
 apply safe user-level fixes	applique les corrections sûres côté utilisateur
@@ -698,7 +698,7 @@ Install how?	Installer comment ?
 Flatpak — Flathub app, sandboxed (recommended)	Flatpak — application Flathub, isolée (recommandé)
 native — RPM in a layer over the image (asks for the password)	natif — RPM dans une couche par-dessus l'image (demande le mot de passe)
 box — in a Fedora box, with hardware video decoding	boîte — dans une boîte Fedora, avec décodage vidéo matériel
-Everything here is optional and stays available later in: tamagi install	Tout ici est optionnel et reste disponible ensuite avec : tamagi install
+Everything here is optional and stays available later in: tamagi pkg	Tout ici est optionnel et reste disponible ensuite avec : tamagi pkg
 Installing what you chose	Installation de vos choix
 You can keep using the computer: this window tells you when it is done.	Vous pouvez continuer à utiliser l'ordinateur : cette fenêtre vous prévient à la fin.
 What you chose at first login has been installed.	Ce que vous avez choisi à la première connexion a été installé.
@@ -837,7 +837,7 @@ Inside COSMIC	Dans COSMIC
 gamescope asks for HDR; it only comes out in HDR once COSMIC supports it	gamescope demande le HDR ; il ne sort en HDR que lorsque COSMIC le prendra en charge
 gamescope is not installed	gamescope n'est pas installé
 gamescope, MangoHud and GameMode, native, with the HDR gaming session (asks for the password)	gamescope, MangoHud et GameMode, natifs, avec la session de jeu HDR (demande le mot de passe)
-catalog items (tamagi install list): steam, gaming-tools, virt-manager, windows, tailscale…	éléments du catalogue (tamagi install list) : steam, gaming-tools, virt-manager, windows, tailscale…
+catalog items (tamagi pkg list): steam, gaming-tools, virt-manager, windows, tailscale…	éléments du catalogue (tamagi pkg list) : steam, gaming-tools, virt-manager, windows, tailscale…
 warning	attention
 no longer exists (use a box: tamagi devbox); ignored	n'existe plus (utilisez une boîte : tamagi devbox) ; ignoré
 catalog	catalogue
@@ -936,7 +936,7 @@ In your user	Dans votre compte
 its own Podman container	son propre conteneur Podman
 Native	Natif
 Next	Suivant
-No browser now. Later: tamagi install	Pas de navigateur pour l'instant. Plus tard : tamagi install
+No browser now. Later: tamagi pkg	Pas de navigateur pour l'instant. Plus tard : tamagi pkg
 Nothing here asks for the password.	Rien ici ne demande le mot de passe.
 Nothing in the catalog matches the search.	Rien dans le catalogue ne correspond à la recherche.
 Nothing selected	Rien de sélectionné
@@ -963,7 +963,7 @@ Unlock the disk with the TPM chip at boot	Déverrouiller le disque avec la puce 
 Waiting for the shared Flatpak runtime	En attente du runtime partagé de Flatpak
 Welcome	Bienvenue
 Nothing on Flathub for	Rien sur Flathub pour
-✓ = published by the app's own developer. Install with: tamagi install <app id>	✓ = publié par le développeur de l'application. Installez avec : tamagi install <id de l'application>
+✓ = published by the app's own developer. Install with: tamagi pkg <app id>	✓ = publié par le développeur de l'application. Installez avec : tamagi pkg <id de l'application>
 Not in the catalog. On Flathub	Absent du catalogue. Sur Flathub
 Install one with	Installez-en une avec
 From Flathub	Depuis Flathub
@@ -980,12 +980,12 @@ WhatsApp — web app in its own window, opened by your Chromium-based browser	Wh
 Antigravity CLI — Google's coding agent in the terminal (agy)	Antigravity CLI — agent de programmation de Google dans le terminal (agy)
 Apps to start with	Applications pour commencer
 Browser and apps you chose	Navigateur et applications choisis
-More apps, by name: tamagi install (what the catalog does not list comes from Flathub).	Plus d'applications, par leur nom : tamagi install (ce que le catalogue ne liste pas vient de Flathub).
-Nothing to offer here. Later: tamagi install	Rien à proposer ici. Plus tard : tamagi install
-Ready-made sets (AI, development, games, office): tamagi profiles	Ensembles prêts (IA, développement, jeux, bureautique) : tamagi profiles
+More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub).	Plus d'applications, par leur nom : tamagi pkg (ce que le catalogue ne liste pas vient de Flathub).
+Nothing to offer here. Later: tamagi pkg	Rien à proposer ici. Plus tard : tamagi pkg
+Ready-made sets (AI, development, games, office): tamagi sys profiles	Ensembles prêts (IA, développement, jeux, bureautique) : tamagi sys profiles
 This browser exists for Linux only as a Flatpak.	Ce navigateur n'existe pour Linux qu'en Flatpak.
 Tick the basics and pick a browser, then review. Nothing is installed before you confirm.	Cochez l'essentiel et choisissez un navigateur, puis vérifiez. Rien n'est installé avant votre confirmation.
-Tick what you want now. Everything else is one command away: tamagi install	Cochez ce que vous voulez maintenant. Tout le reste est à une commande : tamagi install
+Tick what you want now. Everything else is one command away: tamagi pkg	Cochez ce que vous voulez maintenant. Tout le reste est à une commande : tamagi pkg
 rclone — cloud storage in the terminal: sync and mount, native (asks for the password)	rclone — stockage en nuage dans le terminal : synchroniser et monter, natif (demande le mot de passe)
 COSMIC Player — the COSMIC video player, native (asks for the password)	COSMIC Player — le lecteur vidéo de COSMIC, natif (demande le mot de passe)
 On the host too, from this box	Sur le système aussi, depuis cette boîte
@@ -1140,8 +1140,8 @@ Repeat the PIN	Répétez le PIN
 The disk password stays as the recovery key.	Le mot de passe du disque reste la clé de récupération.
 Unlock the disk with the TPM chip and a short PIN at boot, instead of the long password?	Déverrouiller le disque avec la puce TPM et un PIN court au démarrage, au lieu du mot de passe long ?
 Unlock the disk with the TPM chip and a PIN	Déverrouiller le disque avec la puce TPM et un PIN
-Later: tamagi setup tpm-unlock pin	Plus tard : tamagi setup tpm-unlock pin
-The TPM disk unlock is sealed to Secure Boot: after the blue screen the disk asks for its password once. Then run: tamagi setup tpm-unlock reseal	Le déverrouillage par TPM est lié à Secure Boot : après l'écran bleu, le disque demande son mot de passe une fois. Ensuite lancez : tamagi setup tpm-unlock reseal
+Later: tamagi sys setup tpm-unlock pin	Plus tard : tamagi sys setup tpm-unlock pin
+The TPM disk unlock is sealed to Secure Boot: after the blue screen the disk asks for its password once. Then run: tamagi sys setup tpm-unlock reseal	Le déverrouillage par TPM est lié à Secure Boot : après l'écran bleu, le disque demande son mot de passe une fois. Ensuite lancez : tamagi sys setup tpm-unlock reseal
 Opens by itself. Protects a disk taken out of the computer, not a stolen computer.	S'ouvre tout seul. Protège un disque retiré de l'ordinateur, pas un ordinateur volé.
 Podman Quadlets (MCP & containers)	Podman Quadlets (MCP et conteneurs)
 invalid shadow ID	identifiant d'ombre invalide
@@ -1245,7 +1245,7 @@ Could not resolve the dynamic Lark RPM URL automatically.	Impossible de résoudr
 Download the x86_64 RPM at https://www.larksuite.com/download and run:	Téléchargez le RPM x86_64 sur https://www.larksuite.com/download et lancez :
 Meanwhile, the Lark Suite WebApp is already ready in your launcher.	En attendant, la WebApp Lark Suite est déjà prête dans votre lanceur.
 Tailscale stopped and disabled.	Tailscale arrêté et désactivé.
-Tailscale is installed and off (enable with: tamagi shield tailscale on).	Tailscale est installé et désactivé (activez-le avec : tamagi shield tailscale on).
+Tailscale is installed and off (enable with: tamagi sys shield tailscale on).	Tailscale est installé et désactivé (activez-le avec : tamagi sys shield tailscale on).
 run with sudo	exécutez avec sudo
 No browsing history yet.	Aucun historique de navigation pour le moment.
 School homepage updated	Page d'accueil scolaire mise à jour
@@ -1293,7 +1293,7 @@ Keep in /run/media (on demand)	Garder dans /run/media (à la demande)
 Leave secondary disks untouched; mount them when clicked in COSMIC Files.	Laisse les disques secondaires intacts ; ils sont montés d'un clic dans COSMIC Fichiers.
 /mnt/… (mounted automatically, files kept)	/mnt/… (monté automatiquement, fichiers conservés)
 Mount permanently in /mnt/…	Monter de façon permanente dans /mnt/…
-No matching apps in this list. Search the full catalog anytime with: tamagi install	Aucune application correspondante dans cette liste. Cherchez dans tout le catalogue à tout moment avec : tamagi install
+No matching apps in this list. Search the full catalog anytime with: tamagi pkg	Aucune application correspondante dans cette liste. Cherchez dans tout le catalogue à tout moment avec : tamagi pkg
 Open-source AMD Radeon and Intel Mesa/Vulkan drivers ship built in. Select NVIDIA drivers, GPU compute stacks (CUDA / ROCm / oneAPI), or extra codecs if needed.	Les pilotes libres Mesa/Vulkan pour AMD Radeon et Intel sont intégrés. Sélectionnez les pilotes NVIDIA, les piles de calcul GPU (CUDA / ROCm / oneAPI) ou des codecs supplémentaires au besoin.
 open-source Mesa & 32/64-bit Vulkan are already active; compute stacks (ROCm / oneAPI) and extra codecs below are optional.	Mesa libre et Vulkan 32/64 bits sont déjà actifs ; les piles de calcul (ROCm / oneAPI) et codecs supplémentaires ci-dessous sont facultatifs.
 Other disks	Autres disques
@@ -1304,7 +1304,7 @@ Standalone school & institutional fork: student auto-login, locked panel, manage
 Tamagi school edition with classroom policies and remote administration.	Édition scolaire de Tamagi avec politiques de classe et administration à distance.
 tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acceleration.	cochez les pilotes NVIDIA GeForce / RTX ci-dessous pour une accélération complète sous Wayland, Vulkan et NVENC.
 Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.	Cochez l'essentiel, les pilotes GPU et un navigateur, puis vérifiez. Rien n'est installé avant votre confirmation.
-Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi install	Cochez ce que vous voulez maintenant (dont LibreOffice, GE-Proton ou OpenCode). Tout le reste est à une commande : tamagi install
+Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg	Cochez ce que vous voulez maintenant (dont LibreOffice, GE-Proton ou OpenCode). Tout le reste est à une commande : tamagi pkg
 Workstation, local AI, OpenCode, containers, VMs and native Steam gaming.	Station de travail, IA locale, OpenCode, conteneurs, VM et jeux avec Steam natif.
 gaming on Tamagi (Bazzite-style: native Steam, GE-Proton, gamescope & MangoHud)	jeux sur Tamagi (style Bazzite : Steam natif, GE-Proton, gamescope et MangoHud)
 gaming menu: GE-Proton, MangoHud preset, extra native tools, or latency profile	menu jeux : GE-Proton, préréglage MangoHud, outils natifs supplémentaires ou profil de latence
@@ -1348,3 +1348,32 @@ Intel Arc / Iris Xe video — Quick Sync VA-API media acceleration and GPU telem
 Intel Arc / Core Ultra compute — OpenCL and oneAPI Level Zero runtime for AI and media, native (asks for the password)	Calcul Intel Arc / Core Ultra — environnement OpenCL et oneAPI Level Zero pour l'IA et le multimédia, natif (demande le mot de passe)
 Vulkan diagnostics & validation — vulkaninfo, vkcube and validation layers, native (asks for the password)	Diagnostic et validation Vulkan — vulkaninfo, vkcube et couches de validation, natif (demande le mot de passe)
 Read-only Tamagi OS inspector (bootc, composefs, doctor, why; 0 MB idle)	Inspecteur Tamagi OS en lecture seule (bootc, composefs, doctor, why ; 0 Mo au repos)
+AMD Radeon video extras — 32-bit VA-API, diagnostics and GPU telemetry, native (asks for the password)	Extras vidéo AMD Radeon — VA-API 32 bits, diagnostic et télémétrie GPU, natif (demande le mot de passe)
+Installing Qwen Code (@qwen-code/qwen-code)…	Installation de Qwen Code (@qwen-code/qwen-code)…
+Installing Hermes Agent (Nous Research)…	Installation de Hermes Agent (Nous Research)…
+Hermes Agent (Nous Research) is downloaded now, on your machine.	Hermes Agent (Nous Research) est téléchargé maintenant sur votre machine.
+could not download the Hermes Agent installer	impossible de télécharger l'installateur de Hermes Agent
+what came from Nous Research is not an install script; nothing was installed	ce qui est venu de Nous Research n'est pas un script d'installation ; rien n'a été installé
+Qwen Code (qwen-code) — Alibaba's coding agent (native via mise)	Qwen Code (qwen-code) — agent de code d'Alibaba (natif via mise)
+Hermes Agent — Nous Research self-improving AI agent	Hermes Agent — agent d'IA auto-améliorant de Nous Research
+specify at least one IP address	indiquez au moins une adresse IP
+Custom	Personnalisé
+Select DNS provider	Choisir le fournisseur DNS
+DNS Resolver	Serveur DNS
+One click to switch system-wide DNS (DNS-over-TLS enabled)	Un clic pour changer le DNS du système (DNS-over-TLS activé)
+Active	Actif
+Custom DNS (e.g. 1.1.1.2 9.9.9.11)	DNS personnalisé (ex. : 1.1.1.2 9.9.9.11)
+Apply	Appliquer
+DNS updated	DNS mis à jour
+open DNS chooser	ouvrir le sélecteur DNS
+choose in terminal	choisir dans le terminal
+unknown DNS provider	fournisseur DNS inconnu
+Servers	Serveurs
+Enter custom IPv4/IPv6 addresses	Saisissez des adresses IPv4/IPv6 personnalisées
+quick DNS resolver switcher	sélecteur rapide de serveur DNS
+DHCP (Automatic)	DHCP (Automatique)
+Fast, privacy-first DNS with DNS-over-TLS	DNS rapide axé sur la confidentialité avec DNS-over-TLS
+Global anycast DNS with DNS-over-TLS	DNS anycast global avec DNS-over-TLS
+Security & malware blocking with DNS-over-TLS	Sécurité et blocage des malwares avec DNS-over-TLS
+Cisco OpenDNS reliable resolver with DNS-over-TLS	Résolveur fiable Cisco OpenDNS avec DNS-over-TLS
+Use network-assigned DNS (best for captive portals)	Utiliser le DNS du réseau/routeur (idéal pour les portails captifs)

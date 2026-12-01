@@ -2,7 +2,7 @@
 # tamagi-firstrun — first login of a user (runs once), in the terminal: the
 # same choices as the window (tamagi-welcome), for when it cannot open.
 # Offers starter apps (including LibreOffice, GE-Proton, OpenCode), GPU &
-# hardware drivers, and a browser. Everything else stays in `tamagi install`.
+# hardware drivers, and a browser. Everything else stays in `tamagi pkg`.
 #   tamagi-firstrun --force     runs it again
 set -uo pipefail
 . /usr/libexec/tamagi/i18n
@@ -68,7 +68,7 @@ gum style --border double --padding "0 2" --border-foreground 4 --width "$width"
 # The big part of the first Flatpak app is the shared runtime: it starts
 # downloading now, in the background, while the questions are answered. If
 # nothing ends up using it, it is removed at the end.
-(tamagi-install prefetch >/dev/null 2>&1 &)
+(tamagi pkg prefetch >/dev/null 2>&1 &)
 
 # Clock: 24 hours, except in English (US), which uses AM/PM.
 mkdir -p ~/.config/cosmic/com.system76.CosmicAppletTime/v1
@@ -97,7 +97,7 @@ if [[ $browser != "$keep" ]]; then
 fi
 
 step "Apps to start with"
-tl "Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi install"
+tl "Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg"
 pick_from_list "$BASICS" 14
 
 step "GPU & hardware drivers"
@@ -110,25 +110,25 @@ if lsblk -no TYPE 2>/dev/null | grep -qx crypt && [[ -e /sys/class/tpm/tpm0 ]] \
     if ask --no "Unlock the disk with the TPM chip and a short PIN at boot, instead of the long password?"; then
         tamagi-setup tpm-unlock pin || true
     else
-        tl "Later: tamagi setup tpm-unlock pin"
+        tl "Later: tamagi sys setup tpm-unlock pin"
     fi
 fi
 
 if (( ${#picked[@]} )); then
     step "Installing what you chose"
     tl "You can keep using the computer: this window tells you when it is done."
-    tamagi-install --actions "${picked[@]}" || true
+    tamagi pkg --actions "${picked[@]}" || true
     notify-send -a Tamagi -i system-software-install "$(t "Your apps are ready")" \
         "$(t "What you chose at first login has been installed.")" 2>/dev/null || true
 fi
 
-tamagi-install prefetch-cleanup >/dev/null 2>&1 || true
+tamagi pkg prefetch-cleanup >/dev/null 2>&1 || true
 mkdir -p "$(dirname "$STAMP")"
 touch "$STAMP"
 step "Done"
 tl "Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts."
 tl "Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper)."
-tl "More apps, by name: tamagi install (what the catalog does not list comes from Flathub)."
-tl "Ready-made sets (AI, development, games, office): tamagi profiles"
+tl "More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub)."
+tl "Ready-made sets (AI, development, games, office): tamagi sys profiles"
 tl "Every command of the system: tamagi"
 read -rsn1 -p "  ($(t "press any key to close"))"

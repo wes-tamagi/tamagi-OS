@@ -18,8 +18,6 @@ bubblewrap
 openssl
 libnotify
 xdg-utils
-plymouth
-plymouth-theme-spinner
 tuned
 tuned-ppd
 zram-generator
@@ -39,11 +37,25 @@ sane-airscan
 cifs-utils
 samba-client
 usb_modeswitch
+usb_modeswitch-data
+iw
+wireless-regdb
 iwlwifi-mvm-firmware
+iwlwifi-dvm-firmware
+iwlwifi-mld-firmware
+iwlegacy-firmware
+iwlbluetooth-firmware
 realtek-firmware
 mt7xxx-firmware
+mediatek-firmware
 atheros-firmware
 brcmfmac-firmware
+b43-openfwwf
+libertas-firmware
+nxpwireless-firmware
+tiwilink-firmware
+atmel-firmware
+qcom-wwan-firmware
 generic-logos
 
 # ── Navegador & Automação (Chromium nativo + ChromeDriver) ──
@@ -84,6 +96,7 @@ gnome-disk-utility
 rclone
 
 # ── Ferramentas de terminal em Rust + terminais (Ptyxis padrão + foot leve) ──
+bash-completion
 ripgrep
 fd-find
 bat
@@ -101,9 +114,12 @@ scx_rusty
 scx_rustland
 steam-devices
 gamescope
-mangohud
-gamemode
+mangohud.x86_64
+gamemode.x86_64
+mesa-dri-drivers.x86_64
 mesa-dri-drivers.i686
+mesa-vulkan-drivers.x86_64
+vulkan-loader.x86_64
 mesa-vulkan-drivers.i686
 vulkan-loader.i686
 gamemode.i686

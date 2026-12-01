@@ -1,5 +1,5 @@
 //! The catalog of everything optional: `catalog.tsv` plus the `opcional`
-//! rows of `flatpaks.list` (the same two files `tamagi install` reads), and
+//! rows of `flatpaks.list` (the same two files `tamagi pkg` reads), and
 //! `basics.list`: the short list of it offered at first login.
 
 use crate::method::{classify, Method};
@@ -22,7 +22,7 @@ pub struct Item {
     pub category: String,
     /// Approximate size as written in the file ("260MB", "1.5GB", "2-9GB").
     pub size: String,
-    /// What `tamagi-install --actions` receives.
+    /// What `tamagi pkg --actions` receives.
     pub action: String,
     /// English description (a translation key).
     pub desc: String,

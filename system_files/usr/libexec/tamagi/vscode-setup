@@ -7,7 +7,7 @@
 # `.devcontainer`, "Reopen in Container", and the project's tools live in the
 # container, not on the host.
 #
-#   vscode-setup            install            (catalog: tamagi install vscode)
+#   vscode-setup            install            (catalog: tamagi pkg vscode)
 #   vscode-setup remove     removes the layer (settings and extensions stay)
 set -euo pipefail
 . /usr/libexec/tamagi/i18n

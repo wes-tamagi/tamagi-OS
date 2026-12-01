@@ -31,7 +31,7 @@ if [[ $EDITION == dxai ]]; then
         steam pipewire-alsa.i686 alsa-plugins-pulseaudio.i686
     dnf5 -y install --setopt=install_weak_deps=False gamescope-libs gamescope-libs.i686 2>/dev/null || true
 fi
-for r in /etc/yum.repos.d/*rpmfusion*.repo /usr/lib/yum.repos.d/*rpmfusion*.repo; do
+for r in /etc/yum.repos.d/*rpmfusion*.repo /usr/lib/yum.repos.d/*rpmfusion*.repo /usr/share/dnf5/repos.d/*rpmfusion*.repo; do
     [[ -f $r ]] && sed -i 's/^enabled=1/enabled=0/' "$r"
 done
 
@@ -63,7 +63,7 @@ fi
 
 # Navegador padrão é Chromium nativo; Firefox sai da imagem.
 dnf5 -y remove firefox firefox-langpacks 2>/dev/null || true
-# Player de vídeo do COSMIC é opcional (`tamagi install cosmic-player`);
+# Player de vídeo do COSMIC é opcional (`tamagi pkg cosmic-player`);
 # terminais do sistema são Ptyxis + foot leve (sem cosmic-term; usa rpm -e --nodeps
 # porque cosmic-session declara Requires: cosmic-term mesmo com Terminal trocado).
 dnf5 -y remove --no-autoremove cosmic-player 2>/dev/null || true

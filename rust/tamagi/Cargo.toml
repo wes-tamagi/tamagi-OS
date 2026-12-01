@@ -15,10 +15,6 @@ name = "tamagi-doctor"
 path = "src/doctor_bin.rs"
 
 [[bin]]
-name = "tamagi-install"
-path = "src/install_bin.rs"
-
-[[bin]]
 name = "tamagi-why"
 path = "src/why_bin.rs"
 
