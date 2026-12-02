@@ -343,7 +343,8 @@ case "${1:-}" in
     ask|agent) shift; exec "$LOCAL_AGENT" "$@" ;;
     agents)    shift; exec "$MGR" "$@" ;;
     run|jail|shadow|shadows|flights|installed|install|remove|update) exec "$MGR" "$@" ;;
-    mcp)       shift; exec tamagi-mcp "$@" ;;
+    mcp)       shift; exec /usr/libexec/tamagi/tamagi-mcp "$@" ;;
+    antigravity|agy) shift; exec /usr/libexec/tamagi/tamagi-antigravity "$@" ;;
     local)     shift; dispatch_local "$@" ;;
     -y|--yes|-m|--model|-u|--url) exec "$LOCAL_AGENT" "$@" ;;
     *)         dispatch_local "$@" ;;

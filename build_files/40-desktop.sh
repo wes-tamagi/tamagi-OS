@@ -128,7 +128,7 @@ import sys
 path = sys.argv[1]
 text = open(path, encoding="utf-8").read().rstrip()
 assert text.endswith("]"), "tiling_exception_defaults mudou de formato"
-text = text[:-1].rstrip() + '\n\t// Tamagi\n\t(appid: "tamagi-popup", titles: [".*"]),\n\t(appid: "org.tamagi.Menu", titles: [".*"]),\n\t(appid: "org.tamagi.Dns", titles: [".*"]),\n\t(appid: "org.tamagi.Welcome", titles: [".*"]),\n\t(appid: "zenity", titles: [".*"]),\n]\n'
+text = text[:-1].rstrip() + '\n\t// Tamagi\n\t(appid: "tamagi-popup", titles: [".*"]),\n\t(appid: "org.tamagi.Dns", titles: [".*"]),\n\t(appid: "org.tamagi.Welcome", titles: [".*"]),\n\t(appid: "zenity", titles: [".*"]),\n]\n'
 open(path, "w", encoding="utf-8").write(text)
 PY
 
@@ -207,9 +207,28 @@ fc-cache -f >/dev/null
 
 # ── Barra e Menu Iniciar ──
 if [[ $EDITION == skl || $EDITION == skl-os ]]; then
-    tamagi-panel defaults-skl "$C"
+    /usr/libexec/tamagi/tamagi-panel defaults-skl "$C"
+    # Conta aluno sem senha (grupo nopasswdlogin): permite login/desbloqueio sem
+    # pedir senha no cosmic-greeter; conta admin (wheel) continua exigindo senha.
+    printf 'g nopasswdlogin -\n' | install -Dm644 /dev/stdin /usr/lib/sysusers.d/tamagi-skl.conf
+    getent group nopasswdlogin >/dev/null 2>&1 || groupadd -r nopasswdlogin
+    for pamname in cosmic-greeter greetd; do
+        src="/etc/pam.d/$pamname"
+        [[ -f $src ]] || src="/usr/lib/pam.d/$pamname"
+        if [[ -f $src ]]; then
+            [[ -f /etc/pam.d/$pamname ]] || install -Dm644 "$src" "/etc/pam.d/$pamname"
+            if ! grep -q 'nopasswdlogin' "/etc/pam.d/$pamname"; then
+                sed -i '1a auth       sufficient   pam_succeed_if.so user ingroup nopasswdlogin quiet_success' "/etc/pam.d/$pamname"
+            fi
+        fi
+    done
+    # Experiência Chromebook: tela escurece sem prender o aluno em tela de senha.
+    install -d "$C/com.system76.CosmicIdle/v1"
+    echo 'Some(600000)' > "$C/com.system76.CosmicIdle/v1/screen_off_time"
+    echo 'None' > "$C/com.system76.CosmicIdle/v1/suspend_on_ac_time"
+    echo 'Some(1800000)' > "$C/com.system76.CosmicIdle/v1/suspend_on_battery_time"
 else
-    tamagi-panel defaults "$C"
+    /usr/libexec/tamagi/tamagi-panel defaults "$C"
 fi
 dock_changed=$(rpm -V cosmic-panel 2>/dev/null | grep 'CosmicPanel\.Dock/' | grep -c '^..5' || true)
 [[ $dock_changed -eq 0 ]] || { echo "tamagi-panel alterou os padrões do Dock (hardlink)" >&2; exit 1; }
@@ -237,14 +256,39 @@ echo true > "$C/com.system76.CosmicAppletTime/v1/military_time"
 
 # ── WebApps de sistema e favoritos por edição ──
 if [[ $EDITION == skl || $EDITION == skl-os ]]; then
-    # Tamagi-SKL: atalhos WebApp (Google Docs, Planilhas, Apresentações e Gemini)
-    # no menu e fixados no painel travado + abertura automática do Chromium.
+    # Tamagi-SKL / SKL (experiência Chromebook): atalhos WebApp (Google Classroom,
+    # Drive, Docs, Planilhas, Apresentações e Gemini) com --password-store=basic
+    # (nunca pede senha do keyring) + abertura automática do Chromium maximizado.
+    cat > /usr/share/applications/tamagi-skl-classroom.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Google Classroom
+Comment=Google Classroom (WebApp)
+Exec=/usr/bin/chromium-browser --password-store=basic --no-first-run --no-default-browser-check --app=https://classroom.google.com --class=tamagi-skl-classroom
+Icon=applications-education
+Terminal=false
+Categories=Education;
+StartupWMClass=tamagi-skl-classroom
+SingleMainWindow=true
+DESKTOP
+    cat > /usr/share/applications/tamagi-skl-drive.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Google Drive
+Comment=Google Drive (WebApp)
+Exec=/usr/bin/chromium-browser --password-store=basic --no-first-run --no-default-browser-check --app=https://drive.google.com --class=tamagi-skl-drive
+Icon=folder-remote
+Terminal=false
+Categories=Office;
+StartupWMClass=tamagi-skl-drive
+SingleMainWindow=true
+DESKTOP
     cat > /usr/share/applications/tamagi-skl-docs.desktop <<'DESKTOP'
 [Desktop Entry]
 Type=Application
 Name=Google Docs
 Comment=Google Docs (WebApp)
-Exec=/usr/bin/chromium-browser --app=https://docs.google.com --class=tamagi-skl-docs
+Exec=/usr/bin/chromium-browser --password-store=basic --no-first-run --no-default-browser-check --app=https://docs.google.com --class=tamagi-skl-docs
 Icon=x-office-document
 Terminal=false
 Categories=Office;WordProcessor;
@@ -258,7 +302,7 @@ Name=Google Sheets
 Name[pt_BR]=Google Planilhas
 Name[pt]=Google Planilhas
 Comment=Google Sheets (WebApp)
-Exec=/usr/bin/chromium-browser --app=https://docs.google.com/spreadsheets --class=tamagi-skl-sheets
+Exec=/usr/bin/chromium-browser --password-store=basic --no-first-run --no-default-browser-check --app=https://docs.google.com/spreadsheets --class=tamagi-skl-sheets
 Icon=x-office-spreadsheet
 Terminal=false
 Categories=Office;Spreadsheet;
@@ -272,7 +316,7 @@ Name=Google Slides
 Name[pt_BR]=Google Apresentações
 Name[pt]=Google Apresentações
 Comment=Google Slides (WebApp)
-Exec=/usr/bin/chromium-browser --app=https://docs.google.com/presentation --class=tamagi-skl-slides
+Exec=/usr/bin/chromium-browser --password-store=basic --no-first-run --no-default-browser-check --app=https://docs.google.com/presentation --class=tamagi-skl-slides
 Icon=x-office-presentation
 Terminal=false
 Categories=Office;Presentation;
@@ -284,7 +328,7 @@ DESKTOP
 Type=Application
 Name=Gemini
 Comment=Google Gemini AI (WebApp)
-Exec=/usr/bin/chromium-browser --app=https://gemini.google.com --class=tamagi-skl-gemini
+Exec=/usr/bin/chromium-browser --password-store=basic --no-first-run --no-default-browser-check --app=https://gemini.google.com --class=tamagi-skl-gemini
 Icon=applications-science
 Terminal=false
 Categories=Network;Education;
@@ -301,14 +345,19 @@ X-GNOME-Autostart-enabled=true
 NoDisplay=true
 DESKTOP
 
-    # Política padrão gerenciada do Chromium para Tamagi-SKL (a URL inicial é
-    # preenchida pelo instalador ou via `sudo tamagi-skl homepage <url>`):
+    # Política padrão gerenciada do Chromium para Tamagi-SKL / SKL (estilo Chromebook):
     # - nunca salva senhas (PasswordManagerEnabled: false)
+    # - barra de favoritos da escola sempre visível (BookmarkBarEnabled: true)
     # - destrói cookies/login ao fechar (ClearBrowsingDataOnExitList)
     # - mantém histórico por exatamente 15 dias = 360 horas (BrowsingDataLifetime)
     install -Dm644 /dev/stdin /etc/chromium/policies/managed/tamagi-skl.json <<'JSON'
 {
   "BrowserSignin": 0,
+  "DefaultBrowserSettingEnabled": false,
+  "MetricsReportingEnabled": false,
+  "BookmarkBarEnabled": true,
+  "SpellcheckEnabled": true,
+  "TranslateEnabled": true,
   "IncognitoModeAvailability": 1,
   "DeveloperToolsAvailability": 2,
   "URLBlocklist": [
@@ -341,6 +390,8 @@ DESKTOP
   ],
   "ManagedBookmarks": [
     { "toplevel_name": "Escola" },
+    { "name": "Google Classroom", "url": "https://classroom.google.com" },
+    { "name": "Google Drive", "url": "https://drive.google.com" },
     { "name": "Google Docs", "url": "https://docs.google.com" },
     { "name": "Google Planilhas", "url": "https://docs.google.com/spreadsheets" },
     { "name": "Google Apresentações", "url": "https://docs.google.com/presentation" },
@@ -352,23 +403,28 @@ JSON
     cat > "$M/favorite_applications" <<'RON'
 [
     "tamagi-browser",
-    "org.onlyoffice.desktopeditors",
-    "org.turbowarp.TurboWarp",
-    "org.kde.okular",
+    "tamagi-skl-classroom",
+    "tamagi-skl-drive",
     "tamagi-skl-docs",
     "tamagi-skl-sheets",
     "tamagi-skl-slides",
     "tamagi-skl-gemini",
+    "org.onlyoffice.desktopeditors",
+    "org.turbowarp.TurboWarp",
+    "org.kde.okular",
     "com.system76.CosmicFiles",
 ]
 RON
     cat > "$C/com.system76.CosmicAppList/v1/favorites" <<'RON'
 [
     "tamagi-browser",
-    "org.onlyoffice.desktopeditors",
-    "org.turbowarp.TurboWarp",
-    "org.kde.okular",
+    "tamagi-skl-classroom",
+    "tamagi-skl-docs",
+    "tamagi-skl-sheets",
+    "tamagi-skl-slides",
+    "tamagi-skl-gemini",
     "com.system76.CosmicFiles",
+    "org.onlyoffice.desktopeditors",
 ]
 RON
 else
@@ -379,7 +435,7 @@ else
 Type=Application
 Name=Lark Suite
 Comment=Lark Suite workspace (WebApp; native RPM via tamagi pkg lark)
-Exec=/usr/bin/tamagi-browser app --app=https://www.larksuite.com --class=tamagi-lark
+Exec=/usr/libexec/tamagi/tamagi-browser app --app=https://www.larksuite.com --class=tamagi-lark
 Icon=tamagi-lark
 Terminal=false
 Categories=Office;Network;InstantMessaging;
@@ -392,7 +448,6 @@ DESKTOP
     "com.system76.CosmicFiles",
     "org.gnome.Ptyxis",
     "tamagi-agent",
-    "org.tamagi.Menu",
     "com.system76.CosmicSettings",
 ]
 RON
@@ -429,19 +484,19 @@ ours = [
     ("[Super]", "e", "System(HomeFolder)"),
     ("[Super]", "f", "Fullscreen"),
     ("[Super]", "t", "ToggleWindowFloating"),
-    ("[Super]", "a", 'Spawn("tamagi-menu")'),
+    ("[Super]", "a", "System(Launcher)"),
     ("[Super, Alt]", "space", "System(Launcher)"),
     ("[Super, Shift]", "a", f'Spawn("{popup} tamagi ai ask")'),
-    ("[Super]", "k", f'Spawn("{popup} tamagi-keys")'),
+    ("[Super]", "k", f'Spawn("{popup} tamagi sys desktop keys")'),
     ("[Super, Shift]", "t", f'Spawn("{popup} btm")'),
     ("[Super, Shift]", "n", f'Spawn("{popup} --tile /usr/libexec/tamagi/dev-tool nvim")'),
-    ("[Shift]", "Print", 'Spawn("tamagi-capture text")'),
-    ("[Alt]", "Print", 'Spawn("tamagi-capture record")'),
+    ("[Shift]", "Print", 'Spawn("tamagi sys desktop capture text")'),
+    ("[Alt]", "Print", 'Spawn("tamagi sys desktop capture record")'),
     ("[Super, Shift]", "g", f'Spawn("{popup} --tile /usr/libexec/tamagi/dev-tool lazygit")'),
-    ("[Super, Shift]", "d", f'Spawn("{popup} tamagi-db")'),
+    ("[Super, Shift]", "d", f'Spawn("{popup} tamagi dev db")'),
     ("[Super, Shift]", "o", 'Spawn("/usr/libexec/tamagi/open-or-install org.onlyoffice.desktopeditors")'),
     ("[Super, Shift]", "m", 'Spawn("/usr/libexec/tamagi/open-or-install io.missioncenter.MissionCenter")'),
-    ("[Super, Ctrl]", "p", 'Spawn("tamagi-privacy")'),
+    ("[Super, Ctrl]", "p", 'Spawn("tamagi sys shield privacy")'),
 ]
 
 def norm(mods):

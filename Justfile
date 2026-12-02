@@ -5,8 +5,7 @@ skl_image := env("TAMAGI_SKL_IMAGE", "localhost/tamagi-skl")
 skl_fork_image := env("SKL_FORK_IMAGE", "localhost/skl")
 tag := env("TAMAGI_TAG", "latest")
 fedora := env("FEDORA_VERSION", "45")
-kernel := env("KERNEL_FLAVOR", "ogc")
-akmods := kernel
+kernel := env("KERNEL_FLAVOR", "main")
 target := env("TAMAGI_TARGET_IMGREF", "ghcr.io/wes-tamagi/tamagi:latest")
 skl_target := env("TAMAGI_SKL_TARGET_IMGREF", "ghcr.io/wes-tamagi/tamagi-skl:latest")
 skl_fork_target := env("SKL_FORK_TARGET_IMGREF", "ghcr.io/wes-tamagi/skl:latest")
@@ -25,7 +24,6 @@ build *ARGS:
         --build-arg IMAGE_REF={{ image }} \
         --build-arg KERNEL_FLAVOR={{ kernel }} \
         --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
-        --build-arg AKMODS_FLAVOR={{ akmods }} \
         -t {{ image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; else podman tag {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; fi
 
@@ -38,7 +36,6 @@ build-skl *ARGS:
         --build-arg IMAGE_REF={{ skl_image }} \
         --build-arg KERNEL_FLAVOR={{ kernel }} \
         --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
-        --build-arg AKMODS_FLAVOR={{ akmods }} \
         -t {{ skl_image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }} "$(pwd)/output/rechunk-skl"; else podman tag {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }}; fi
 
@@ -50,7 +47,6 @@ build-skl-fork *ARGS:
         --build-arg IMAGE_REF={{ skl_fork_image }} \
         --build-arg KERNEL_FLAVOR={{ kernel }} \
         --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
-        --build-arg AKMODS_FLAVOR={{ akmods }} \
         -f skl/Containerfile \
         -t {{ skl_fork_image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ skl_fork_image }}:{{ tag }}-layers {{ skl_fork_image }}:{{ tag }} "$(pwd)/output/rechunk-skl-fork"; else podman tag {{ skl_fork_image }}:{{ tag }}-layers {{ skl_fork_image }}:{{ tag }}; fi
@@ -101,9 +97,9 @@ lint:
             system_files/etc/profile.d/tamagi.sh system_files/usr/share/bash-completion/completions/tamagi \
             $(grep -lE "^#!/usr/bin/(env )?bash" system_files/usr/bin/* system_files/usr/libexec/tamagi/* live/files/usr/libexec/*) \
         && python3 -c "import ast, sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]" \
-            system_files/usr/libexec/tamagi/agent-local system_files/usr/bin/tamagi-menu system_files/usr/bin/tamagi-dns \
-            system_files/usr/bin/tamagi-snap system_files/usr/bin/tamagi-capture system_files/usr/bin/tamagi-rewind \
-            system_files/usr/bin/tamagi-workspace \
+            system_files/usr/libexec/tamagi/agent-local system_files/usr/libexec/tamagi/tamagi-dns \
+            system_files/usr/libexec/tamagi/tamagi-snap system_files/usr/libexec/tamagi/tamagi-capture system_files/usr/libexec/tamagi/tamagi-rewind \
+            system_files/usr/libexec/tamagi/tamagi-workspace \
             system_files/usr/libexec/tamagi/egress-guard \
             system_files/usr/libexec/tamagi/mcp-tamagi-os \
             system_files/usr/libexec/tamagi/tamagi_i18n.py system_files/usr/libexec/tamagi/gum-multi \

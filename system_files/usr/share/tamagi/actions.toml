@@ -1,6 +1,6 @@
 # Tamagi — registro declarativo único de ações do sistema.
-# Alimenta tanto o `tamagi-menu` (Command Palette GTK4) quanto o `tamagi ai ask`
-# (ferramenta estruturada `tamagi_action`).
+# Alimenta tanto a extensão pop-launcher (`tamagi-launcher-plugin`, prefixo `t `
+# no cosmic-launcher) quanto o `tamagi ai ask` (ferramenta estruturada `tamagi_action`).
 
 [categories.all]
 order = 0
@@ -229,7 +229,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-mcp"
+command = "tamagi ai mcp"
 keywords = "mcp model context protocol podman quadlet container claude codex gemini opencode playwright memory postgres git"
 [action.title]
 pt = "Servidores MCP em Podman Quadlets"
@@ -336,7 +336,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-browser install"
+command = "tamagi pkg browser install"
 keywords = "browser navegador chrome firefox vivaldi chromium flatpak"
 [action.title]
 pt = "Instalar navegador"
@@ -357,7 +357,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-browser google-account"
+command = "tamagi pkg browser google-account"
 keywords = "chromium google account oauth sync login conta"
 [action.title]
 pt = "Conta Google no Chromium (OAuth2)"
@@ -399,7 +399,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-devbox"
+command = "tamagi dev box"
 keywords = "devbox distrobox container caixa fedora arch popos ubuntu alma rocky opensuse debian alpine sqlite rust cargo node npm"
 [action.title]
 pt = "Criar caixa de desenvolvimento (Fedora / multi-distro)"
@@ -420,7 +420,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-workspace status"
+command = "tamagi dev workspace status"
 keywords = "workspace projeto project toml devbox stack rust node sqlite python db"
 [action.title]
 pt = "Workspace declarativo de projeto"
@@ -441,7 +441,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-webapp install"
+command = "tamagi pkg webapp install"
 keywords = "webapp site web app atalho"
 [action.title]
 pt = "Criar Web App"
@@ -462,7 +462,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-webapp presets"
+command = "tamagi pkg webapp presets"
 keywords = "webapp presets gmail youtube whatsapp github figma notion chatgpt claude pwa"
 [action.title]
 pt = "Instalar Web Apps prontos (PWA)"
@@ -483,7 +483,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-gaming"
+command = "tamagi pkg gaming"
 keywords = "games jogos bazzite nativo native steam lutris heroic proton wine bottles gamescope mangohud gaming"
 [action.title]
 pt = "Configurar jogos (nativo estilo Bazzite ou Flatpak)"
@@ -546,7 +546,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-gaming ge-proton install"
+command = "tamagi pkg gaming ge-proton install"
 keywords = "ge-proton proton-ge steam gamescope mangohud wine jogos games compatibility"
 [action.title]
 pt = "Instalar ou atualizar GE-Proton (Steam nativo)"
@@ -567,7 +567,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-setup lazyvim"
+command = "tamagi sys setup lazyvim"
 keywords = "nvim neovim lazyvim editor vim"
 [action.title]
 pt = "Instalar LazyVim no Neovim"
@@ -611,7 +611,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-theme pick"
+command = "tamagi sys desktop theme pick"
 keywords = "theme tema colors cores cosmic ipe ipê claro light tokyo gruvbox nord"
 [action.title]
 pt = "Escolher tema do desktop"
@@ -653,7 +653,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-panel pick"
+command = "tamagi sys desktop panel pick"
 keywords = "panel barra dock centro classico cosmic taskbar"
 [action.title]
 pt = "Estilo da barra (COSMIC)"
@@ -674,7 +674,7 @@ risk = "system"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-lang pick"
+command = "tamagi sys lang pick"
 keywords = "language idioma locale english portugues espanol francais"
 [action.title]
 pt = "Idioma do sistema"
@@ -718,7 +718,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-windows"
+command = "tamagi pkg windows"
 keywords = "windows 11 office 365 adobe banco vm maquina virtual dockur rdp"
 [action.title]
 pt = "Windows 11 de verdade (contêiner)"
@@ -739,7 +739,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-antigravity"
+command = "tamagi ai antigravity"
 keywords = "antigravity agy google ide agente ia gemini editor vscode"
 [action.title]
 pt = "Antigravity IDE (app do Google)"
@@ -760,7 +760,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-windows stop"
+command = "tamagi pkg windows stop"
 keywords = "windows desligar parar stop memoria liberar"
 [action.title]
 pt = "Desligar o Windows do contêiner"
@@ -781,7 +781,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-db"
+command = "tamagi dev db"
 keywords = "banco database postgres mysql mariadb redis valkey mongo dev desenvolvimento docker"
 [action.title]
 pt = "Banco de dados para desenvolvimento"
@@ -802,7 +802,7 @@ risk = "user"
 terminal = false
 confirm = false
 agent = false
-command = "tamagi-capture text"
+command = "tamagi sys desktop capture text"
 keywords = "ocr texto text copiar captura screenshot tesseract imagem"
 [action.title]
 pt = "Copiar texto da tela (OCR)"
@@ -823,7 +823,7 @@ risk = "user"
 terminal = false
 confirm = false
 agent = false
-command = "tamagi-capture record"
+command = "tamagi sys desktop capture record"
 keywords = "gravar record video tela screen screencast gravacao"
 [action.title]
 pt = "Gravar a tela / parar"
@@ -844,7 +844,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-devbox lang"
+command = "tamagi dev box lang"
 keywords = "dev desenvolvimento node python ruby rails go rust java dotnet zig bun deno mise linguagem"
 [action.title]
 pt = "Ambiente de desenvolvimento"
@@ -865,7 +865,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-font"
+command = "tamagi sys desktop font"
 keywords = "fonte font mono terminal nerd jetbrains cascadia"
 [action.title]
 pt = "Fonte dos terminais"
@@ -886,7 +886,7 @@ risk = "system"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-update"
+command = "tamagi update"
 keywords = "update atualizar upgrade bootc flatpak distrobox agents"
 [action.title]
 pt = "Atualizar tudo agora"
@@ -907,7 +907,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-update changes"
+command = "tamagi update changes"
 keywords = "novidades mudancas changelog atualizacao update o que muda kernel versao"
 [action.title]
 pt = "O que muda na próxima atualização"
@@ -949,7 +949,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-rewind"
+command = "tamagi sys rewind"
 keywords = "voltar tempo timeline rewind restaurar rollback ontem snapshot versao anterior desfazer"
 [action.title]
 pt = "Voltar no tempo"
@@ -970,7 +970,7 @@ risk = "user"
 terminal = false
 confirm = false
 agent = true
-command = "tamagi-privacy"
+command = "tamagi sys shield privacy"
 keywords = "privacidade privacy camera microfone bluetooth firewall mac viagem cafe reuniao"
 [action.title]
 pt = "Modo privacidade (liga/desliga)"
@@ -991,7 +991,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-update status"
+command = "tamagi update status"
 keywords = "autoupdate automatica timer quarentena quarantine status"
 [action.title]
 pt = "Estado das atualizações automáticas"
@@ -1033,7 +1033,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-snap"
+command = "tamagi sys rewind snap"
 keywords = "snapshot historico history backup voltar restaurar restore undo arquivo apagado btrfs snapper"
 [action.title]
 pt = "Histórico da pasta pessoal"
@@ -1054,7 +1054,7 @@ risk = "system"
 terminal = true
 confirm = true
 agent = true
-command = "tamagi-snap enable"
+command = "tamagi sys rewind snap enable"
 keywords = "snapshot ativar ligar enable backup historico btrfs snapper"
 [action.title]
 pt = "Ligar o histórico da pasta pessoal"
@@ -1075,7 +1075,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-boot-report status"
+command = "tamagi sys boot-report status"
 keywords = "greenboot boot health saude report relatorio falha"
 [action.title]
 pt = "Saúde do boot"
@@ -1138,7 +1138,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-harden status"
+command = "tamagi sys shield harden status"
 keywords = "security seguranca harden endurecimento selinux usbguard malloc"
 [action.title]
 pt = "Segurança e endurecimento"
@@ -1159,7 +1159,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-vm"
+command = "tamagi dev vm"
 keywords = "vm virtual machine virt-manager kvm qemu banco banking"
 [action.title]
 pt = "Máquinas virtuais (virt-manager)"
@@ -1180,7 +1180,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-keys"
+command = "tamagi sys desktop keys"
 keywords = "keys shortcuts atalhos teclado keyboard"
 [action.title]
 pt = "Atalhos de teclado"
@@ -1222,7 +1222,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-setup clean"
+command = "tamagi sys setup clean"
 keywords = "clean limpar espaco disk cache podman flatpak"
 [action.title]
 pt = "Limpar espaço em disco"
@@ -1243,7 +1243,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-firstrun --force"
+command = "tamagi sys firstrun --force"
 keywords = "firstrun setup wizard assistente inicial"
 [action.title]
 pt = "Refazer a configuração inicial"
@@ -1350,7 +1350,7 @@ risk = "system"
 terminal = false
 confirm = false
 agent = false
-command = "tamagi-dns gui"
+command = "tamagi sys dns gui"
 keywords = "dns cloudflare 1.1.1.1 google 8.8.8.8 quad9 9.9.9.9 opendns dhcp wifi rede network resolver"
 [action.title]
 pt = "Servidor DNS (Cloudflare, Google, Quad9, OpenDNS)"
@@ -1371,7 +1371,7 @@ risk = "system"
 terminal = true
 confirm = false
 agent = false
-command = "tamagi-perf pick"
+command = "tamagi sys perf pick"
 keywords = "perf desempenho performance latencia latency eco balanced scx sched_ext tuned cpu"
 [action.title]
 pt = "Perfil de desempenho (tuned + sched_ext)"
@@ -1392,7 +1392,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-perf status"
+command = "tamagi sys perf status"
 keywords = "perf desempenho status telemetria sched_ext zram nvme bbr cpu"
 [action.title]
 pt = "Telemetria de desempenho do sistema"
@@ -1413,7 +1413,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "tamagi-doctor"
+command = "tamagi sys doctor"
 keywords = "doctor diagnostico saude health check integridade bootc btrfs kvm selinux"
 [action.title]
 pt = "Diagnóstico completo do sistema (tamagi-doctor)"

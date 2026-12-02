@@ -274,7 +274,7 @@ cmd_status() {
     done
     echo "$(t "Gaming Flatpaks")        : ${fp_games[*]:--}"
     echo "HDR (gamescope)       : $(gs_get HDR on) · $(t "displays"): $(/usr/libexec/tamagi/hdr-displays 2>/dev/null | tr '\n' ' ' || true)"
-    echo "$(t "Performance profile") : $(tamagi-perf --json 2>/dev/null | jq -r '.profile + " (sched_ext: " + .sched_ext + ")"' 2>/dev/null || echo -)"
+    echo "$(t "Performance profile") : $(/usr/libexec/tamagi/tamagi-perf --json 2>/dev/null | jq -r '.profile + " (sched_ext: " + .sched_ext + ")"' 2>/dev/null || echo -)"
 }
 
 GS_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/tamagi/gamescope.conf"
@@ -336,7 +336,7 @@ cmd_setup() {
         "$opt_mh")  cmd_mangohud preset ;;
         "$opt_nat") cmd_native ;;
         "$opt_fp")  cmd_flatpak ;;
-        "$opt_lat") tamagi-perf set latency ;;
+        "$opt_lat") /usr/libexec/tamagi/tamagi-perf set latency ;;
     esac
 }
 
@@ -348,7 +348,7 @@ case "${1:-setup}" in
     flatpak)              cmd_flatpak ;;
     hdr)                  shift; cmd_hdr "$@" ;;
     run)                  shift; cmd_run "$@" ;;
-    latency)              tamagi-perf set latency ;;
+    latency)              /usr/libexec/tamagi/tamagi-perf set latency ;;
     status)               cmd_status ;;
     remove)               cmd_remove ;;
     -h|--help|help)       usage ;;

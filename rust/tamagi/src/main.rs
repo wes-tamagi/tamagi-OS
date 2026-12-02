@@ -111,7 +111,7 @@ fn cmd_list() {
     println!("\n{}: tamagi sys profiles  ·  tamagi sys apply ai | dev | gamer | office", ui::dim(&t("Ready-made profiles")));
 }
 
-// ── Subcommand routers (the 8 commands) ─────────────────────────────────────
+// ── Subcommand routers (the 5 commands) ─────────────────────────────────────
 
 fn route_ai(args: &[String]) -> ! {
     match args.first().map(String::as_str) {
@@ -126,10 +126,12 @@ fn route_ai(args: &[String]) -> ! {
             println!("  tamagi ai shadow <list|diff|apply|drop>   manage CoW shadow workspaces");
             println!("  tamagi ai jail [opts]                     open a shell in the agent jail");
             println!("  tamagi ai mcp [list|add|remove|sync|status]");
+            println!("  tamagi ai antigravity [open|install|remove]  Antigravity IDE on demand");
             println!("  tamagi ai setup|presets|pull|list|use|rm|start|stop|status|logs|chat  local llama.cpp");
             exit(0);
         }
         Some("mcp") => exec_helper("tamagi-mcp", &args[1..]),
+        Some("antigravity" | "agy") => exec_helper("tamagi-antigravity", &args[1..]),
         Some(_) => exec_libexec("ai", args),
     }
 }
@@ -235,7 +237,18 @@ fn route_desktop(args: &[String]) -> ! {
         }
         Some("keys") => exec_helper("tamagi-keys", &args[1..]),
         Some("capture") => exec_helper("tamagi-capture", &args[1..]),
-        Some("menu") => exec_helper("tamagi-menu", &args[1..]),
+        Some("menu") => {
+            let sub = args.get(1).map(String::as_str).unwrap_or("");
+            if matches!(sub, "--list" | "--json" | "-h" | "--help") {
+                let plugin = PathBuf::from("/usr/lib/pop-launcher/plugins/tamagi/tamagi-launcher-plugin");
+                if !plugin.is_file() {
+                    die(&format!("tamagi: {}: {}", t("missing helper"), plugin.display()));
+                }
+                let err = Command::new(&plugin).args(&args[1..]).exec();
+                die(&format!("tamagi: {}: {}", plugin.display(), strerror(&err)));
+            }
+            exec_helper("cosmic-launcher", &args[1..])
+        }
         Some(other) => die(&format!("tamagi sys desktop: {}: {other}", t("unknown command"))),
     }
 }
@@ -274,6 +287,7 @@ fn route_sys(args: &[String]) {
         Some("lang") => exec_helper("tamagi-lang", &args[1..]),
         Some("desktop") => route_desktop(&args[1..]),
         Some("skl") => exec_helper("tamagi-skl", &args[1..]),
+        Some("firstrun" | "fboot") => exec_helper("tamagi-firstrun", &args[1..]),
         Some("profiles") => return cmd_profiles(),
         Some(cmd @ ("init" | "export" | "diff" | "apply")) => {
             let parsed = file_args(cmd, &args[1..]);
@@ -483,7 +497,7 @@ fn run_steps(steps: &[Step]) {
     for s in steps {
         println!("\n── {}", s.desc);
         let _ = io::stdout().flush();
-        let done = state::which(&s.cmd[0]).is_some() && Command::new(&s.cmd[0]).args(&s.cmd[1..]).status().map(|st| st.success()).unwrap_or(false);
+        let done = state::which(&s.cmd[0]).is_some_and(|prog| Command::new(prog).args(&s.cmd[1..]).status().map(|st| st.success()).unwrap_or(false));
         if !done {
             failed.push(&s.desc);
         }

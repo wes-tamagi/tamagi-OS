@@ -3,6 +3,11 @@
 [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/tamagi/firstrun-done" ]] && exit 0
 # Na mídia de instalação quem aparece é o instalador, não o assistente.
 [[ -e /run/tamagi-live ]] && exit 0
+# Em edições escolares (SKL), a conta aluno entra direto no desktop (estilo Chromebook).
+_ed=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
+if [[ $_ed == skl || $_ed == skl-os ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
+    exit 0
+fi
 sleep 4
 # Se o assistente do COSMIC estiver aberto (alguém o religou), ele tem a vez.
 while pgrep -x cosmic-initial- >/dev/null 2>&1 || pgrep -f '(^|/)cosmic-initial-setup( |$)' >/dev/null 2>&1; do sleep 2; done
@@ -12,4 +17,4 @@ if command -v tamagi-welcome >/dev/null 2>&1 && [[ ${TAMAGI_FIRSTRUN_TEXT:-} != 
     tamagi-welcome && exit 0
     [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/tamagi/firstrun-done" ]] && exit 0
 fi
-exec /usr/libexec/tamagi/popup tamagi-firstrun
+exec /usr/libexec/tamagi/popup /usr/libexec/tamagi/tamagi-firstrun

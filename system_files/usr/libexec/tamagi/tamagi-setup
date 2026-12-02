@@ -57,7 +57,7 @@ case "${1:-}" in
         dir="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
         if [[ -e $dir ]]; then echo "$dir: $(t "already exists; nothing was changed")"; exit 0; fi
         git clone --depth 1 https://github.com/LazyVim/starter "$dir"
-        tamagi-theme apps
+        /usr/libexec/tamagi/tamagi-theme apps
         tl "LazyVim installed with the colours of the current theme. Open nvim: plugins download on first start." ;;
     switch-image)
         [[ ${2:-} =~ ^[A-Za-z0-9][A-Za-z0-9._/:@-]+$ ]] || die "tamagi-setup switch-image <registry/name:tag>"

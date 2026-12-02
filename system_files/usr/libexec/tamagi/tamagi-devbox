@@ -21,9 +21,9 @@ DISTRO_ORDER=(fedora ubuntu opensuse arch)
 
 declare -A IMAGE=(
     [fedora]="registry.fedoraproject.org/fedora-toolbox:45"
-    [ubuntu]="ghcr.io/ublue-os/ubuntu-toolbox:latest"
+    [ubuntu]="quay.io/toolbx-images/ubuntu-toolbox:latest"
     [opensuse]="quay.io/toolbx-images/opensuse-toolbox:tumbleweed"
-    [arch]="ghcr.io/ublue-os/arch-toolbox:latest"
+    [arch]="quay.io/toolbx-images/archlinux-toolbox:latest"
 )
 declare -A LABEL=(
     [fedora]="Fedora 45 (default — dnf)"

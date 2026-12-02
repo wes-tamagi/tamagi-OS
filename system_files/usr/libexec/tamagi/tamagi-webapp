@@ -316,9 +316,9 @@ install_app() {
         extra_arg="--profile $profile "
     fi
     if (( kiosk )); then
-        exec_cmd="tamagi-browser $browser ${extra_arg}--kiosk $url --class=$id"
+        exec_cmd="/usr/libexec/tamagi/tamagi-browser $browser ${extra_arg}--kiosk $url --class=$id"
     else
-        exec_cmd="tamagi-browser $browser ${extra_arg}--app=$url --class=$id"
+        exec_cmd="/usr/libexec/tamagi/tamagi-browser $browser ${extra_arg}--app=$url --class=$id"
     fi
 
     cat > "$APPS/$id.desktop" <<DESKTOP
@@ -344,7 +344,7 @@ Name[pt_BR]=Abrir em aba do navegador
 Name[pt]=Abrir em aba do navegador
 Name[es]=Abrir en pestaña del navegador
 Name[fr]=Ouvrir dans un onglet du navigateur
-Exec=tamagi-browser $url
+Exec=/usr/libexec/tamagi/tamagi-browser $url
 DESKTOP
     update-desktop-database "$APPS" 2>/dev/null || true
     (( pin )) && pin_toggle add "$id" 1

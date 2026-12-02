@@ -196,7 +196,7 @@ def ensure_up(ws):
     box, distro = ws["box"], ws["distro"]
     extras = [s for s in ws["stack"] if s in ("go", "zig", "clang", "postgres")]
     if not podman_exists(box):
-        cmd = ["tamagi-devbox", "create", distro, "--name", box]
+        cmd = ["/usr/libexec/tamagi/tamagi-devbox", "create", distro, "--name", box]
         if extras:
             cmd += ["--extra", ",".join(extras)]
         r = subprocess.run(cmd)
@@ -216,8 +216,8 @@ def ensure_up(ws):
             inst = ["sudo", "sh", "-c", "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y " + " ".join(shlex.quote(p) for p in pkgs)]
         subprocess.run(["distrobox", "enter", box, "--", *inst], check=False)
     for db in ws["databases"]:
-        if shutil.which("tamagi-db"):
-            subprocess.run(["tamagi-db", "add", db], check=False)
+        if os.access("/usr/libexec/tamagi/tamagi-db", os.X_OK):
+            subprocess.run(["/usr/libexec/tamagi/tamagi-db", "add", db], check=False)
 
 
 def env_args(ws):

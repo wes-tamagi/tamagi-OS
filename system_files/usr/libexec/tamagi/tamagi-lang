@@ -35,11 +35,6 @@ set_lang() {
     systemctl --user set-environment "LANG=${LOCALE[$code]}" 2>/dev/null || true
     if [[ $(id -u) == 0 ]]; then localectl set-locale "LANG=${LOCALE[$code]}" 2>/dev/null || true
     else sudo localectl set-locale "LANG=${LOCALE[$code]}"; fi
-    # Recarrega o daemon do tamagi-menu (Super+Espaço) no idioma recém-escolhido.
-    if [[ -n ${USER:-} ]] && pgrep -u "$USER" -f 'tamagi-menu --service' >/dev/null 2>&1; then
-        pkill -u "$USER" -f 'tamagi-menu --service' 2>/dev/null || true
-        setsid -f tamagi-menu --service >/dev/null 2>&1 || true
-    fi
     # shellcheck disable=SC2034  # read by the i18n library sourced below
     TAMAGI_LANG=$code
     # Recarrega traduções no idioma recém-escolhido para a mensagem de confirmação.

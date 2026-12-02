@@ -87,17 +87,17 @@ The static Rust CLI suite (`tamagi`, `tamagi-doctor`, `tamagi-why`, `tamagi-laye
 - **Standalone repository:** [github.com/wes-tamagi/tamagi-cli](https://github.com/wes-tamagi/tamagi-cli) (source tree in [`rust/`](rust/README.md))
 - **Tamagi OS:** [github.com/wes-tamagi/tamagi-OS](https://github.com/wes-tamagi/tamagi-OS)
 
-`tamagi` replaces Universal Blue's `ujust`, which is removed from the image, and puts all system administration behind one modern CLI (with `dnf5`-style transaction tables, `pacman`-style `::` phase headers, and TTY animations).
+`tamagi` puts all system administration behind one modern 5-command CLI (with `dnf5`-style transaction tables, `pacman`-style `::` phase headers, and TTY animations).
 
 - **Subcommands are always in English.** Output messages are English (the
   source language), Brazilian Portuguese, Spanish and French, from
   `/usr/share/tamagi/i18n`; other locales get English.
 - **Unified AI & agents:** `tamagi ai` unifies the local `llama.cpp` server & system agent (`ask`, `setup`, `presets`, `status`), `opencode` (`code`), coding agents (`agents`, `run`, `shadow`, `flights`), and MCP Quadlets (`mcp`).
 - **Languages used:** the entry point (`tamagi`), native layering
-  (`tamagi layer`) and the agent jail are static Rust binaries (`rust/`, unit
+  (`tamagi pkg layer`) and the agent jail are static Rust binaries (`rust/`, unit
   tested during the image build). Commands that only chain other commands are
   Bash; a few are Python.
-- **Former `ujust` tasks** live in `tamagi update` and `tamagi setup` (Secure
+- **System maintenance tasks** live in `tamagi update` and `tamagi sys setup` (Secure
   Boot key, TPM unlock, firmware, cleanup, LazyVim, image switching).
 
 ## AI agents: project-jailed and reversible
@@ -864,7 +864,8 @@ Tamagi is developed with AI coding agents under the author's direction: Gemini
 (Google, through Antigravity) and Claude (Anthropic) are listed contributors.
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
-Upstream projects: Universal Blue (`base-main`, Fedora 45 packages), Open
+Upstream projects: Fedora (`fedora-bootc`, Fedora 45), Universal Blue
+(`ublue-os/akmods` for the signed OGC kernel and kmods), Open
 Gaming Collective (kernel), Bazzite (kernel, tuning, gaming stack), Omarchy
 (keyboard workflow, themes, web apps), COSMIC (System76), the installer flow and the
 base-only install model (openSUSE Aeon, tik), GrapheneOS / secureblue

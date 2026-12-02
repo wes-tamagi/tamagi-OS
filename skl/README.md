@@ -4,7 +4,7 @@
 
 ## Architecture
 
-- **Immutable Atomic Core:** Fedora stable (`ublue-os/base-main`) + OGC kernel + `bootc` + `composefs-rs` (`fs-verity` read-only `/usr`) + `systemd-boot`.
+- **Immutable Atomic Core:** Fedora bootc (`quay.io/fedora/fedora-bootc`) + official Fedora kernel + `bootc` + `composefs-rs` (`fs-verity` read-only `/usr`) + `systemd-boot`.
 - **Two-Account Classroom Model:**
   - **Administrator (`wheel`):** Teacher / IT account with SSH (`sshd.service`) and Cockpit Web (`:9090`) enabled out of the box.
   - **Student (`aluno`):** Passwordless auto-login into COSMIC with an immutable panel (`chattr +i`), managed Chromium policy (zero saved passwords, cookies cleared on exit, 15-day history retention), Google Workspace + Gemini web apps, OnlyOffice, TurboWarp, and Okular.

@@ -71,7 +71,6 @@ rpm -e --nodeps cosmic-term 2>/dev/null || true
 rpm -q cosmic-session cosmic-comp cosmic-files >/dev/null || { echo "remover cosmic-player/cosmic-term levou parte do COSMIC junto" >&2; exit 1; }
 if command -v cosmic-term >/dev/null 2>&1; then echo "cosmic-term ainda está na imagem" >&2; exit 1; fi
 # Um comando só: `tamagi` (sem ujust).
-dnf5 -y remove --no-autoremove ublue-os-just 2>/dev/null || true
 if command -v ujust >/dev/null 2>&1; then echo "ujust ainda está na imagem" >&2; exit 1; fi
 
 # Edição Tamagi-SKL / SKL (Escola): sem loja gráfica (Flatpaks só via terminal),

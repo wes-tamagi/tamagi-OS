@@ -97,7 +97,6 @@ find /usr/share/locale -mindepth 1 -maxdepth 1 -type d \
 
 # Peso morto herdado da base
 dnf5 -y remove --no-autoremove python3-botocore python3-boto3 python3-s3transfer google-noto-sans-cjk-fonts || true
-rm -f /usr/libexec/luks-enable-tpm2-autounlock /usr/libexec/luks-disable-tpm2-autounlock
 fc-cache -f >/dev/null 2>&1 || true
 
 dnf5 clean all

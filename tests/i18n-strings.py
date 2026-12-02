@@ -13,16 +13,19 @@ import sys
 import tomllib
 
 SCRIPTS = [
-    "tamagi", "tamagi-firstrun", "tamagi-keys", "tamagi-lang",
+    "tamagi", "tamagi-layer", "opencode", "qwen", "hermes",
+]
+LIBEXEC_SCRIPTS = [
+    "ai", "agent-manager", "flatpak-setup", "skl-browser-launch", "nvidia-setup", "tailscale-setup",
+    "tamagi-firstrun", "tamagi-keys", "tamagi-lang",
     "tamagi-panel", "tamagi-theme", "tamagi-update",
     "tamagi-mcp", "tamagi-boot-report", "tamagi-windows", "tamagi-db", "tamagi-vm",
     "tamagi-devbox", "tamagi-font", "tamagi-antigravity", "tamagi-try",
     "tamagi-isolate", "tamagi-privacy",
-    "tamagi-browser", "tamagi-harden", "tamagi-layer", "tamagi-webapp",
+    "tamagi-browser", "tamagi-harden", "tamagi-webapp",
     "tamagi-perf", "tamagi-dns", "tamagi-workspace", "tamagi-doctor", "tamagi-gaming",
-    "tamagi-cfs", "tamagi-skl", "opencode", "qwen", "hermes",
+    "tamagi-cfs", "tamagi-skl",
 ]
-LIBEXEC_SCRIPTS = ["ai", "agent-manager", "flatpak-setup", "skl-browser-launch", "nvidia-setup", "tailscale-setup"]
 STR = r'"((?:[^"\\$]|\\.)*)"'
 CALLS = re.compile(r'(?:\$\(|\b)(?:tl?|step|confirm|input|timer_line)\s+' + STR)
 PY_CALLS_DQ = re.compile(r'\bt\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,|\))')
@@ -104,14 +107,14 @@ def command_list(root):
 
 def devbox_labels(root):
     """Distro labels of tamagi-devbox (LABEL table), shown through t()."""
-    text = (root / "usr/bin/tamagi-devbox").read_text(encoding="utf-8")
+    text = (root / "usr/libexec/tamagi/tamagi-devbox").read_text(encoding="utf-8")
     block = re.search(r"declare -A LABEL=\((.*?)\n\)", text, re.S)
     return re.findall(r'\]="([^"]+)"', block.group(1)) if block else []
 
 
 def mcp_labels(root):
     """Server summaries of tamagi-mcp (SUMMARY table), shown through t()."""
-    p = root / "usr/bin/tamagi-mcp"
+    p = root / "usr/libexec/tamagi/tamagi-mcp"
     if not p.is_file():
         return []
     text = p.read_text(encoding="utf-8")

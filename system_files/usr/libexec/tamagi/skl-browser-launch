@@ -29,4 +29,10 @@ if [[ -d /usr/share/tamagi/skl-tab-guard ]]; then
     guard_args=(--load-extension=/usr/share/tamagi/skl-tab-guard)
 fi
 
-exec /usr/bin/chromium-browser --no-first-run --no-default-browser-check "${guard_args[@]}"
+exec /usr/bin/chromium-browser \
+    --password-store=basic \
+    --start-maximized \
+    --no-first-run \
+    --no-default-browser-check \
+    --disable-sync \
+    "${guard_args[@]}"
