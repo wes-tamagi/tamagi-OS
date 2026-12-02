@@ -24,7 +24,7 @@ mkdir -p "$T/libexec"
 cp -f "$P"/usr/libexec/tamagi/browser-provision "$T/libexec/"
 export TAMAGI_BROWSER_LIBEXEC=/run/host$T/libexec
 export XDG_CONFIG_HOME=$T/config XDG_CACHE_HOME=$T/cache
-browser() { bash "$P/usr/bin/tamagi-browser" "$@"; }
+browser() { bash "$P/usr/libexec/tamagi/tamagi-browser" "$@"; }
 
 if [[ ${1:-} == --clean ]]; then
     podman container exists "$TAMAGI_BROWSER_BOX" && distrobox rm --force "$TAMAGI_BROWSER_BOX"
@@ -48,8 +48,8 @@ status=$(browser status 2>/dev/null)
 echo "$status" | sed 's/^/    /'
 check "é Fedora"                             grep -q 'OS .*Fedora' <<<"$status"
 check "Chrome instalado"                     grep -q 'Browser .*Google Chrome' <<<"$status"
-check "Chrome abre com as opções de aceleração" bash -c "bash '$P/usr/bin/tamagi-browser' chrome --version | grep -q 'Google Chrome'"
-check "navegador desconhecido é recusado"    bash -c "! bash '$P/usr/bin/tamagi-browser' install opera"
+check "Chrome abre com as opções de aceleração" bash -c "bash '$P/usr/libexec/tamagi/tamagi-browser' chrome --version | grep -q 'Google Chrome'"
+check "navegador desconhecido é recusado"    bash -c "! bash '$P/usr/libexec/tamagi/tamagi-browser' install opera"
 
 echo "== Vídeo"
 if grep -q 'decode  *: .*H264' <<<"$status"; then

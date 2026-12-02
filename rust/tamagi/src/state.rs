@@ -45,16 +45,22 @@ fn browser_box() -> String {
 
 // ── Running other commands ──────────────────────────────────────────────────
 
+/// Resolve a command name: check `$PATH` first (so test shims work), then
+/// fall back to `/usr/libexec/tamagi/<name>` for internal `tamagi-*` helpers.
+pub fn resolve_bin(name: &str) -> PathBuf {
+    which(name).unwrap_or_else(|| PathBuf::from(name))
+}
+
 /// Output of a command, or "" if it cannot be started.
 pub fn out(cmd: &[&str]) -> String {
-    match Command::new(cmd[0]).args(&cmd[1..]).stdin(Stdio::inherit()).stderr(Stdio::piped()).output() {
+    match Command::new(resolve_bin(cmd[0])).args(&cmd[1..]).stdin(Stdio::inherit()).stderr(Stdio::piped()).output() {
         Ok(o) => String::from_utf8_lossy(&o.stdout).trim().to_string(),
         Err(_) => String::new(),
     }
 }
 
 pub fn ok(cmd: &[&str]) -> bool {
-    Command::new(cmd[0])
+    Command::new(resolve_bin(cmd[0]))
         .args(&cmd[1..])
         .stdin(Stdio::inherit())
         .stderr(Stdio::piped())
@@ -63,13 +69,21 @@ pub fn ok(cmd: &[&str]) -> bool {
         .unwrap_or(false)
 }
 
-/// The program in PATH, as `shutil.which`.
+/// The program in PATH or `/usr/libexec/tamagi` (for internal `tamagi-*` helpers).
 pub fn which(name: &str) -> Option<PathBuf> {
     use std::os::unix::fs::PermissionsExt;
+    let is_exec = |p: &Path| fs::metadata(p).map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0).unwrap_or(false);
     let path = env::var_os("PATH").unwrap_or_else(|| "/bin:/usr/bin".into());
-    env::split_paths(&path)
-        .map(|dir| dir.join(name))
-        .find(|p| fs::metadata(p).map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0).unwrap_or(false))
+    if let Some(found) = env::split_paths(&path).map(|dir| dir.join(name)).find(|p| is_exec(p)) {
+        return Some(found);
+    }
+    if name.starts_with("tamagi-") && !name.contains('/') {
+        let libexec = PathBuf::from("/usr/libexec/tamagi").join(name);
+        if is_exec(&libexec) {
+            return Some(libexec);
+        }
+    }
+    None
 }
 
 // ── Small text helpers ──────────────────────────────────────────────────────

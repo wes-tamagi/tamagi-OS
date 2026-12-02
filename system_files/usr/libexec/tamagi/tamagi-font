@@ -28,7 +28,7 @@ apply() {
     echo "(family: \"$font\", weight: Normal, stretch: Normal, style: Normal)" > "$tk/monospace_font"
     echo "\"$font\"" > "$CONFIG/cosmic/com.system76.CosmicEdit/v1/font_name"
     gsettings set org.gnome.desktop.interface monospace-font-name "$font 11" 2>/dev/null || true
-    tamagi-theme apps >/dev/null
+    /usr/libexec/tamagi/tamagi-theme apps >/dev/null
     echo "$(t "Font"): $font  ($(t "new terminals already use it"))"
 }
 

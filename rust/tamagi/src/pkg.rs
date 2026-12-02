@@ -82,7 +82,7 @@ fn run_quiet(name: &str, args: &[&str]) -> bool {
 }
 
 fn run_out(env_extra: &[(&str, &str)], name: &str, args: &[&str]) -> (i32, String) {
-    let mut cmd = Command::new(name);
+    let mut cmd = Command::new(crate::state::resolve_bin(name));
     cmd.args(args).stdin(Stdio::null()).stderr(Stdio::null());
     for (k, v) in env_extra {
         cmd.env(k, v);
@@ -625,49 +625,49 @@ fn remove_one(items: &[CatalogItem], target: &str) -> bool {
         }
         if let Some(rest) = it.action.strip_prefix("run:tamagi-browser install ") {
             let key = rest.split_whitespace().next().unwrap_or(target);
-            return Command::new("tamagi-browser").args(["remove", key]).status().is_ok_and(|s| s.success());
+            return Command::new(crate::state::resolve_bin("tamagi-browser")).args(["remove", key]).status().is_ok_and(|s| s.success());
         }
         if it.action.starts_with("run:tamagi-layer add ") {
             let layer = it.action.split_whitespace().nth(2).unwrap_or(target);
-            return Command::new("tamagi-layer").args(["remove", layer]).status().is_ok_and(|s| s.success());
+            return Command::new(crate::state::resolve_bin("tamagi-layer")).args(["remove", layer]).status().is_ok_and(|s| s.success());
         }
         if let Some(rest) = it.action.strip_prefix("run:tamagi-devbox create ") {
             let distro = rest.split_whitespace().next().unwrap_or("");
             let cname = if distro == "fedora" { "dev".to_string() } else { format!("dev-{distro}") };
-            return Command::new("tamagi-devbox").args(["remove", &cname]).status().is_ok_and(|s| s.success());
+            return Command::new(crate::state::resolve_bin("tamagi-devbox")).args(["remove", &cname]).status().is_ok_and(|s| s.success());
         }
         if it.action.starts_with("run:tamagi-windows ") {
-            return Command::new("tamagi-windows").arg("remove").status().is_ok_and(|s| s.success());
+            return Command::new(crate::state::resolve_bin("tamagi-windows")).arg("remove").status().is_ok_and(|s| s.success());
         }
         if let Some(rest) = it.action.strip_prefix("run:tamagi-webapp install ") {
             let name = rest.split_whitespace().next().unwrap_or(target);
-            return Command::new("tamagi-webapp").args(["remove", name]).status().is_ok_and(|s| s.success());
+            return Command::new(crate::state::resolve_bin("tamagi-webapp")).args(["remove", name]).status().is_ok_and(|s| s.success());
         }
         if it.action == "run:/usr/libexec/tamagi/nvidia-setup cuda" {
             return Command::new("/usr/libexec/tamagi/nvidia-setup").arg("remove-cuda").status().is_ok_and(|s| s.success());
         }
         if it.action.starts_with("run:tamagi-gaming ge-proton") {
-            return Command::new("tamagi-gaming").args(["ge-proton", "remove"]).status().is_ok_and(|s| s.success());
+            return Command::new(crate::state::resolve_bin("tamagi-gaming")).args(["ge-proton", "remove"]).status().is_ok_and(|s| s.success());
         }
         if let Some(script) = it.action.strip_prefix("run:/usr/libexec/tamagi/") {
             let bin = format!("/usr/libexec/tamagi/{}", script.split_whitespace().next().unwrap_or(""));
             return Command::new(bin).arg("remove").status().is_ok_and(|s| s.success());
         }
         if it.action.starts_with("gaming:") {
-            return Command::new("tamagi-gaming").arg("remove").status().is_ok_and(|s| s.success());
+            return Command::new(crate::state::resolve_bin("tamagi-gaming")).arg("remove").status().is_ok_and(|s| s.success());
         }
         if let Some(agent) = it.action.strip_prefix("agent:") {
             return Command::new("tamagi").args(["ai", "agents", "remove", agent]).status().is_ok_and(|s| s.success());
         }
     }
     if ALL_BROWSERS.contains(&target) {
-        return Command::new("tamagi-browser").args(["remove", target]).status().is_ok_and(|s| s.success());
+        return Command::new(crate::state::resolve_bin("tamagi-browser")).args(["remove", target]).status().is_ok_and(|s| s.success());
     }
     if is_app_id(target) {
         return Command::new("flatpak").args(["uninstall", "--user", "-y", target]).status().is_ok_and(|s| s.success());
     }
     let layer = resolve_layer_target(target, Path::new("/var/lib/tamagi/layers"), Path::new("/var/lib/extensions"));
-    Command::new("tamagi-layer").args(["remove", &layer]).status().is_ok_and(|s| s.success())
+    Command::new(crate::state::resolve_bin("tamagi-layer")).args(["remove", &layer]).status().is_ok_and(|s| s.success())
 }
 
 fn interactive_remove(items: &[CatalogItem]) -> i32 {
@@ -970,7 +970,7 @@ fn run_actions(actions: &[String]) -> i32 {
 
     if !gaming.is_empty() {
         step(&format!("{}: {}", t("Native games"), gaming.join(" ")));
-        if !Command::new("tamagi-gaming").arg("native").args(&gaming).status().is_ok_and(|s| s.success()) {
+        if !Command::new(crate::state::resolve_bin("tamagi-gaming")).arg("native").args(&gaming).status().is_ok_and(|s| s.success()) {
             failed.push("gaming".into());
         }
     }
@@ -978,7 +978,7 @@ fn run_actions(actions: &[String]) -> i32 {
     for rcmd in &runs {
         step(rcmd);
         let parts: Vec<&str> = rcmd.split_whitespace().collect();
-        if !parts.is_empty() && !Command::new(parts[0]).args(&parts[1..]).status().is_ok_and(|s| s.success()) {
+        if !parts.is_empty() && !Command::new(crate::state::resolve_bin(parts[0])).args(&parts[1..]).status().is_ok_and(|s| s.success()) {
             failed.push(rcmd.clone());
         }
     }

@@ -75,7 +75,7 @@ mkdir -p ~/.config/cosmic/com.system76.CosmicAppletTime/v1
 [[ $TAMAGI_LANG == en ]] && clock24=false || clock24=true
 echo "$clock24" > ~/.config/cosmic/com.system76.CosmicAppletTime/v1/military_time
 # The terminal apps start in step with the COSMIC theme.
-tamagi-theme sync >/dev/null 2>&1 || true
+/usr/libexec/tamagi/tamagi-theme sync >/dev/null 2>&1 || true
 
 picked=()
 
@@ -108,7 +108,7 @@ if lsblk -no TYPE 2>/dev/null | grep -qx crypt && [[ -e /sys/class/tpm/tpm0 ]] \
         && ! grep -qw 'tpm2-device=auto' /proc/cmdline; then
     step "Encrypted disk"
     if ask --no "Unlock the disk with the TPM chip and a short PIN at boot, instead of the long password?"; then
-        tamagi-setup tpm-unlock pin || true
+        /usr/libexec/tamagi/tamagi-setup tpm-unlock pin || true
     else
         tl "Later: tamagi sys setup tpm-unlock pin"
     fi

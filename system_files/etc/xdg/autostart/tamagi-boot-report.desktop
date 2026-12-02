@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Tamagi Boot Report
-Exec=/usr/bin/tamagi-boot-report notify
+Exec=/usr/libexec/tamagi/tamagi-boot-report notify
 OnlyShowIn=COSMIC;
 NoDisplay=true

@@ -60,16 +60,16 @@ def run_ro(argv: list[str]) -> str:
 
 def call_tool(name: str, args: dict) -> tuple[str, bool]:
     if name == "tamagi_doctor":
-        return run_ro(["/usr/bin/tamagi-doctor", "--json"]), False
+        return run_ro(["/usr/libexec/tamagi/tamagi-doctor", "--json"]), False
     if name == "tamagi_composefs":
-        return run_ro(["/usr/bin/tamagi-cfs", "status", "--json"]), False
+        return run_ro(["/usr/libexec/tamagi/tamagi-cfs", "status", "--json"]), False
     if name == "tamagi_layers":
         return run_ro(["/usr/bin/tamagi-layer", "list"]), False
     if name == "tamagi_why":
         target = str(args.get("target", "")).strip()
         if not SAFE_TARGET.match(target) or ".." in target:
             return "invalid target", True
-        return run_ro(["/usr/bin/tamagi-why", target, "--json"]), False
+        return run_ro(["/usr/libexec/tamagi/tamagi-why", target, "--json"]), False
     return f"unknown tool: {name}", True
 
 
@@ -89,7 +89,7 @@ def handle(req: dict) -> None:
                 "result": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "tamagi-os", "version": "1.7.2"},
+                    "serverInfo": {"name": "tamagi-os", "version": "1.7.3"},
                 },
             })
         return

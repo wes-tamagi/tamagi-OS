@@ -47,7 +47,7 @@ Comment[pt_BR]=IDE agêntica do Google (na caixa de navegadores)
 Comment[pt]=IDE agêntica do Google (na caixa de navegadores)
 Comment[es]=IDE agéntica de Google (en la caja de navegadores)
 Comment[fr]=IDE agentique de Google (dans la boîte des navigateurs)
-Exec=/usr/bin/tamagi-antigravity open %U
+Exec=/usr/libexec/tamagi/tamagi-antigravity open %U
 Icon=antigravity
 Terminal=false
 Categories=Development;IDE;
@@ -60,7 +60,7 @@ EOF
 install_app() {
     echo "$(t "Antigravity is Google software and is downloaded now, on your machine (Google's terms).")"
     # The browser box, with Chrome (which its agent drives), is its home.
-    [[ $(tamagi-browser installed) == *chrome:box* ]] || tamagi-browser install chrome --box
+    [[ $(/usr/libexec/tamagi/tamagi-browser installed) == *chrome:box* ]] || /usr/libexec/tamagi/tamagi-browser install chrome --box
     in_box sudo "$LIBEXEC/browser-provision" app antigravity
     ensure_menu
     echo "$(t "Antigravity installed. It is already in the launcher.")"

@@ -1,109 +1,109 @@
-# Recomendações de Arquitetura — Tamagi OS (v1.7.2+)
+# Architecture Recommendations — Tamagi OS (v1.7.2+)
 
-Documento de consolidação técnica com a auditoria do estado atual da v1.7.2 (`origin/feat/v1.7-composefs-opencode-ux`) e o plano recomendado para evolução da base, CLI e integração nativa com o COSMIC.
+Technical consolidation document with the audit of the current state of v1.7.2 (`origin/feat/v1.7-composefs-opencode-ux`) and the recommended plan for evolving the base, the CLI, and native COSMIC integration.
 
 ---
 
-## 1. Diagnóstico da Base Atual
+## 1. Current Base Diagnosis
 
-A imagem base do Tamagi já é **100% `quay.io/fedora/fedora-bootc:45`**, sem depender mais de `ublue-os/base-main`. Ainda assim, o build mantém acoplamentos externos que devem ser geridos de forma explícita:
+The Tamagi base image is already **100% `quay.io/fedora/fedora-bootc:45`**, with no remaining dependency on `ublue-os/base-main`. Even so, the build keeps external couplings that must be managed explicitly:
 
-| Camada | Estado na v1.7.2 | Origem |
+| Layer | State in v1.7.2 | Source |
 |---|---|---|
-| **Base OCI** | `quay.io/fedora/fedora-bootc:45` | Fedora oficial |
-| **Pacote `bootc`** | Atualizado via `updates-testing` (`build_files/05-latest.sh`) | Fedora `updates-testing` |
-| **Kernel + kmods** | Kernel oficial do Fedora (`main`, Secure Boot nativo) + `v4l2loopback` compilado via RPM Fusion Free (`akmod-v4l2loopback`, sem `ublue-os/akmods`) | Fedora + RPM Fusion Free |
-| **Codecs & Steam** | RPM Fusion Free (codecs) + Nonfree (`steam` + libs `i686` em DxAI), desabilitados em runtime | RPM Fusion |
-| **Extras** | Tailscale (`pkgs.tailscale.com`, desabilitado em runtime), Flathub 100%, binários SHA-256 (`starship`, `btm`, `mise`, `Roboto Flex`) e compilação própria (`llama.cpp`, `cosmic-ext-classic-menu`, `welcome/`, `rust/`) | Fontes pinadas |
-| **Rechunking OCI** | `rpm-ostree compose build-chunked-oci --bootc` (`rechunk.sh`) | Toolchain bootc/OSTree |
+| **OCI base** | `quay.io/fedora/fedora-bootc:45` | Official Fedora |
+| **`bootc` package** | Updated via `updates-testing` (`build_files/05-latest.sh`) | Fedora `updates-testing` |
+| **Kernel + kmods** | Official Fedora kernel (`main`, native Secure Boot) + `v4l2loopback` built via RPM Fusion Free (`akmod-v4l2loopback`, without `ublue-os/akmods`) | Fedora + RPM Fusion Free |
+| **Codecs & Steam** | RPM Fusion Free (codecs) + Nonfree (`steam` + `i686` libs in DxAI), disabled at runtime | RPM Fusion |
+| **Extras** | Tailscale (`pkgs.tailscale.com`, disabled at runtime), 100% Flathub, SHA-256-verified binaries (`starship`, `btm`, `mise`, `Roboto Flex`) and in-house builds (`llama.cpp`, `cosmic-ext-classic-menu`, `welcome/`, `rust/`) | Pinned sources |
+| **OCI rechunking** | `rpm-ostree compose build-chunked-oci --bootc` (`rechunk.sh`) | bootc/OSTree toolchain |
 
 ---
 
-## 2. Decisão de Base: Fedora `bootc` vs. CentOS Stream `bootc` vs. openSUSE MicroOS
+## 2. Base Decision: Fedora `bootc` vs. CentOS Stream `bootc` vs. openSUSE MicroOS
 
-### Recomendação principal
+### Main recommendation
 
-**Manter `fedora-bootc` + `composefs` + entrega OCI assinada (`cosign`) para o `Tamagi-DxAI`.** Não migrar o `DxAI` para CentOS Stream `bootc` nem reescrever o sistema sobre openSUSE MicroOS.
+**Keep `fedora-bootc` + `composefs` + signed OCI delivery (`cosign`) for `Tamagi-DxAI`.** Do not migrate `DxAI` to CentOS Stream `bootc` and do not rewrite the system on top of openSUSE MicroOS.
 
-### Comparativo técnico e para agentes de IA
+### Technical and AI-agent comparison
 
-| Critério | Fedora `bootc` (atual) | CentOS Stream `bootc` | openSUSE MicroOS |
+| Criterion | Fedora `bootc` (current) | CentOS Stream `bootc` | openSUSE MicroOS |
 |---|---|---|---|
-| **Modelo atômico** | OCI + OSTree/`composefs` | OCI + OSTree/`composefs` | Snapshots Btrfs (`transactional-update`) |
-| **Ciclo / estabilidade** | Semestral (maior rotatividade) | ~5 anos (ABI/API estável) | Rolling release testado (openQA) |
-| **COSMIC + Gaming + Kernel novo** | Excelente (Fedora + `akmods`) | Fraco (exige empacotar COSMIC, Mesa e kernel) | Muito bom (Tumbleweed + OBS) |
-| **Pacotes nativos sob demanda** | `systemd-sysext` (`tamagi-layer`) | `systemd-sysext` | `transactional-update` (nativo e robusto) |
-| **Agentes de IA (determinismo)** | Bom, com algum churn entre versões Fedora | Excelente (drift mínimo, paridade servidor) | Muito bom + rollback Btrfs unificado OS/`/home` |
-| **Entrega *bit-for-bit* assinada** | Sim (`ghcr.io` + `cosign` + `bootc switch`) | Sim (`ghcr.io` + `cosign` + `bootc switch`) | Não no modelo clássico (`zypper` por máquina) |
-| **Melhor encaixe no Tamagi** | **`Tamagi-DxAI` atual** | **Futuro `SKL` / corporativo / headless** | Apenas se abandonar distribuição via imagem OCI |
+| **Atomic model** | OCI + OSTree/`composefs` | OCI + OSTree/`composefs` | Btrfs snapshots (`transactional-update`) |
+| **Cycle / stability** | Semi-annual (higher churn) | ~5 years (stable ABI/API) | Tested rolling release (openQA) |
+| **COSMIC + Gaming + New kernel** | Excellent (Fedora + `akmods`) | Weak (requires packaging COSMIC, Mesa, and kernel) | Very good (Tumbleweed + OBS) |
+| **On-demand native packages** | `systemd-sysext` (`tamagi-layer`) | `systemd-sysext` | `transactional-update` (native and robust) |
+| **AI agents (determinism)** | Good, with some churn between Fedora releases | Excellent (minimal drift, server parity) | Very good + unified Btrfs rollback for OS/`/home` |
+| **Signed *bit-for-bit* delivery** | Yes (`ghcr.io` + `cosign` + `bootc switch`) | Yes (`ghcr.io` + `cosign` + `bootc switch`) | Not in the classic model (`zypper` per machine) |
+| **Best fit in Tamagi** | **Current `Tamagi-DxAI`** | **Future `SKL` / corporate / headless** | Only if OCI image distribution is abandoned |
 
-### Diretrizes por edição
+### Guidelines per edition
 
-1. **`Tamagi-DxAI`:** permanecer em `fedora-bootc`. O ganho de entrega OCI reproduzível entre edições, assinatura `cosign` de imagem inteira, COSMIC nativo e stack Vulkan/gaming/`sched_ext` supera o custo de acompanhar o ciclo do Fedora.
-2. **`Tamagi-SKL` / fork `SKL`:** manter no mesmo `Containerfile` enquanto o COSMIC não tiver empacotamento oficial sustentável no CentOS Stream. Reavaliar `centos-bootc` apenas se o foco escolar/corporativo demandar ciclo de 5 anos sem gaming nem kernel OGC.
-3. **MicroOS:** descartado como migração enquanto a entrega por imagem OCI (`bootc`) for pilar do produto.
-
----
-
-## 3. Hardening da Base e Limpeza de Supply Chain
-
-1. **Remover dependência de `updates-testing` para `bootc`:** em `build_files/05-latest.sh`, voltar ao repositório `updates` estável assim que a versão necessária de `bootc` estiver promovida, evitando acoplar a estabilidade de boot a pacotes de teste.
-2. **Formalizar a política de `ublue-os/akmods`:**
-   - **Caminho pragmático (recomendado hoje):** manter `ghcr.io/ublue-os/akmods` como dependência explícita e documentada para o kernel OGC + `v4l2loopback`.
-   - **Caminho de independência total (futuro):** só compilar/assinar o kernel OGC e kmods em pipeline próprio se o projeto exigir chave MOK própria e zero dependência de artefatos do Universal Blue.
-3. **Migrar metadado legado:** trocar `/usr/share/ublue-os/image-info.json` por `/usr/share/tamagi/image-info.json` em `build_files/50-branding.sh` e `tests/image.sh` *(aguarda aprovação do dono)*.
+1. **`Tamagi-DxAI`:** stay on `fedora-bootc`. The gain from reproducible OCI delivery across editions, whole-image `cosign` signing, native COSMIC, and the Vulkan/gaming/`sched_ext` stack outweighs the cost of tracking the Fedora cycle.
+2. **`Tamagi-SKL` / `SKL` fork:** keep in the same `Containerfile` while COSMIC lacks sustainable official packaging on CentOS Stream. Reevaluate `centos-bootc` only if the school/corporate focus demands a 5-year cycle without gaming or the OGC kernel.
+3. **MicroOS:** ruled out as a migration target while image-based OCI delivery (`bootc`) remains a product pillar.
 
 ---
 
-## 4. Consolidação da CLI `tamagi`
+## 3. Base Hardening and Supply Chain Cleanup
 
-A unificação em 5 comandos de topo (`update`, `pkg`, `ai`, `dev`, `sys`) já foi concluída (`tamagi-install`, `tamagi-remove`, `tamagi-ai` e `tamagi-agent` já saíram de `/usr/bin/`).
-
-### Pendência recomendada *(aguarda aprovação do dono)*
-
-- **Mover os 34 scripts `tamagi-*` de `system_files/usr/bin/` para `system_files/usr/libexec/tamagi/`** (seguindo o padrão já adotado por `/usr/libexec/tamagi/ai` e `/usr/libexec/tamagi/tamagi-boot`).
-- Atualizar `exec_helper` em `rust/tamagi/src/main.rs`, unidades systemd, `.desktop` e `tests/image.sh`.
-- **Benefício:** `$PATH` limpo, autocomplete do shell sem 34 comandos duplicados e superfície pública verdadeiramente unificada em `tamagi`.
+1. **Remove the `updates-testing` dependency for `bootc`:** in `build_files/05-latest.sh`, return to the stable `updates` repository as soon as the required `bootc` version is promoted, avoiding coupling boot stability to testing packages.
+2. **Formalize the `ublue-os/akmods` policy:**
+   - **Pragmatic path (recommended today):** keep `ghcr.io/ublue-os/akmods` as an explicit, documented dependency for the OGC kernel + `v4l2loopback`.
+   - **Full independence path (future):** only build/sign the OGC kernel and kmods in an in-house pipeline if the project requires its own MOK key and zero dependency on Universal Blue artifacts.
+3. **Migrate legacy metadata:** replace `/usr/share/ublue-os/image-info.json` with `/usr/share/tamagi/image-info.json` in `build_files/50-branding.sh` and `tests/image.sh` *(pending owner approval)*.
 
 ---
 
-## 5. Substituir `tamagi-menu` (GTK4/Python) pelo `cosmic-launcher` + Applet COSMIC
+## 4. `tamagi` CLI Consolidation
 
-Hoje o desktop mantém **3 menus simultâneos** (`cosmic-ext-classic-menu`, `cosmic-launcher` residente e `tamagi-menu --service` residente em Python/GTK4). O `tamagi-menu` tem 945 linhas de Python + GTK4 + libadwaita, consome ~50–70 MB de RAM ociosa desde o login e exige `pkill`/`setsid` em `tamagi-lang` além de exceção de tiling.
+The unification into 5 top-level commands (`update`, `pkg`, `ai`, `dev`, `sys`) is already complete (`tamagi-install`, `tamagi-remove`, `tamagi-ai`, and `tamagi-agent` have already been removed from `/usr/bin/`).
 
-O ativo central é `/usr/share/tamagi/actions.toml` (também consumido por `tamagi ai ask`), que deve ser **mantido intacto**.
+### Recommended pending item *(pending owner approval)*
 
-### Fase 1 — Plugin nativo do `pop-launcher` em Rust (alto ROI)
-
-- Criar um binário Rust estático pequeno (`rust/tamagi-launcher-plugin/`, ~150–200 linhas) compilado no estágio `tamagitools` do `Containerfile`.
-- Instalar em `/usr/lib/pop-launcher/plugins/tamagi/` com `plugin.ron` (ex.: prefixo `t ` ou busca integrada) falando JSON-lines via `stdin`/`stdout` com o `cosmic-launcher`.
-- Ler diretamente `/usr/share/tamagi/actions.toml` e as traduções `pt/en/es/fr`.
-- Ações destrutivas usam confirmação no `foot` popup (`gum confirm`), eliminando o diálogo embutido em GTK4.
-- Validado no uso real: remover `system_files/usr/bin/tamagi-menu`, `tamagi-menu-service.desktop`, `org.tamagi.Menu.desktop` e o reload de daemon em `tamagi-lang`.
-- **Ganhos imediatos:** zero daemon extra em RAM (~50–70 MB livres), -945 linhas de UI Python/GTK4, visual 100% nativo COSMIC (tema Ipê, layer-shell Wayland, foco de teclado).
-
-### Fase 2 — Applet nativo de painel em `libcosmic` (opcional, quando quiser status vivo na barra)
-
-- Criar um único applet de painel COSMIC (`cosmic-ext-tamagi-applet`, em Rust/`libcosmic`, compilado no mesmo estágio `rustdesk` de `tamagi-welcome`) para:
-  - Indicadores de status vivo (atualização pronta para reinício, IA local ativa, alerta de boot).
-  - **Seletor de DNS em 2 cliques** (substituindo a GUI GTK4 de `system_files/usr/bin/tamagi-dns`).
-  - Atalhos rápidos de sistema (energia, privacidade, tema).
-- **Bônus arquitetural:** com `tamagi-menu` no `cosmic-launcher` e a GUI de `tamagi-dns` migrada para o applet `libcosmic`, torna-se possível **remover `gtk4` e `libadwaita`** (e reduzir o stack Python GUI) da imagem base, deixando o desktop **100% Rust + COSMIC nativo**.
-
-*Nota:* o `cosmic-ext-classic-menu` (botão Iniciar na barra, `Super+Space`) é independente dessa migração e pode ser mantido para usuários que preferem o menu Iniciar clássico.
+- **Move the 34 `tamagi-*` scripts from `system_files/usr/bin/` to `system_files/usr/libexec/tamagi/`** (following the pattern already adopted by `/usr/libexec/tamagi/ai` and `/usr/libexec/tamagi/tamagi-boot`).
+- Update `exec_helper` in `rust/tamagi/src/main.rs`, systemd units, `.desktop` files, and `tests/image.sh`.
+- **Benefit:** clean `$PATH`, shell autocomplete without 34 duplicate commands, and a truly unified public surface under `tamagi`.
 
 ---
 
-## 6. Checklist Priorizado de Execução
+## 5. Replace `tamagi-menu` (GTK4/Python) with `cosmic-launcher` + COSMIC Applet
 
-### Concluído na limpeza inicial (sem commit)
-- [x] Atualizar cabeçalhos e docs de `ublue-os/base-main` para `fedora-bootc` (`Containerfile`, `skl/Containerfile`, `AGENTS.md`, `skl/README.md`, `README.md`).
-- [x] Remover passos mortos herdados do Universal Blue (`ublue-os-just` em `build_files/10-packages.sh`, `luks-enable-tpm2-autounlock` em `build_files/90-finalize.sh`).
-- [x] Corrigir comentários desatualizados (`build_files/packages.txt`, `rust/tamagi/src/main.rs`) e warning `unused_mut` em `rust/tamagi/src/pkg.rs`.
+Today the desktop runs **3 simultaneous menus** (`cosmic-ext-classic-menu`, resident `cosmic-launcher`, and resident `tamagi-menu --service` in Python/GTK4). `tamagi-menu` is 945 lines of Python + GTK4 + libadwaita, uses ~50–70 MB of idle RAM from login, and requires `pkill`/`setsid` in `tamagi-lang` plus a tiling exception.
 
-### Próximos passos (dependem de aprovação do dono)
-1. [ ] Migrar `/usr/share/ublue-os/image-info.json` → `/usr/share/tamagi/image-info.json`.
-2. [ ] Mover os 34 helpers `tamagi-*` de `/usr/bin/` para `/usr/libexec/tamagi/`.
-3. [ ] Implementar Fase 1 do plugin `pop-launcher` em Rust (`rust/tamagi-launcher-plugin/`) e validar a remoção de `tamagi-menu`.
-4. [ ] Avaliar Fase 2: applet de painel `libcosmic` absorvendo status vivo + seletor de DNS para eliminar `gtk4`/`libadwaita` da imagem.
-5. [ ] Revisar remoção de `--enablerepo=updates-testing` para `bootc` em `build_files/05-latest.sh` quando a versão estável atingir paridade.
+The central asset is `/usr/share/tamagi/actions.toml` (also consumed by `tamagi ai ask`), which must be **kept intact**.
+
+### Phase 1 — Native `pop-launcher` plugin in Rust (high ROI)
+
+- Create a small static Rust binary (`rust/tamagi-launcher-plugin/`, ~150–200 lines) built in the `tamagitools` stage of the `Containerfile`.
+- Install it in `/usr/lib/pop-launcher/plugins/tamagi/` with `plugin.ron` (e.g., `t ` prefix or integrated search), speaking JSON-lines over `stdin`/`stdout` with `cosmic-launcher`.
+- Read `/usr/share/tamagi/actions.toml` and the `pt/en/es/fr` translations directly.
+- Destructive actions use confirmation in a `foot` popup (`gum confirm`), eliminating the embedded GTK4 dialog.
+- Once validated in real use: remove `system_files/usr/bin/tamagi-menu`, `tamagi-menu-service.desktop`, `org.tamagi.Menu.desktop`, and the daemon reload in `tamagi-lang`.
+- **Immediate gains:** zero extra daemon in RAM (~50–70 MB freed), -945 lines of Python/GTK4 UI, 100% native COSMIC look (Ipê theme, Wayland layer-shell, keyboard focus).
+
+### Phase 2 — Native `libcosmic` panel applet (optional, when live status in the bar is wanted)
+
+- Create a single COSMIC panel applet (`cosmic-ext-tamagi-applet`, in Rust/`libcosmic`, built in the same `rustdesk` stage as `tamagi-welcome`) for:
+  - Live status indicators (update ready for reboot, local AI active, boot alert).
+  - **2-click DNS selector** (replacing the GTK4 GUI in `system_files/usr/bin/tamagi-dns`).
+  - Quick system shortcuts (power, privacy, theme).
+- **Architectural bonus:** with `tamagi-menu` in `cosmic-launcher` and the `tamagi-dns` GUI migrated to the `libcosmic` applet, it becomes possible to **remove `gtk4` and `libadwaita`** (and shrink the Python GUI stack) from the base image, leaving the desktop **100% Rust + native COSMIC**.
+
+*Note:* `cosmic-ext-classic-menu` (Start button in the bar, `Super+Space`) is independent of this migration and can be kept for users who prefer the classic Start menu.
+
+---
+
+## 6. Prioritized Execution Checklist
+
+### Completed
+- [x] Update headers and docs from `ublue-os/base-main` to `fedora-bootc` (`Containerfile`, `skl/Containerfile`, `AGENTS.md`, `skl/README.md`, `README.md`).
+- [x] Remove dead steps inherited from Universal Blue (`ublue-os-just` in `build_files/10-packages.sh`, `luks-enable-tpm2-autounlock` in `build_files/90-finalize.sh`).
+- [x] Fix outdated comments (`build_files/packages.txt`, `rust/tamagi/src/main.rs`) and the `unused_mut` warning in `rust/tamagi/src/pkg.rs`.
+- [x] Migrate `/usr/share/ublue-os/image-info.json` → `/usr/share/tamagi/image-info.json` (`build_files/50-branding.sh`).
+- [x] Move internal `tamagi-*` helpers (33 scripts + `tamagi-doctor` + `tamagi-why`) from `/usr/bin/` to `/usr/libexec/tamagi/`, unify `tamagi ai antigravity`, and enable immediate single-Tab completion (`show-all-if-ambiguous`).
+- [x] Implement Phase 1 of the `pop-launcher` plugin in Rust (`rust/tamagi/src/launcher_bin.rs`, `/usr/lib/pop-launcher/plugins/tamagi/plugin.ron`) and remove the resident Python/GTK4 `tamagi-menu` daemon while keeping the COSMIC panel + `cosmic-ext-classic-menu` Start menu.
+
+### Remaining future steps (pending owner approval)
+1. [ ] Evaluate Phase 2: `libcosmic` panel applet absorbing live status + DNS selector to eliminate `gtk4`/`libadwaita` from the image.
+2. [ ] Revisit removal of `--enablerepo=updates-testing` for `bootc` in `build_files/05-latest.sh` once the stable version reaches parity.

@@ -201,7 +201,7 @@ def do_file(n, path=None):
         if not picked:
             return 0
         path = str(HOME / pathlib.Path(picked).relative_to(base))
-    return subprocess.run(["tamagi-snap", "restore", path, str(n)], check=False).returncode
+    return subprocess.run(["/usr/libexec/tamagi/tamagi-snap", "restore", path, str(n)], check=False).returncode
 
 
 def interactive():

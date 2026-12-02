@@ -74,11 +74,15 @@ case "${1:-show}" in
     show)   show; [[ -t 0 ]] && read -rsn1 -p "  ($(t "press any key to close"))" ;;
     list)   ls -1 "$DIR"/*.txt 2>/dev/null || tl "No saved reports." ;;
     status) status ;;
-    notify) # chamado no login: só incomoda se houver algo novo
+    notify) # chamado no login: só incomoda se houver algo novo (nunca na conta aluno do SKL)
+        _ed=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
+        if [[ $_ed == skl || $_ed == skl-os ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
+            exit 0
+        fi
         [[ -n $(pending) ]] || exit 0
         sleep 6
         notify-send -a Tamagi -i dialog-warning "$(t "An update failed and was rolled back")" \
             "$(t "The system rolled back to the previous version. See what happened.")" 2>/dev/null || true
-        exec /usr/libexec/tamagi/popup tamagi-boot-report show ;;
+        exec /usr/libexec/tamagi/popup /usr/libexec/tamagi/tamagi-boot-report show ;;
     *) echo "usage: tamagi-boot-report [show|list|status]" >&2; exit 2 ;;
 esac

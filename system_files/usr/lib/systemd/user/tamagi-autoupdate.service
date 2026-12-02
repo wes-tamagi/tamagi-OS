@@ -6,7 +6,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/tamagi-update --auto
+ExecStart=/usr/libexec/tamagi/tamagi-update --auto
 Nice=10
 IOSchedulingClass=idle
 CPUWeight=20

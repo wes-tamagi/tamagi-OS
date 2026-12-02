@@ -100,20 +100,21 @@ _tamagi() {
             ;;
         ai)
             if (( cword == 2 )); then
-                mapfile -t COMPREPLY < <(compgen -W "ask code agents run jail shadow flights mcp setup presets pull list use rm start stop restart status logs chat" -- "$cur")
+                mapfile -t COMPREPLY < <(compgen -W "ask code agents run jail shadow flights mcp antigravity setup presets pull list use rm start stop restart status logs chat" -- "$cur")
             elif (( cword == 3 )); then
                 case "$sub" in
-                    agents)  mapfile -t COMPREPLY < <(compgen -W "list install remove update installed" -- "$cur") ;;
-                    mcp)     mapfile -t COMPREPLY < <(compgen -W "list add remove sync status" -- "$cur") ;;
-                    shadow)  mapfile -t COMPREPLY < <(compgen -W "list diff apply drop" -- "$cur") ;;
-                    flights) mapfile -t COMPREPLY < <(compgen -W "list show clear" -- "$cur") ;;
-                    local)   mapfile -t COMPREPLY < <(compgen -W "setup presets pull list use rm start stop restart status logs chat" -- "$cur") ;;
+                    agents)      mapfile -t COMPREPLY < <(compgen -W "list install remove update installed" -- "$cur") ;;
+                    mcp)         mapfile -t COMPREPLY < <(compgen -W "list add remove sync status" -- "$cur") ;;
+                    antigravity|agy) mapfile -t COMPREPLY < <(compgen -W "open install remove" -- "$cur") ;;
+                    shadow)      mapfile -t COMPREPLY < <(compgen -W "list diff apply drop" -- "$cur") ;;
+                    flights)     mapfile -t COMPREPLY < <(compgen -W "list show clear" -- "$cur") ;;
+                    local)       mapfile -t COMPREPLY < <(compgen -W "setup presets pull list use rm start stop restart status logs chat" -- "$cur") ;;
                     pull|setup)
                         local presets
                         presets=$(_tamagi_ai_presets)
                         mapfile -t COMPREPLY < <(compgen -W "$presets" -- "$cur")
                         ;;
-                    run)     mapfile -t COMPREPLY < <(compgen -W "claude antigravity codex clio qwen qwen-code opencode gemini openclaw hermes --shadow --egress-guard" -- "$cur") ;;
+                    run)         mapfile -t COMPREPLY < <(compgen -W "claude antigravity codex clio qwen qwen-code opencode gemini openclaw hermes --shadow --egress-guard" -- "$cur") ;;
                 esac
             elif (( cword == 4 )) && [[ $sub == local ]] && [[ $prev == pull || $prev == setup ]]; then
                 local presets
@@ -151,10 +152,25 @@ _tamagi() {
                     dns)         mapfile -t COMPREPLY < <(compgen -W "status set pick gui cloudflare google quad9 opendns dhcp" -- "$cur") ;;
                     lang)        mapfile -t COMPREPLY < <(compgen -W "list pick set" -- "$cur") ;;
                     desktop)     mapfile -t COMPREPLY < <(compgen -W "theme panel font tiling keys capture menu" -- "$cur") ;;
-                    skl)         mapfile -t COMPREPLY < <(compgen -W "status history open homepage lock unlock reset-session" -- "$cur") ;;
+                    skl)         mapfile -t COMPREPLY < <(compgen -W "status history open homepage lock unlock reset-session panel-lock panel-unlock" -- "$cur") ;;
                     apply|diff)
                         mapfile -t COMPREPLY < <(compgen -W "ai dev gamer office" -f -- "$cur")
                         ;;
+                esac
+            elif (( cword == 4 )) && [[ $sub == desktop ]]; then
+                case "$prev" in
+                    theme)   mapfile -t COMPREPLY < <(compgen -W "list current pick set sync" -- "$cur") ;;
+                    panel)   mapfile -t COMPREPLY < <(compgen -W "list current pick set" -- "$cur") ;;
+                    tiling)  mapfile -t COMPREPLY < <(compgen -W "on off toggle status" -- "$cur") ;;
+                    capture) mapfile -t COMPREPLY < <(compgen -W "area window screen text record stop" -- "$cur") ;;
+                    menu)    mapfile -t COMPREPLY < <(compgen -W "--list --json" -- "$cur") ;;
+                esac
+            elif (( cword == 4 )) && [[ $sub == shield ]]; then
+                case "$prev" in
+                    harden)    mapfile -t COMPREPLY < <(compgen -W "status strict balanced usb malloc" -- "$cur") ;;
+                    lease)     mapfile -t COMPREPLY < <(compgen -W "vm usb port end" -- "$cur") ;;
+                    privacy)   mapfile -t COMPREPLY < <(compgen -W "on off status" -- "$cur") ;;
+                    tailscale) mapfile -t COMPREPLY < <(compgen -W "on off status" -- "$cur") ;;
                 esac
             fi
             ;;

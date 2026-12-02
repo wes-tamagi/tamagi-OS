@@ -167,7 +167,7 @@ desktop_entry() {
 Type=Application
 Name=Windows
 Comment=$(t "Windows 11 in a container (dockur)")
-Exec=tamagi-windows open
+Exec=/usr/libexec/tamagi/tamagi-windows open
 Icon=computer
 Terminal=false
 Categories=System;Emulator;
@@ -175,11 +175,11 @@ Actions=parar;navegador;
 
 [Desktop Action parar]
 Name=$(t "Shut down Windows")
-Exec=tamagi-windows stop
+Exec=/usr/libexec/tamagi/tamagi-windows stop
 
 [Desktop Action navegador]
 Name=$(t "Open in the browser")
-Exec=tamagi-windows web
+Exec=/usr/libexec/tamagi/tamagi-windows web
 EOF
     update-desktop-database "$APPS" 2>/dev/null || true
 }

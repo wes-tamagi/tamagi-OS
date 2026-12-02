@@ -79,8 +79,9 @@ RUN cargo test --release --locked \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/agent-jail /out/usr/libexec/tamagi/agent-jail \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi /out/usr/bin/tamagi \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-layer /out/usr/bin/tamagi-layer \
-    && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-doctor /out/usr/bin/tamagi-doctor \
-    && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-why /out/usr/bin/tamagi-why \
+    && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-doctor /out/usr/libexec/tamagi/tamagi-doctor \
+    && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-why /out/usr/libexec/tamagi/tamagi-why \
+    && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-launcher-plugin /out/usr/lib/pop-launcher/plugins/tamagi/tamagi-launcher-plugin \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-boot /out/usr/libexec/tamagi/tamagi-boot \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/once-per-image \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/loader-conf
@@ -98,7 +99,7 @@ FROM ${BASE_IMAGE}:${FEDORA_VERSION}
 ARG FEDORA_VERSION=45
 ARG TAMAGI_EDITION=dxai
 ARG IMAGE_NAME=tamagi
-ARG TAMAGI_VERSION=1.7.2
+ARG TAMAGI_VERSION=1.7.3
 ARG TAMAGI_CODENAME="Kazunobu M"
 ARG IMAGE_VENDOR=local
 ARG IMAGE_REF=

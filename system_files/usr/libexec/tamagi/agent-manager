@@ -59,7 +59,7 @@ menu_entry() {
 }
 has_host_mise() { command -v mise >/dev/null 2>&1; }
 needs_box() { [[ $1 == clio ]] || { [[ -n ${NPM[$1]:-} ]] && ! has_host_mise; }; }
-ensure_box() { podman container exists "$BOX" 2>/dev/null || tamagi-devbox create fedora --name "$BOX"; }
+ensure_box() { podman container exists "$BOX" 2>/dev/null || /usr/libexec/tamagi/tamagi-devbox create fedora --name "$BOX"; }
 ensure_host_node() {
     if ! mise which npm >/dev/null 2>&1; then
         info "mise use -g node@lts"
@@ -213,7 +213,7 @@ install_one() {
         antigravity) install_agy && menu_entry agy ;;
         opencode)    install_github opencode && menu_entry opencode
                      /usr/libexec/tamagi/ai sync 2>/dev/null || true
-                     command -v tamagi-mcp >/dev/null 2>&1 && { tamagi-mcp add --no-pull os >/dev/null 2>&1 || tamagi-mcp sync 2>/dev/null || true; } ;;
+                     [[ -x /usr/libexec/tamagi/tamagi-mcp ]] && { /usr/libexec/tamagi/tamagi-mcp add --no-pull os >/dev/null 2>&1 || /usr/libexec/tamagi/tamagi-mcp sync 2>/dev/null || true; } ;;
         codex|clio)  install_github "$name" ;;
         qwen|gemini|openclaw) install_npm "$name" ;;
         hermes)      install_hermes ;;
@@ -272,8 +272,8 @@ save_point() {
             echo "$(t "Save point (git)"): git diff refs/tamagi/before-agent/$stamp"
         fi
     fi
-    if [[ -d $HOME/.snapshots ]] && command -v tamagi-snap >/dev/null 2>&1; then
-        tamagi-snap now "before $label in $(basename "$root")" >/dev/null 2>&1 \
+    if [[ -d $HOME/.snapshots && -x /usr/libexec/tamagi/tamagi-snap ]]; then
+        /usr/libexec/tamagi/tamagi-snap now "before $label in $(basename "$root")" >/dev/null 2>&1 \
             && echo "$(t "Save point (files)"): tamagi rewind"
     fi
     if (( db )); then

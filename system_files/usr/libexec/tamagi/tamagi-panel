@@ -52,7 +52,7 @@ write() { # write <raiz> <layout>
             set_key anchor_gap false
             set_key margin 0
             set_key border_radius 0
-            set_key opacity 0.96
+            set_key opacity 0.92
             set_key plugins_center "Some([\"com.system76.CosmicAppList\"])"
             set_key plugins_wings "Some(([$MENU], [$SKL_TRAY]))" ;;
         cosmic)

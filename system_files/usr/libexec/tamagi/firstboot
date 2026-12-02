@@ -81,28 +81,45 @@ student=""
 if [[ $EDITION == skl || $EDITION == skl-os ]]; then
     student=${C[STUDENT_USER]:-aluno}
     [[ $student == "$user" ]] && student=aluno
-    create_account "$student" "Aluno" "!" 0
+    create_account "$student" "Aluno" "" 0
+    # Conta aluno verdadeiramente sem senha (nunca travada com '!' no /etc/shadow)
+    # e no grupo nopasswdlogin para login/desbloqueio sem prompt no cosmic-greeter.
+    passwd -d "$student" >/dev/null 2>&1 || true
+    chage -M -1 "$student" >/dev/null 2>&1 || true
+    getent group nopasswdlogin >/dev/null 2>&1 || groupadd -r nopasswdlogin
+    usermod -aG nopasswdlogin "$student" 2>/dev/null || true
+    # O aluno nunca vê o assistente de primeiro login (experiência Chromebook).
+    shome=$(getent passwd "$student" | cut -d: -f6)
+    if [[ -n $shome && -d $shome ]]; then
+        install -d -o "$student" -g "$(id -gn "$student")" "$shome/.config/tamagi"
+        touch "$shome/.config/tamagi/firstrun-done"
+        chown "$student:$(id -gn "$student")" "$shome/.config/tamagi/firstrun-done"
+    fi
     # Login automático sem senha na conta aluno via cosmic-greeter (greetd)
     mkdir -p /etc/tamagi
     printf 'ADMIN_USER=%s\nSTUDENT_USER=%s\n' "$user" "$student" > /etc/tamagi/skl.conf
     chmod 644 /etc/tamagi/skl.conf
-    if [[ -f /etc/greetd/cosmic-greeter.toml ]] && ! grep -q '^\[initial_session\]' /etc/greetd/cosmic-greeter.toml; then
+    if [[ -f /etc/greetd/cosmic-greeter.toml ]]; then
+        if grep -q '^\[initial_session\]' /etc/greetd/cosmic-greeter.toml; then
+            sed -i '/^\[initial_session\]/,$d' /etc/greetd/cosmic-greeter.toml
+        fi
         cat >> /etc/greetd/cosmic-greeter.toml <<TOML
 
-# Tamagi-SKL: login automático na conta aluno (sem sudo).
+# Tamagi-SKL: login automático na conta aluno (sem sudo e sem senha).
 [initial_session]
 command = "start-cosmic"
 user = "${student}"
 TOML
+        command -v restorecon >/dev/null && restorecon /etc/greetd/cosmic-greeter.toml 2>/dev/null || true
     fi
     # Aplica a página inicial digitada no instalador na política gerenciada do Chromium.
     skl_url=${C[SKL_HOMEPAGE]:-}
-    if [[ $skl_url =~ ^https?://[^[:space:]]+$ && -x /usr/bin/tamagi-skl ]]; then
-        /usr/bin/tamagi-skl homepage "$skl_url" || true
+    if [[ $skl_url =~ ^https?://[^[:space:]]+$ && -x /usr/libexec/tamagi/tamagi-skl ]]; then
+        /usr/libexec/tamagi/tamagi-skl homepage "$skl_url" || true
     fi
     # Trava o painel COSMIC da conta aluno (root:root + chattr +i).
-    if [[ -x /usr/bin/tamagi-skl ]]; then
-        /usr/bin/tamagi-skl panel-lock || true
+    if [[ -x /usr/libexec/tamagi/tamagi-skl ]]; then
+        /usr/libexec/tamagi/tamagi-skl panel-lock || true
     fi
 fi
 
