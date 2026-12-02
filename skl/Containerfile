@@ -1,12 +1,11 @@
 # SKL — Standalone fork of Tamagi-SKL (temporary codename: SKL)
-# Built on Universal Blue / Fedora bootc with COSMIC and the OGC kernel.
+# Built on Fedora bootc (quay.io/fedora/fedora-bootc) with COSMIC and the Fedora stock kernel.
 #   just build-skl-fork
 
 ARG FEDORA_VERSION=45
 ARG BASE_IMAGE=quay.io/fedora/fedora-bootc
-ARG KERNEL_FLAVOR=ogc
+ARG KERNEL_FLAVOR=main
 ARG TAMAGI_DEFAULT_LANG=en
-ARG AKMODS_FLAVOR=${KERNEL_FLAVOR}
 
 # ── Stage 1: COSMIC Rust apps (classic-menu, welcome) ────────────────────────
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS rustdesk
@@ -47,9 +46,6 @@ RUN cargo test --release --locked \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/once-per-image \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/loader-conf
 
-# ── Signed Universal Blue OGC kernel & akmods ────────────────────────────────
-FROM ghcr.io/ublue-os/akmods:${AKMODS_FLAVOR}-${FEDORA_VERSION} AS akmods
-
 # ── Build context ────────────────────────────────────────────────────────────
 FROM scratch AS ctx
 COPY build_files /build_files
@@ -71,7 +67,7 @@ ARG STARSHIP_VERSION=v1.27.0
 ARG BOTTOM_VERSION=0.15.0
 ARG BOTTOM_SHA256=051888e0e064aa037728efed3fcf77820714f8f4dc7bea2b0179d40c54400c26
 ARG MISE_VERSION=v2026.11.9
-ARG KERNEL_FLAVOR=ogc
+ARG KERNEL_FLAVOR=main
 ARG TAMAGI_DEFAULT_LANG=en
 
 COPY --from=rustdesk /out/usr /usr
@@ -79,7 +75,6 @@ COPY --from=ctx /system_files /
 COPY --from=tamagitools /out/usr /usr
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=bind,from=akmods,source=/,target=/akmods \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \

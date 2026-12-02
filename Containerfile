@@ -1,4 +1,4 @@
-# Tamagi — imagens bootc sobre Universal Blue (base-main) com COSMIC e kernel OGC.
+# Tamagi — imagens bootc sobre Fedora bootc (quay.io/fedora/fedora-bootc) com COSMIC e kernel Fedora.
 # Duas edições a partir da mesma fonte (ARG TAMAGI_EDITION):
 #   dxai  Tamagi-DxAI — estação atômica para agentes de IA, containers, VM e gaming base
 #   skl   Tamagi-SKL  — edição escolar enxuta com painel travado, Chromium gerenciado e SSH admin
@@ -9,9 +9,8 @@
 ARG FEDORA_VERSION=45
 ARG BASE_IMAGE=quay.io/fedora/fedora-bootc
 ARG TAMAGI_EDITION=dxai
-ARG KERNEL_FLAVOR=ogc
+ARG KERNEL_FLAVOR=main
 ARG TAMAGI_DEFAULT_LANG=en
-ARG AKMODS_FLAVOR=${KERNEL_FLAVOR}
 
 # ── Estágio 1: compila o llama.cpp (CPU + Vulkan) ──────────────────────────
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS llama
@@ -86,9 +85,6 @@ RUN cargo test --release --locked \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/once-per-image \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/loader-conf
 
-# ── Kernel e módulos assinados do Universal Blue (ublue-os/akmods) ─────────
-FROM ghcr.io/ublue-os/akmods:${AKMODS_FLAVOR}-${FEDORA_VERSION} AS akmods
-
 # ── Estágio 2: contexto de build (scripts + arquivos) ──────────────────────
 FROM scratch AS ctx
 COPY build_files /build_files
@@ -110,7 +106,7 @@ ARG STARSHIP_VERSION=v1.27.0
 ARG BOTTOM_VERSION=0.15.0
 ARG BOTTOM_SHA256=051888e0e064aa037728efed3fcf77820714f8f4dc7bea2b0179d40c54400c26
 ARG MISE_VERSION=v2026.11.9
-ARG KERNEL_FLAVOR=ogc
+ARG KERNEL_FLAVOR=main
 ARG TAMAGI_DEFAULT_LANG=en
 
 COPY --from=llama /out/usr /usr
@@ -119,7 +115,6 @@ COPY --from=ctx /system_files /
 COPY --from=tamagitools /out/usr /usr
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=bind,from=akmods,source=/,target=/akmods \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \

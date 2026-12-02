@@ -71,8 +71,7 @@ jobs:
             --build-arg FEDORA_VERSION=${FEDORA_VERSION} \
             --build-arg TAMAGI_EDITION=${TAMAGI_EDITION} \
             --build-arg IMAGE_NAME=${IMAGE_NAME} \
-            --build-arg KERNEL_FLAVOR=ogc \
-            --build-arg AKMODS_FLAVOR=ogc \
+            --build-arg KERNEL_FLAVOR=main \
             --build-arg IMAGE_VENDOR=${GITHUB_REPOSITORY_OWNER,,} \
             --build-arg IMAGE_REF=${IMAGE_REGISTRY}/${IMAGE_NAME} \
             -t ${IMAGE_NAME}:layers \

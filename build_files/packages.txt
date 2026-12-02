@@ -108,7 +108,7 @@ git
 gum
 podman-compose
 
-# ── Desempenho & Gaming base estilo Bazzite (sem RPM Fusion na base) ──
+# ── Desempenho & Gaming base (Steam nativo entra via RPM Fusion Nonfree em 10-packages.sh no DxAI) ──
 # Escalonadores BPF sched_ext (scx_rusty para throughput/jogos, scx_rustland para IA/interatividade)
 scx_rusty
 scx_rustland

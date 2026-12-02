@@ -5,8 +5,7 @@ skl_image := env("TAMAGI_SKL_IMAGE", "localhost/tamagi-skl")
 skl_fork_image := env("SKL_FORK_IMAGE", "localhost/skl")
 tag := env("TAMAGI_TAG", "latest")
 fedora := env("FEDORA_VERSION", "45")
-kernel := env("KERNEL_FLAVOR", "ogc")
-akmods := kernel
+kernel := env("KERNEL_FLAVOR", "main")
 target := env("TAMAGI_TARGET_IMGREF", "ghcr.io/wes-tamagi/tamagi:latest")
 skl_target := env("TAMAGI_SKL_TARGET_IMGREF", "ghcr.io/wes-tamagi/tamagi-skl:latest")
 skl_fork_target := env("SKL_FORK_TARGET_IMGREF", "ghcr.io/wes-tamagi/skl:latest")
@@ -25,7 +24,6 @@ build *ARGS:
         --build-arg IMAGE_REF={{ image }} \
         --build-arg KERNEL_FLAVOR={{ kernel }} \
         --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
-        --build-arg AKMODS_FLAVOR={{ akmods }} \
         -t {{ image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; else podman tag {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; fi
 
@@ -38,7 +36,6 @@ build-skl *ARGS:
         --build-arg IMAGE_REF={{ skl_image }} \
         --build-arg KERNEL_FLAVOR={{ kernel }} \
         --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
-        --build-arg AKMODS_FLAVOR={{ akmods }} \
         -t {{ skl_image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }} "$(pwd)/output/rechunk-skl"; else podman tag {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }}; fi
 
@@ -50,7 +47,6 @@ build-skl-fork *ARGS:
         --build-arg IMAGE_REF={{ skl_fork_image }} \
         --build-arg KERNEL_FLAVOR={{ kernel }} \
         --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
-        --build-arg AKMODS_FLAVOR={{ akmods }} \
         -f skl/Containerfile \
         -t {{ skl_fork_image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ skl_fork_image }}:{{ tag }}-layers {{ skl_fork_image }}:{{ tag }} "$(pwd)/output/rechunk-skl-fork"; else podman tag {{ skl_fork_image }}:{{ tag }}-layers {{ skl_fork_image }}:{{ tag }}; fi

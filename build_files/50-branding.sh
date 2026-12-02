@@ -65,8 +65,8 @@ sed -i \
     echo "IMAGE_VERSION=\"${TAMAGI_VERSION}.${BUILD_DATE}\""
 } >> "$OS_RELEASE"
 
-mkdir -p /usr/share/ublue-os
-cat > /usr/share/ublue-os/image-info.json <<JSON
+mkdir -p /usr/share/tamagi
+cat > /usr/share/tamagi/image-info.json <<JSON
 {
   "image-name": "${IMAGE_NAME}",
   "edition": "${EDITION}",

@@ -111,7 +111,7 @@ fn cmd_list() {
     println!("\n{}: tamagi sys profiles  ·  tamagi sys apply ai | dev | gamer | office", ui::dim(&t("Ready-made profiles")));
 }
 
-// ── Subcommand routers (the 8 commands) ─────────────────────────────────────
+// ── Subcommand routers (the 5 commands) ─────────────────────────────────────
 
 fn route_ai(args: &[String]) -> ! {
     match args.first().map(String::as_str) {

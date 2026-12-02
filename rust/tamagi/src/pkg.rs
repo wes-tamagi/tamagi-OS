@@ -527,7 +527,7 @@ fn choose_browser_action(id: &str) -> String {
         let opt_nat = format!("native   {}", t("native — RPM in a layer over the image (asks for the password)"));
         let opt_box = format!("box      {}", t("box — in a Fedora box, with hardware video decoding"));
         let header = format!("{id} — {}", t("Install how?"));
-        if let Ok(mut child) = Command::new("gum")
+        if let Ok(child) = Command::new("gum")
             .args(["choose", "--height", "6", "--header", &header, &opt_fp, &opt_nat, &opt_box])
             .stdout(Stdio::piped())
             .spawn()
