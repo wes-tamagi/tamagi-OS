@@ -1,0 +1,10 @@
+[Unit]
+Description=Tamagi AI autopilot sampling (every 30s while enabled)
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

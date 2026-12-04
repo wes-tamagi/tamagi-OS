@@ -1,0 +1,58 @@
+#!/usr/bin/bash
+# ai-autopilot — switches the sched_ext scheduler to the AI profile while
+# local inference runs, and restores the previous profile when idle.
+# Run by tamagi-ai-autopilot.timer; skips unless /var/lib/tamagi/perf-autopilot
+# exists (tamagi-perf autopilot on). Activity = llama-server burning CPU or a
+# coding agent process present; two idle samples in a row restore the profile.
+set -euo pipefail
+
+STATE_DIR=/var/lib/tamagi
+FLAG="$STATE_DIR/perf-autopilot"
+PREV="$STATE_DIR/perf-autopilot-prev"
+STATE="$STATE_DIR/perf-autopilot.state"
+HELPER=/usr/libexec/tamagi/perf-helper
+
+[[ -f $FLAG ]] || exit 0
+[[ $(id -u) == 0 ]] || { echo "ai-autopilot: needs root" >&2; exit 1; }
+
+cpu_ticks() { # utime+stime summed over every llama-server process
+    local pid total=0
+    for pid in $(pgrep -x llama-server 2>/dev/null || true); do
+        [[ -r /proc/$pid/stat ]] || continue
+        total=$(( total + $(awk '{print $14 + $15}' "/proc/$pid/stat") ))
+    done
+    echo "$total"
+}
+
+agent_running() {
+    local a
+    for a in opencode qwen gemini claude codex hermes antigravity; do
+        pgrep -x "$a" >/dev/null 2>&1 && return 0
+    done
+    return 1
+}
+
+now=$(cpu_ticks)
+last=$now idle=0
+if [[ -r $STATE ]]; then
+    read -r last idle < "$STATE" || { last=$now; idle=0; }
+fi
+active=0
+if agent_running || (( now > last )); then active=1; fi
+printf '%s %s\n' "$now" "$(( active ? 0 : idle + 1 ))" > "$STATE"
+
+current=$(head -n 1 "$STATE_DIR/perf-profile" 2>/dev/null || echo balanced)
+if (( active )); then
+    if [[ $current != ai ]]; then
+        # A manual profile change while the autopilot holds the AI profile
+        # becomes the new restore target.
+        if [[ ! -f $PREV || $(head -n 1 "$PREV") != "$current" ]]; then
+            printf '%s\n' "$current" > "$PREV"
+        fi
+        "$HELPER" ai
+    fi
+elif (( idle + 1 >= 2 )) && [[ -f $PREV ]]; then
+    prev=$(head -n 1 "$PREV")
+    rm -f "$PREV"
+    "$HELPER" "$prev"
+fi
