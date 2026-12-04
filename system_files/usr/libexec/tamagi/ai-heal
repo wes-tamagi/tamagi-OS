@@ -15,7 +15,7 @@ no secrets).
 
 Allowlist (the model may only propose these, never free-form commands):
   rollback            go back to the previous system image (bootc rollback)
-  update              apply the newest system image (tamagi-update --system)
+  update              apply the newest system image (tamagi update --system)
   doctor-fix          run tamagi-doctor --fix
   unquarantine        release a quarantined update after the cause is fixed
   layer-remove <name> remove an installed systemd-sysext layer
@@ -43,10 +43,10 @@ SECRET_PATTERNS = [
 ]
 
 ALLOWLIST = {
-    "rollback": ["tamagi-update", "rollback"],
-    "update": ["tamagi-update", "--system"],
-    "doctor-fix": ["tamagi-doctor", "--fix"],
-    "unquarantine": ["tamagi-update", "unquarantine"],
+    "rollback": ["tamagi", "update", "rollback"],
+    "update": ["tamagi", "update", "--system"],
+    "doctor-fix": ["tamagi", "sys", "doctor", "--fix"],
+    "unquarantine": ["tamagi", "update", "unquarantine"],
     "layer-remove": ["tamagi-layer", "remove"],
 }
 

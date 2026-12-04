@@ -1,6 +1,6 @@
 # RETURN.md — Tamagi OS 1.7.4 ("Kazunobu M") Project State
 
-Last updated: 2026-12-03 (base tag `v1.7.3`, commit `fdc8942` / `f5bb504`; active development branch `feat/v1.7.4` — **1.7.4 validated locally and committed (`542daaf..40ca14b`, 9 commits); merge to `main` remains with the owner**).
+Last updated: 2026-12-03 (base tag `v1.7.3`, commit `fdc8942` / `f5bb504`; active development branch `feat/v1.7.4` — **1.7.4 validated locally and committed; owner approved the local merge to `main` on 2026-12-04 (no push), executed in the same session**).
 
 > **Active handoff & 1.7.4 planning:** See [`AGENT-HANDOFF.md`](./AGENT-HANDOFF.md), [`docs/tamagi-1.7.4-ideas.md`](./docs/tamagi-1.7.4-ideas.md), [`docs/ai-models-comparison.md`](./docs/ai-models-comparison.md), and [`docs/validation.md`](./docs/validation.md).
 
@@ -56,7 +56,7 @@ Full `qwen_work.md` Task 1 chain ran in order on `feat/v1.7.4` (run 2, after fix
 | `just test-preserve-home` (VM install preserving `/var/home` + Snapper `#1`) | **Passed** (`RESULT: ok`; run 2, pre-bump image) |
 | `bash tests/iso.sh … --tpm` (TPM auto-unlock install) | **Passed** (`RESULT: ok`; `fbcon=nodefer` + `console=tty0` in cmdline; LUKS2 `aes-xts-plain64` `key_size: 64` = 512-bit; run 2, pre-bump image) |
 | `vm-install.log` cleanliness | **Passed** (0 `dracut Warning`, 0 `deprecated`) |
-| `just test-upgrade` (VM registry upgrade / quarantine rollback) | **Not run this session** |
+| `just test-upgrade` (VM registry upgrade / quarantine rollback) | **Passed** (`RESULT: ok`, 34 ok, 0 failure(s); 2026-12-04, after fixing stale pre-1.7.3 bare CLI names in `tests/vm_upgrade.py`) |
 | `just test-iso-skl` / `just test-iso-skl-fork` (VM ISO of school editions) | **Not run this session** (image-level SKL tests passed) |
 | Real laptop Wi-Fi/GUI DNS hardware tests | **Not run locally (hardware-dependent)** |
 

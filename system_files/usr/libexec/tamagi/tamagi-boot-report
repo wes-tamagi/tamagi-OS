@@ -67,7 +67,7 @@ show() {
     explain "${files[-1]}"
     echo
     tl "The failing digest was automatically quarantined to prevent re-installation."
-    echo "  tamagi-update quarantine   ·   tamagi update auto off"
+    echo "  tamagi update quarantine   ·   tamagi update auto off"
 }
 
 case "${1:-show}" in

@@ -654,6 +654,7 @@ check "tamagi ai heal: offline recovery assistant (allowlisted actions, Landlock
     grep -q "heal)" /usr/libexec/tamagi/ai
     grep -q "id = \"ai.heal\"" /usr/share/tamagi/actions.toml
     grep -q "127.0.0.1" /usr/libexec/tamagi/ai-heal
+    grep -q "\"tamagi\", \"update\", \"rollback\"" /usr/libexec/tamagi/ai-heal
 '
 check "tamagi-workspace: detects Rust/Node/SQLite and generates tamagi-workspace.toml" bash -c 'w=/tmp/ws-test; rm -rf "$w"; mkdir -p "$w"; printf "[dependencies]\nrusqlite = \"0.32\"\n" > "$w/Cargo.toml"; printf "{\"scripts\":{\"dev\":\"vite\"}}\n" > "$w/package.json"; tamagi-workspace -C "$w" init >/dev/null && test -f "$w/tamagi-workspace.toml" && tamagi-workspace -C "$w" status --json | jq -e ".configured == true and .distro == \"fedora\" and (.stack | index(\"rust\") != null) and (.stack | index(\"node\") != null) and (.stack | index(\"sqlite\") != null)"; rc=$?; rm -rf "$w"; exit $rc'
 check "tamagi-doctor: 14 checks in JSON (including composefs) + --report Markdown" bash -c 'tamagi-doctor --json | jq -e "(.checks | length) == 14 and any(.checks[]; .id == \"composefs\") and all(.checks[]; .id and .status and .summary)" && tamagi-doctor --report | grep -q "Tamagi Soak-Test Report"'

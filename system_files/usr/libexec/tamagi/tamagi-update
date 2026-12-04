@@ -174,7 +174,7 @@ status_auto() {
     local qcount
     qcount=$(quarantine_count)
     if (( qcount > 0 )); then
-        echo "$(t "Quarantined digests"): $qcount (tamagi-update quarantine)"
+        echo "$(t "Quarantined digests"): $qcount (tamagi update quarantine)"
     fi
     if [[ -f /var/lib/tamagi/secureboot-blocked ]]; then
         tl "Update cancelled by Secure Boot: the Universal Blue key is missing."
@@ -331,9 +331,9 @@ case "${args[0]:-all}" in
     changes)       /usr/libexec/tamagi/update-changes "${args[@]:1}"; exit $? ;;
     quarantine)    cmd_quarantine; exit 0 ;;
     unquarantine)  cmd_unquarantine; exit 0 ;;
-    auto)          case "${args[1]:-}" in on|off) set_auto "${args[1]}"; exit 0 ;; *) echo "usage: tamagi-update auto on|off" >&2; exit 2 ;; esac ;;
+    auto)          case "${args[1]:-}" in on|off) set_auto "${args[1]}"; exit 0 ;; *) echo "usage: tamagi update auto on|off" >&2; exit 2 ;; esac ;;
     all)           run_all; maybe_apply_reboot ;;
-    *) echo "usage: tamagi-update [--arch|--system|check|rollback|drop|history|status|changes|quarantine|unquarantine|auto on|off] [--reboot|--soft-reboot]" >&2; exit 2 ;;
+    *) echo "usage: tamagi update [--arch|--system|check|rollback|drop|history|status|changes|quarantine|unquarantine|auto on|off] [--reboot|--soft-reboot]" >&2; exit 2 ;;
 esac
 
 echo
