@@ -1,12 +1,33 @@
-# RETURN.md — Tamagi OS 1.7.2 ("Kazunobu M") Project State
+# RETURN.md — Tamagi OS 1.7.4 ("Kazunobu M") Project State
 
-Last updated: 2026-11-30 (branch `feat/v1.7-composefs-opencode-ux` — **Tamagi OS 1.7.2 "Kazunobu M"**).
+Last updated: 2026-12-03 (base tag `v1.7.3`, commit `fdc8942` / `f5bb504`; active development branch `feat/v1.7.4` — **1.7.4 validated locally, uncommitted, awaiting owner approval**).
 
-## Current Artifacts (`Tamagi-DxAI 1.7.2` + `Tamagi-SKL 1.7.2` + `SKL`)
+> **Active handoff & 1.7.4 planning:** See [`AGENT-HANDOFF.md`](./AGENT-HANDOFF.md), [`docs/tamagi-1.7.4-ideas.md`](./docs/tamagi-1.7.4-ideas.md), [`docs/ai-models-comparison.md`](./docs/ai-models-comparison.md), and [`docs/validation.md`](./docs/validation.md).
+
+## What Shipped in `1.7.4` (branch `feat/v1.7.4`, uncommitted)
+
+- **Multi-Provider AI Router:** `~/.config/tamagi/ai.toml` + `tamagi ai profile` (`local`, `glm`, `deepseek`, `qwen`, `mistral`, `kimi`, `minimax`, `set-custom`), OpenCode `{env:...}` key sync, `agent-local` Bearer support, `egress-guard` 2026 domain allowlisting.
+- **Read-Only System Diagnostics MCP:** `mcp-tamagi-os` with 7 strictly read-only tools (boot errors with secret redaction, deployments, AI profile, doctor, composefs, why, layers).
+- **Offline AI Recovery Assistant (`tamagi ai heal`):** Landlock-confined read-only diagnostics → local llama.cpp model (127.0.0.1 only) → allowlisted recovery plan (`rollback`, `update`, `doctor-fix`, `unquarantine`, `layer-remove`), each action confirmed by the user; `--plan` and `--self-test` modes.
+- **AI Scheduler Autopilot + NPU Detection:** `tamagi perf autopilot on|off|status` switches to the `ai` profile (`throughput-performance` + `scx_rustland`) while local inference runs and restores the previous profile when idle; `tamagi-perf` reports NPUs via the kernel DRM accel subsystem (`amdxdna`/`ivpu`/`qaic`).
+- **Security:** LUKS2 `aes-xts-plain64` with 512-bit key, `fbcon=nodefer console=tty0` boot prompt, PQC hybrid SSH (`mlkem768x25519-sha256` first, `sntrup761` fallback).
+- **Kernel decision (2026-12-03):** keep the official Fedora stock kernel (`KERNEL_FLAVOR=main`); verified `CONFIG_SCHED_CLASS_EXT=y`, `CONFIG_DRM_ACCEL=y` (NPU modules), `HSA_AMD=y`+SVM, `PREEMPT_LAZY`/`DYNAMIC` in `7.3.6-300.fc45`. AI gains are userspace (autopilot, NPU detection, Vulkan llama.cpp).
+- **3 new crest wallpapers** (`yu` 勇, `chi` 智, `meiyo` 名誉; 13 art total), **development container** (`dev/Containerfile` + `just dev-build/dev/dev-test/dev-wallpapers`), **English-only repository text** completed (969 i18n strings, 0 problems), `chromium` catalog line restored, version bumped to `1.7.4`.
+- **`bootc` / `updates-testing`:** Fedora 45 stable `updates` = 1.17.1, `updates-testing` = 1.17.5 → `build_files/05-latest.sh` unchanged (stable below required 1.17.5).
+
+## What Shipped in `1.7.3` (Since `1.7.2`)
+
+- **Official Fedora Kernel + RPM Fusion Free `v4l2loopback` (`fe1c257`):** Switched from Universal Blue `akmods:ogc-45` to the official Fedora stock kernel (`KERNEL_FLAVOR=main`) + `akmod-v4l2loopback` built from RPM Fusion Free, and removed Universal Blue residues (`/usr/share/tamagi/image-info.json`).
+- **Unified CLI in `/usr/libexec/tamagi` (`f5bb504`):** Moved 33 internal `tamagi-*` scripts plus `tamagi-doctor` and `tamagi-why` out of `/usr/bin/`, keeping a clean public surface (`tamagi`, `tamagi-layer`, `skl`), unified `tamagi ai antigravity`, and enabled single-Tab bash completion (`show-all-if-ambiguous`).
+- **Static Rust `pop-launcher` Plugin (`f5bb504`):** Replaced the 944-line resident Python/GTK4 `tamagi-menu` daemon with `rust/tamagi/src/launcher_bin.rs` (`/usr/lib/pop-launcher/plugins/tamagi/plugin.ron`), preserving the COSMIC panel and `cosmic-ext-classic-menu` Start button.
+- **SKL Chromebook Passwordless Login & UX (`f5bb504`):** Fixed `student` passwordless login after reboot (`passwd -d`, `nopasswdlogin` + PAM, Chromium `--password-store=basic`, `restorecon`, skip firstrun/boot-report), added Google Classroom & Drive WebApps, bookmark bar, and `--start-maximized`.
+- **Developer Docs (`413b23f`):** Added [`fordeveloper.md`](./fordeveloper.md) and updated [`docs/arquitetura-recomendacoes.md`](./docs/arquitetura-recomendacoes.md).
+
+## Last Recorded Artifacts (`Tamagi-DxAI 1.7.4` + `Tamagi-SKL 1.7.4` + `SKL`)
 
 - **Local multi-edition ISO (`:dxai` + `:skl` + `:skl-os` deduplicated in `tamagi-oci/`):**
-  - `output/imagens_iso/tamagi_nova.iso` (`6.2 GB`, SHA-256 `f9f4851aae28aef6719b3a835a6766868689f70e4736cd650c04c30a0e7fdc6c`)
-- **OCI images built locally for `1.7.2`:** `localhost/tamagi:latest` (`Tamagi-DxAI 1.7.2`, `6.98 GB`), `localhost/tamagi-skl:latest` (`Tamagi-SKL 1.7.2`, `5.27 GB`), `localhost/skl:latest` (`SKL` fork `0.1`, `5.27 GB`)
+  - `output/imagens_iso/tamagi_nova.iso` (`6,554,587,136 bytes`, SHA-256 `738200e7e32175e8b9269e4f7c157585ea2c65ddb43cf9ef238cc7529445f308`)
+- **OCI images built locally for `1.7.4`:** `localhost/tamagi:latest` (`Tamagi-DxAI 1.7.4`, `6.43 GB`), `localhost/tamagi-skl:latest` (`Tamagi-SKL 1.7.4`, `4.71 GB`), `localhost/skl:latest` (`SKL` fork `0.1`, `4.71 GB`), `localhost/tamagi-live:latest` (`6.63 GB`)
   - Registry targets: `ghcr.io/wes-tamagi/tamagi:latest` (`Tamagi-DxAI 1.7.2`), `ghcr.io/wes-tamagi/tamagi-skl:latest` (`Tamagi-SKL 1.7.2`), and `ghcr.io/wes-tamagi/skl:latest` (`SKL` standalone fork in [`skl/`](./skl/README.md))
 - **PDF Guide, Infographics & Promotional Video:**
   - Official `1.7.1` PDF Guide (EN): [`docs/tamagi-v1.7.1-guide.pdf`](./docs/tamagi-v1.7.1-guide.pdf)
@@ -16,24 +37,27 @@ Last updated: 2026-11-30 (branch `feat/v1.7-composefs-opencode-ux` — **Tamagi 
 
 > **Install with Secure Boot disabled in firmware.** The installer detects Secure Boot on screen 1 and blocks before touching the disk because installed systems boot unsigned `systemd-boot` (end-to-end Secure Boot is tracked in [ROADMAP-2.0.md](./ROADMAP-2.0.md)).
 
-### Validation Summary (`1.7.2`)
+### Validation Summary (`1.7.4`, 2026-12-03)
+
+Full `qwen_work.md` Task 1 chain ran in order on `feat/v1.7.4` (run 2, after fixing two root causes: `ai-autopilot` exec bit and the localized agent reply-language instruction); the Task 3 bump re-ran `lint → build → test → build-skl → test-skl → build-iso → test-iso` on the `1.7.4` image. Logs: `output/validation-chain-1.7.4-run2.log`, `output/validation-1.7.4-bump.log`.
 
 | Check | Result |
 |---|---|
-| `just lint` (ShellCheck + Python AST + anti-legacy CLI grep + i18n `pt/es/fr`) | **Passed** (`962 textos + actions.toml, 0 problema(s)`, `lint ok`) |
-| Rust unit tests (`cargo test --release --locked` on `rust/` + `welcome/` inside build) | **Passed** |
-| `just build` (`Tamagi-DxAI 1.7.2` + `bootc container lint` 14/14 + `rechunk`) | **Passed** (`localhost/tamagi:latest`, `6.98 GB`, kernel `7.3.6-ogc1.1.fc45.x86_64`) |
-| `just test` (`tests/image.sh` on `Tamagi-DxAI 1.7.2`) | **Passed** (`440 ok, 0 falha(s)`) |
-| `just test-desktop` (COSMIC session under Xvfb + `cosmic-bg` wallpaper verification) | **Passed** (`RESULTADO: ok`, `cosmic-bg` renders `ipe-mon.png` in `output/desktop.png`) |
-| `just test-installer-ui` (`tamagi-welcome --install` on `1.7.2`, dark + light themes) | **Passed** (`19 pages in the dark and in the light theme`, `answers ok`) |
-| `just build-skl` + `just test-skl` (`Tamagi-SKL 1.7.2`) | **Passed** (`localhost/tamagi-skl:latest`, `5.27 GB`; `400 ok, 0 falha(s)`) |
-| `just build-skl-fork` + `just test-skl-fork` (`SKL` fork `0.1`, `skl-os`) | **Passed** (`localhost/skl:latest`, `5.27 GB`; `400 ok, 0 falha(s)`) |
-| `just build-iso` (`output/imagens_iso/tamagi_nova.iso`, SHA-256 `f9f4851a…`) | **Passed** (`6.2 GB`, `:dxai` + `:skl` + `:skl-os` deduplicated) |
-| `just test-iso` (VM unattended install & boot of `1.7.2` `Tamagi-DxAI` ISO) | **Passed** (`RESULTADO: ok`, `vm-install` 1 min / `5.8 GiB`, `cosmic-greeter` in `21s`, SELinux Enforcing, composefs OK, no Plymouth) |
-| `just test-iso-skl` (VM unattended install & boot of `1.7.2` `Tamagi-SKL` ISO) | **Passed** (`RESULTADO: ok`, `vm-install` 1 min / `4.5 GiB`, console in `11s`, student autologin + locked panel + Chromium policy) |
-| `just test-iso-skl-fork` (VM unattended install & boot of `SKL` fork `skl-os` ISO) | **Passed** (`RESULTADO: ok`, `vm-install` 1 min / `4.4 GiB`, console in `11s`, `skl-os` Chromium policy verified) |
-| `just test-preserve-home` (VM install preserving `/var/home` + Snapper `#1`) | **Passed** (`RESULTADO: ok`, `vm-install` 1 min / `5.7 GiB`, console in `11s`, preserved files + SELinux labels + `#1` snapshot) |
-| `just test-upgrade` (VM local OCI registry upgrade, drop, reboot, bad-image quarantine rollback) | **Passed** (`RESULTADO: ok`, staged 13s, booted `9.741s`, rolled back bad image in `82s`) |
+| `just lint` (ShellCheck + Python AST + anti-legacy CLI grep + i18n `pt/es/fr`) | **Passed** (`969 strings + actions.toml, 0 problem(s)`, `lint ok`; final re-run after adding `isolate-window` to the checker's script list) |
+| Rust unit tests (`just dev-test`: `cargo test --release --locked` on `rust/` + `welcome/`) | **Passed** (8 suites: 8+27+3+4+3+5+13+67, 0 failed; run 2 — no Rust changes since) |
+| `just build` (`Tamagi-DxAI 1.7.4` + `bootc container lint` 13 passed/1 skipped + `rechunk`) | **Passed** (`localhost/tamagi:latest`, `6.43 GB`, kernel `7.3.6-300.fc45.x86_64`) |
+| `just test` (`tests/image.sh` on `Tamagi-DxAI 1.7.4`) | **Passed** (`445 ok, 0 failure(s)`) |
+| `just build-skl` + `just test-skl` (`Tamagi-SKL 1.7.4`) | **Passed** (`localhost/tamagi-skl:latest`, `4.71 GB`; `409 ok, 0 failure(s)`) |
+| `just build-skl-fork` + `just test-skl-fork` (`SKL` fork `0.1`, `skl-os`) | **Passed** (`localhost/skl:latest`, `4.71 GB`; `409 ok, 0 failure(s)`; run 2, pre-bump image — version-string-only delta) |
+| `just test-desktop` (COSMIC session under Xvfb + `cosmic-bg` wallpaper verification) | **Passed** (`RESULT: ok`; run 2, pre-bump image) |
+| `just test-installer-ui` (`tamagi-welcome --install`, dark + light themes) | **Passed** (`installer ui ok: 19 pages in the dark and in the light theme`; run 2, pre-bump image) |
+| `just build-iso` (`output/imagens_iso/tamagi_nova.iso`, SHA-256 `738200e7…`) | **Passed** (`6,554,587,136 bytes`, `:dxai` + `:skl` + `:skl-os` deduplicated) |
+| `just test-iso` (VM unattended install & boot of `1.7.4` `Tamagi-DxAI` ISO) | **Passed** (`RESULT: ok`; includes new assertions: AI profile defaults to `local`, `mlkem768x25519-sha256` first in `kexalgorithms`) |
+| `just test-preserve-home` (VM install preserving `/var/home` + Snapper `#1`) | **Passed** (`RESULT: ok`; run 2, pre-bump image) |
+| `bash tests/iso.sh … --tpm` (TPM auto-unlock install) | **Passed** (`RESULT: ok`; `fbcon=nodefer` + `console=tty0` in cmdline; LUKS2 `aes-xts-plain64` `key_size: 64` = 512-bit; run 2, pre-bump image) |
+| `vm-install.log` cleanliness | **Passed** (0 `dracut Warning`, 0 `deprecated`) |
+| `just test-upgrade` (VM registry upgrade / quarantine rollback) | **Not run this session** |
+| `just test-iso-skl` / `just test-iso-skl-fork` (VM ISO of school editions) | **Not run this session** (image-level SKL tests passed) |
 | Real laptop Wi-Fi/GUI DNS hardware tests | **Not run locally (hardware-dependent)** |
 
 ---
@@ -75,10 +99,10 @@ Last updated: 2026-11-30 (branch `feat/v1.7-composefs-opencode-ux` — **Tamagi 
 
 | Dimension | Scenario 0.1 — After Fedora 46 | Scenario 0.2 — Together with / After Fedora 47 |
 |---|---|---|
-| **Target Base** | `quay.io/fedora/fedora-bootc:46` + `akmods:ogc-46` | `quay.io/fedora/fedora-bootc:47` + `akmods:ogc-47` |
+| **Target Base** | `quay.io/fedora/fedora-bootc:46` + official Fedora kernel (`v4l2loopback` via RPM Fusion Free) | `quay.io/fedora/fedora-bootc:47` + official Fedora kernel (`v4l2loopback` via RPM Fusion Free) |
 | **Desktop Target** | **COSMIC Epoch 2** (reactive `libcosmic`, Frosted/Vulkan renderer, CuteCOSMIC Qt6) | **COSMIC Epoch 3** (native compositor HDR, Restore Session, applet hotloading) |
-| **2.0 Scope** | TunaOS CI pipeline (`:testing` → `:stable` promote-what-you-gate, Package Closure Gate, SBOM + SLSA), `tamagi-menu` rewritten in pure `libcosmic` Rust, NPU (`amdxdna`/`ivpu`) detection, `SKL` fleet CLI (`skl-fleet.toml`), signed Secure Boot (2.0.0 or 2.0.1) | Full generational leap: signed Secure Boot + TPM PCR 7 out of the box, native COSMIC Epoch 3 HDR + native Tamagi `libcosmic` panel applet, full TunaOS CI gates, mature `SKL` fleet management |
-| **Intermediate Path** | Direct `1.7.1` (F45) → `2.0` (F46), then Epoch 3 in `2.1` (F47) | Ship a lean `1.8` maintenance rebase onto Fedora 46 so `1.7.x` users stay on a supported Fedora base while `2.0` matures for F47 |
+| **2.0 Scope** | TunaOS CI pipeline (`:testing` → `:stable` promote-what-you-gate, Package Closure Gate, SBOM + SLSA), optional `libcosmic` panel applet (DNS + live status, dropping GTK4/libadwaita), NPU (`amdxdna`/`ivpu`) detection, `SKL` fleet CLI (`skl-fleet.toml`), signed Secure Boot (2.0.0 or 2.0.1) | Full generational leap: signed Secure Boot + TPM PCR 7 out of the box, native COSMIC Epoch 3 HDR + native Tamagi `libcosmic` panel applet, full TunaOS CI gates, mature `SKL` fleet management |
+| **Intermediate Path** | Direct `1.7.4` (F45) → `2.0` (F46), then Epoch 3 in `2.1` (F47) | Ship a lean `1.8` maintenance rebase onto Fedora 46 so `1.7.x` users stay on a supported Fedora base while `2.0` matures for F47 |
 | **Trade-off** | Faster delivery to users & schools, smaller migration delta, earlier field feedback | Zero half-measures (every headline 2.0 feature ships day 1), but longer wait (~10–12 months) |
 
 - **Recommended path:** **Scenario 0.1** if COSMIC Epoch 2 + signed Secure Boot stabilize cleanly on Fedora 46 (leaving Epoch 3 HDR for `2.1`); otherwise **Scenario 0.2** with a minimal `1.8` F46 base rebase in between so no `2.0` milestone promise is compromised.
@@ -114,6 +138,6 @@ Never sell "OS licenses" — keep the image open-source and monetize **deploymen
 
 ### 3. Latest Packages & Freshness Policy
 
-- **Fedora RPMs & OGC Kernel:** Always pull the latest stable Fedora (`45` → `46` → `47`) RPMs and `ghcr.io/ublue-os/akmods:ogc-<ver>` on every build; prefer official Fedora RPMs over third-party binaries whenever upstream Fedora is current (`bootc`, `cosmic-*`, `ptyxis`, `foot`, `scx_*`, `mesa`, `pipewire`, `qemu`, `podman`, `distrobox`).
+- **Fedora RPMs & Official Kernel:** Always pull the latest stable Fedora (`45` → `46` → `47`) RPMs and official Fedora kernel (`v4l2loopback` via RPM Fusion Free, no Universal Blue `akmods`) on every build; prefer official Fedora RPMs over third-party binaries whenever upstream Fedora is current (`bootc`, `cosmic-*`, `ptyxis`, `foot`, `scx_*`, `mesa`, `pipewire`, `qemu`, `podman`, `distrobox`).
 - **Pinned Third-Party Sources (`Containerfile`):** Keep explicit version/checksum pins for `llama.cpp` (`LLAMA_CPP_REF`), `cosmic-ext-classic-menu` (`CLASSIC_MENU_REF`), `starship` (`STARSHIP_VERSION`), `bottom` (`BOTTOM_VERSION` + `BOTTOM_SHA256`), and `mise` (`MISE_VERSION`), paired with an automated CI freshness check (Dependabot/Renovate + Upstream Shadowing Gate in `ROADMAP-2.0.md`) so pins never fall behind upstream releases or security fixes.
 - **Zero Unpinned COPRs in 2.0:** Replace any remaining optional COPR layers (`lact`, `hardening-extra`) with official Fedora packages or checksum-verified upstream releases.

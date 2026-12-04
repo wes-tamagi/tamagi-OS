@@ -1,6 +1,8 @@
 # AGENTS.md — Tamagi
 
-Guide for every AI agent working in this repository (Claude, Gemini, Codex…).
+Guide for every AI agent working in this repository — primary stack:
+**Local LLM (`llama.cpp`), Antigravity / Gemini, and Qwen** (compatible with
+any other coding agent).
 Adapted from the model of Project Bluefin's Dakota
 (`projectbluefin/dakota`, branch `testing`, `AGENTS.md`) to how Tamagi is
 built.
@@ -18,20 +20,21 @@ installer of the live media is `tamagi-welcome --install` (Rust + libcosmic,
 | Who | Role | Decides |
 |---|---|---|
 | Wes | Owner | everything, last word |
-| Gemini | CEO | product, design, research, priorities (`gemini-serv.md` → `gemini-retorno.md`) |
-| Claude | CTO | architecture, code, build, tests (`claude-serve.md` holds the CEO's orders) |
+| Product / Strategy Agent | Product & Research | product, design, research, priorities (`gemini-serv.md` → `gemini-retorno.md`, `docs/`) |
+| Engineering Agent | Architecture & Code | architecture, code, build, tests (coordinated via `AGENT-HANDOFF.md` and `RETURN.md`) |
 
-A CEO order becomes work only after the owner agrees with it. Product or
-design questions that are still open go to `gemini-serv.md`; they are not
-decided in code.
+Any proposal becomes work only after the owner agrees with it. Open product or
+design questions are recorded in `AGENT-HANDOFF.md` or `docs/` rather than
+silently decided in code.
 
-## Skill routing
+## Validation & Guide Routing
 
 | Task | Load |
 |---|---|
-| Saying a change works, before a commit that touches `system_files/`, `build_files/`, `live/`, `rust/`, `go/`, `welcome/` or `tests/` | `.claude/skills/tamagi-validate` |
+| Saying a change works, before a commit that touches `system_files/`, `build_files/`, `live/`, `rust/`, `welcome/`, `skl/` or `tests/` | `docs/validation.md` |
+| Starting a new session or picking up active `1.7.4` work | `AGENT-HANDOFF.md` and `RETURN.md` |
 
-Load only the skill the task needs.
+Load only the guide the task needs.
 
 ## Non-negotiable safety
 
@@ -68,9 +71,11 @@ Load only the skill the task needs.
   or run on an older image is **not validated**. Hardware results are not
   interchangeable with VM results.
 - Before saying it is done, read the diff and list the checks that ran.
-- New text shown to users needs its line in
+- **English everywhere on GitHub:** All repository prose, READMEs, docs,
+  code comments, commits, PRs, interfaces, and commands are written in
+  **English**. User-facing UI strings also require their line in
   `system_files/usr/share/tamagi/i18n/{pt,es,fr}.tsv` (`just lint` fails
-  otherwise). Interfaces and commands are in English.
+  otherwise).
 
 ## Architecture invariants
 
