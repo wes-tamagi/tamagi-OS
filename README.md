@@ -1,6 +1,6 @@
 # Tamagi
 
-**Tamagi 1.7.2 "Kazunobu M"** is an atomic, immutable Linux distribution designed
+**Tamagi 1.7.4 "Kazunobu M"** is an atomic, immutable Linux distribution designed
 for AI workflows and coding agents.
 
 Coding agents (Claude Code, Codex, CLIO, opencode, Qwen Code, Gemini CLI,
@@ -707,7 +707,7 @@ and always ask for confirmation.
   - *Generated at build time*, 8 Edo-period motifs (mon, seigaiha, asanoha,
     byobu, shippo, hinode, uroko, ondas) for each of the 5 themes, in
     `/usr/share/backgrounds/tamagi/`.
-  - *Illustrated*, ten pictures in `/usr/share/backgrounds/tamagi/art/`
+  - *Illustrated*, thirteen pictures in `/usr/share/backgrounds/tamagi/art/`
     (source in `system_files/usr/share/backgrounds/tamagi/art/`, produced by
     `tools/art-wallpapers.py`).
 - **Crest and boot splash:** the Tamagi crest is a *tamaki* (環) ring with
