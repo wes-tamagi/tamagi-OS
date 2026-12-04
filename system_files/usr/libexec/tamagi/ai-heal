@@ -1,0 +1,376 @@
+#!/usr/bin/python3
+"""ai-heal — Tamagi's offline recovery assistant (via `tamagi ai heal`).
+
+Collects read-only diagnostics (doctor, composefs, bootc deployments, failed
+units, redacted boot errors, sysext layers, update quarantine), asks the
+LOCAL llama.cpp model for a diagnosis and a recovery plan, and runs only
+allowlisted actions — each one after your confirmation. The model endpoint is
+always 127.0.0.1: nothing leaves the machine, and the diagnostics collection
+runs confined by Landlock (sandbox "leitura" mode: no writes, no network,
+no secrets).
+
+  tamagi ai heal              interactive diagnosis + confirmed recovery
+  tamagi ai heal --plan       print the recovery plan as JSON, run nothing
+  tamagi ai heal --self-test  offline check of the plan allowlist (no model)
+
+Allowlist (the model may only propose these, never free-form commands):
+  rollback            go back to the previous system image (bootc rollback)
+  update              apply the newest system image (tamagi-update --system)
+  doctor-fix          run tamagi-doctor --fix
+  unquarantine        release a quarantined update after the cause is fixed
+  layer-remove <name> remove an installed systemd-sysext layer
+"""
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+LIBEXEC = pathlib.Path(os.environ.get("TAMAGI_LIBEXEC", "/usr/libexec/tamagi"))
+SANDBOX = LIBEXEC / "sandbox"
+CONFIG_ENV = pathlib.Path(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))) / "tamagi" / "ai.env"
+QUARANTINE_FILE = pathlib.Path(os.environ.get("TAMAGI_QUARANTINE", "/var/lib/tamagi/quarantine.list"))
+MAX_SECTION = 4000
+
+SECRET_PATTERNS = [
+    (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{8,}"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)((?:api[_-]?key|token|secret|password|passwd)\s*[=:]\s*)\S+"), r"\1[REDACTED]"),
+    (re.compile(r"\b(?:sk|ghp|gho|ghu|ghs|AIza|xoxb|xoxp)[A-Za-z0-9_-]{12,}\b"), "[REDACTED]"),
+]
+
+ALLOWLIST = {
+    "rollback": ["tamagi-update", "rollback"],
+    "update": ["tamagi-update", "--system"],
+    "doctor-fix": ["tamagi-doctor", "--fix"],
+    "unquarantine": ["tamagi-update", "unquarantine"],
+    "layer-remove": ["tamagi-layer", "remove"],
+}
+
+REPLY_LANG = {"pt": "português do Brasil", "en": "English", "es": "español", "fr": "français"}
+MESSAGES = {
+    "en": {
+        "no_server": "Could not reach the local AI server at {base}.\nRun `tamagi ai setup` to download a model and start llama-server.",
+        "no_model": "No local models installed. Run `tamagi ai setup` first.",
+        "collecting": "Collecting read-only diagnostics (Landlock-confined)…",
+        "analyzing": "Asking the local model for a diagnosis…",
+        "bad_plan": "The model did not return a valid recovery plan; nothing was run.",
+        "healthy": "Nothing to recover: the diagnostics look healthy.",
+        "plan_header": "Recovery plan (each action asks for your confirmation):",
+        "run_action": "Run '{cmd}'?",
+        "declined": "declined",
+        "done": "Recovery step finished with exit code {rc}.",
+        "yn": "[y/N]",
+    },
+    "pt": {
+        "no_server": "Não consegui falar com o servidor de IA local em {base}.\nRode `tamagi ai setup` para baixar um modelo e ligar o llama-server.",
+        "no_model": "Nenhum modelo local instalado. Rode `tamagi ai setup` primeiro.",
+        "collecting": "Coletando diagnósticos somente-leitura (confinados pelo Landlock)…",
+        "analyzing": "Pedindo um diagnóstico ao modelo local…",
+        "bad_plan": "O modelo não devolveu um plano de recuperação válido; nada foi executado.",
+        "healthy": "Nada a recuperar: os diagnósticos parecem saudáveis.",
+        "plan_header": "Plano de recuperação (cada ação pede a sua confirmação):",
+        "run_action": "Executar '{cmd}'?",
+        "declined": "recusado",
+        "done": "Passo de recuperação terminou com código de saída {rc}.",
+        "yn": "[s/N]",
+    },
+    "es": {
+        "no_server": "No pude conectar con el servidor de IA local en {base}.\nEjecute `tamagi ai setup` para descargar un modelo e iniciar llama-server.",
+        "no_model": "Ningún modelo local instalado. Ejecute `tamagi ai setup` primero.",
+        "collecting": "Recopilando diagnósticos de solo lectura (confinados por Landlock)…",
+        "analyzing": "Pidiendo un diagnóstico al modelo local…",
+        "bad_plan": "El modelo no devolvió un plan de recuperación válido; no se ejecutó nada.",
+        "healthy": "Nada que recuperar: los diagnósticos parecen sanos.",
+        "plan_header": "Plan de recuperación (cada acción pide su confirmación):",
+        "run_action": "¿Ejecutar '{cmd}'?",
+        "declined": "rechazado",
+        "done": "El paso de recuperación terminó con código de salida {rc}.",
+        "yn": "[s/N]",
+    },
+    "fr": {
+        "no_server": "Impossible de joindre le serveur d'IA local sur {base}.\nLancez `tamagi ai setup` pour télécharger un modèle et démarrer llama-server.",
+        "no_model": "Aucun modèle local installé. Lancez d'abord `tamagi ai setup`.",
+        "collecting": "Collecte des diagnostics en lecture seule (confinés par Landlock)…",
+        "analyzing": "Demande d'un diagnostic au modèle local…",
+        "bad_plan": "Le modèle n'a pas renvoyé de plan de récupération valide ; rien n'a été exécuté.",
+        "healthy": "Rien à récupérer : les diagnostics semblent sains.",
+        "plan_header": "Plan de récupération (chaque action demande votre confirmation) :",
+        "run_action": "Exécuter '{cmd}' ?",
+        "declined": "refusé",
+        "done": "L'étape de récupération s'est terminée avec le code de sortie {rc}.",
+        "yn": "[o/N]",
+    },
+}
+
+
+def lang_code():
+    raw = os.environ.get("TAMAGI_LANG") or os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES")
+    if not raw:
+        try:
+            raw = (pathlib.Path(os.environ.get("XDG_CONFIG_HOME", pathlib.Path.home() / ".config")) / "tamagi" / "lang").read_text(encoding="utf-8").strip().splitlines()[0]
+        except (OSError, IndexError):
+            raw = ""
+    if not raw:
+        raw = os.environ.get("LANG") or "en"
+    code = raw.split("_")[0].split(".")[0].lower()
+    return code if code in REPLY_LANG else "en"
+
+
+def msg(key, **kw):
+    return MESSAGES[lang_code()][key].format(**kw)
+
+
+def redact(text):
+    for pattern, repl in SECRET_PATTERNS:
+        text = pattern.sub(repl, text)
+    return text
+
+
+def clip(text):
+    text = text.strip()
+    if len(text) <= MAX_SECTION:
+        return text
+    half = MAX_SECTION // 2
+    return text[:half] + f"\n[... {len(text) - MAX_SECTION} chars omitted ...]\n" + text[-half:]
+
+
+def run_ro(argv):
+    """Read-only collection, confined by Landlock when the kernel supports it."""
+    cmd = list(argv)
+    if os.access(SANDBOX, os.X_OK):
+        cmd = [str(SANDBOX), "--mode", "leitura", "--se-possivel", "--"] + cmd
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=False)
+        out = (r.stdout or "").strip()
+        return out if out else ((r.stderr or "").strip() or f"exit {r.returncode}")
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"error: {exc}"
+
+
+def collect():
+    sections = {
+        "doctor": run_ro([str(LIBEXEC / "tamagi-doctor"), "--json"]),
+        "composefs": run_ro([str(LIBEXEC / "tamagi-cfs"), "status", "--json"]),
+        "deployments": run_ro(["bootc", "status", "--json"]),
+        "failed_units": run_ro(["systemctl", "--failed", "--no-legend", "--plain"]),
+        "boot_errors": redact(run_ro(["journalctl", "-b", "-p", "err", "--no-pager", "-n", "60"])),
+        "layers": run_ro(["/usr/bin/tamagi-layer", "list"]),
+        "quarantine": run_ro(["cat", str(QUARANTINE_FILE)]) if QUARANTINE_FILE.is_file() else "",
+    }
+    return {k: clip(v) for k, v in sections.items()}
+
+
+def context(sections):
+    """Facts the allowlist validator checks the model's plan against."""
+    rollback = False
+    try:
+        rollback = json.loads(sections["deployments"]).get("status", {}).get("rollback") is not None
+    except ValueError:
+        pass
+    layers = {ln.split()[0] for ln in sections["layers"].splitlines() if ln.split()}
+    return {"rollback": rollback, "layers": layers,
+            "quarantine": bool(sections["quarantine"].strip())}
+
+
+def validate_plan(plan, ctx):
+    """Keeps only allowlisted actions whose preconditions hold on this machine."""
+    if not isinstance(plan, dict):
+        raise ValueError("plan is not an object")
+    summary = str(plan.get("summary", ""))[:2000]
+    actions = []
+    for item in plan.get("actions", []):
+        if not isinstance(item, dict):
+            continue
+        aid = str(item.get("id", ""))
+        arg = str(item.get("arg", "")).strip()
+        reason = str(item.get("reason", ""))[:500]
+        if aid not in ALLOWLIST:
+            continue
+        if aid == "rollback" and not ctx["rollback"]:
+            continue
+        if aid == "unquarantine" and not ctx["quarantine"]:
+            continue
+        if aid == "layer-remove":
+            if arg not in ctx["layers"]:
+                continue
+            cmd = ALLOWLIST[aid] + [arg]
+        else:
+            if arg:
+                continue
+            cmd = list(ALLOWLIST[aid])
+        actions.append({"id": aid, "arg": arg, "reason": reason, "cmd": cmd})
+    return summary, actions
+
+
+def load_env():
+    out = {}
+    try:
+        for line in CONFIG_ENV.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                out[k.strip()] = v.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return out
+
+
+def local_base():
+    env = load_env()
+    port = os.environ.get("TAMAGI_AI_PORT") or env.get("TAMAGI_AI_PORT") or "9931"
+    return f"http://127.0.0.1:{port}/v1", env
+
+
+def http_json(url, payload=None, timeout=10):
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode())
+
+
+def ensure_server(base):
+    try:
+        http_json(base + "/models", timeout=3)
+        return
+    except (urllib.error.URLError, OSError, ValueError):
+        pass
+    subprocess.run(["systemctl", "--user", "start", "llama-server.service"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    for _ in range(60):
+        try:
+            http_json(base + "/models", timeout=3)
+            return
+        except (urllib.error.URLError, OSError, ValueError):
+            time.sleep(0.5)
+    sys.exit(msg("no_server", base=base))
+
+
+def pick_model(base, wanted):
+    try:
+        models = [m["id"] for m in http_json(base + "/models").get("data", [])]
+    except (urllib.error.URLError, OSError, ValueError, KeyError):
+        models = []
+    if wanted:
+        for m in models:
+            if wanted.lower() in m.lower():
+                return m
+        return wanted
+    if not models:
+        sys.exit(msg("no_model"))
+    return models[0]
+
+
+SYSTEM_PROMPT = """You are Tamagi OS's offline recovery assistant. You receive read-only
+diagnostics of an atomic bootc desktop (doctor checks, composefs state, bootc
+deployments, failed systemd units, redacted boot errors, sysext layers, update
+quarantine). Reply in {lang} with ONLY a JSON object, no prose, no code fences:
+{{"summary": "<2-4 sentences explaining the likely root cause>",
+  "actions": [{{"id": "<allowlist id>", "arg": "<only for layer-remove>", "reason": "<one sentence>"}}]}}
+Allowed ids: rollback (previous image exists), update (newest image may fix it),
+doctor-fix, unquarantine (only after the cause is fixed), layer-remove (arg must
+be an installed layer). Propose at most 3 actions, in the order they should run;
+an empty actions list means the system looks healthy. Never invent commands."""
+
+
+def ask_plan(base, model, sections):
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT.format(lang=REPLY_LANG[lang_code()])},
+            {"role": "user", "content": json.dumps(sections, ensure_ascii=False)},
+        ],
+        "stream": False,
+        "temperature": 0.2,
+    }
+    reply = http_json(base + "/chat/completions", payload, timeout=600)
+    text = reply["choices"][0]["message"]["content"] or ""
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+    return json.loads(text)
+
+
+def ask(question):
+    if not sys.stdin.isatty():
+        return False
+    try:
+        with open("/dev/tty", "r+", encoding="utf-8") as tty:
+            tty.write(f"{question} {msg('yn')} ")
+            tty.flush()
+            return tty.readline().strip().lower() in ("s", "sim", "y", "yes", "o", "oui")
+    except OSError:
+        return False
+
+
+def self_test():
+    ctx = {"rollback": True, "layers": {"codecs-extra"}, "quarantine": True}
+    good = {"summary": "ok", "actions": [
+        {"id": "rollback", "reason": "r"}, {"id": "layer-remove", "arg": "codecs-extra", "reason": "r"},
+        {"id": "unquarantine", "reason": "r"}, {"id": "update", "reason": "r"}, {"id": "doctor-fix", "reason": "r"}]}
+    _, actions = validate_plan(good, ctx)
+    assert len(actions) == 5, actions
+    bad = {"summary": "x", "actions": [
+        {"id": "shell", "arg": "rm -rf /", "reason": "r"},
+        {"id": "layer-remove", "arg": "nao-existe", "reason": "r"},
+        {"id": "rollback", "reason": "r"},
+        {"id": "update", "arg": "--reboot", "reason": "r"}]}
+    _, actions = validate_plan(bad, {"rollback": False, "layers": set(), "quarantine": False})
+    assert actions == [], actions
+    sample = "bearer abcdef123456789 token=supersecrettoken12345 sk-proj1234567890abcd"
+    assert "[REDACTED]" in redact(sample) and "supersecrettoken12345" not in redact(sample)
+    print(json.dumps({"ok": True, "checks": 3}))
+    return 0
+
+
+def main(argv):
+    if argv and argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if argv and argv[0] == "--self-test":
+        return self_test()
+    plan_only = bool(argv) and argv[0] == "--plan"
+    if argv and not plan_only:
+        print(__doc__, file=sys.stderr)
+        return 2
+
+    print(msg("collecting"), file=sys.stderr)
+    sections = collect()
+    ctx = context(sections)
+    base, env = local_base()
+    ensure_server(base)
+    model = pick_model(base, os.environ.get("TAMAGI_AI_MODEL") or env.get("TAMAGI_AI_MODEL", ""))
+    print(msg("analyzing"), file=sys.stderr)
+    try:
+        plan = ask_plan(base, model, sections)
+        summary, actions = validate_plan(plan, ctx)
+    except (urllib.error.URLError, OSError, ValueError, KeyError) as exc:
+        print(f"{msg('bad_plan')} ({exc})", file=sys.stderr)
+        return 1
+
+    if plan_only:
+        print(json.dumps({"summary": summary,
+                          "actions": [{k: a[k] for k in ("id", "arg", "reason")} for a in actions]},
+                         ensure_ascii=False, indent=2))
+        return 0
+
+    print(summary or msg("healthy"))
+    if not actions:
+        return 0
+    print(msg("plan_header"))
+    failed = 0
+    for i, a in enumerate(actions, 1):
+        cmd = " ".join(a["cmd"])
+        print(f"  {i}. [{a['id']}] {cmd}" + (f" — {a['reason']}" if a["reason"] else ""))
+        if not ask(msg("run_action", cmd=cmd)):
+            print(f"     {msg('declined')}")
+            continue
+        rc = subprocess.run(a["cmd"], check=False).returncode
+        print(msg("done", rc=rc))
+        failed += rc != 0
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

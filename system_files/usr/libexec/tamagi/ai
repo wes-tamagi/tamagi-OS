@@ -1,9 +1,9 @@
 #!/usr/bin/bash
 # tamagi ai (/usr/libexec/tamagi/ai) — unified local AI (llama.cpp) and coding agents.
 #
-# Modelos GGUF ficam em ~/.local/share/tamagi/models e são servidos pelo
-# llama-server em modo roteador (carrega o modelo pedido sob demanda) em
-# http://127.0.0.1:9931, com API compatível com OpenAI e Anthropic.
+# GGUF models live in ~/.local/share/tamagi/models and are served by
+# llama-server in router mode (loads the requested model on demand) at
+# http://127.0.0.1:9931, with an OpenAI- and Anthropic-compatible API.
 set -euo pipefail
 # shellcheck source=/dev/null
 . /usr/libexec/tamagi/i18n
@@ -29,26 +29,28 @@ info() { echo -e "\033[1m$*\033[0m"; }
 usage() {
     if [[ $TAMAGI_LANG == pt ]]; then
         cat <<'EOF'
-tamagi ai — IA local (llama.cpp), agentes de código, Shadow CoW e MCP
+tamagi ai — local AI (llama.cpp), coding agents, Shadow CoW, and MCP
 
-  ask [pedido]       conversa com o agente local de sistema (llama.cpp)
-  code [args]        abre o opencode conectado à IA local e MCP
-  agents [...]       gerencia agentes de código (list, install, remove, update)
-  run [opções] <ag>  roda agente isolado no projeto (--shadow, --egress-guard)
-  jail [opções]      abre um shell na jaula do agente
-  shadow <subcmd>    gerencia shadow workspaces CoW (list, diff, apply, drop)
-  flights [subcmd]   histórico/auditoria dos agentes (list, show, clear)
-  mcp [subcmd]       servidores MCP em Podman Quadlets
-  setup [preset]     escolhe um modelo local, baixa e liga o servidor
-  presets            lista os modelos recomendados (Gemma 4, Qwen 3.8/3.5, Ministral 3, Devstral 2, DeepSeek-R1)
-  pull <modelo>      baixa um modelo: preset, usuario/repo[:QUANT] ou URL .gguf
-  list               modelos locais instalados
-  use <modelo>       define o modelo padrão
-  rm <modelo>        apaga um modelo local
-  start|stop|restart controla o llama-server (serviço do usuário)
-  status             estado do servidor, modelo padrão e GPU detectada
-  logs               log do servidor
-  chat               abre a interface web de conversa
+  ask [prompt]       chat with the local system agent (llama.cpp)
+  code [args]        launch opencode using the local model and MCP
+  agents [...]       manage coding agents (list, install, remove, update)
+  run [opts] <agent> run coding agent jailed (--shadow, --egress-guard)
+  jail [opts]        open a shell in the agent jail
+  shadow <subcmd>    manage CoW shadow workspaces (list, diff, apply, drop)
+  flights [subcmd]   agent flight recorder (list, show, clear)
+  mcp [subcmd]       MCP servers in Podman Quadlets
+  profile [subcmd]   switch AI provider profile (local, glm, deepseek, qwen, mistral, kimi, minimax)
+  heal [--plan]      offline AI diagnosis + confirmed recovery (local model only)
+  setup [preset]     pick a model for this machine, download it and start the server
+  presets            list recommended models (Gemma 4, Qwen 3.8/3.5, Ministral 3, Devstral 2, DeepSeek-R1)
+  pull <model>       download a model: preset, user/repo[:QUANT], or .gguf URL
+  list               installed local models
+  use <model>        set the default model
+  rm <model>         remove an installed model
+  start|stop|restart control llama-server (user service)
+  status             server status, active model, and detected GPU
+  logs               server logs
+  chat               open the local web chat interface
 EOF
     else
         cat <<'EOF'
@@ -62,6 +64,8 @@ tamagi ai — local AI (llama.cpp), coding agents, Shadow CoW, and MCP
   shadow <subcmd>    manage CoW shadow workspaces (list, diff, apply, drop)
   flights [subcmd]   agent flight recorder (list, show, clear)
   mcp [subcmd]       MCP servers in Podman Quadlets
+  profile [subcmd]   switch AI provider profile (local, glm, deepseek, qwen, mistral, kimi, minimax)
+  heal [--plan]      offline AI diagnosis + confirmed recovery (local model only)
   setup [preset]     pick a model for this machine, download it and start the server
   presets            list recommended models (Gemma 4, Qwen 3.8/3.5, Ministral 3, Devstral 2, DeepSeek-R1)
   pull <model>       download a model: preset, user/repo[:QUANT], or .gguf URL
@@ -76,7 +80,7 @@ EOF
     fi
 }
 
-set_conf() { # set_conf CHAVE valor
+set_conf() { # set_conf KEY value
     mkdir -p "$CONF_DIR"
     touch "$ENV_FILE"
     if grep -q "^$1=" "$ENV_FILE"; then
@@ -88,11 +92,11 @@ set_conf() { # set_conf CHAVE valor
 
 ram_gb() { awk '/MemTotal/ {printf "%d", $2/1024/1024 + 0.5}' /proc/meminfo; }
 
-vram_gb() { # maior VRAM dedicada encontrada, em GiB (0 = sem GPU dedicada)
+vram_gb() { # largest dedicated VRAM found, in GiB (0 = no dedicated GPU)
     local best=0 v f
     for f in /sys/class/drm/card*/device/mem_info_vram_total; do
         [[ -r $f ]] || continue
-        v=$(( ($(cat "$f") + 536870912) / 1073741824 ))  # arredonda: 8176 MiB conta como 8 GiB
+        v=$(( ($(cat "$f") + 536870912) / 1073741824 ))  # rounds: 8176 MiB counts as 8 GiB
         (( v > best )) && best=$v
     done
     if command -v nvidia-smi >/dev/null 2>&1; then
@@ -104,12 +108,12 @@ vram_gb() { # maior VRAM dedicada encontrada, em GiB (0 = sem GPU dedicada)
 
 preset_rows() { grep -v '^#' "$PRESETS_FILE" | grep -v '^[[:space:]]*$'; }
 
-preset_field() { # preset_field nome coluna
+preset_field() { # preset_field name column
     preset_rows | awk -F'\t' -v n="$1" -v c="$2" '$1 == n {print $c; found=1} END {exit !found}'
 }
 
 recommend() {
-    # Maior preset de uso geral que cabe na VRAM (com folga de 25%) ou em metade da RAM.
+    # Largest general-purpose preset that fits in VRAM (with 25% headroom) or in half the RAM.
     local ram vram name _r _f size _ctx role best=mini
     ram=$(ram_gb); vram=$(vram_gb)
     while IFS=$'\t' read -r name _r _f size _ctx role _ _; do
@@ -125,7 +129,7 @@ cmd_presets() {
     local rec; rec=$(recommend)
     local h_preset h_role h_size h_desc rec_mark
     if [[ $TAMAGI_LANG == pt ]]; then
-        h_preset=PRESET; h_role=PERFIL; h_size=TAMANHO; h_desc=DESCRIÇÃO; rec_mark='  ← recomendado aqui'
+        h_preset=PRESET; h_role=ROLE; h_size=SIZE; h_desc=DESCRIPTION; rec_mark='  ← recommended here'
     else
         h_preset=PRESET; h_role=ROLE; h_size=SIZE; h_desc=DESCRIPTION; rec_mark='  ← recommended here'
     fi
@@ -141,7 +145,7 @@ cmd_presets() {
     printf '%s: %s GB RAM, %s GB VRAM.\n' "$(t "This machine")" "$(ram_gb)" "$(vram_gb)"
 }
 
-resolve_hf() { # resolve_hf usuario/repo[:QUANT] -> imprime "repo<TAB>arquivo"
+resolve_hf() { # resolve_hf user/repo[:QUANT] -> prints "repo<TAB>file"
     local spec=$1 repo quant file
     repo=${spec%%:*}
     quant=""; [[ $spec == *:* ]] && quant=${spec#*:}
@@ -154,7 +158,7 @@ resolve_hf() { # resolve_hf usuario/repo[:QUANT] -> imprime "repo<TAB>arquivo"
     printf '%s\t%s\n' "$repo" "$file"
 }
 
-download() { # download URL arquivo-destino
+download() { # download URL destination-file
     local url=$1 dest=$2
     mkdir -p "$MODELS_DIR"
     if [[ -f $dest ]]; then
@@ -166,7 +170,7 @@ download() { # download URL arquivo-destino
     mv "$dest.part" "$dest"
 }
 
-cmd_pull() { # imprime na última linha o id do modelo (nome do arquivo sem .gguf)
+cmd_pull() { # prints the model id on the last line (file name without .gguf)
     local spec=${1:-} repo file url quant base
     [[ -n $spec ]] || die "tamagi ai pull <preset|user/repo[:QUANT]|URL>"
     if repo=$(preset_field "$spec" 2 2>/dev/null); then
@@ -224,7 +228,7 @@ cmd_rm() {
 }
 
 sync_agents() {
-    # Aponta o opencode para o servidor local sem mexer no resto da configuração dele.
+    # Points opencode at the local server without touching the rest of its configuration.
     local cfg="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.json" models tmp
     models=$(installed | jq -R . | jq -sc 'map({key: ., value: {name: .}}) | from_entries')
     mkdir -p "$(dirname "$cfg")"
@@ -241,7 +245,7 @@ sync_agents() {
         mv "$tmp" "$cfg"
     else
         rm -f "$tmp"
-        echo "aviso: não consegui atualizar $cfg" >&2
+        echo "warning: could not update $cfg" >&2
     fi
 }
 
@@ -295,7 +299,7 @@ cmd_status() {
     fi
 }
 
-cmd_serve() { # usado pelo serviço systemd do usuário
+cmd_serve() { # used by the user's systemd service
     mkdir -p "$MODELS_DIR"
     local -a args=(
         --host 127.0.0.1 --port "$PORT"
@@ -344,6 +348,8 @@ case "${1:-}" in
     agents)    shift; exec "$MGR" "$@" ;;
     run|jail|shadow|shadows|flights|installed|install|remove|update) exec "$MGR" "$@" ;;
     mcp)       shift; exec /usr/libexec/tamagi/tamagi-mcp "$@" ;;
+    profile|profiles) shift; exec /usr/libexec/tamagi/ai-profile "$@" ;;
+    heal)      shift; exec /usr/libexec/tamagi/ai-heal "$@" ;;
     antigravity|agy) shift; exec /usr/libexec/tamagi/tamagi-antigravity "$@" ;;
     local)     shift; dispatch_local "$@" ;;
     -y|--yes|-m|--model|-u|--url) exec "$LOCAL_AGENT" "$@" ;;
