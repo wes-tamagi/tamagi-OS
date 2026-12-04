@@ -1,0 +1,23 @@
+# Tamagi development container — Podman runs on the host (outside any sandbox),
+# Cargo and the whole toolchain run inside this image. Mirrors the rustdesk +
+# tamagitools stages of the main Containerfile, plus the lint and wallpaper
+# generators, so `just dev-test` exercises the same toolchain as `just build`.
+#
+#   just dev-build        build this image
+#   just dev              shell with the repo at /src and persistent Cargo cache
+#   just dev-test         cargo test --release --locked (rust/ + welcome/)
+#   just dev-wallpapers   regenerate the illustrated crest wallpapers
+ARG FEDORA_VERSION=45
+FROM quay.io/fedora/fedora:${FEDORA_VERSION}
+RUN dnf -y install --setopt=install_weak_deps=False \
+        git-core cargo rust rustfmt clippy gcc glibc-static just \
+        clang clang-libs pkgconf-pkg-config \
+        libxkbcommon-devel wayland-devel fontconfig-devel freetype-devel \
+        openssl-devel \
+        ShellCheck python3 python3-pillow librsvg2-tools \
+        google-noto-sans-vf-fonts google-noto-serif-cjk-vf-fonts \
+    && dnf clean all
+ENV CARGO_HOME=/cargo CARGO_TARGET_DIR=/target \
+    CARGO_TERM_COLOR=never CARGO_NET_GIT_FETCH_WITH_CLI=true
+WORKDIR /src
+CMD ["/usr/bin/bash"]
