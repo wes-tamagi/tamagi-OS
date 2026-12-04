@@ -1,10 +1,10 @@
 # RETURN.md — Tamagi OS 1.7.4 ("Kazunobu M") Project State
 
-Last updated: 2026-12-03 (base tag `v1.7.3`, commit `fdc8942` / `f5bb504`; active development branch `feat/v1.7.4` — **1.7.4 validated locally, uncommitted, awaiting owner approval**).
+Last updated: 2026-12-03 (base tag `v1.7.3`, commit `fdc8942` / `f5bb504`; active development branch `feat/v1.7.4` — **1.7.4 validated locally and committed (`542daaf..40ca14b`, 9 commits); merge to `main` remains with the owner**).
 
 > **Active handoff & 1.7.4 planning:** See [`AGENT-HANDOFF.md`](./AGENT-HANDOFF.md), [`docs/tamagi-1.7.4-ideas.md`](./docs/tamagi-1.7.4-ideas.md), [`docs/ai-models-comparison.md`](./docs/ai-models-comparison.md), and [`docs/validation.md`](./docs/validation.md).
 
-## What Shipped in `1.7.4` (branch `feat/v1.7.4`, uncommitted)
+## What Shipped in `1.7.4` (branch `feat/v1.7.4`, committed `542daaf..40ca14b`)
 
 - **Multi-Provider AI Router:** `~/.config/tamagi/ai.toml` + `tamagi ai profile` (`local`, `glm`, `deepseek`, `qwen`, `mistral`, `kimi`, `minimax`, `set-custom`), OpenCode `{env:...}` key sync, `agent-local` Bearer support, `egress-guard` 2026 domain allowlisting.
 - **Read-Only System Diagnostics MCP:** `mcp-tamagi-os` with 7 strictly read-only tools (boot errors with secret redaction, deployments, AI profile, doctor, composefs, why, layers).
