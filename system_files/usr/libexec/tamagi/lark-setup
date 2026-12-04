@@ -1,6 +1,6 @@
 #!/usr/bin/bash
-# lark-setup — baixa o RPM oficial do Lark Suite na máquina do usuário e instala
-# em camada nativa reversível (a WebApp já vem pré-configurada no Tamagi-DxAI).
+# lark-setup — downloads the official Lark Suite RPM on the user's machine and
+# installs it in a reversible native layer (the WebApp comes pre-configured in Tamagi-DxAI).
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 

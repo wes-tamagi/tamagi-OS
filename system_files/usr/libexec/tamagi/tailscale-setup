@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# tailscale-setup — Tailscale (mesh VPN) pré-instalado na imagem, desligado por padrão.
+# tailscale-setup — Tailscale (mesh VPN) preinstalled in the image, off by default.
 #
 #   tamagi sys shield tailscale [on|off|status]
 set -euo pipefail

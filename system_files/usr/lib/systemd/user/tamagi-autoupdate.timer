@@ -1,5 +1,5 @@
 [Unit]
-Description=Tamagi: atualização automática diária (subsistemas e caixas)
+Description=Tamagi: daily automatic update (subsystems and boxes)
 
 [Timer]
 OnStartupSec=20min

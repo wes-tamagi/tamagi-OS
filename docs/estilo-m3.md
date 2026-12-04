@@ -1,50 +1,50 @@
-# Guia de Estilo Material 3 do Tamagi (`docs/estilo-m3.md`)
+# Tamagi Material 3 Style Guide (`docs/estilo-m3.md`)
 
-**Autor:** Gemini (CEO)  
-**Público:** Wes (Dono) e Claude (CTO)  
-**Objetivo:** Traduzir a experiência visual e tátil do **Google Material 3 Expressive** (cores tonais, formas, tipografia, ícones e ritmo espacial) para o Tamagi OS sobre o desktop **COSMIC**, mantendo a identidade da marca (**Tamagi Ipê `#F2C14E`**).
+**Author:** Gemini (CEO)
+**Audience:** Wes (Owner) and the engineering agents (Gemini, Qwen, OpenCode, Codex, Hermes…; coordination in [`AGENT-HANDOFF.md`](../AGENT-HANDOFF.md))
+**Goal:** Translate the visual and tactile experience of **Google Material 3 Expressive** (tonal colors, shapes, typography, icons and spatial rhythm) to Tamagi OS on the **COSMIC** desktop, keeping the brand identity (**Tamagi Ipê `#F2C14E`**).
 
 ---
 
-## 1. Cores: Derivação a partir do COSMIC + Paleta Padrão "Tamagi Ipê"
+## 1. Colors: Derivation from COSMIC + Default "Tamagi Ipê" Palette
 
-### Como os papéis do Material 3 saem da cor de destaque do COSMIC
+### How the Material 3 roles come from the COSMIC accent color
 
-No Material 3, os papéis de cor não são escolhidos isoladamente: todos derivam de uma **cor semente** (`accent` no COSMIC) combinada com um **fundo neutro** (`bg_color` / `neutral_tint`) e um tom de texto (`on_bg_color` / `text_tint`), respeitando contraste mínimo (AA 4.5:1 para texto normal, 3:1 para elementos gráficos).
+In Material 3, color roles are not chosen in isolation: they all derive from a **seed color** (`accent` in COSMIC) combined with a **neutral background** (`bg_color` / `neutral_tint`) and a text tone (`on_bg_color` / `text_tint`), respecting minimum contrast (AA 4.5:1 for normal text, 3:1 for graphic elements).
 
-Mapeamento oficial entre o tema ativo do COSMIC (`cosmic::Theme`) e os papéis do Material 3 (no **claro** e no **escuro**):
+Official mapping between the active COSMIC theme (`cosmic::Theme`) and the Material 3 roles (in **light** and **dark**):
 
-| Papel M3 | Função | Derivação no COSMIC (**Escuro**) | Derivação no COSMIC (**Claro**) |
+| M3 role | Function | Derivation in COSMIC (**Dark**) | Derivation in COSMIC (**Light**) |
 |---|---|---|---|
-| `primary` | Ação principal, controles ativos, foco | `accent_color` (clareada/dessaturada se muito escura para manter contraste ≥ 4.5:1 sobre `surface`) | `accent_color` (escurecida para garantir contraste ≥ 4.5:1 com texto branco/escuro sobre `surface`) |
-| `onPrimary` | Texto/ícone dentro de botão `primary` | `on_accent_color` (alto contraste; em amarelo Ipê `#F2C14E` deve ser **escuro** `#241A00`, nunca branco) | `on_accent_color` (em Ipê âmbar escuro `#6E4E00` é `#FFFFFF`; em amarelo vivo `#F2C14E` é `#1E1B13`) |
-| `primaryContainer` | Círculos de ícone herói, destaques tonais | Mistura tonal de `surface` (72%) + `primary` (28%) | Mistura tonal de `surface` (78%) + `primary` (22%) ou tom claro ~90% luminância na matiz da semente |
-| `onPrimaryContainer` | Texto/ícone sobre `primaryContainer` | Tom claro da matiz `primary` (contraste ≥ 4.5:1) | Tom escuro da matiz `primary` (contraste ≥ 4.5:1) |
-| `secondary` | Ações auxiliares e filtros | Matiz complementar/análoga suave derivada de `accent_color` + `neutral_tint` (no Ipê: verde-folha `#8FC98A`) | Versão escura da matiz secundária (no Ipê Claro: verde-folha escuro `#2E6A39`) |
-| `secondaryContainer` | Item selecionado em listas, chips ativos | `surfaceContainer` (78%) + `primary` ou `secondary` (22%) | `surfaceContainer` (82%) + `primary` ou `secondary` (18%) |
-| `tertiary` | Ênfase equilibrada, progresso, insígnias | Segundo destaque da paleta (`WALL[4]`; no Ipê: turquesa `#6FC3B3`) | Versão saturada/escura do terceiro destaque (`#1F6B5E`) |
-| `surface` | Fundo principal da janela | `bg_color` do tema COSMIC | `bg_color` do tema COSMIC |
-| `surfaceContainerLowest` | Campos de entrada rebaixados, áreas internas | `surface` escurecido ~4% em direção ao preto | `#FFFFFF` (puro ou quase puro) |
-| `surfaceContainerLow` | Cartões principais, grupos de opções | `surface` + 5% de `on_surface` | `surface` − 3% de luminância (cinza/creme bem suave) |
-| `surfaceContainer` | Barra lateral, painéis de revisão | `surface` + 8% de `on_surface` | `surface` − 5% de luminância |
-| `surfaceContainerHigh` | Menus flutuantes, caixas de diálogo | `surface` + 11% de `on_surface` | `surface` − 8% de luminância |
-| `surfaceContainerHighest` | Estados pressionados/hover intensos | `surface` + 14% de `on_surface` | `surface` − 11% de luminância |
-| `onSurface` | Texto principal | `on_bg_color` | `on_bg_color` |
-| `onSurfaceVariant` | Subtítulos, descrições, rótulos secundários | `on_surface` com opacidade `0.72` (ou ~70% contraste) | `on_surface` com opacidade `0.68` |
-| `outline` / `outlineVariant` | Bordas de campos e divisores sutis | `on_surface` a `0.32` / `0.14` | `on_surface` a `0.28` / `0.12` |
-| `error` / `errorContainer` | Alertas destrutivos (ex.: apagar disco) | `destructive_color` / `mix(surface, destructive, 0.20)` | `destructive_color` / `mix(surface, destructive, 0.16)` |
+| `primary` | Main action, active controls, focus | `accent_color` (lightened/desaturated if too dark to keep contrast ≥ 4.5:1 over `surface`) | `accent_color` (darkened to ensure contrast ≥ 4.5:1 with white/dark text over `surface`) |
+| `onPrimary` | Text/icon inside a `primary` button | `on_accent_color` (high contrast; on Ipê yellow `#F2C14E` it must be **dark** `#241A00`, never white) | `on_accent_color` (on dark Ipê amber `#6E4E00` it is `#FFFFFF`; on vivid yellow `#F2C14E` it is `#1E1B13`) |
+| `primaryContainer` | Hero icon circles, tonal highlights | Tonal mix of `surface` (72%) + `primary` (28%) | Tonal mix of `surface` (78%) + `primary` (22%) or a light tone ~90% luminance in the seed hue |
+| `onPrimaryContainer` | Text/icon over `primaryContainer` | Light tone of the `primary` hue (contrast ≥ 4.5:1) | Dark tone of the `primary` hue (contrast ≥ 4.5:1) |
+| `secondary` | Auxiliary actions and filters | Soft complementary/analogous hue derived from `accent_color` + `neutral_tint` (in Ipê: leaf green `#8FC98A`) | Dark version of the secondary hue (in Ipê Light: dark leaf green `#2E6A39`) |
+| `secondaryContainer` | Selected item in lists, active chips | `surfaceContainer` (78%) + `primary` or `secondary` (22%) | `surfaceContainer` (82%) + `primary` or `secondary` (18%) |
+| `tertiary` | Balanced emphasis, progress, badges | Second palette accent (`WALL[4]`; in Ipê: turquoise `#6FC3B3`) | Saturated/dark version of the third accent (`#1F6B5E`) |
+| `surface` | Main window background | `bg_color` of the COSMIC theme | `bg_color` of the COSMIC theme |
+| `surfaceContainerLowest` | Recessed input fields, inner areas | `surface` darkened ~4% toward black | `#FFFFFF` (pure or nearly pure) |
+| `surfaceContainerLow` | Main cards, option groups | `surface` + 5% of `on_surface` | `surface` − 3% luminance (very soft gray/cream) |
+| `surfaceContainer` | Sidebar, review panels | `surface` + 8% of `on_surface` | `surface` − 5% luminance |
+| `surfaceContainerHigh` | Floating menus, dialog boxes | `surface` + 11% of `on_surface` | `surface` − 8% luminance |
+| `surfaceContainerHighest` | Intense pressed/hover states | `surface` + 14% of `on_surface` | `surface` − 11% luminance |
+| `onSurface` | Main text | `on_bg_color` | `on_bg_color` |
+| `onSurfaceVariant` | Subtitles, descriptions, secondary labels | `on_surface` at opacity `0.72` (or ~70% contrast) | `on_surface` at opacity `0.68` |
+| `outline` / `outlineVariant` | Field borders and subtle dividers | `on_surface` at `0.32` / `0.14` | `on_surface` at `0.28` / `0.12` |
+| `error` / `errorContainer` | Destructive alerts (e.g. erase disk) | `destructive_color` / `mix(surface, destructive, 0.20)` | `destructive_color` / `mix(surface, destructive, 0.16)` |
 
-> **Nota técnica de cor (para `welcome/src/m3.rs`):** o código atual usa interpolação linear sRGB (`mix()`). Para ficar fiel ao Material 3 (que opera em espaço perceptual **HCT — Hue, Chroma, Tone**), recomenda-se derivar os containers ajustando luminância/croma em espaço perceptual (ou Oklab/HCT) ou aplicar curvas específicas por `is_dark`, evitando que o modo escuro fique acinzentado demais.
+> **Technical color note (for `welcome/src/m3.rs`):** the current code uses sRGB linear interpolation (`mix()`). To stay faithful to Material 3 (which operates in the perceptual **HCT — Hue, Chroma, Tone** space), it is recommended to derive the containers by adjusting luminance/chroma in perceptual space (or Oklab/HCT) or to apply specific curves per `is_dark`, avoiding a dark mode that turns too gray.
 
 ---
 
-### Paleta Padrão do Tamagi: **Tamagi Ipê** (Escuro e Claro)
+### Tamagi's Default Palette: **Tamagi Ipê** (Dark and Light)
 
-A cor de marca atual em `build_files/50-branding.sh` e `system_files/usr/share/tamagi/themes/ipe.conf` é o amarelo ouro do ipê **`#F2C14E`** (`0;38;2;242;193;78`), acompanhado pelo verde-noite (`#101A15` / `#16211C`), verde-folha (`#8FC98A`) e turquesa (`#6FC3B3`).
+The current brand color in `build_files/50-branding.sh` and `system_files/usr/share/tamagi/themes/ipe.conf` is the ipê gold yellow **`#F2C14E`** (`0;38;2;242;193;78`), accompanied by night green (`#101A15` / `#16211C`), leaf green (`#8FC98A`) and turquoise (`#6FC3B3`).
 
-#### Variante 1 — **Tamagi Ipê Escuro** (alinhada a `ipe.conf`)
-- **Semente / `accent` (COSMIC):** `#F2C14E`
-- **`surface` (`bg_color`):** `#16211C` (fundo profundo do brasão/Plymouth: `#101A15`)
+#### Variant 1 — **Tamagi Ipê Dark** (aligned with `ipe.conf`)
+- **Seed / `accent` (COSMIC):** `#F2C14E`
+- **`surface` (`bg_color`):** `#16211C` (deep background of the crest/Plymouth: `#101A15`)
 - **`surfaceContainerLowest`:** `#101A15`
 - **`surfaceContainerLow` (cards):** `#1E2B25`
 - **`surfaceContainer`:** `#24332C`
@@ -58,18 +58,18 @@ A cor de marca atual em `build_files/50-branding.sh` e `system_files/usr/share/t
 - **`outline`:** `#5E6B62` · **`outlineVariant`:** `#34423B`
 - **`error`:** `#F29488` · **`errorContainer`:** `#5C2420` · **`onErrorContainer`:** `#FFDAD5`
 
-#### Variante 2 — **Tamagi Ipê Claro** (proposta nova para parear claro/escuro)
-Como `ipe.conf` hoje só possui variante `SCHEME=dark`, o Tamagi precisa de um **`ipe-light.conf`** oficial para que a alternância Claro/Escuro mantenha a mesma identidade brasileira e não caia em azul (`Catppuccin Latte`) ou ciano genérico:
+#### Variant 2 — **Tamagi Ipê Light** (new proposal to pair light/dark)
+Since `ipe.conf` today only has a `SCHEME=dark` variant, Tamagi needs an official **`ipe-light.conf`** so that the Light/Dark toggle keeps the same Brazilian identity and does not fall back to blue (`Catppuccin Latte`) or generic cyan:
 
-- **Semente / `accent` (COSMIC):** `#9A6B00` (âmbar ipê escurecido para leitura nítida sobre fundo claro; alternativamente `#D49B1A` para realces gráficos com texto escuro `#1E1B13`)
-- **`surface` (`bg_color`):** `#FAF6EC` (branco marfim quente, evitando brilho clínico frio)
+- **Seed / `accent` (COSMIC):** `#9A6B00` (darkened ipê amber for crisp reading on a light background; alternatively `#D49B1A` for graphic highlights with dark text `#1E1B13`)
+- **`surface` (`bg_color`):** `#FAF6EC` (warm ivory white, avoiding a cold clinical brightness)
 - **`surfaceContainerLowest`:** `#FFFFFF`
 - **`surfaceContainerLow` (cards):** `#F3EFE3`
 - **`surfaceContainer`:** `#EDE8DA`
 - **`surfaceContainerHigh`:** `#E6E0D0`
 - **`surfaceContainerHighest`:** `#DFD8C7`
 - **`primary`:** `#8B6200` · **`onPrimary`:** `#FFFFFF`
-- **`primaryContainer`:** `#FFE08D` (amarelo ipê luminoso!) · **`onPrimaryContainer`:** `#2B1D00`
+- **`primaryContainer`:** `#FFE08D` (luminous ipê yellow!) · **`onPrimaryContainer`:** `#2B1D00`
 - **`secondary`:** `#36683B` · **`secondaryContainer`:** `#CBECC7` · **`onSecondaryContainer`:** `#0C2912`
 - **`tertiary`:** `#1F6B5E` · **`tertiaryContainer`:** `#B6EFE3`
 - **`onSurface`:** `#1C1D18` · **`onSurfaceVariant`:** `#4D5147`
@@ -78,122 +78,122 @@ Como `ipe.conf` hoje só possui variante `SCHEME=dark`, o Tamagi precisa de um *
 
 ---
 
-## 2. Forma, Tipografia e Espaçamento (Material 3 Expressive)
+## 2. Shape, Typography and Spacing (Material 3 Expressive)
 
-### Formas e Raios de Canto
+### Shapes and Corner Radii
 
-O **Material 3 Expressive** amplia a escala de cantos e usa contraste entre superfícies agrupadas e elementos interativos:
+**Material 3 Expressive** expands the corner scale and uses contrast between grouped surfaces and interactive elements:
 
-| Token M3 | Valor | Uso no Tamagi / COSMIC |
+| M3 token | Value | Use in Tamagi / COSMIC |
 |---|---|---|
-| `None` | `0 px` | Separadores, telas em modo tela cheia |
-| `ExtraSmall` | `4 px` | Campos de texto simples, cantos **internos** de listas segmentadas, tooltips |
-| `Small` | `8 px` | Botões padrão pequenos, chips, menus compactos |
-| `Medium` | `12 px` | Diálogos pequenos, botões médios |
-| `Large` | `16 px` | Cartões (`card`), cantos **externos** de listas segmentadas, janelas auxiliares |
-| `ExtraLarge` | `28 px` | Diálogos principais, sheets, painel flutuante do dock |
-| `Full` | `9999 px` (pílula) | Botões principais (*Avançar*, *Instalar agora*), badges, barras de progresso arredondadas |
+| `None` | `0 px` | Separators, full-screen mode screens |
+| `ExtraSmall` | `4 px` | Simple text fields, **inner** corners of segmented lists, tooltips |
+| `Small` | `8 px` | Small standard buttons, chips, compact menus |
+| `Medium` | `12 px` | Small dialogs, medium buttons |
+| `Large` | `16 px` | Cards (`card`), **outer** corners of segmented lists, auxiliary windows |
+| `ExtraLarge` | `28 px` | Main dialogs, sheets, the dock's floating panel |
+| `Full` | `9999 px` (pill) | Main buttons (*Next*, *Install now*), badges, rounded progress bars |
 
-**Regra específica para listas (M3 Expressive):**  
-Em vez de empilhar pílulas idênticas com `16 px` em todos os cantos (como está hoje em `welcome/src/m3.rs`), itens agrupados devem formar uma **lista segmentada**:
-- Primeiro item do grupo: topo `16 px`, base `4 px`.
-- Itens do meio: todos os cantos `4 px`.
-- Último item do grupo: topo `4 px`, base `16 px`.
-- Espaço entre itens do grupo: `2 px` (já aplicado em `m3::list()`).
-- Quando um item é **selecionado**, ele pode assumir cantos totalmente arredondados (`16 px` ou `24 px`) para destacar a seleção no estilo Expressive.
+**Specific rule for lists (M3 Expressive):**
+Instead of stacking identical pills with `16 px` on every corner (as it is today in `welcome/src/m3.rs`), grouped items should form a **segmented list**:
+- First item of the group: top `16 px`, bottom `4 px`.
+- Middle items: all corners `4 px`.
+- Last item of the group: top `4 px`, bottom `16 px`.
+- Space between items of the group: `2 px` (already applied in `m3::list()`).
+- When an item is **selected**, it may take fully rounded corners (`16 px` or `24 px`) to highlight the selection in the Expressive style.
 
-### Tipografia e Escolha de Fonte
+### Typography and Font Choice
 
-**Comparativo de fontes para o Tamagi:**
-1. **Roboto Flex** (padrão oficial do Material 3 Expressive): fonte variável com eixos de peso (`wght`), largura (`wdth`) e tamanho óptico (`opsz`). **Licença:** SIL Open Font License 1.1 (`OFL-1.1`). É a escolha ideal se quisermos aderência máxima ao M3 Expressive (inclusive nos eixos variáveis).
-2. **Inter:** excelente legibilidade em telas HiDPI/desktop e muito popular no Linux moderno (`OFL-1.1`), mas visual mais neutro/iOS-like e menos característico do Material 3.
-3. **Noto Sans variável** (o que o Tamagi já empacota hoje em `build_files/packages.txt` via `google-noto-sans-vf-fonts` e configura em `55-tamagi-fonts.conf` + `40-desktop.sh`): visual humanista extremamente próximo da família Roboto/Google Sans, suporte completo a diacríticos/CJK/árabe sem conflitos, e já validada no `libcosmic` do Tamagi (onde inclusive foi documentado o cuidado de não misturar versão estática com variável).
+**Font comparison for Tamagi:**
+1. **Roboto Flex** (official Material 3 Expressive default): a variable font with weight (`wght`), width (`wdth`) and optical size (`opsz`) axes. **License:** SIL Open Font License 1.1 (`OFL-1.1`). It is the ideal choice if we want maximum adherence to M3 Expressive (including the variable axes).
+2. **Inter:** excellent legibility on HiDPI/desktop screens and very popular on modern Linux (`OFL-1.1`), but a more neutral/iOS-like look and less characteristic of Material 3.
+3. **Variable Noto Sans** (what Tamagi already packages today in `build_files/packages.txt` via `google-noto-sans-vf-fonts` and configures in `55-tamagi-fonts.conf` + `40-desktop.sh`): an extremely humanist look very close to the Roboto/Google Sans family, full support for diacritics/CJK/Arabic without conflicts, and already validated in Tamagi's `libcosmic` (where the care of not mixing the static version with the variable one was even documented).
 
-**Decisão atualizada (2026-11-24 — Wes + CEO):**
-- **Testar `Roboto Flex` (`OFL-1.1`):** o Dono aprovou testar **Roboto Flex** na imagem/COSMIC para aderência máxima ao Material 3 Expressive, verificando antes no build que ela não cause conflito de pesos no `libcosmic` (como ocorreu com `Noto Sans` estática vs. variável). **JetBrains Mono** permanece no terminal e em código; avaliar se **Roboto Slab** fica só no wordmark do Plymouth ou sai caso unifiquemos em Roboto Flex.
-- **Fallback seguro:** caso **Roboto Flex** apresente regressão no `libcosmic` ou peso excessivo, manter **Noto Sans (variável)** (`google-noto-sans-vf-fonts`).
-- **Escala tipográfica M3 adotada nas janelas do Tamagi** (alinhada ao `m3.rs` e `ui.rs` onde `14–16 px` já foi escolhido por legibilidade em notebook):
-  - **Display Small:** `36 px` (tela de boas-vindas principal / destaque de abertura)
-  - **Headline Medium:** `28 px` (títulos de página — já usado em `m3::HEADLINE`)
-  - **Title Medium:** `18 px` (subtítulos de seção / cabeçalhos de cards)
-  - **Body Large:** `16 px` (texto principal e títulos de linha em listas — já usado em `m3::BODY`)
-  - **Label Large:** `14 px` (botões, textos de apoio e rótulos — já usado em `m3::LABEL`)
-  - **Label Medium / Small:** `12–13 px` (badges e logs técnicos)
+**Updated decision (2026-11-24 — Wes + CEO):**
+- **Test `Roboto Flex` (`OFL-1.1`):** the Owner approved testing **Roboto Flex** in the image/COSMIC for maximum adherence to Material 3 Expressive, verifying beforehand in the build that it does not cause weight conflicts in `libcosmic` (as happened with static vs. variable `Noto Sans`). **JetBrains Mono** stays in the terminal and in code; evaluate whether **Roboto Slab** stays only in the Plymouth wordmark or goes if we unify on Roboto Flex.
+- **Safe fallback:** if **Roboto Flex** shows a regression in `libcosmic` or excessive weight, keep **Noto Sans (variable)** (`google-noto-sans-vf-fonts`).
+- **M3 type scale adopted in Tamagi's windows** (aligned with `m3.rs` and `ui.rs`, where `14–16 px` was already chosen for legibility on notebooks):
+  - **Display Small:** `36 px` (main welcome screen / opening highlight)
+  - **Headline Medium:** `28 px` (page titles — already used in `m3::HEADLINE`)
+  - **Title Medium:** `18 px` (section subtitles / card headers)
+  - **Body Large:** `16 px` (main text and row titles in lists — already used in `m3::BODY`)
+  - **Label Large:** `14 px` (buttons, supporting text and labels — already used in `m3::LABEL`)
+  - **Label Medium / Small:** `12–13 px` (badges and technical logs)
 
-### Espaçamentos (Grade de 4 px / 8 px)
-- Grade base: **`8 px`** (meio passo **`4 px`**).
-- Espaço entre ícone de título (`56 px`) e bloco de texto: `20 px` (`HERO`).
-- Padding interno de `card`: `16 px` (ou `20 px` em cartões principais).
-- Espaço entre cartões / seções principais: `16 px` ou `24 px`.
-- Espaço entre itens de lista segmentada: `2 px`.
-- Altura mínima de toque/clique em linha de lista: `56 px`.
-- Espessura de barra de progresso M3 Expressive: **`8 px`** (trilha arredondada, com `4 px` reservado apenas a indicadores secundários compactos).
+### Spacing (4 px / 8 px Grid)
+- Base grid: **`8 px`** (half step **`4 px`**).
+- Space between the title icon (`56 px`) and the text block: `20 px` (`HERO`).
+- Inner padding of `card`: `16 px` (or `20 px` on main cards).
+- Space between cards / main sections: `16 px` or `24 px`.
+- Space between segmented-list items: `2 px`.
+- Minimum touch/click height on a list row: `56 px`.
+- M3 Expressive progress bar thickness: **`8 px`** (rounded track, with `4 px` reserved only for compact secondary indicators).
 
 ---
 
-## 3. Ícones: Material Symbols + Tema de Ícones Linux
+## 3. Icons: Material Symbols + Linux Icon Theme
 
-### O Material Symbols pode ser usado direto como tema completo do desktop?
+### Can Material Symbols be used directly as a full desktop theme?
 
-- **Verificado (licença):** o projeto oficial **Material Symbols** (`google/material-design-icons`) é distribuído sob **Apache License 2.0 (`Apache-2.0`)**, permitindo uso, modificação e redistribuição em imagens Linux.
-- **Limitação prática:** **não dá para usar o Material Symbols sozinho como tema completo de desktop Linux.** Ele fornece milhares de glifos monocromáticos de interface (ações, status, navegação) em fonte variável e SVG, mas **não possui**:
-  1. ícones coloridos para aplicativos de terceiros (Chromium, Steam, OnlyOffice, VS Code, etc.);
-  2. cobertura completa de `mimetypes` (tipos de arquivo do padrão freedesktop);
-  3. pastas coloridas/estilizadas para gerenciadores de arquivo (`cosmic-files`).
-- **Conclusão:** usar **Material Symbols** (Apache-2.0) **apenas** para ícones simbólicos de UI próprios do Tamagi (quando precisarmos de glifos além dos padrões do sistema), combinado com um **tema de ícones freedesktop completo** "inspirado" no Material 3 / ChromeOS para o desktop.
+- **Verified (license):** the official **Material Symbols** project (`google/material-design-icons`) is distributed under the **Apache License 2.0 (`Apache-2.0`)**, allowing use, modification and redistribution in Linux images.
+- **Practical limitation:** **you cannot use Material Symbols alone as a full Linux desktop theme.** It provides thousands of monochrome interface glyphs (actions, status, navigation) in a variable font and SVG, but it **does not have**:
+  1. colored icons for third-party applications (Chromium, Steam, OnlyOffice, VS Code, etc.);
+  2. full coverage of `mimetypes` (freedesktop-standard file types);
+  3. colored/stylized folders for file managers (`cosmic-files`).
+- **Conclusion:** use **Material Symbols** (Apache-2.0) **only** for Tamagi's own symbolic UI icons (when we need glyphs beyond the system defaults), combined with a **full freedesktop icon theme** "inspired" by Material 3 / ChromeOS for the desktop.
 
-### Comparativo de temas Linux nesse estilo
+### Comparison of Linux themes in this style
 
-| Tema | Estilo | Licença | Apps | Pastas | Tipos de arquivo (`mimetypes`) | Observações para o Tamagi |
+| Theme | Style | License | Apps | Folders | File types (`mimetypes`) | Notes for Tamagi |
 |---|---|---|---|---|---|---|
-| **Colloid** (`vinceliuice/Colloid-icon-theme`) | Moderno, plano/geométrico com cantos suaves, muito próximo da estética Material 3 / ChromeOS | **GPL-3.0-or-later** | Sim (ampla) | Sim (várias cores, incl. amarelo/âmbar e modo escuro) | Sim | Melhor equilíbrio entre visual M3 moderno, pastas limpas e cobertura freedesktop. |
-| **Papirus** (`PapirusDevelopmentTeam/papirus-icon-theme`) + `papirus-folders` | Material Design clássico, formas geométricas nítidas e consistentes | **GPL-3.0** (trechos LGPL-3.0 / CC-BY-SA-4.0) | Sim (enorme) | Sim (tinturáveis com `papirus-folders`, incl. amarelo) | Sim (muito completa) | Mais maduro e empacotado nativamente no Fedora; estética mais M2/M3 plana que M3 Expressive. |
-| **Tela** (`vinceliuice/Tela-icon-theme`) | Plano, colorido, formas arredondadas e vibrantes | **GPL-3.0** | Sim (ampla) | Sim (inclusive variante amarela) | Sim | Muito leve e limpo; visual um pouco mais simples nas pastas que o Colloid. |
-| **Fluent** (`vinceliuice/Fluent-icon-theme`) | Mistura de Fluent Design com Material | **GPL-3.0** | Sim | Sim | Sim | Mais próximo do Windows 11 do que do Google Material 3. |
-| **MoreWaita** (`somepaulo/MoreWaita`) | Extensão de Adwaita (GNOME) para apps modernos | **GPL-3.0** | Sim (foco em apps) | Parcial (herda Adwaita) | Sim | Visual GNOME/Adwaita — não é Material 3. |
-| **ChromeOS / Material You packs** (ex.: `vinceliuice/ChromeOS-kde`, `P3DROVFX/ii-icon-pack`) | Fiel ao ChromeOS / Android Material You | **GPL-3.0** ou variado | Parcial/baixa | Sim (em alguns) | Baixa/incompleta | Bons como referência visual, mas cobertura incompleta para uso isolado em desktop Linux. |
+| **Colloid** (`vinceliuice/Colloid-icon-theme`) | Modern, flat/geometric with soft corners, very close to the Material 3 / ChromeOS aesthetic | **GPL-3.0-or-later** | Yes (broad) | Yes (several colors, incl. yellow/amber and dark mode) | Yes | Best balance between a modern M3 look, clean folders and freedesktop coverage. |
+| **Papirus** (`PapirusDevelopmentTeam/papirus-icon-theme`) + `papirus-folders` | Classic Material Design, crisp and consistent geometric shapes | **GPL-3.0** (parts LGPL-3.0 / CC-BY-SA-4.0) | Yes (huge) | Yes (tintable with `papirus-folders`, incl. yellow) | Yes (very complete) | More mature and natively packaged in Fedora; a flatter M2/M3 aesthetic than M3 Expressive. |
+| **Tela** (`vinceliuice/Tela-icon-theme`) | Flat, colorful, rounded and vibrant shapes | **GPL-3.0** | Yes (broad) | Yes (including a yellow variant) | Yes | Very light and clean; folders look a bit simpler than Colloid. |
+| **Fluent** (`vinceliuice/Fluent-icon-theme`) | Mix of Fluent Design with Material | **GPL-3.0** | Yes | Yes | Yes | Closer to Windows 11 than to Google Material 3. |
+| **MoreWaita** (`somepaulo/MoreWaita`) | Adwaita (GNOME) extension for modern apps | **GPL-3.0** | Yes (app-focused) | Partial (inherits Adwaita) | Yes | GNOME/Adwaita look — not Material 3. |
+| **ChromeOS / Material You packs** (e.g. `vinceliuice/ChromeOS-kde`, `P3DROVFX/ii-icon-pack`) | Faithful to ChromeOS / Android Material You | **GPL-3.0** or varied | Partial/low | Yes (in some) | Low/incomplete | Good as a visual reference, but incomplete coverage for standalone use on a Linux desktop. |
 
-**Decisão do CEO (delegada pelo Dono em 2026-11-24):**
-- **Tema escolhido: `Colloid` (`vinceliuice/Colloid-icon-theme`, `GPL-3.0-or-later`) na variante amarela / Ipê** como tema de ícones padrão do sistema — é o que melhor entrega cantos suaves, pastas limpas e estética alinhada ao Material 3 Expressive / ChromeOS com cobertura completa de apps, pastas e `mimetypes`.
-- **Válvula de segurança de tamanho:** o CTO deve medir o peso em MB do `Colloid` (variante única amarela) após `rechunk.sh`; apenas se ficar desproporcionalmente pesado frente a **Papirus + `papirus-folders`** em amarelo (`GPL-3.0`), reportar os números antes de fixar.
-- **Complemento simbólico:** glifos próprios do Tamagi (`tamagi-menu`, instalador, ícones simbólicos faltantes) desenhados ou derivados seguindo a grade de `24×24 dp` e traço arredondado do **Material Symbols (`Apache-2.0`)**.
-
----
-
-## 4. Ordem de Aplicação no Sistema (Passo a Passo)
-
-1. **Tema do COSMIC (cores e cantos):**
-   - Criar `system_files/usr/share/tamagi/themes/ipe-light.conf` e ajustar `build_files/make-cosmic-themes.py` para respeitar explicitamente os raios de canto (`corner_radii`: ex. `radius_s: 8`, `radius_m: 12`, `radius_l: 16`, `radius_xl: 28`) nos `.ron` gerados.
-   - Trocar o tema padrão da imagem em `build_files/40-desktop.sh` de `tamagi-tokyo-night.ron` para **`tamagi-ipe.ron`** (e garantir o mesmo na sessão live!).
-2. **Ícones:**
-   - Instalar o tema de ícones escolhido (Colloid-Yellow ou Papirus-Yellow) e configurar como padrão no COSMIC (`CosmicTk` / `gtk` / `dconf`).
-3. **Papel de parede:**
-   - Trocar o padrão em `build_files/40-desktop.sh` de `tokyo-night-mon.png` para **`ipe-mon.png`** (ou uma das artes em `ipe`), mantendo coerência imediata entre área de trabalho e cor de destaque `#F2C14E`.
-4. **Tela de login (`cosmic-greeter`):**
-   - Aplicar o mesmo fundo Ipê e tema Ipê no `cosmic-greeter` (hoje o `README.md` documenta que a tela de login usa o papel de parede padrão do COSMIC).
-5. **Plymouth (tela de boot):**
-   - Já nasce nas cores Ipê (`#101A15`, `#F2C14E`, `#6FC3B3`) em `build_files/make-plymouth.py` e `build_files/50-branding.sh`! Ajustar apenas se a tipografia do wordmark migrar de Roboto Slab para Noto Sans / Roboto Flex para unificação total.
-6. **Janelas próprias do Tamagi:**
-   - Unificar `tamagi-welcome` (primeiro login em `app.rs` + `ui.rs` e instalador em `setup_app.rs` + `m3.rs`) sobre um único módulo `m3.rs` atualizado para M3 Expressive.
-   - Alinhar `gum.env` e os popups no `foot` com a paleta Ipê padrão.
+**CEO decision (delegated by the Owner on 2026-11-24):**
+- **Chosen theme: `Colloid` (`vinceliuice/Colloid-icon-theme`, `GPL-3.0-or-later`) in the yellow / Ipê variant** as the system's default icon theme — it is the one that best delivers soft corners, clean folders and an aesthetic aligned with Material 3 Expressive / ChromeOS with full coverage of apps, folders and `mimetypes`.
+- **Size safety valve:** the CTO must measure the weight in MB of `Colloid` (single yellow variant) after `rechunk.sh`; only if it turns out disproportionately heavy compared to **Papirus + `papirus-folders`** in yellow (`GPL-3.0`), report the numbers before fixing it.
+- **Symbolic complement:** Tamagi's own glyphs (`tamagi-menu`, installer, missing symbolic icons) drawn or derived following the `24×24 dp` grid and rounded stroke of **Material Symbols (`Apache-2.0`)**.
 
 ---
 
-## 5. O Que o COSMIC Deixa e Não Deixa Personalizar Hoje
+## 4. Order of Application in the System (Step by Step)
 
-| Aspecto | O COSMIC deixa personalizar hoje? | Como funciona / Limitações |
+1. **COSMIC theme (colors and corners):**
+   - Create `system_files/usr/share/tamagi/themes/ipe-light.conf` and adjust `build_files/make-cosmic-themes.py` to explicitly respect the corner radii (`corner_radii`: e.g. `radius_s: 8`, `radius_m: 12`, `radius_l: 16`, `radius_xl: 28`) in the generated `.ron`.
+   - Change the image's default theme in `build_files/40-desktop.sh` from `tamagi-tokyo-night.ron` to **`tamagi-ipe.ron`** (and ensure the same in the live session!).
+2. **Icons:**
+   - Install the chosen icon theme (Colloid-Yellow or Papirus-Yellow) and set it as default in COSMIC (`CosmicTk` / `gtk` / `dconf`).
+3. **Wallpaper:**
+   - Change the default in `build_files/40-desktop.sh` from `tokyo-night-mon.png` to **`ipe-mon.png`** (or one of the `ipe` artworks), keeping immediate coherence between the desktop and the accent color `#F2C14E`.
+4. **Login screen (`cosmic-greeter`):**
+   - Apply the same Ipê background and Ipê theme in `cosmic-greeter` (today `README.md` documents that the login screen uses COSMIC's default wallpaper).
+5. **Plymouth (boot screen):**
+   - It already comes in the Ipê colors (`#101A15`, `#F2C14E`, `#6FC3B3`) in `build_files/make-plymouth.py` and `build_files/50-branding.sh`! Adjust only if the wordmark typography migrates from Roboto Slab to Noto Sans / Roboto Flex for full unification.
+6. **Tamagi's own windows:**
+   - Unify `tamagi-welcome` (first login in `app.rs` + `ui.rs` and installer in `setup_app.rs` + `m3.rs`) on a single `m3.rs` module updated for M3 Expressive.
+   - Align `gum.env` and the popups in `foot` with the default Ipê palette.
+
+---
+
+## 5. What COSMIC Does and Does Not Let You Customize Today
+
+| Aspect | Does COSMIC let you customize it today? | How it works / Limitations |
 |---|---|---|
-| **Cor de destaque (`accent`), fundo (`bg_color`), tintas (`neutral_tint`, `text_tint`), `success`, `warning`, `destructive`** | **Sim (totalmente)** | Via arquivo `.ron` em `/usr/share/cosmic-themes/` e `cosmic-settings appearance import` (já usado em `make-cosmic-themes.py`). |
-| **Modo Claro / Escuro** | **Sim** | `Com.system76.CosmicTheme.Dark` e `.Light` separados em `/usr/share/cosmic/` e `~/.config/cosmic/`. |
-| **Escala de cantos (`corner_radii`)** | **Sim (com limite)** | O `.ron` aceita `radius_0`, `radius_xs`, `radius_s`, `radius_m`, `radius_l`, `radius_xl`. Porém o shell COSMIC aplica esses tokens de forma global e simétrica nos componentes do desktop; não há *shape morphing* nem a biblioteca de 35 formas abstratas do M3 Expressive no compositor. |
-| **Paleta tonal HCT de 5 níveis de superfície (`surfaceContainerLowest..Highest`)** | **Parcial (apenas em apps nossos)** | O `libcosmic` calcula automaticamente suas próprias superfícies a partir de `bg_color`; dentro do `tamagi-welcome` conseguimos desenhar containers M3 customizados via `theme::Container::custom`, mas apps COSMIC nativos (`cosmic-files`, `cosmic-edit`) seguem a derivação fixa do `libcosmic`. |
-| **Listas segmentadas com cantos assimétricos (16 px fora, 4 px dentro)** | **Nos apps do Tamagi: a confirmar** | O `iced`/`libcosmic` tem `Border { radius: ... }`; precisamos que o CTO confirme se a versão pinada aceita `[f32; 4]` por vértice. Apps nativos do COSMIC continuam com o widget padrão deles. |
-| **Tema de ícones e fontes globais** | **Sim** | Fontes via `CosmicTk/v1/{interface_font,monospace_font}` + `dconf` + `fontconfig`; tema de ícones via `CosmicTk/v1/icon_theme` (a confirmar chave exata com o CTO) e `dconf`. |
-| **Tela de login (`cosmic-greeter`)** | **Parcial / Frágil** | O `cosmic-greeter` herda preferências por estado de usuário (`~/.local/state/cosmic/...`), mas no primeiro boot sem usuário logado costuma cair no papel de parede padrão do COSMIC (problema aberto já documentado em `README.md` L785). |
-| **Animações M3 Expressive (molas / physics motion)** | **Não no compositor** | O `cosmic-comp` e `libcosmic` possuem transições próprias; não há suporte a física de molas/morphing do M3 Expressive em nível de sistema. |
+| **Accent color (`accent`), background (`bg_color`), tints (`neutral_tint`, `text_tint`), `success`, `warning`, `destructive`** | **Yes (fully)** | Via a `.ron` file in `/usr/share/cosmic-themes/` and `cosmic-settings appearance import` (already used in `make-cosmic-themes.py`). |
+| **Light / Dark mode** | **Yes** | `Com.system76.CosmicTheme.Dark` and `.Light` separate in `/usr/share/cosmic/` and `~/.config/cosmic/`. |
+| **Corner scale (`corner_radii`)** | **Yes (with a limit)** | The `.ron` accepts `radius_0`, `radius_xs`, `radius_s`, `radius_m`, `radius_l`, `radius_xl`. However the COSMIC shell applies these tokens globally and symmetrically across desktop components; there is no *shape morphing* nor the library of 35 abstract M3 Expressive shapes in the compositor. |
+| **5-level HCT tonal surface palette (`surfaceContainerLowest..Highest`)** | **Partial (only in our apps)** | `libcosmic` automatically computes its own surfaces from `bg_color`; inside `tamagi-welcome` we can draw custom M3 containers via `theme::Container::custom`, but native COSMIC apps (`cosmic-files`, `cosmic-edit`) follow `libcosmic`'s fixed derivation. |
+| **Segmented lists with asymmetric corners (16 px outside, 4 px inside)** | **In Tamagi's apps: to confirm** | `iced`/`libcosmic` has `Border { radius: ... }`; we need the CTO to confirm whether the pinned version accepts `[f32; 4]` per vertex. Native COSMIC apps keep their default widget. |
+| **Icon theme and global fonts** | **Yes** | Fonts via `CosmicTk/v1/{interface_font,monospace_font}` + `dconf` + `fontconfig`; icon theme via `CosmicTk/v1/icon_theme` (exact key to confirm with the CTO) and `dconf`. |
+| **Login screen (`cosmic-greeter`)** | **Partial / Fragile** | `cosmic-greeter` inherits preferences per user state (`~/.local/state/cosmic/...`), but on the first boot with no logged-in user it usually falls back to COSMIC's default wallpaper (an open problem already documented in `README.md` L785). |
+| **M3 Expressive animations (springs / physics motion)** | **Not in the compositor** | `cosmic-comp` and `libcosmic` have their own transitions; there is no support for M3 Expressive spring physics/morphing at the system level. |
 
-### Perguntas Técnicas para o CTO Confirmar
-1. Qual é a chave exata em `/usr/share/cosmic/com.system76.CosmicTk/v1/` (ou equivalente) que define o **tema de ícones padrão** no COSMIC atual?
-2. `cosmic-greeter` permite definir papel de parede e tema Ipê padrão **antes** do primeiro login de qualquer usuário sem quebrar o cache `outputs.ron`?
-3. A versão atual do `libcosmic` no `Containerfile` suporta `Border { radius: [tl, tr, br, bl].into() }` por vértice e troca de fonte para **Roboto Flex** sem o bug de duplicação de pesos já visto na `Noto Sans`?
-4. Quanto pesam na imagem **Papirus + `papirus-folders`** vs **Colloid-icon-theme** (em MB após `rechunk.sh`), e o `cosmic-bg` ainda exige `f45-backgrounds` no RPM ou pode depender só dos nossos papéis de parede?
+### Technical Questions for the CTO to Confirm
+1. What is the exact key in `/usr/share/cosmic/com.system76.CosmicTk/v1/` (or equivalent) that defines the **default icon theme** in current COSMIC?
+2. Does `cosmic-greeter` allow setting the default Ipê wallpaper and theme **before** any user's first login without breaking the `outputs.ron` cache?
+3. Does the current `libcosmic` version in the `Containerfile` support `Border { radius: [tl, tr, br, bl].into() }` per vertex and a font switch to **Roboto Flex** without the weight-duplication bug already seen with `Noto Sans`?
+4. How much do **Papirus + `papirus-folders`** vs **Colloid-icon-theme** weigh in the image (in MB after `rechunk.sh`), and does `cosmic-bg` still require `f45-backgrounds` in the RPM or can it depend only on our wallpapers?

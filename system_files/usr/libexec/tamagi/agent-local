@@ -1,12 +1,12 @@
 #!/usr/bin/python3
-"""agent-local — agente de IA local do Tamagi (via `tamagi ai ask`).
+"""agent-local — Tamagi's local AI agent (via `tamagi ai ask`).
 
-Conversa com o llama-server (llama.cpp) local pela API compatível com OpenAI
-e usa ferramentas (tamagi_action, shell, leitura e escrita de arquivos) para
-agir no sistema. Só depende da biblioteca padrão do Python.
+Talks to the local llama-server (llama.cpp) through the OpenAI-compatible API
+and uses tools (tamagi_action, shell, file reading and writing) to act on the
+system. Depends only on the Python standard library.
 
-Segurança: comandos somente-leitura conhecidos e ações de risco 'read' rodam
-direto; todo o resto pede confirmação. Nada roda como root sem confirmação.
+Safety: known read-only commands and 'read'-risk actions run directly;
+everything else asks for confirmation. Nothing runs as root without confirmation.
 """
 
 import argparse
@@ -32,7 +32,7 @@ QUARANTINE_FILE = pathlib.Path(os.environ.get("TAMAGI_QUARANTINE", "/var/lib/tam
 MAX_TOOL_OUTPUT = 6000
 MAX_STEPS = 25
 
-# Comandos que só leem estado: executados sem perguntar.
+# Commands that only read state: run without asking.
 READ_ONLY = {
     "ls", "cat", "head", "tail", "wc", "grep", "rg", "fd", "find", "stat",
     "file", "df", "du", "free", "uptime", "uname", "date", "whoami", "id",
@@ -41,7 +41,7 @@ READ_ONLY = {
     "sort", "cut", "tr", "jq", "awk", "sed", "realpath", "basename", "dirname",
     "tree", "bat", "eza", "vulkaninfo",
 }
-# Programas com subcomandos: só os listados são leitura (None = sem subcomando).
+# Programs with subcommands: only the listed ones are read-only (None = no subcommand).
 READ_ONLY_SUB = {
     "systemctl": {"status", "is-active", "is-enabled", "is-failed", "list-units",
                   "list-unit-files", "list-timers", "show", "cat", "--failed"},
@@ -79,7 +79,7 @@ READ_ONLY_SUB = {
     "ip": {None, "a", "addr", "address", "link", "r", "route", "neigh", "rule"},
     "nmcli": {None, "device", "connection", "general", "radio"},
 }
-# Argumentos que transformam um comando "de leitura" em escrita ou execução.
+# Arguments that turn a "read-only" command into writing or execution.
 WRITE_ARGS = {
     "sed": ("-i", "--in-place"),
     "find": ("-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0",
@@ -105,6 +105,14 @@ if not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
     C = {k: "" for k in C}
 
 REPLY_LANG = {"pt": "português do Brasil", "en": "English", "es": "español", "fr": "français"}
+# Localized prompt instruction (user-facing, like MESSAGES): small local models
+# obey a reply-language order written in their own language better.
+REPLY_INSTRUCTION = {
+    "pt": "Responda sempre em português do Brasil.",
+    "en": "Always respond in English.",
+    "es": "Responda siempre en español.",
+    "fr": "Répondez toujours en français.",
+}
 
 MESSAGES = {
     "pt": {
@@ -180,7 +188,7 @@ def msg(key, **kw):
 
 
 def load_actions():
-    """Carrega ações estruturadas elegíveis ao agente a partir de actions.toml."""
+    """Loads structured actions eligible for the agent from actions.toml."""
     if not ACTIONS_FILE.is_file():
         return {}
     try:
@@ -253,10 +261,21 @@ def load_env_file(path):
     return out
 
 
+def _api_headers():
+    headers = {"Content-Type": "application/json"}
+    key = os.environ.get("TAMAGI_AI_API_KEY", "").strip()
+    if not key:
+        env_name = os.environ.get("TAMAGI_AI_API_KEY_ENV", "").strip()
+        if env_name:
+            key = os.environ.get(env_name, "").strip()
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    return headers
+
+
 def http_json(url, payload=None, timeout=10):
     data = json.dumps(payload).encode() if payload is not None else None
-    req = urllib.request.Request(url, data=data,
-                                 headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(url, data=data, headers=_api_headers())
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode())
 
@@ -270,7 +289,7 @@ def server_alive(base):
 
 
 def ensure_server(base):
-    """Sobe o llama-server do usuário se ele não estiver respondendo."""
+    """Starts the user's llama-server if it is not responding."""
     if server_alive(base):
         return
     is_local = re.match(r"https?://(127\.0\.0\.1|localhost)[:/]", base)
@@ -292,7 +311,7 @@ def pick_model(base, wanted):
     if wanted:
         if wanted in models or not models:
             return wanted
-        # aceita prefixo/trecho ("gemma" -> "gemma-4-E4B-it-Q4_0")
+        # accepts a prefix/fragment ("gemma" -> "gemma-4-E4B-it-Q4_0")
         for m in models:
             if wanted.lower() in m.lower():
                 return m
@@ -303,7 +322,7 @@ def pick_model(base, wanted):
 
 
 def is_read_only(command):
-    """True se o comando é comprovadamente só leitura (pode rodar sem perguntar)."""
+    """True if the command is provably read-only (may run without asking)."""
     if re.search(r"[;&`<>\n]|\$\(|\|\|", command):
         return False
     for segment in command.split("|"):
@@ -367,8 +386,8 @@ SANDBOX = "/usr/libexec/tamagi/sandbox"
 
 
 def sandboxed(argv, mode):
-    """Prende o comando com o Landlock (pledge/unveil do Linux; veja
-    /usr/libexec/tamagi/sandbox). mode=None ou TAMAGI_AGENT_SANDBOX=0: sem prisão."""
+    """Confines the command with Landlock (Linux's pledge/unveil; see
+    /usr/libexec/tamagi/sandbox). mode=None or TAMAGI_AGENT_SANDBOX=0: no confinement."""
     if not mode or os.environ.get("TAMAGI_AGENT_SANDBOX") == "0" or not os.access(SANDBOX, os.X_OK):
         return argv
     return [SANDBOX, "--mode", mode, "--se-possivel", "--"] + argv
@@ -402,8 +421,8 @@ def tool_action(args, auto_yes):
     why = args.get("why")
     print(f"{C['cyan']}$ [{aid}] {cmd}{C['reset']}" + (f"  {C['dim']}# {why}{C['reset']}" if why else ""))
     needs_root = risk == "system" or bool(re.search(r"(^|[\s;&|(])(sudo|pkexec|run0|su)\b", cmd))
-    # As ações do actions.toml são do próprio Tamagi: as de leitura rodam
-    # presas como os comandos de leitura; as outras, só com confirmação.
+    # The actions.toml actions are Tamagi's own: the read-only ones run
+    # confined like the read-only commands; the others only with confirmation.
     sandbox = "leitura" if risk == "read" else None
     if risk != "read":
         if not ask(msg("run_action", id=aid), auto_yes and not needs_root):
@@ -418,16 +437,16 @@ def tool_shell(args, auto_yes):
     why = args.get("why")
     print(f"{C['cyan']}$ {command}{C['reset']}" + (f"  {C['dim']}# {why}{C['reset']}" if why else ""))
     needs_root = bool(re.search(r"(^|[\s;&|(])(sudo|pkexec|run0|su)\b", command))
-    # Quem roda sem um humano olhar fica preso pelo Landlock:
-    #   só leitura (roda sem perguntar)  -> modo "leitura": sem gravar, sem
-    #       rede, sem os segredos (chaves, tokens, perfis de navegador);
-    #   aprovado sozinho pelo -y          -> modo "usuario": grava na pasta
-    #       pessoal, segredos só leitura;
-    #   confirmado por você               -> roda normal (você leu o comando).
+    # Whatever runs without a human watching is confined by Landlock:
+    #   read-only (runs without asking)  -> "leitura" mode: no writing, no
+    #       network, no secrets (keys, tokens, browser profiles);
+    #   auto-approved by -y              -> "usuario" mode: writes in the home
+    #       folder, secrets read-only;
+    #   confirmed by you                 -> runs normally (you read the command).
     if is_read_only(command):
         sandbox = "leitura"
     else:
-        # -y nunca aprova sozinho um comando com privilégio de root.
+        # -y never auto-approves a command with root privilege.
         if auto_yes and not needs_root:
             sandbox = "usuario"
         elif ask(msg("run_cmd"), False):
@@ -440,8 +459,8 @@ def tool_shell(args, auto_yes):
 def tool_read_file(args):
     path = os.path.expanduser(str(args.get("path", "")))
     offset = max(int(args.get("offset") or 1), 1)
-    print(f"{C['cyan']}ler {path}{C['reset']}")
-    # Lido pelo sandbox no modo "leitura": os segredos ficam de fora também aqui.
+    print(f"{C['cyan']}read {path}{C['reset']}")
+    # Read through the sandbox in "leitura" mode: secrets stay out here too.
     proc = subprocess.run(sandboxed(["cat", "--", path], "leitura"), capture_output=True,
                           text=True, errors="replace", check=False)
     if proc.returncode != 0:
@@ -491,11 +510,11 @@ def run_tool(name, raw_args, auto_yes):
 
 
 def chat_stream(base, model, messages):
-    """Uma rodada de chat com streaming. Devolve (texto, tool_calls)."""
+    """One streaming chat round. Returns (text, tool_calls)."""
     payload = {"model": model, "messages": messages, "tools": TOOLS, "stream": True}
     req = urllib.request.Request(base + "/chat/completions",
                                  data=json.dumps(payload).encode(),
-                                 headers={"Content-Type": "application/json"})
+                                 headers=_api_headers())
     text, calls, thinking = [], {}, False
     with urllib.request.urlopen(req, timeout=900) as resp:
         for raw in resp:
@@ -560,13 +579,8 @@ def run_turn(base, model, messages, auto_yes):
     print(f"{C['yellow']}{msg('stopped', n=MAX_STEPS)}{C['reset']}")
 
 
-def reply_language():
-    """Idioma das respostas: o do sistema (ou TAMAGI_LANG); outros idiomas caem no inglês."""
-    return REPLY_LANG[lang_code()]
-
-
 def machine_snapshot():
-    """Snapshot determinístico curto do estado do Tamagi para reduzir alucinação."""
+    """Short deterministic snapshot of Tamagi's state to reduce hallucination."""
     lines = [
         f"User: {os.environ.get('USER', '?')}",
         f"CWD: {os.getcwd()}",
@@ -599,14 +613,14 @@ def system_prompt():
         with open(SYSTEM_PROMPT_FILE, encoding="utf-8") as fh:
             base = fh.read()
     except OSError:
-        base = "Você é o assistente do sistema Tamagi."
-    # O idioma vai no fim do prompt, onde os modelos locais pequenos obedecem melhor.
-    return (base.rstrip() + "\n\n## Contexto desta sessão\n" + machine_snapshot()
-            + f"\n\n## Idioma\nResponda sempre em {reply_language()}.\n")
+        base = "You are the Tamagi system assistant."
+    # The language goes at the end of the prompt, where small local models obey it better.
+    return (base.rstrip() + "\n\n## Session context\n" + machine_snapshot()
+            + "\n\n## Language\n" + REPLY_INSTRUCTION[lang_code()] + "\n")
 
 
 def load_ai_toml(path):
-    """Lê ~/.config/tamagi/ai.toml (perfil unificado local/cloud)."""
+    """Reads ~/.config/tamagi/ai.toml (unified local/cloud profile)."""
     if not path.is_file():
         return {}
     try:
@@ -620,12 +634,16 @@ def load_ai_toml(path):
         out["TAMAGI_AI_URL"] = ai["url"].strip()
     if isinstance(ai.get("model"), str) and ai["model"].strip():
         out["TAMAGI_AI_MODEL"] = ai["model"].strip()
+    if isinstance(ai.get("api_key_env"), str) and ai["api_key_env"].strip():
+        out["TAMAGI_AI_API_KEY_ENV"] = ai["api_key_env"].strip()
     return out
 
 
 def main():
     env = load_env_file(CONFIG_ENV)
     env.update(load_ai_toml(CONFIG_TOML))
+    if env.get("TAMAGI_AI_API_KEY_ENV") and not os.environ.get("TAMAGI_AI_API_KEY_ENV"):
+        os.environ["TAMAGI_AI_API_KEY_ENV"] = env["TAMAGI_AI_API_KEY_ENV"]
     parser = argparse.ArgumentParser(
         prog="tamagi ai ask", description="Tamagi local AI agent (llama.cpp).")
     parser.add_argument("prompt", nargs="*", help="prompt; omit for interactive chat")

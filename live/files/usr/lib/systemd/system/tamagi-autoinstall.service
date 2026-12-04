@@ -1,5 +1,5 @@
 [Unit]
-Description=Tamagi: instalação sem perguntas (tamagi.autoinstall=<disco> na linha do kernel)
+Description=Tamagi: unattended installation (tamagi.autoinstall=<disk> on the kernel line)
 Documentation=file:///usr/share/doc/tamagi/README.md
 ConditionKernelCommandLine=tamagi.autoinstall
 After=systemd-user-sessions.service

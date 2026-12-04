@@ -1,7 +1,7 @@
-# Tamagi — imagens bootc sobre Fedora bootc (quay.io/fedora/fedora-bootc) com COSMIC e kernel Fedora.
-# Duas edições a partir da mesma fonte (ARG TAMAGI_EDITION):
-#   dxai  Tamagi-DxAI — estação atômica para agentes de IA, containers, VM e gaming base
-#   skl   Tamagi-SKL  — edição escolar enxuta com painel travado, Chromium gerenciado e SSH admin
+# Tamagi — bootc images on Fedora bootc (quay.io/fedora/fedora-bootc) with COSMIC and the Fedora kernel.
+# Two editions from the same source (ARG TAMAGI_EDITION):
+#   dxai  Tamagi-DxAI — atomic workstation for AI agents, containers, VM and base gaming
+#   skl   Tamagi-SKL  — lean school edition with locked panel, managed Chromium and admin SSH
 #
 #   just build              (Tamagi-DxAI)
 #   just build-skl          (Tamagi-SKL)
@@ -12,7 +12,7 @@ ARG TAMAGI_EDITION=dxai
 ARG KERNEL_FLAVOR=main
 ARG TAMAGI_DEFAULT_LANG=en
 
-# ── Estágio 1: compila o llama.cpp (CPU + Vulkan) ──────────────────────────
+# ── Stage 1: build llama.cpp (CPU + Vulkan) ──────────────────────────
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS llama
 ARG LLAMA_CPP_REF=v1.0.0
 RUN dnf -y install --setopt=install_weak_deps=False \
@@ -44,7 +44,7 @@ RUN cmake -B build -G Ninja \
     && rm -rf /out/usr/include /out/usr/lib64/cmake /out/usr/lib64/pkgconfig \
     && install -Dm644 LICENSE /out/usr/share/licenses/llama.cpp/LICENSE
 
-# ── Estágio 1b: apps COSMIC em Rust (classic-menu, welcome) ─────────────────
+# ── Stage 1b: COSMIC Rust apps (classic-menu, welcome) ─────────────────
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS rustdesk
 ARG CLASSIC_MENU_REF=1.1.0
 RUN dnf -y install --setopt=install_weak_deps=False \
@@ -53,21 +53,21 @@ RUN dnf -y install --setopt=install_weak_deps=False \
         openssl-devel \
     && dnf clean all
 ENV CARGO_HOME=/cargo CARGO_TERM_COLOR=never CARGO_NET_GIT_FETCH_WITH_CLI=true
-# Menu iniciar (1.1.0: focused_menu)
+# Start menu (1.1.0: focused_menu)
 RUN git clone --depth 1 --branch "${CLASSIC_MENU_REF}" \
         https://github.com/championpeak87/cosmic-ext-classic-menu /src/menu \
     && cd /src/menu && just build-release --locked \
     && just rootdir=/out install \
     && strip /out/usr/bin/cosmic-ext-classic-menu-* \
     && install -Dm644 LICENSE /out/usr/share/licenses/cosmic-ext-classic-menu/LICENSE
-# Janela de primeiro login e instalador (welcome/)
+# First-login window and installer (welcome/)
 COPY welcome /src/welcome
 RUN cd /src/welcome && CARGO_TARGET_DIR=/target-welcome cargo test --release --locked \
     && CARGO_TARGET_DIR=/target-welcome cargo build --release --locked \
     && install -Dm755 /target-welcome/release/tamagi-welcome /out/usr/bin/tamagi-welcome \
     && strip /out/usr/bin/tamagi-welcome
 
-# ── Estágio 1c: ferramentas CLI do Tamagi em Rust estático (rust/) ─────────
+# ── Stage 1c: Tamagi CLI tools in static Rust (rust/) ─────────
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS tamagitools
 RUN dnf -y install --setopt=install_weak_deps=False cargo rust gcc glibc-static \
     && dnf clean all
@@ -86,20 +86,20 @@ RUN cargo test --release --locked \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/once-per-image \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/loader-conf
 
-# ── Estágio 2: contexto de build (scripts + arquivos) ──────────────────────
+# ── Stage 2: build context (scripts + files) ──────────────────────
 FROM scratch AS ctx
 COPY build_files /build_files
 COPY system_files /system_files
 COPY README.md /README.md
 COPY NOTICE /NOTICE
 
-# ── Estágio 3: a imagem do sistema ─────────────────────────────────────────
+# ── Stage 3: the system image ─────────────────────────────────────────
 FROM ${BASE_IMAGE}:${FEDORA_VERSION}
 
 ARG FEDORA_VERSION=45
 ARG TAMAGI_EDITION=dxai
 ARG IMAGE_NAME=tamagi
-ARG TAMAGI_VERSION=1.7.3
+ARG TAMAGI_VERSION=1.7.4
 ARG TAMAGI_CODENAME="Kazunobu M"
 ARG IMAGE_VENDOR=local
 ARG IMAGE_REF=

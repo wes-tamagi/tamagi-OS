@@ -1,8 +1,8 @@
-# Pacotes RPM adicionados à base quay.io/fedora/fedora-bootc para Tamagi-DxAI.
-# Regra do Tamagi: 100% Fedora oficial + RPM Fusion Free (codecs no build) +
-# 100% Flathub (sem fedora-flatpak).
+# RPM packages added to the quay.io/fedora/fedora-bootc base for Tamagi-DxAI.
+# Tamagi rule: 100% official Fedora + RPM Fusion Free (codecs at build) +
+# 100% Flathub (no fedora-flatpak).
 
-# ── Base Desktop, Áudio, Contêineres, Flatpak, Boot e Energia ──
+# ── Desktop base, audio, containers, Flatpak, boot and power ──
 pipewire
 pipewire-pulseaudio
 pipewire-alsa
@@ -58,11 +58,11 @@ atmel-firmware
 qcom-wwan-firmware
 generic-logos
 
-# ── Navegador & Automação (Chromium nativo + ChromeDriver) ──
+# ── Browser & Automation (native Chromium + ChromeDriver) ──
 chromium
 chromedriver
 
-# ── Desktop COSMIC (System76, Rust; tiling nativo + papéis espaciais sem marca) ──
+# ── COSMIC desktop (System76, Rust; native tiling + unbranded spatial roles) ──
 @cosmic-desktop
 cosmic-wallpapers
 cosmic-greeter
@@ -77,7 +77,7 @@ wl-clipboard
 librsvg2-tools
 desktop-file-utils
 
-# ── Ícones vetoriais (SVG puro, HiDPI sem serrilhado) & Fontes agradáveis ──
+# ── Vector icons (pure SVG, HiDPI without jaggies) & pleasant fonts ──
 papirus-icon-theme
 adwaita-icon-theme
 rsms-inter-fonts
@@ -86,16 +86,16 @@ google-noto-sans-vf-fonts
 google-noto-serif-vf-fonts
 google-noto-color-emoji-fonts
 
-# ── Idiomas do produto: en, pt_BR, es, fr ──
+# ── Product languages: en, pt_BR, es, fr ──
 langpacks-core-pt_BR
 langpacks-core-es
 langpacks-core-fr
 
-# ── Armazenamento nativo (GNOME Disks + rclone) ──
+# ── Native storage (GNOME Disks + rclone) ──
 gnome-disk-utility
 rclone
 
-# ── Ferramentas de terminal em Rust + terminais (Ptyxis padrão + foot leve) ──
+# ── Rust terminal tools + terminals (Ptyxis default + lightweight foot) ──
 bash-completion
 ripgrep
 fd-find
@@ -108,8 +108,8 @@ git
 gum
 podman-compose
 
-# ── Desempenho & Gaming base (Steam nativo entra via RPM Fusion Nonfree em 10-packages.sh no DxAI) ──
-# Escalonadores BPF sched_ext (scx_rusty para throughput/jogos, scx_rustland para IA/interatividade)
+# ── Performance & Gaming base (native Steam comes via RPM Fusion Nonfree in 10-packages.sh on DxAI) ──
+# BPF sched_ext schedulers (scx_rusty for throughput/games, scx_rustland for AI/interactivity)
 scx_rusty
 scx_rustland
 steam-devices
@@ -125,19 +125,19 @@ vulkan-loader.i686
 gamemode.i686
 mangohud.i686
 
-# ── Camadas (systemd-sysext), bootloader e Btrfs estilo Aeon ──
+# ── Layers (systemd-sysext), bootloader and Aeon-style Btrfs ──
 erofs-utils
 systemd-boot-unsigned
 snapper
 btrfsmaintenance
 
-# ── Redes e conectividade (Tailscale entra em 10-packages.sh via repo oficial) ──
+# ── Networking and connectivity (Tailscale comes in 10-packages.sh via the official repo) ──
 NetworkManager-tui
 gvfs-smb
 gvfs-mtp
 gvfs-fuse
 
-# ── Máquinas virtuais e Console Web (DX nativo, ativado por socket; sem guestfs-tools) ──
+# ── Virtual machines and Web Console (native DX, socket-activated; no guestfs-tools) ──
 qemu-kvm
 qemu-img
 qemu-device-display-virtio-gpu-gl
@@ -164,5 +164,5 @@ cockpit
 cockpit-machines
 cockpit-podman
 
-# ── IA local ──
+# ── Local AI ──
 vulkan-tools

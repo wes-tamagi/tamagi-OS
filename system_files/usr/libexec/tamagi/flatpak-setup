@@ -1,6 +1,6 @@
 #!/usr/bin/bash
-# Instala os apps Flatpak essenciais do Tamagi no escopo --user (zero Flatpak de
-# sistema: todos os apps ficam portáteis em ~/.local/share/flatpak dentro de /var/home).
+# Installs Tamagi's essential Flatpak apps in --user scope (zero system Flatpaks:
+# all apps stay portable in ~/.local/share/flatpak inside /var/home).
 #
 # Waits for the first-login assistant to finish (it installs the browser and the
 # apps the user picked): two installations at once make the first minutes of
@@ -43,7 +43,7 @@ else
     done < "$LIST"
 fi
 
-# Sem o carimbo o serviço tenta de novo no próximo login.
+# Without the stamp the service retries on the next login.
 (( failed )) && exit 1
 mkdir -p "$STATE_DIR"
 touch "$STAMP"

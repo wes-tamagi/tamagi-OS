@@ -100,11 +100,12 @@ _tamagi() {
             ;;
         ai)
             if (( cword == 2 )); then
-                mapfile -t COMPREPLY < <(compgen -W "ask code agents run jail shadow flights mcp antigravity setup presets pull list use rm start stop restart status logs chat" -- "$cur")
+                mapfile -t COMPREPLY < <(compgen -W "ask code agents run jail shadow flights mcp profile antigravity setup presets pull list use rm start stop restart status logs chat" -- "$cur")
             elif (( cword == 3 )); then
                 case "$sub" in
                     agents)      mapfile -t COMPREPLY < <(compgen -W "list install remove update installed" -- "$cur") ;;
                     mcp)         mapfile -t COMPREPLY < <(compgen -W "list add remove sync status" -- "$cur") ;;
+                    profile|profiles) mapfile -t COMPREPLY < <(compgen -W "list show use set-custom domains sync" -- "$cur") ;;
                     antigravity|agy) mapfile -t COMPREPLY < <(compgen -W "open install remove" -- "$cur") ;;
                     shadow)      mapfile -t COMPREPLY < <(compgen -W "list diff apply drop" -- "$cur") ;;
                     flights)     mapfile -t COMPREPLY < <(compgen -W "list show clear" -- "$cur") ;;
@@ -120,6 +121,8 @@ _tamagi() {
                 local presets
                 presets=$(_tamagi_ai_presets)
                 mapfile -t COMPREPLY < <(compgen -W "$presets" -- "$cur")
+            elif (( cword == 4 )) && [[ $sub == profile || $sub == profiles ]] && [[ $prev == use ]]; then
+                mapfile -t COMPREPLY < <(compgen -W "local glm deepseek qwen mistral kimi minimax" -- "$cur")
             elif (( cword == 4 )) && [[ $sub == agents ]] && [[ $prev == install || $prev == remove ]]; then
                 mapfile -t COMPREPLY < <(compgen -W "claude antigravity codex clio qwen qwen-code opencode gemini openclaw hermes local" -- "$cur")
             fi

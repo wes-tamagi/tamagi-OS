@@ -1,9 +1,9 @@
-# Pacotes RPM adicionados à base quay.io/fedora/fedora-bootc para Tamagi-SKL (Escola).
-# Edição ultra-enxuta: 100% Fedora oficial + RPM Fusion Free (codecs no build) +
-# 100% Flathub (sem fedora-flatpak), apenas Chromium nativo (sem chromedriver/OAuth2),
-# COSMIC minimalista travado (sem cosmic-store), SSH + Cockpit (somente admin) e Tailscale.
+# RPM packages added to the quay.io/fedora/fedora-bootc base for Tamagi-SKL (School).
+# Ultra-lean edition: 100% official Fedora + RPM Fusion Free (codecs at build) +
+# 100% Flathub (no fedora-flatpak), native Chromium only (no chromedriver/OAuth2),
+# locked minimal COSMIC (no cosmic-store), SSH + Cockpit (admin only) and Tailscale.
 
-# ── Base Desktop, Áudio, Contêineres, Flatpak, Boot e Energia ──
+# ── Desktop base, audio, containers, Flatpak, boot and power ──
 pipewire
 pipewire-pulseaudio
 pipewire-alsa
@@ -59,10 +59,10 @@ atmel-firmware
 qcom-wwan-firmware
 generic-logos
 
-# ── Navegador nativo (codecs completos via RPM Fusion Free em 10-packages.sh) ──
+# ── Native browser (full codecs via RPM Fusion Free in 10-packages.sh) ──
 chromium
 
-# ── Desktop COSMIC enxuto (cosmic-store e cosmic-player são removidos em 10-packages.sh) ──
+# ── Lean COSMIC desktop (cosmic-store and cosmic-player are removed in 10-packages.sh) ──
 @cosmic-desktop
 cosmic-greeter
 xdg-desktop-portal-cosmic
@@ -76,7 +76,7 @@ wl-clipboard
 librsvg2-tools
 desktop-file-utils
 
-# ── Ícones vetoriais (SVG puro, sem serrilhado) & Fontes ──
+# ── Vector icons (pure SVG, without jaggies) & fonts ──
 papirus-icon-theme
 adwaita-icon-theme
 rsms-inter-fonts
@@ -85,25 +85,25 @@ google-noto-sans-vf-fonts
 google-noto-serif-vf-fonts
 google-noto-color-emoji-fonts
 
-# ── Idiomas do produto: en, pt_BR, es, fr ──
+# ── Product languages: en, pt_BR, es, fr ──
 langpacks-core-pt_BR
 langpacks-core-es
 langpacks-core-fr
 
-# ── Terminais escolhidos (Ptyxis + foot leve) + utilitários mínimos ──
+# ── Chosen terminals (Ptyxis + lightweight foot) + minimal utilities ──
 bash-completion
 ptyxis
 foot
 git-core
 gum
 
-# ── Bootloader, camadas e manutenção Btrfs ──
+# ── Bootloader, layers and Btrfs maintenance ──
 erofs-utils
 systemd-boot-unsigned
 snapper
 btrfsmaintenance
 
-# ── Gestão remota escolar (SSH + Cockpit web, restritos ao grupo wheel/admin) ──
+# ── School remote management (SSH + Cockpit web, restricted to the wheel/admin group) ──
 NetworkManager-tui
 gvfs-smb
 gvfs-mtp

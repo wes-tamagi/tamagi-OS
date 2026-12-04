@@ -1,5 +1,5 @@
 [Unit]
-Description=Tamagi: menu de boot sem edição da linha do kernel (editor no)
+Description=Tamagi: boot menu without kernel line editing (editor no)
 ConditionPathExists=/efi/loader
 RequiresMountsFor=/efi
 After=local-fs.target

@@ -1,20 +1,20 @@
 #!/usr/bin/bash
-# Roda DENTRO da caixa de navegadores (Fedora), como root. Quem chama é o
-# tamagi-browser, pelo /run/host.
-#   browser-provision base                  vídeo por hardware, fontes, pt-BR
-#   browser-provision install <navegador>   chrome | firefox | vivaldi | chromium
-#   browser-provision app antigravity       IDE do Google (usa o Chrome desta caixa)
+# Runs INSIDE the browser box (Fedora), as root. It is called by
+# tamagi-browser, through /run/host.
+#   browser-provision base                  hardware video, fonts, pt-BR
+#   browser-provision install <browser>     chrome | firefox | vivaldi | chromium
+#   browser-provision app antigravity       Google's IDE (uses this box's Chrome)
 #   browser-provision upgrade               dnf upgrade
 set -euo pipefail
 REPOS=/etc/yum.repos.d
 STAMP=/var/lib/tamagi-browser-base
 
-die() { echo "erro: $*" >&2; exit 1; }
+die() { echo "error: $*" >&2; exit 1; }
 dnf_install() { dnf -y install --setopt=install_weak_deps=False "$@"; }
 available() { dnf -q repoquery "$1" 2>/dev/null | grep -q .; }
 gpu_vendor() { grep -qsi "^$1\$" /sys/class/drm/card*/device/vendor; }
 
-repo() { # repo <id> <nome> <baseurl> <url da chave>
+repo() { # repo <id> <name> <baseurl> <key url>
     cat > "$REPOS/$1.repo" <<REPO
 [$1]
 name=$2
@@ -33,11 +33,11 @@ base() {
         libva libva-utils mesa-dri-drivers mesa-vulkan-drivers vulkan-loader vulkan-tools \
         mesa-libGL mesa-libEGL mesa-libgbm pipewire-libs pulseaudio-libs nss-tools \
         liberation-fonts google-noto-sans-fonts google-noto-color-emoji-fonts
-    # Vídeo por hardware. O Mesa do Fedora vem sem H.264/HEVC (patentes); a
-    # versão completa do driver VA-API está no RPM Fusion (mesa-va-drivers-freeworld).
+    # Hardware video. Fedora's Mesa ships without H.264/HEVC (patents); the
+    # full VA-API driver build is in RPM Fusion (mesa-va-drivers-freeworld).
     if ! rpm -q rpmfusion-free-release >/dev/null 2>&1; then
         dnf -y install "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$ver.noarch.rpm" \
-            || echo "aviso: RPM Fusion indisponível; H.264/HEVC por hardware ficam de fora" >&2
+            || echo "warning: RPM Fusion unavailable; hardware H.264/HEVC left out" >&2
     fi
     if rpm -q rpmfusion-free-release >/dev/null 2>&1 && available mesa-va-drivers-freeworld; then
         if rpm -q mesa-va-drivers >/dev/null 2>&1; then
@@ -48,7 +48,7 @@ base() {
     else
         dnf_install mesa-va-drivers
     fi
-    # Intel: driver de mídia. NVIDIA: as bibliotecas vêm do host (distrobox --nvidia).
+    # Intel: media driver. NVIDIA: the libraries come from the host (distrobox --nvidia).
     if gpu_vendor 0x8086; then
         if available intel-media-driver; then dnf_install intel-media-driver
         elif available libva-intel-media-driver; then dnf_install libva-intel-media-driver; fi
@@ -66,7 +66,7 @@ install_browser() {
             dnf_install google-chrome-stable ;;
         firefox)
             dnf_install firefox firefox-langpacks
-            # Decodificação de vídeo por hardware (VA-API) ligada por padrão.
+            # Hardware video decoding (VA-API) enabled by default.
             install -Dm644 /dev/stdin /usr/lib64/firefox/defaults/pref/tamagi.js <<'JS'
 pref("media.ffmpeg.vaapi.enabled", true);
 pref("media.hardware-video-decoding.force-enabled", true);
@@ -87,8 +87,8 @@ install_app() {
     [[ -f $STAMP ]] || base
     case "$1" in
         antigravity)
-            # Repositório oficial do Google. Ele ainda não publica chave para os
-            # pacotes (gpgcheck=0 é a instrução deles): a integridade depende do HTTPS.
+            # Google's official repository. They do not publish a key for the
+            # packages yet (gpgcheck=0 is their instruction): integrity relies on HTTPS.
             cat > "$REPOS/antigravity.repo" <<'REPO'
 [antigravity-rpm]
 name=Antigravity RPM Repository
@@ -97,14 +97,14 @@ enabled=1
 gpgcheck=0
 REPO
             dnf_install antigravity ;;
-        *) die "app desconhecido: $1 (use: antigravity)" ;;
+        *) die "unknown app: $1 (use: antigravity)" ;;
     esac
 }
 
 case "${1:-}" in
     base)    base ;;
-    app)     [[ -n ${2:-} ]] || die "diga o app"; install_app "$2" ;;
-    install) [[ -n ${2:-} ]] || die "diga o navegador"; install_browser "$2" ;;
+    app)     [[ -n ${2:-} ]] || die "name the app"; install_app "$2" ;;
+    install) [[ -n ${2:-} ]] || die "name the browser"; install_browser "$2" ;;
     upgrade) dnf -y upgrade --refresh ;;
     *) die "usage: browser-provision base | install <browser> | app <app> | upgrade" ;;
 esac

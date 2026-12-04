@@ -1,4 +1,4 @@
-# Tamagi — tarefas de desenvolvimento das imagens (Tamagi-DxAI, Tamagi-SKL e fork SKL). `just` lista tudo.
+# Tamagi — image development tasks (Tamagi-DxAI, Tamagi-SKL and the SKL fork). `just` lists everything.
 
 image := env("TAMAGI_IMAGE", "localhost/tamagi")
 skl_image := env("TAMAGI_SKL_IMAGE", "localhost/tamagi-skl")
@@ -15,7 +15,7 @@ bib := "quay.io/centos-bootc/bootc-image-builder:latest"
 _default:
     @just --list
 
-# Constrói a imagem OCI do Tamagi-DxAI (edição regular: IA, containers, VM, Steam nativo + gaming)
+# Build the Tamagi-DxAI OCI image (regular edition: AI, containers, VM, native Steam + gaming)
 build *ARGS:
     podman build --pull=newer \
         --build-arg FEDORA_VERSION={{ fedora }} \
@@ -27,7 +27,7 @@ build *ARGS:
         -t {{ image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; else podman tag {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; fi
 
-# Constrói a imagem OCI do Tamagi-SKL (edição escolar enxuta: painel travado, Chromium gerenciado, SSH admin)
+# Build the Tamagi-SKL OCI image (lean school edition: locked panel, managed Chromium, admin SSH)
 build-skl *ARGS:
     podman build --pull=newer \
         --build-arg FEDORA_VERSION={{ fedora }} \
@@ -39,7 +39,7 @@ build-skl *ARGS:
         -t {{ skl_image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }} "$(pwd)/output/rechunk-skl"; else podman tag {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }}; fi
 
-# Constrói a imagem OCI do fork SKL (nome temporário: SKL, edição skl-os)
+# Build the SKL fork OCI image (temporary name: SKL, skl-os edition)
 build-skl-fork *ARGS:
     podman build --pull=newer \
         --build-arg FEDORA_VERSION={{ fedora }} \
@@ -51,45 +51,71 @@ build-skl-fork *ARGS:
         -t {{ skl_fork_image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ skl_fork_image }}:{{ tag }}-layers {{ skl_fork_image }}:{{ tag }} "$(pwd)/output/rechunk-skl-fork"; else podman tag {{ skl_fork_image }}:{{ tag }}-layers {{ skl_fork_image }}:{{ tag }}; fi
 
-# Constrói todas as edições (Tamagi-DxAI + Tamagi-SKL + fork SKL)
+# Build all editions (Tamagi-DxAI + Tamagi-SKL + SKL fork)
 build-all: build build-skl build-skl-fork
 
-# Testes da imagem Tamagi-DxAI
+# Tamagi-DxAI image tests
 test:
     podman run --rm -v ./tests:/tests:ro,Z {{ image }}:{{ tag }} bash /tests/image.sh
 
-# Testes da imagem Tamagi-SKL
+# Tamagi-SKL image tests
 test-skl:
     podman run --rm -v ./tests:/tests:ro,Z {{ skl_image }}:{{ tag }} bash /tests/image.sh
 
-# Testes da imagem do fork SKL
+# SKL fork image tests
 test-skl-fork:
     podman run --rm -v ./tests:/tests:ro,Z {{ skl_fork_image }}:{{ tag }} bash /tests/image.sh
 
-# Teste de ponta a ponta do agente local
+# End-to-end test of the local agent
 test-agent:
     mkdir -p .cache/models
     podman run --rm -v ./tests:/tests:ro,Z -v ./.cache/models:/models:Z \
         {{ image }}:{{ tag }} bash /tests/agent.sh
 
-# Sobe a sessão COSMIC num X virtual, confere os componentes e salva output/desktop.png
+# Start a COSMIC session on a virtual X server, check the components and save output/desktop.png
 test-desktop:
     mkdir -p output
     podman run --rm -v ./tests:/tests:ro,Z -v ./output:/out:Z {{ image }}:{{ tag }} bash /tests/desktop.sh
 
-# Percorre o instalador sem monitor (tema escuro e claro)
+# Walk through the installer headlessly (dark and light theme)
 test-installer-ui:
     bash welcome/tools/test-installer-ui.sh {{ image }}:{{ tag }}
 
-# Testa a caixa de navegadores localmente
+# Test the browser box locally
 test-browser:
     bash tests/browser.sh
 
-# Abre um shell dentro da imagem DxAI
+# Open a shell inside the DxAI image
 shell:
     podman run --rm -it {{ image }}:{{ tag }} bash
 
-# Lint dos scripts e strings i18n do repositório
+# ── Development container (Podman on the host, Cargo inside the image) ──
+# Same tools as the Containerfile's rustdesk/tamagitools stages, plus ShellCheck
+# and the wallpaper generators. The Cargo cache and target/ live in persistent
+# volumes; the repository never gains build artifacts.
+dev_image := env("TAMAGI_DEV_IMAGE", "localhost/tamagi-dev")
+
+# Build the development container (Rust, ShellCheck, art generators)
+dev-build:
+    podman build --pull=newer -t {{ dev_image }} -f dev/Containerfile dev/
+
+# Development shell: repository at /src, persistent Cargo cache
+dev *ARGS:
+    podman run --rm -it -v .:/src:Z -v tamagi-dev-cargo:/cargo:Z -v tamagi-dev-target:/target:Z \
+        -w /src {{ dev_image }} {{ ARGS }}
+
+# Rust unit tests (rust/ + welcome/) with the same toolchain as just build
+dev-test:
+    podman run --rm -v .:/src:Z -v tamagi-dev-cargo:/cargo:Z -v tamagi-dev-target:/target:Z \
+        -w /src/rust {{ dev_image }} cargo test --release --locked
+    podman run --rm -v .:/src:Z -v tamagi-dev-cargo:/cargo:Z -v tamagi-dev-target:/target:Z \
+        -w /src/welcome {{ dev_image }} cargo test --release --locked
+
+# Regenerate the illustrated wallpapers (crests); no names means all, with names only those
+dev-wallpapers *ARGS:
+    podman run --rm -v .:/src:Z -w /src {{ dev_image }} python3 tools/art-wallpapers.py crests {{ ARGS }}
+
+# Lint the repository's scripts and i18n strings
 lint:
     podman run --rm -v .:/src:ro,Z -w /src quay.io/fedora/fedora:{{ fedora }} bash -c '\
         dnf -y -q install --setopt=install_weak_deps=False ShellCheck python3 >/dev/null && \
@@ -97,7 +123,7 @@ lint:
             system_files/etc/profile.d/tamagi.sh system_files/usr/share/bash-completion/completions/tamagi \
             $(grep -lE "^#!/usr/bin/(env )?bash" system_files/usr/bin/* system_files/usr/libexec/tamagi/* live/files/usr/libexec/*) \
         && python3 -c "import ast, sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]" \
-            system_files/usr/libexec/tamagi/agent-local system_files/usr/libexec/tamagi/tamagi-dns \
+            system_files/usr/libexec/tamagi/agent-local system_files/usr/libexec/tamagi/ai-profile system_files/usr/libexec/tamagi/tamagi-dns \
             system_files/usr/libexec/tamagi/tamagi-snap system_files/usr/libexec/tamagi/tamagi-capture system_files/usr/libexec/tamagi/tamagi-rewind \
             system_files/usr/libexec/tamagi/tamagi-workspace \
             system_files/usr/libexec/tamagi/egress-guard \
@@ -108,7 +134,7 @@ lint:
         && python3 tests/i18n-strings.py system_files --check \
         && echo "lint ok"'
 
-# ── Instalador: ISO live multi-edição (Tamagi-DxAI + Tamagi-SKL + SKL) ──
+# ── Installer: multi-edition live ISO (Tamagi-DxAI + Tamagi-SKL + SKL) ──
 
 build-live *ARGS:
     podman build --build-arg IMAGE={{ image }}:{{ tag }} \
@@ -117,12 +143,12 @@ build-live *ARGS:
         --build-arg SKL_FORK_TARGET_IMGREF={{ skl_fork_target }} \
         -t {{ image }}-live:{{ tag }} {{ ARGS }} -f live/Containerfile .
 
-# Gera output/imagens_iso/tamagi_nova.iso com Tamagi-DxAI, Tamagi-SKL e SKL deduplicadas em tamagi-oci/
+# Generate output/imagens_iso/tamagi_nova.iso with Tamagi-DxAI, Tamagi-SKL and SKL deduplicated into tamagi-oci/
 build-iso: build-live
     mkdir -p output/imagens_iso
     bash live/build-iso.sh {{ image }}:{{ tag }} {{ image }}-live:{{ tag }} {{ iso }} {{ skl_image }}:{{ tag }} {{ skl_fork_image }}:{{ tag }}
 
-# Instala a ISO numa VM (DxAI por padrão; passe --skl ou --skl-os para testar Tamagi-SKL ou SKL)
+# Install the ISO in a VM (DxAI by default; pass --skl or --skl-os to test Tamagi-SKL or SKL)
 test-iso *ARGS:
     bash tests/iso.sh {{ iso }} {{ ARGS }}
 

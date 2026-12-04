@@ -1,48 +1,48 @@
 #!/usr/bin/bash
-# Transforma a imagem do Tamagi no ambiente live da mídia de instalação.
-# Roda dentro do build (live/Containerfile). O ambiente live é o próprio
-# sistema, com: o instalador (tamagi-welcome --install, a mesma janela
-# libcosmic do primeiro login), um initramfs que sabe iniciar de uma ISO, e um
-# usuário "live" sem senha que entra direto no COSMIC.
+# Turns the Tamagi image into the live environment of the install media.
+# Runs inside the build (live/Containerfile). The live environment is the
+# system itself, with: the installer (tamagi-welcome --install, the same
+# libcosmic window as the first login), an initramfs that knows how to boot
+# from an ISO, and a passwordless "live" user that logs straight into COSMIC.
 set -euo pipefail
 
 CTX=/ctx/live
 
-# ── Pacotes só da mídia: dracut-live (boot pela ISO), xorriso e mtools (o gerador
-#    da ISO roda dentro desta mesma imagem) ──
+# ── Media-only packages: dracut-live (boot from the ISO), xorriso and mtools
+#    (the ISO generator runs inside this same image) ──
 dnf5 -y install --setopt=install_weak_deps=False dracut-live xorriso mtools
-command -v tamagi-welcome >/dev/null || { echo "a janela do instalador (tamagi-welcome) não está na imagem" >&2; exit 1; }
+command -v tamagi-welcome >/dev/null || { echo "the installer window (tamagi-welcome) is not in the image" >&2; exit 1; }
 
-# ── Arquivos da sessão live ─────────────────────────────────────────────
+# ── Live session files ──────────────────────────────────────────────────
 cp -a "$CTX/files/." /
 chmod 755 /usr/libexec/tamagi-install /usr/libexec/tamagi-autoinstall /usr/libexec/tamagi-installer-launch /usr/libexec/tamagi-verify-media /usr/libexec/tamagi-detect-home
 desktop-file-validate /usr/share/applications/tamagi-installer.desktop /etc/xdg/autostart/tamagi-installer.desktop
 cat > /etc/tamagi-live.conf <<CONF
-# De onde o instalador tira o sistema e para onde o sistema instalado olha.
+# Where the installer takes the system from and where the installed system looks.
 PAYLOAD_DIR=/run/initramfs/live/tamagi-oci
 TARGET_IMGREF=${TARGET_IMGREF:-}
 SKL_TARGET_IMGREF=${SKL_TARGET_IMGREF:-}
 SKL_FORK_TARGET_IMGREF=${SKL_FORK_TARGET_IMGREF:-}
 CONF
-# Marca de "estamos na mídia": o assistente de primeiro login não aparece aqui.
+# "We are on the media" marker: the first-login assistant does not appear here.
 echo 'f /run/tamagi-live 0644 root root -' > /usr/lib/tmpfiles.d/tamagi-live.conf
 systemctl enable tamagi-autoinstall.service
 
-# ── Usuário live: sem senha, entra direto no COSMIC ─────────────────────
+# ── Live user: no password, logs straight into COSMIC ───────────────────
 useradd --create-home --comment "Tamagi Live" --groups wheel live
 passwd -d live >/dev/null
 echo 'live ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/tamagi-live
 chmod 440 /etc/sudoers.d/tamagi-live
 cat >> /etc/greetd/cosmic-greeter.toml <<'TOML'
 
-# Mídia de instalação: entra direto na sessão do usuário live.
+# Install media: logs straight into the live user session.
 [initial_session]
 command = "start-cosmic"
 user = "live"
 TOML
-# A sessão live (painel, janela do instalador) em inglês e com teclado US, o idioma
-# padrão do Tamagi; o instalador pergunta o idioma logo no começo e o sistema
-# instalado recebe o que for escolhido.
+# The live session (panel, installer window) in English with a US keyboard,
+# Tamagi's default language; the installer asks for the language right at the
+# start and the installed system gets whatever is chosen.
 if [ "$(cat /usr/share/tamagi/default-lang 2>/dev/null)" = pt ]; then
     echo 'LANG=pt_BR.UTF-8' > /etc/locale.conf
     echo 'KEYMAP=br-abnt2' > /etc/vconsole.conf
@@ -50,16 +50,16 @@ else
     echo 'LANG=en_US.UTF-8' > /etc/locale.conf
     echo 'KEYMAP=us' > /etc/vconsole.conf
 fi
-# Na mídia o assistente de primeiro login do Tamagi não aparece.
+# On the media, Tamagi's first-login assistant does not appear.
 install -d -o live -g live /var/home/live/.config /var/home/live/.config/tamagi
 touch /var/home/live/.config/tamagi/firstrun-done
 chown -R live:live /var/home/live
 
-# ── Serviços que só fazem sentido no sistema instalado ──────────────────
-# Na mídia live (pendrive USB + squashfs), reconstruir caches em tempo de boot
-# (ldconfig, hwdb, catálogo do journal, appstream, mandb) ou subir sockets de
-# host (VMs, Cockpit, impressão, Snapper) disputa leitura aleatória no pendrive
-# e trava o sysinit.target. Os caches são pré-gerados aqui no build.
+# ── Services that only make sense on the installed system ───────────────
+# On the live media (USB stick + squashfs), rebuilding caches at boot time
+# (ldconfig, hwdb, journal catalog, appstream, mandb) or starting host sockets
+# (VMs, Cockpit, printing, Snapper) competes for random reads on the USB stick
+# and stalls sysinit.target. The caches are pre-generated here at build time.
 systemctl disable \
     tamagi-flatpak-setup.service tamagi-firstboot.service tamagi-combustion.service \
     tamagi-layer-rebuild.service tamagi-layer-units.service \
@@ -88,16 +88,16 @@ systemctl mask \
     systemd-sysext.service \
     lvm2-monitor.service lvm-devices-import.service lvm-devices-import.path \
     raid-check.timer 2>/dev/null || true
-# A tela não apaga nem o computador suspende no meio da instalação.
+# The screen does not turn off and the computer does not suspend mid-install.
 idle=/usr/share/cosmic/com.system76.CosmicIdle/v1
 install -d "$idle"
 echo 'None' > "$idle/screen_off_time"
 echo 'None' > "$idle/suspend_on_ac_time"
 echo 'None' > "$idle/suspend_on_battery_time"
 
-# ── initramfs live: enxuto (sem módulos do sistema instalado que inflam para
-#    270+ MB e atrasam o dracut-initqueue em pendrives USB 2.0) e com drivers
-#    USB/live explícitos para achar a ISO e montar o squashfs com overlay ────
+# ── Live initramfs: lean (without the installed-system modules that balloon to
+#    270+ MB and slow down dracut-initqueue on USB 2.0 sticks) and with explicit
+#    USB/live drivers to find the ISO and mount the squashfs with overlay ────
 kver=$(ls /usr/lib/modules | head -1)
 dracut --force --no-hostonly --reproducible --zstd \
     --add "dmsquash-live pollcdrom" \
@@ -111,9 +111,9 @@ ls -lh "/usr/lib/modules/$kver/initramfs-live.img"
 
 dnf5 clean all
 ldconfig -X
-[[ -s /etc/ld.so.cache ]] || { echo "live: /etc/ld.so.cache não foi gerado" >&2; exit 1; }
+[[ -s /etc/ld.so.cache ]] || { echo "live: /etc/ld.so.cache was not generated" >&2; exit 1; }
 systemd-hwdb update 2>/dev/null || true
 journalctl --update-catalog 2>/dev/null || true
 find /var -mindepth 1 -maxdepth 1 ! -name tmp ! -name cache ! -name home -exec rm -rf {} +
 rm -rf /var/tmp/* /run/dnf 2>/dev/null || true
-echo "Ambiente live pronto (kernel $kver)."
+echo "Live environment ready (kernel $kver)."

@@ -1,13 +1,13 @@
 #!/usr/bin/bash
-# tamagi-detect-home — detecta em modo somente-leitura um /var/home ou /home
-# preservável no disco escolhido (layout anterior GRUB+ostree do Tamagi,
-# subvolume home/@home estilo Aeon, ou partição /home dedicada).
+# tamagi-detect-home — detects, read-only, a preservable /var/home or /home on
+# the chosen disk (Tamagi's older GRUB+ostree layout, an Aeon-style home/@home
+# subvolume, or a dedicated /home partition).
 #
-#   tamagi-detect-home <disco> [--key-file <arquivo>]
+#   tamagi-detect-home <disk> [--key-file <file>]
 #
-# Saída (CHAVE=valor, uma por linha; PRESERVABLE vazio = nada preservável):
+# Output (KEY=value, one per line; empty PRESERVABLE = nothing preservable):
 #   PRESERVABLE=luks | btrfs-subvol | ostree-home | separate-home | ""
-#   Sai com 2 se --key-file não abrir a partição LUKS.
+#   Exits with 2 if --key-file does not open the LUKS partition.
 set -euo pipefail
 
 DISK=${1:-}
@@ -16,11 +16,11 @@ shift || true
 while (( $# )); do
     case "$1" in
         --key-file) KEYFILE=${2:-}; shift 2 ;;
-        *) echo "uso: tamagi-detect-home <disco> [--key-file <arquivo>]" >&2; exit 2 ;;
+        *) echo "usage: tamagi-detect-home <disk> [--key-file <file>]" >&2; exit 2 ;;
     esac
 done
 
-[[ -b $DISK ]] || { echo "disco inválido: $DISK" >&2; exit 1; }
+[[ -b $DISK ]] || { echo "invalid disk: $DISK" >&2; exit 1; }
 DISK=$(realpath "$DISK")
 
 WORK="/run/tamagi-detect.$$"
@@ -101,7 +101,7 @@ MERGED_ESP_MIB=$(( esp_size * 512 / 1048576 ))
 if (( esp_idx + 1 < ${#PARTS[@]} )); then
     IFS=$'\t' read -r n_node n_start n_size _ _ <<<"${PARTS[$(( esp_idx + 1 ))]}"
     gap=$(( n_start - (esp_start + esp_size) ))
-    # Partição /boot ext4 contígua logo após a ESP (<= 4 GiB, layout GRUB anterior)
+    # Contiguous ext4 /boot partition right after the ESP (<= 4 GiB, older GRUB layout)
     if [[ -b $n_node ]] && (( gap >= 0 && gap <= 4096 && n_size <= 8388608 )); then
         if [[ $(blkid -s TYPE -o value "$n_node" 2>/dev/null || true) == ext4 ]]; then
             BOOT_PART=$n_node
@@ -120,7 +120,7 @@ for entry in "${PARTS[@]}"; do
 done
 (( ${#DATA_PARTS[@]} >= 1 )) || emit_none
 
-# ── Passagem 1: partição Btrfs (direta ou LUKS2) com subvolume home/@home ou ostree/deploy/*/var/home
+# ── Pass 1: Btrfs partition (plain or LUKS2) with a home/@home subvolume or ostree/deploy/*/var/home
 for entry in "${DATA_PARTS[@]}"; do
     IFS=$'\t' read -r part _ _ _ _ <<<"$entry"
     size_bytes=$(blockdev --getsize64 "$part" 2>/dev/null || echo 0)
@@ -194,7 +194,7 @@ OUT
     fi
 done
 
-# ── Passagem 2: partição /home separada (ex.: ext4/xfs/btrfs dedicada + outra partição >= 24 GiB para o sistema)
+# ── Pass 2: separate /home partition (e.g. dedicated ext4/xfs/btrfs + another partition >= 24 GiB for the system)
 if (( ${#DATA_PARTS[@]} >= 2 )); then
     HOME_PART="" HOME_FSTYPE="" HOME_SUBVOL="" USERS=""
     for entry in "${DATA_PARTS[@]}"; do

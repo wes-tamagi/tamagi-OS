@@ -1,13 +1,13 @@
 #!/usr/bin/bash
-# tamagi-skl — gestão e monitoramento escolar (professor / diretor / TI via SSH).
+# tamagi-skl — school management and monitoring (teacher / principal / IT via SSH).
 #
-#   sudo tamagi-skl status                 estado do computador, usuário ativo e página inicial
-#   sudo tamagi-skl history [dias]         histórico de navegação do aluno (até 15 dias)
-#   sudo tamagi-skl homepage <url>         altera a página inicial travada da escola
-#   sudo tamagi-skl open <url>             abre uma página direto na tela do aluno
-#   sudo tamagi-skl lock | unlock          trava ou destrava a sessão do aluno
-#   sudo tamagi-skl reset-session          destrói cookies/sessão ativa e reabre o Chromium limpo
-#   sudo tamagi-skl panel-lock | panel-unlock  trava ou destrava o painel COSMIC do aluno
+#   sudo tamagi-skl status                 computer state, active user and homepage
+#   sudo tamagi-skl history [days]         student browsing history (up to 15 days)
+#   sudo tamagi-skl homepage <url>         changes the school's locked homepage
+#   sudo tamagi-skl open <url>             opens a page directly on the student's screen
+#   sudo tamagi-skl lock | unlock          locks or unlocks the student session
+#   sudo tamagi-skl reset-session          destroys cookies/active session and reopens Chromium clean
+#   sudo tamagi-skl panel-lock | panel-unlock  locks or unlocks the student's COSMIC panel
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 

@@ -78,7 +78,7 @@ STATUS = os.environ.get("TAMAGI_BOOTC_STATUS", "/run/tamagi/bootc-status.json")
 
 
 def bootc_status():
-    """A cópia do `bootc status` que o sistema publica (o comando exige root)."""
+    """The copy of `bootc status` that the system publishes (the command needs root)."""
     try:
         with open(STATUS, encoding="utf-8") as fh:
             return json.load(fh).get("status", {})
@@ -87,7 +87,7 @@ def bootc_status():
 
 
 def image_ref():
-    """ghcr.io/dono/tamagi (sem a tag): a origem das atualizações."""
+    """ghcr.io/owner/tamagi (without the tag): the source of updates."""
     ref = (((bootc_status().get("booted") or {}).get("image") or {}).get("image") or {}).get("image", "")
     return ref.rsplit(":", 1)[0] if ":" in ref.split("/")[-1] else ref or None
 
@@ -162,7 +162,7 @@ def gum_choose(header, options):
 
 
 def nearest_system(when, items):
-    """A versão do sistema mais recente até aquele momento."""
+    """The most recent system version up to that moment."""
     sysv = [e for e in items if e["kind"] == "system" and e["sub"] in ("tag", "rollback", "booted")
             and e["when"] <= when + datetime.timedelta(days=1)]
     return max(sysv, key=lambda e: e["when"]) if sysv else None

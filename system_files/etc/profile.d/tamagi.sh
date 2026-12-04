@@ -1,8 +1,8 @@
 # shellcheck shell=bash
-# Tamagi — ambiente do shell interativo (bash).
-# Para desligar tudo isto para o seu usuário: touch ~/.config/tamagi/no-shell-setup
+# Tamagi — interactive shell environment (bash).
+# To disable all of this for your user: touch ~/.config/tamagi/no-shell-setup
 
-# Botões do gum (Sim/Não) legíveis: vale para as ferramentas tamagi-*.
+# Readable gum buttons (Yes/No): applies to the tamagi-* tools.
 # shellcheck source=/dev/null
 [ -r /usr/share/tamagi/gum.env ] && . /usr/share/tamagi/gum.env
 
@@ -32,7 +32,7 @@ if [ -z "${EDITOR:-}" ]; then
 fi
 export BAT_THEME="${BAT_THEME:-ansi}"
 
-# Cache dos scripts de inicialização do shell: evita 4 subprocessos em todo novo terminal.
+# Cache of the shell init scripts: avoids 4 subprocesses on every new terminal.
 _tamagi_shell_cache="${XDG_CACHE_HOME:-$HOME/.cache}/tamagi/shell-init"
 _tamagi_eval_cached() {
     local _name=$1 _bin=$2 _cache; shift 2

@@ -1,28 +1,28 @@
 #!/usr/bin/bash
-# Testa a ISO de instalação numa VM (QEMU/KVM), sem root.
+# Tests the installation ISO in a VM (QEMU/KVM), without root.
 #
-#   tests/iso.sh <iso>                 instala sozinho no disco output/vm-test.qcow2,
-#                                      reinicia pelo disco e confere o sistema instalado
-#   tests/iso.sh <iso> --luks          o mesmo, com o disco criptografado
-#   tests/iso.sh <iso> --pt            o mesmo, instalando em português (pt_BR); também --es e --fr
-#                                      (sem opção, instala em inglês, o idioma padrão)
-#   tests/iso.sh <iso> --tpm           disco criptografado com a chave no TPM (um TPM virtual,
-#                                      swtpm): o sistema tem de iniciar sem pedir a senha
-#   tests/iso.sh <iso> --tpm-pin       o mesmo com TPM + PIN: o boot pede o PIN (não a senha)
-#   tests/iso.sh <iso> --upgrade       atualização automática de ponta a ponta: instala apontando
-#                                      para um registry local com uma imagem nova, dispara o serviço
-#                                      do timer diário, reinicia na imagem nova e faz rollback
-#   tests/iso.sh <iso> --rollback      no disco já instalado, simula uma atualização ruim e
-#                                      confere que o sistema volta sozinho para a imagem boa
-#   tests/iso.sh <iso> --verify        só confere o disco já instalado (--verify-luks se criptografado)
-#   tests/iso.sh <iso> --interactive   abre a ISO numa janela, para usar o instalador
-#   tests/iso.sh <iso> --boot-disk     abre numa janela o disco já instalado
+#   tests/iso.sh <iso>                 installs unattended onto the output/vm-test.qcow2 disk,
+#                                      reboots from the disk and checks the installed system
+#   tests/iso.sh <iso> --luks          the same, with an encrypted disk
+#   tests/iso.sh <iso> --pt            the same, installing in Portuguese (pt_BR); also --es and --fr
+#                                      (without an option, installs in English, the default language)
+#   tests/iso.sh <iso> --tpm           encrypted disk with the key in the TPM (a virtual TPM,
+#                                      swtpm): the system must boot without asking for the password
+#   tests/iso.sh <iso> --tpm-pin       the same with TPM + PIN: boot asks for the PIN (not the password)
+#   tests/iso.sh <iso> --upgrade       end-to-end automatic update: installs pointing at a local
+#                                      registry with a new image, triggers the daily timer's service,
+#                                      reboots into the new image and rolls back
+#   tests/iso.sh <iso> --rollback      on the already installed disk, simulates a bad update and
+#                                      checks that the system goes back to the good image on its own
+#   tests/iso.sh <iso> --verify        only checks the already installed disk (--verify-luks if encrypted)
+#   tests/iso.sh <iso> --interactive   opens the ISO in a window, to use the installer
+#   tests/iso.sh <iso> --boot-disk     opens the already installed disk in a window
 #
-# A instalação automática usa `tamagi.autoinstall=` na linha do kernel (veja
-# live/files/usr/libexec/tamagi-autoinstall); o usuário criado é tamagi, senha tamagi.
+# The unattended installation uses `tamagi.autoinstall=` on the kernel line (see
+# live/files/usr/libexec/tamagi-autoinstall); the created user is tamagi, password tamagi.
 set -euo pipefail
 
-ISO=${1:?caminho da ISO}
+ISO=${1:?path to the ISO}
 MODE=${2:-auto}
 OUT=$(cd "$(dirname "$ISO")" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -33,8 +33,8 @@ TPM_PIN="246810"
 RAM=${TAMAGI_VM_RAM:-8G}
 CPUS=${TAMAGI_VM_CPUS:-8}
 
-[[ -f $ISO ]] || { echo "ISO não encontrada: $ISO (rode: just build-iso)" >&2; exit 1; }
-[[ -w /dev/kvm ]] || { echo "sem acesso a /dev/kvm" >&2; exit 1; }
+[[ -f $ISO ]] || { echo "ISO not found: $ISO (run: just build-iso)" >&2; exit 1; }
+[[ -w /dev/kvm ]] || { echo "no access to /dev/kvm" >&2; exit 1; }
 
 CODE="" VARS_TEMPLATE=""
 for pair in "/usr/share/edk2/x64/OVMF_CODE.4m.fd:/usr/share/edk2/x64/OVMF_VARS.4m.fd" \
@@ -43,7 +43,7 @@ for pair in "/usr/share/edk2/x64/OVMF_CODE.4m.fd:/usr/share/edk2/x64/OVMF_VARS.4
             "/usr/share/OVMF/OVMF_CODE.fd:/usr/share/OVMF/OVMF_VARS.fd"; do
     if [[ -f ${pair%%:*} && -f ${pair##*:} ]]; then CODE=${pair%%:*}; VARS_TEMPLATE=${pair##*:}; break; fi
 done
-[[ -n $CODE ]] || { echo "firmware UEFI (edk2-ovmf) não encontrado" >&2; exit 1; }
+[[ -n $CODE ]] || { echo "UEFI firmware (edk2-ovmf) not found" >&2; exit 1; }
 
 qemu() {
     qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp "$CPUS" -m "$RAM" \
@@ -54,23 +54,23 @@ qemu() {
 }
 disk_args=(-drive "file=$DISK,if=virtio,format=qcow2,discard=unmap")
 
-# TPM virtual (swtpm) para o modo --tpm. Ele encerra quando o QEMU desconecta, então sobe um por VM. O
-# estado (as chaves seladas) fica em output/vm-tpm entre a instalação e o boot.
+# Virtual TPM (swtpm) for the --tpm mode. It exits when QEMU disconnects, so one is started per VM.
+# The state (the sealed keys) lives in output/vm-tpm between the installation and the boot.
 TPM_DIR="$OUT/vm-tpm"
 tpm_args=()
 start_tpm() {
     mkdir -p "$TPM_DIR"
     rm -f "$TPM_DIR/sock"
     podman rm -f tamagi-swtpm >/dev/null 2>&1 || true
-    # O swtpm deste computador (pacote swtpm); a imagem do Tamagi não o traz.
-    command -v swtpm >/dev/null || { echo "falta o swtpm neste computador (pacote swtpm)" >&2; exit 1; }
+    # The swtpm of this computer (swtpm package); the Tamagi image does not carry it.
+    command -v swtpm >/dev/null || { echo "swtpm is missing on this computer (swtpm package)" >&2; exit 1; }
     swtpm socket --tpm2 --tpmstate dir="$TPM_DIR" --ctrl type=unixio,path="$TPM_DIR/sock" --daemon >/dev/null
     for _ in $(seq 50); do [[ -S $TPM_DIR/sock ]] && break; sleep 0.2; done
-    [[ -S $TPM_DIR/sock ]] || { echo "o swtpm não subiu" >&2; exit 1; }
-    # shellcheck disable=SC2054  # as vírgulas são dos argumentos do QEMU
+    [[ -S $TPM_DIR/sock ]] || { echo "swtpm did not start" >&2; exit 1; }
+    # shellcheck disable=SC2054  # the commas belong to the QEMU arguments
     tpm_args=(-chardev "socket,id=chrtpm,path=$TPM_DIR/sock" -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0)
 }
-# shellcheck disable=SC2054  # a vírgula é do argumento do QEMU
+# shellcheck disable=SC2054  # the comma belongs to the QEMU argument
 window=(-device virtio-vga-gl -display gtk,gl=on)
 
 case "$MODE" in
@@ -80,15 +80,15 @@ case "$MODE" in
         qemu "${disk_args[@]}" -cdrom "$ISO" -boot d "${window[@]}"
         exit ;;
     --boot-disk)
-        [[ -f $DISK ]] || { echo "sem disco instalado: rode antes just test-iso" >&2; exit 1; }
+        [[ -f $DISK ]] || { echo "no installed disk: run just test-iso first" >&2; exit 1; }
         qemu "${disk_args[@]}" "${window[@]}"
         exit ;;
     auto|--skl|--skl-os|--extra-disks|--luks|--tpm|--tpm-pin|--upgrade|--preserve-home|--pt|--en|--es|--fr|--verify|--verify-skl|--verify-skl-os|--verify-luks|--verify-tpm|--rollback) ;;
-    *) echo "modo desconhecido: $MODE" >&2; exit 2 ;;
+    *) echo "unknown mode: $MODE" >&2; exit 2 ;;
 esac
 
-# Monta disco GPT de 64 GiB simulando instalação Tamagi antiga (ESP 1G + /boot ext4 2G + Btrfs ostree)
-# para validar a preservação automática de /var/home e mesclagem EFI+boot em --preserve-home.
+# Builds a 64 GiB GPT disk simulating an old Tamagi installation (ESP 1G + /boot ext4 2G + Btrfs ostree)
+# to validate the automatic preservation of /var/home and the EFI+boot merge in --preserve-home.
 build_preserve_disk() {
     local target=$1 work raw p1 p2 p3
     work=$(mktemp -d)
@@ -142,7 +142,7 @@ GPT
     extra_disk_args=(-drive "file=$EXTRA_DISK,if=virtio,format=raw")
 fi
 if [[ $MODE != --verify* && $MODE != --rollback ]]; then
-echo "── 1/2  Instalação sem perguntas (${MODE#--})"
+echo "── 1/2  Unattended installation (${MODE#--})"
 rm -f -- "$DISK" "$VARS" "$OUT/vm-install.log" "$OUT/vm-serial.sock" "$OUT/vm-qmp.sock"
 if [[ $MODE == --tpm || $MODE == --tpm-pin ]]; then podman rm -f tamagi-swtpm >/dev/null 2>&1 || true; rm -rf "$TPM_DIR"; start_tpm; fi
 if [[ $MODE == --preserve-home ]]; then
@@ -151,7 +151,7 @@ else
     qemu-img create -q -f qcow2 "$DISK" 64G
 fi
 cp "$VARS_TEMPLATE" "$VARS"
-# Kernel e initramfs saem da própria ISO, para poder passar a linha do kernel.
+# Kernel and initramfs come from the ISO itself, so the kernel line can be passed.
 boot=$(mktemp -d)
 xorriso -osirrox on -indev "$ISO" -extract /boot/vmlinuz "$boot/vmlinuz" \
     -extract /boot/initrd.img "$boot/initrd.img" >/dev/null 2>&1
@@ -167,22 +167,22 @@ append+=" tamagi.autoinstall=/dev/vda tamagi.autoinstall.kargs=console=tty0,cons
 [[ $MODE == --skl-os ]] && append+=" tamagi.edition=skl-os tamagi.autoinstall.student=aluno tamagi.autoinstall.homepage=https://escola.tamagi.test"
 [[ $MODE == --extra-disks ]] && append+=" tamagi.autoinstall.extra_disks=mnt"
 if [[ $MODE == --upgrade ]]; then
-    # Registry local (sem TLS) com a "v2": a imagem do Tamagi + um arquivo. Da VM,
-    # o computador que a roda é 10.0.2.2.
+    # Local registry (no TLS) with the "v2": the Tamagi image + one file. From the VM,
+    # the computer running it is 10.0.2.2.
     IMG="${TAMAGI_IMAGE:-localhost/tamagi}:${TAMAGI_TAG:-latest}"
-    echo "   preparando o registry local com a imagem nova (v2)…"
+    echo "   preparing the local registry with the new image (v2)…"
     podman rm -f tamagi-registry >/dev/null 2>&1 || true
     podman run -d --rm --name tamagi-registry -p 127.0.0.1:5000:5000 docker.io/library/registry:2 >/dev/null
     ctx=$(mktemp -d)
     printf 'FROM %s\nRUN echo v2 > /usr/share/tamagi/teste-atualizacao\n' "$IMG" > "$ctx/Containerfile"
     podman build -q -t localhost/tamagi-teste-v2 "$ctx" >/dev/null
-    # E a imagem RUIM, para a volta automática: uma verificação obrigatória que falha.
-    printf 'FROM localhost/tamagi-teste-v2\nRUN printf "#!/bin/sh\\necho FALHOU: imagem ruim de teste\\nexit 1\\n" > /usr/lib/tamagi/boot-check/required.d/99-teste.sh && chmod +x /usr/lib/tamagi/boot-check/required.d/99-teste.sh\n' > "$ctx/Containerfile"
+    # And the BAD image, for the automatic rollback: a required check that fails.
+    printf 'FROM localhost/tamagi-teste-v2\nRUN printf "#!/bin/sh\\necho FAILED: bad test image\\nexit 1\\n" > /usr/lib/tamagi/boot-check/required.d/99-teste.sh && chmod +x /usr/lib/tamagi/boot-check/required.d/99-teste.sh\n' > "$ctx/Containerfile"
     podman build -q -t localhost/tamagi-teste-bad "$ctx" >/dev/null
     rm -rf "$ctx"
     podman push -q --tls-verify=false --compression-format zstd --compression-level 3 \
         --digestfile "$OUT/vm-upgrade.digest" localhost/tamagi-teste-v2 localhost:5000/tamagi:latest
-    echo "   v2 publicada: $(cat "$OUT/vm-upgrade.digest")"
+    echo "   v2 published: $(cat "$OUT/vm-upgrade.digest")"
     append+=" tamagi.autoinstall.imgref=10.0.2.2:5000/tamagi:latest"
 fi
 [[ $MODE == --en || $MODE == --pt || $MODE == --es || $MODE == --fr ]] && append+=" tamagi.autoinstall.lang=${MODE#--}"
@@ -195,20 +195,20 @@ timeout 3600 qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp "$CPUS" 
     -kernel "$boot/vmlinuz" -initrd "$boot/initrd.img" -append "$append" \
     -display none -serial "file:$OUT/vm-install.log" -no-reboot || true
 rm -f -- "$boot/vmlinuz" "$boot/initrd.img"; rmdir "$boot"
-echo "   levou $(( (SECONDS - start) / 60 )) min; registro em $OUT/vm-install.log"
+echo "   took $(( (SECONDS - start) / 60 )) min; log at $OUT/vm-install.log"
 if ! grep -aq 'TAMAGI-AUTOINSTALL: OK' "$OUT/vm-install.log"; then
-    echo "   A INSTALAÇÃO FALHOU. Fim do registro:"
+    echo "   THE INSTALLATION FAILED. End of the log:"
     tail -n 40 "$OUT/vm-install.log" | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' | cut -c1-220
     exit 1
 fi
-echo "   instalação concluída ($(qemu-img info --output=json "$DISK" | python3 -c 'import json,sys; print(round(json.load(sys.stdin)["actual-size"]/2**30, 1))') GiB usados no disco)"
+echo "   installation complete ($(qemu-img info --output=json "$DISK" | python3 -c 'import json,sys; print(round(json.load(sys.stdin)["actual-size"]/2**30, 1))') GiB used on disk)"
 fi
-[[ -f $DISK ]] || { echo "sem disco instalado em $DISK" >&2; exit 1; }
+[[ -f $DISK ]] || { echo "no installed disk at $DISK" >&2; exit 1; }
 rm -f -- "$OUT/vm-serial.sock" "$OUT/vm-qmp.sock"
 
-# Provisionamento no primeiro boot (tamagi-combustion.service): um segundo
-# disco com rótulo "combustion" e um script, como um pendrive do Aeon. Só vale
-# no primeiro boot depois de instalar; os modos --verify conferem o que ficou.
+# First-boot provisioning (tamagi-combustion.service): a second disk labelled
+# "combustion" with a script, like an Aeon USB stick. Only valid on the first
+# boot after installing; the --verify modes check what was left.
 combustion_args=()
 if [[ $MODE != --verify* && $MODE != --rollback && $MODE != --upgrade ]]; then
     stick=$(mktemp -d)
@@ -233,7 +233,7 @@ SCRIPT
     combustion_args=(-drive "file=$OUT/vm-combustion.img,if=virtio,format=raw,readonly=on")
 fi
 
-echo "── 2/2  Primeiro boot do sistema instalado"
+echo "── 2/2  First boot of the installed system"
 [[ $MODE == *tpm || $MODE == --tpm-pin ]] && start_tpm
 qemu "${disk_args[@]}" "${extra_disk_args[@]}" "${combustion_args[@]}" "${tpm_args[@]}" -device virtio-vga -display none \
     -serial "unix:$OUT/vm-serial.sock,server=on,wait=off" \
@@ -242,11 +242,11 @@ vm=$!
 trap 'kill $vm 2>/dev/null || true; podman rm -f tamagi-swtpm tamagi-registry >/dev/null 2>&1 || true; podman rmi localhost/tamagi-teste-v2 localhost/tamagi-teste-bad >/dev/null 2>&1 || true' EXIT
 sleep 2
 if [[ $MODE == --rollback ]]; then
-    echo "a volta automática agora é provada junto com a atualização: tests/iso.sh <iso> --upgrade" >&2
+    echo "the automatic rollback is now proven together with the update: tests/iso.sh <iso> --upgrade" >&2
     exit 2
 fi
 if [[ $MODE == --upgrade ]]; then
-    echo "   (atualização automática: registry local -> imagem preparada -> reinício -> rollback)"
+    echo "   (automatic update: local registry -> staged image -> reboot -> rollback)"
     python3 "$HERE/vm_upgrade.py" "$OUT/vm-serial.sock" "$OUT/vm-qmp.sock" tamagi tamagi "$(cat "$OUT/vm-upgrade.digest")"
     exit
 fi
@@ -259,7 +259,7 @@ luks=()
 [[ $MODE == --skl-os || $MODE == --verify-skl-os ]] && luks+=(--skl --skl-name SKL)
 [[ $MODE == --extra-disks ]] && luks+=(--extra-mount /mnt/dados/extra-marker.txt)
 [[ $MODE == --en || $MODE == --pt || $MODE == --es || $MODE == --fr ]] && luks+=(--lang "${MODE#--}")
-# Sem opção de idioma, a ISO instala no idioma padrão da imagem (en; pt na variante :ptbr).
+# Without a language option, the ISO installs in the image's default language (en; pt in the :ptbr variant).
 [[ $MODE == --en || $MODE == --pt || $MODE == --es || $MODE == --fr ]] || luks+=(--lang "${TAMAGI_DEFAULT_LANG:-en}")
 python3 "$HERE/vm_check.py" --serial "$OUT/vm-serial.sock" --qmp "$OUT/vm-qmp.sock" \
     --user tamagi --password tamagi --screenshot "$OUT/vm-greeter.png" "${luks[@]}"

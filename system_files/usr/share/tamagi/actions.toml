@@ -1,6 +1,6 @@
-# Tamagi — registro declarativo único de ações do sistema.
-# Alimenta tanto a extensão pop-launcher (`tamagi-launcher-plugin`, prefixo `t `
-# no cosmic-launcher) quanto o `tamagi ai ask` (ferramenta estruturada `tamagi_action`).
+# Tamagi — single declarative registry of system actions.
+# Feeds both the pop-launcher extension (`tamagi-launcher-plugin`, prefix `t `
+# in cosmic-launcher) and `tamagi ai ask` (structured tool `tamagi_action`).
 
 [categories.all]
 order = 0
@@ -50,7 +50,7 @@ en = "Power"
 es = "Energía"
 fr = "Alimentation"
 
-# ── IA local ────────────────────────────────────────────────────────────────
+# ── Local AI ────────────────────────────────────────────────────────────────
 
 [[action]]
 id = "ai.agent"
@@ -263,7 +263,7 @@ en = "Instant Btrfs clones with Egress Guard to run agents without touching your
 es = "Clones Btrfs instantáneos con Egress Guard sin tocar tu proyecto en vivo"
 fr = "Clones Btrfs instantanés avec Egress Guard sans toucher au projet réel"
 
-# ── Instalar ────────────────────────────────────────────────────────────────
+# ── Install ─────────────────────────────────────────────────────────────────
 
 [[action]]
 id = "install.catalog"
@@ -601,7 +601,7 @@ en = "Claude Code, Antigravity, Codex, Qwen Code, opencode, Gemini, OpenClaw or 
 es = "Claude Code, Antigravity, Codex, Qwen Code, opencode, Gemini, OpenClaw o IA local"
 fr = "Claude Code, Antigravity, Codex, Qwen Code, opencode, Gemini, OpenClaw ou IA locale"
 
-# ── Aparência ───────────────────────────────────────────────────────────────
+# ── Appearance ──────────────────────────────────────────────────────────────
 
 [[action]]
 id = "appearance.theme"
@@ -687,7 +687,7 @@ en = "English (US), Português (BR), Español, or Français"
 es = "English (US), Português (BR), Español o Français"
 fr = "English (US), Português (BR), Español ou Français"
 
-# ── Sistema ─────────────────────────────────────────────────────────────────
+# ── System ──────────────────────────────────────────────────────────────────
 
 [[action]]
 id = "windows.bottles"
@@ -1256,7 +1256,7 @@ en = "Opens the first-login onboarding wizard again"
 es = "Abre de nuevo el asistente de primer inicio"
 fr = "Ouvre à nouveau l'assistant de première connexion"
 
-# ── Energia ─────────────────────────────────────────────────────────────────
+# ── Power ───────────────────────────────────────────────────────────────────
 
 [[action]]
 id = "power.lock"
@@ -1404,6 +1404,48 @@ pt = "CPU/EPP, sched_ext, zram, escalonador de discos, writeback e TCP BBR"
 en = "CPU/EPP, sched_ext, zram, disk schedulers, writeback, and TCP BBR"
 es = "CPU/EPP, sched_ext, zram, planificadores de disco, writeback y TCP BBR"
 fr = "CPU/EPP, sched_ext, zram, ordonnanceurs disque, writeback et TCP BBR"
+
+[[action]]
+id = "system.ai_autopilot"
+category = "system"
+icon = "power-profile-performance-symbolic"
+risk = "system"
+terminal = true
+confirm = false
+agent = false
+command = "tamagi sys perf autopilot on"
+keywords = "ai autopilot sched_ext scx_rustland llama inference npu scheduler"
+[action.title]
+pt = "Piloto automático de IA (sched_ext)"
+en = "AI scheduler autopilot (sched_ext)"
+es = "Piloto automático de IA (sched_ext)"
+fr = "Pilote automatique IA (sched_ext)"
+[action.subtitle]
+pt = "Ativa o perfil de IA (scx_rustland) enquanto a inferência local roda e restaura o perfil anterior"
+en = "Switch to the AI profile (scx_rustland) while local inference runs, then restore the previous profile"
+es = "Cambia al perfil de IA (scx_rustland) mientras corre la inferencia local y restaura el perfil anterior"
+fr = "Passe au profil IA (scx_rustland) pendant l'inférence locale, puis restaure le profil précédent"
+
+[[action]]
+id = "ai.heal"
+category = "ai"
+icon = "dialog-information-symbolic"
+risk = "user"
+terminal = true
+confirm = false
+agent = false
+command = "tamagi ai heal"
+keywords = "heal recovery diagnose rollback boot failed local ai offline"
+[action.title]
+pt = "Recuperação assistida por IA (offline)"
+en = "AI-assisted recovery (offline)"
+es = "Recuperación asistida por IA (sin conexión)"
+fr = "Récupération assistée par IA (hors ligne)"
+[action.subtitle]
+pt = "O modelo local diagnostica falhas e propõe ações de recuperação confirmadas por você"
+en = "The local model diagnoses failures and proposes recovery actions you confirm"
+es = "El modelo local diagnostica fallos y propone acciones de recuperación que usted confirma"
+fr = "Le modèle local diagnostique les pannes et propose des actions de récupération que vous confirmez"
 
 [[action]]
 id = "system.doctor"

@@ -1,12 +1,12 @@
 #!/usr/bin/bash
-# IA local: confere o llama.cpp vindo do estágio de compilação (apenas Tamagi-DxAI).
+# Local AI: check the llama.cpp coming from the build stage (Tamagi-DxAI only).
 
 if [[ ${TAMAGI_EDITION:-dxai} == skl || ${TAMAGI_EDITION:-dxai} == skl-os ]]; then
-    echo "${TAMAGI_EDITION}: sem llama.cpp local (edição escolar enxuta)"
+    echo "${TAMAGI_EDITION}: no local llama.cpp (lean school edition)"
     exit 0
 fi
 
 ldconfig
 llama-server --version
-[[ -f /usr/lib64/ggml/libggml-vulkan.so ]] || { echo "backend Vulkan do llama.cpp ausente" >&2; exit 1; }
-compgen -G "/usr/share/vulkan/icd.d/*x86_64.json" >/dev/null || { echo "ICD Vulkan x86_64 ausente" >&2; exit 1; }
+[[ -f /usr/lib64/ggml/libggml-vulkan.so ]] || { echo "llama.cpp Vulkan backend missing" >&2; exit 1; }
+compgen -G "/usr/share/vulkan/icd.d/*x86_64.json" >/dev/null || { echo "Vulkan x86_64 ICD missing" >&2; exit 1; }

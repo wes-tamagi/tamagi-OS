@@ -1,0 +1,8 @@
+[Unit]
+Description=Tamagi AI autopilot (sched_ext AI profile while local inference runs)
+ConditionPathExists=/var/lib/tamagi/perf-autopilot
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/tamagi/ai-autopilot

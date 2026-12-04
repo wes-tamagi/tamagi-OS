@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# sniffnet-setup — instala Sniffnet v1.6.0 (Rust + Iced) como camada nativa reversível.
+# sniffnet-setup — installs Sniffnet v1.6.0 (Rust + Iced) as a reversible native layer.
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 

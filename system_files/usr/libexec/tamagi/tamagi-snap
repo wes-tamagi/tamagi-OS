@@ -61,6 +61,7 @@ MSG = {
                      "Every saved version matches the current one; nothing to do."),
     "bad_n": ("Esse snapshot não tem este caminho:", "That snapshot does not have this path:"),
     "backup": ("Cópia de segurança da conversão ainda existe:", "Conversion backup still exists:"),
+    "scheduled": ("Agendado para o próximo boot.", "Scheduled for the next boot."),
 }
 
 
@@ -74,7 +75,7 @@ def enabled():
 
 
 def snapshots():
-    """[(número, data, descrição, pasta)] do mais antigo ao mais novo."""
+    """[(number, date, description, folder)] from oldest to newest."""
     out = []
     try:
         entries = list(SNAPS.iterdir())
@@ -90,7 +91,7 @@ def snapshots():
         date = re.search(r"<date>([^<]+)</date>", info)
         desc = re.search(r"<description>([^<]*)</description>", info)
         when = date.group(1) if date else "?"
-        try:  # snapper grava em UTC
+        try:  # snapper writes in UTC
             when = datetime.datetime.strptime(when, "%Y-%m-%d %H:%M:%S").replace(
                 tzinfo=datetime.timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M")
         except ValueError:
@@ -135,7 +136,7 @@ def status():
     if os.path.exists(HELPER) and not enabled():
         r = subprocess.run([HELPER, "status", USER], capture_output=True, text=True, check=False)
         if "agendado:  sim" in r.stdout:
-            print("Agendado para o próximo boot." if LANG == "pt" else "Scheduled for the next boot.")
+            print(tr("scheduled"))
     snaps = snapshots()
     if enabled() and not snaps:
         print(tr("none"))
@@ -176,7 +177,7 @@ def restore(arg, number=None):
     if path.exists() or path.is_symlink():
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         kept, i = path.with_name(f"{path.name}.antes-{stamp}"), 1
-        while kept.exists() or kept.is_symlink():  # nunca sobrescreve uma cópia anterior
+        while kept.exists() or kept.is_symlink():  # never overwrites a previous copy
             i += 1
             kept = path.with_name(f"{path.name}.antes-{stamp}-{i}")
         path.rename(kept)

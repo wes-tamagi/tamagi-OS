@@ -1,15 +1,15 @@
 #!/usr/bin/bash
-# tamagi-boot-report — o boot que se explica.
+# tamagi-boot-report — the boot that explains itself.
 #
-# Depois de cada atualização, o boot-check confere se o sistema subiu direito
-# (/usr/lib/tamagi/boot-check). Se uma imagem nova não subiu, o computador tenta
-# mais uma vez, põe o digest com falha em quarentena e volta sozinho para a
-# imagem anterior (bootc rollback).
+# After each update, boot-check verifies that the system came up properly
+# (/usr/lib/tamagi/boot-check). If a new image did not come up, the computer
+# tries once more, quarantines the failing digest and rolls back by itself to
+# the previous image (bootc rollback).
 #
-#   tamagi-boot-report            mostra os relatórios pendentes (e marca como vistos)
-#   tamagi-boot-report list       todos os relatórios guardados
-#   tamagi-boot-report status     estado da verificação de saúde deste boot
-#   tamagi-boot-report notify     (login) avisa se há relatório pendente
+#   tamagi-boot-report            shows the pending reports (and marks them seen)
+#   tamagi-boot-report list       all saved reports
+#   tamagi-boot-report status     health check state of this boot
+#   tamagi-boot-report notify     (login) warns if there is a pending report
 set -uo pipefail
 # shellcheck source=/dev/null
 . /usr/libexec/tamagi/i18n
@@ -19,7 +19,7 @@ QUARANTINE=${TAMAGI_QUARANTINE:-/var/lib/tamagi/quarantine.list}
 SEEN="${XDG_STATE_HOME:-$HOME/.local/state}/tamagi/boot-failures-seen"
 mkdir -p "$(dirname "$SEEN")"; touch "$SEEN"
 
-pending() { # relatórios que este usuário ainda não viu
+pending() { # reports this user has not seen yet
     local f
     for f in "$DIR"/*.txt; do
         [[ -r $f ]] || continue
@@ -41,7 +41,7 @@ status() {
     echo "$(t "Failure reports")  : $(find "$DIR" -name '*.txt' 2>/dev/null | wc -l), $(pending | wc -l) $(t "pending")"
 }
 
-explain() { # explain <arquivo>: explicação do agente local, se houver modelo
+explain() { # explain <file>: local agent explanation, if there is a model
     if [[ -x /usr/libexec/tamagi/ai && -n $(/usr/libexec/tamagi/ai list 2>/dev/null) ]]; then
         echo; echo "── $(t "Local AI agent explanation") ──"
         local prompt="A system update failed the boot health check and automatically rolled back to the previous image. Below is the failure report. Explain simply, in up to six sentences, what broke and what the user can do next. Do not run any commands."
@@ -67,14 +67,14 @@ show() {
     explain "${files[-1]}"
     echo
     tl "The failing digest was automatically quarantined to prevent re-installation."
-    echo "  tamagi-update quarantine   ·   tamagi update auto off"
+    echo "  tamagi update quarantine   ·   tamagi update auto off"
 }
 
 case "${1:-show}" in
     show)   show; [[ -t 0 ]] && read -rsn1 -p "  ($(t "press any key to close"))" ;;
     list)   ls -1 "$DIR"/*.txt 2>/dev/null || tl "No saved reports." ;;
     status) status ;;
-    notify) # chamado no login: só incomoda se houver algo novo (nunca na conta aluno do SKL)
+    notify) # called at login: only bothers if there is something new (never on the SKL student account)
         _ed=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
         if [[ $_ed == skl || $_ed == skl-os ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
             exit 0

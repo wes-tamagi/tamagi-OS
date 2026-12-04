@@ -4,6 +4,7 @@
 # Format: id <TAB> category <TAB> size <TAB> action <TAB> description
 opera-gx	Browsers	450MB	run:tamagi-browser install opera-gx --flatpak	Opera GX (Flatpak)
 chrome	Browsers	380MB	run:tamagi-browser install chrome --flatpak	Google Chrome (Flatpak)
+chromium	Browsers	400MB	run:tamagi-browser install chromium --flatpak	Chromium (Flatpak)
 vivaldi	Browsers	400MB	run:tamagi-browser install vivaldi --flatpak	Vivaldi (Flatpak)
 firefox	Browsers	260MB	run:tamagi-browser install firefox --flatpak	Firefox — Mozilla's browser (Flatpak)
 whatsapp	Communication	1MB	run:tamagi-webapp install WhatsApp https://web.whatsapp.com	WhatsApp — web app in its own window, opened by your Chromium-based browser

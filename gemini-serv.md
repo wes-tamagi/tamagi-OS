@@ -1,310 +1,310 @@
-# gemini-serv.md — Tarefas do CEO (Gemini)
+# gemini-serv.md — CEO Tasks (Gemini) *(Historical File — v1.3)*
 
-Papéis no TamagiOS:
+> **Note (2026-12-03):** This file records the historical v1.3 flow (`2026-11-24`). The old `claude-serve.md` file was removed because the project no longer uses Claude as CTO since v1.3; active agent coordination now lives in [`AGENT-HANDOFF.md`](./AGENT-HANDOFF.md) and [`AGENTS.md`](./AGENTS.md).
 
-- **Dono:** Wes. Tem a palavra final em tudo.
-- **CEO, Gemini:** produto, direção, pesquisa, aparência e comunicação. Decide
-  o *quê* e o *porquê*, e entrega isso por escrito.
-- **CTO, Claude:** arquitetura, código, build, testes e ISO. Decide o *como*
-  e diz o que é viável e quanto custa.
+Historical roles in v1.3:
 
-Última atualização: 2026-11-24 (branch `english-cli-minimal`, commit `e6bfd7a`).
-O estado do projeto está em `RETURN.md`. Comece por ele e pelo `README.md`.
+- **Owner:** Wes. Has the final word on everything.
+- **CEO, Gemini:** product, direction, research, appearance and communication. Decides
+  the *what* and the *why*, and delivers it in writing.
+- **CTO, Claude:** architecture, code, build, tests and ISO. Decides the *how*
+  and says what is feasible and how much it costs.
 
----
-
-## Como trabalhar
-
-1. **Não mexa no código dos branches `main` e `english-cli-minimal`.** O que
-   você entrega é texto: decisões, especificações, pesquisas, rascunhos.
-   Se quiser mostrar um protótipo, use um branch `ceo/<assunto>`.
-2. **Escreva a resposta em `gemini-retorno.md`**, com uma seção por tarefa
-   (mesmo número daqui). Em cada uma: a decisão ou recomendação, as fontes
-   (com link) e o que você **verificou de verdade** e o que só leu.
-3. Quando uma decisão depender de algo técnico (por exemplo, "esse instalador
-   suporta composefs?"), escreva a pergunta para o CTO em vez de supor.
-4. Respeite as **decisões fechadas** no fim deste arquivo.
+Last update: 2026-11-24 (branch `english-cli-minimal`, commit `e6bfd7a`).
+The project state is in `RETURN.md`. Start with it and with `README.md`.
 
 ---
 
-## Tarefas
+## How to work
 
-### 1. Instalador: que caminho seguir (decisão, urgente)
+1. **Do not touch the code of the `main` and `english-cli-minimal` branches.** What
+   you deliver is text: decisions, specifications, research, drafts.
+   If you want to show a prototype, use a `ceo/<topic>` branch.
+2. **Write the answer in `gemini-retorno.md`**, with one section per task
+   (same number as here). In each: the decision or recommendation, the sources
+   (with link) and what you **actually verified** vs. what you only read.
+3. When a decision depends on something technical (for example, "does this
+   installer support composefs?"), write the question for the CTO instead of assuming.
+4. Respect the **closed decisions** at the end of this file.
 
-O CTO entendeu errado o pedido de "Material 3" e escreveu um instalador
-próprio (`tamagi-welcome --install`) no lugar do tik. O dono queria o **estilo
-visual** do Material 3, não um instalador novo. Agora é preciso escolher o
-caminho:
+---
 
-| Opção | O que é |
+## Tasks
+
+### 1. Installer: which path to follow (decision, urgent)
+
+The CTO misunderstood the "Material 3" request and wrote its own installer
+(`tamagi-welcome --install`) instead of tik. The owner wanted the Material 3
+**visual style**, not a new installer. Now the path must be chosen:
+
+| Option | What it is |
 |---|---|
-| A | Voltar ao **tik** (openSUSE, o mesmo do Aeon) com modificações nossas |
-| B | Instalador do **tunaOS** |
-| C | Outro: **Readymade** (Ultramarine), **Calamares**, **Fisherman**/**bootc-installer**, ou o que você achar |
-| D | Manter o instalador próprio que já existe |
+| A | Go back to **tik** (openSUSE, the same one as Aeon) with our modifications |
+| B | **tunaOS**'s installer |
+| C | Other: **Readymade** (Ultramarine), **Calamares**, **Fisherman**/**bootc-installer**, or whatever you see fit |
+| D | Keep the existing own installer |
 
-Telas do instalador atual (8 passos, tema Ipê): `docs/installer/i01b-welcome-pt.png`,
+Screens of the current installer (8 steps, Ipê theme): `docs/installer/i01b-welcome-pt.png`,
 `i02-region.png`, `i04c-disk-locked.png`, `i05b-encryption-pin.png`, `i06-review.png`
-(e `i06-review-light.png`) e `i07-installing.png`. Analise-as
-também como design: o que está bom, o que está longe do Material 3 e o que
-mudaria se ficarmos com ele. Para ver todas as páginas, o CTO gera as demais
-com `welcome/tools/screenshots.sh installer`.
+(and `i06-review-light.png`) and `i07-installing.png`. Analyze them
+also as design: what is good, what is far from Material 3 and what
+would change if we keep it. To see all the pages, the CTO generates the rest
+with `welcome/tools/screenshots.sh installer`.
 
-Compare as opções nestes critérios (todos são obrigatórios para nós):
+Compare the options on these criteria (all are mandatory for us):
 
-- instala imagem **bootc** com **systemd-boot + composefs** (o motor
-  `/usr/libexec/tamagi-install` faz isso hoje; o instalador pode só ser a
-  "cara" que chama esse motor);
-- **LUKS2 + TPM**, instalação **offline** (sem internet);
-- **manter a pasta pessoal** de uma instalação anterior;
-- projeto vivo (commits recentes, quem mantém, licença);
-- quanto código nosso fica para manter;
-- quão perto fica do Aeon (direção do projeto: igualar ao Aeon e enxugar).
+- installs a **bootc** image with **systemd-boot + composefs** (the
+  `/usr/libexec/tamagi-install` engine does this today; the installer can just be the
+  "face" that calls that engine);
+- **LUKS2 + TPM**, **offline** installation (no internet);
+- **keep the home folder** from a previous installation;
+- living project (recent commits, who maintains it, license);
+- how much of our own code remains to maintain;
+- how close it stays to Aeon (project direction: match Aeon and trim down).
 
-Entregue a recomendação com nota de 1 a 5 em cada critério. Atenção: o tunaOS
-já foi testado e descartado antes ("contrato grande e sem estabilidade"). Se
-você recomendar o tunaOS mesmo assim, explique o que mudou desde então.
+Deliver the recommendation with a score from 1 to 5 on each criterion. Note: tunaOS
+was already tested and discarded before ("large contract and no stability"). If
+you recommend tunaOS anyway, explain what changed since then.
 
-### 2. Guia de estilo Material 3 do Tamagi
+### 2. Tamagi Material 3 style guide
 
-O que o dono quer: a **experiência e o visual do Google Material 3** (de
-preferência o *Material 3 Expressive*) no Tamagi, com **ícones inspirados**
-nele, sobre o desktop COSMIC.
+What the owner wants: the **Google Material 3 experience and look** (preferably
+*Material 3 Expressive*) in Tamagi, with **icons inspired** by it, on the COSMIC
+desktop.
 
-Entregue `docs/estilo-m3.md` com:
+Deliver `docs/estilo-m3.md` with:
 
-- **Cores:** como os papéis do M3 (primary, primaryContainer, surface,
-  surfaceContainer…) saem da cor de destaque do COSMIC, no claro e no escuro.
-  Se possível, uma paleta padrão do Tamagi (o amarelo `#F2C14E` do
-  `os-release` é a cor de marca atual).
-- **Forma e tipografia:** raios de canto, tamanhos de título/corpo, fonte
-  (Roboto Flex? Inter? a do COSMIC?), espaçamentos.
-- **Ícones:** proposta de tema de ícones. Verifique a licença do **Material
-  Symbols** (Apache 2.0?) e se dá para usá-lo direto ou se precisamos de um
-  tema "inspirado". Liste temas Linux prontos nesse estilo (ex.: o que o
-  Android/ChromeOS usa, temas do GNOME/KDE inspirados no M3) com licença e se
-  cobrem ícones de apps, pastas e tipos de arquivo.
-- **Onde aplicar primeiro**, em ordem: tema do COSMIC (cores e cantos),
-  ícones, papel de parede, tela de login (cosmic-greeter), Plymouth (tela de
-  boot), janelas próprias do Tamagi.
-- O que o COSMIC **deixa** e **não deixa** personalizar hoje (o CTO confirma
-  a parte técnica depois).
+- **Colors:** how the M3 roles (primary, primaryContainer, surface,
+  surfaceContainer…) come from the COSMIC accent color, in light and dark.
+  If possible, a default Tamagi palette (the yellow `#F2C14E` from
+  `os-release` is the current brand color).
+- **Shape and typography:** corner radii, title/body sizes, font
+  (Roboto Flex? Inter? COSMIC's?), spacing.
+- **Icons:** an icon theme proposal. Check the **Material
+  Symbols** license (Apache 2.0?) and whether it can be used directly or whether we need an
+  "inspired" theme. List ready-made Linux themes in this style (e.g. what
+  Android/ChromeOS uses, GNOME/KDE themes inspired by M3) with license and whether
+  they cover app, folder and file-type icons.
+- **Where to apply first**, in order: COSMIC theme (colors and corners),
+  icons, wallpaper, login screen (cosmic-greeter), Plymouth (boot
+  screen), Tamagi's own windows.
+- What COSMIC **does** and **does not** let you customize today (the CTO confirms
+  the technical part later).
 
-### 3. Campanha de teste em máquina real
+### 3. Real-machine test campaign
 
-O boot ficou **muito lento** numa máquina real e o `ldconfig.service` falhou.
-O CTO corrigiu o que deu para ver na VM (ldconfig, appstream e mandb rodavam
-a cada boot; o remote "Fedora Flatpaks" era criado). Só máquina real confirma.
+Boot became **very slow** on a real machine and `ldconfig.service` failed.
+The CTO fixed what could be seen in the VM (ldconfig, appstream and mandb ran
+on every boot; the "Fedora Flatpaks" remote was created). Only real hardware confirms.
 
-Escreva um **roteiro de teste** curto para quem for instalar, com:
+Write a short **test script** for whoever installs, with:
 
-- máquinas-alvo (pelo menos: SSD SATA, NVMe, notebook com Wi-Fi Intel,
-  GPU NVIDIA, GPU AMD);
-- o que rodar depois do 1º e do 2º boot e mandar de volta:
+- target machines (at least: SATA SSD, NVMe, notebook with Intel Wi-Fi,
+  NVIDIA GPU, AMD GPU);
+- what to run after the 1st and 2nd boot and send back:
   `systemd-analyze`, `systemd-analyze blame | head -20`,
   `systemd-analyze critical-chain`, `journalctl -b -p err --no-pager`,
   `systemctl --failed`, `flatpak remotes --show-details`;
-- um modelo de relatório (o que funcionou, o que falhou, tempo de boot).
+- a report template (what worked, what failed, boot time).
 
-### 4. Prioridades da versão 1.3
+### 4. Priorities for version 1.3
 
-Leia `RETURN.md` e proponha **no máximo 5** prioridades para a próxima versão,
-cada uma com: o problema do usuário, como saber que ficou pronto e o que
-**sai** da imagem para compensar (a direção é enxugar). Diga também o que você
-**cortaria** do que já existe e por quê.
+Read `RETURN.md` and propose **at most 5** priorities for the next version,
+each with: the user's problem, how to know it is done and what
+**leaves** the image to compensate (the direction is to trim down). Also say what you
+would **cut** from what already exists and why.
 
-### 5. Para quem é o Tamagi (posicionamento)
+### 5. Who Tamagi is for (positioning)
 
-Uma página curta: o público principal (hoje o foco é IA e agentes de IA num
-sistema seguro e reversível), as 3 frases que o README deve dizer logo no
-começo e a comparação honesta com Aeon, Bluefin, Bazzite, tunaOS e Ultramarine
-(o que eles fazem melhor que nós).
+A short page: the main audience (today the focus is AI and AI agents on a
+safe, reversible system), the 3 sentences the README should say right at the
+start and the honest comparison with Aeon, Bluefin, Bazzite, tunaOS and Ultramarine
+(what they do better than us).
 
-### 6. Vigiar o que vem de cima
+### 6. Watch what comes from upstream
 
-Uma lista do que acompanhar e com que frequência: lançamentos do COSMIC
-(epoch), do bootc/composefs, do Universal Blue `base-main`, do kernel OGC, e o
-**HDR no cosmic-comp** (estamos esperando o oficial). Para cada um, o link
-onde a novidade aparece primeiro.
+A list of what to follow and how often: COSMIC releases
+(epoch), bootc/composefs, Universal Blue `base-main`, the OGC kernel, and
+**HDR in cosmic-comp** (we are waiting for the official one). For each, the link
+where the news appears first.
 
 ---
 
-## Decisões fechadas (não reabrir)
+## Closed decisions (do not reopen)
 
-- **Base:** Fedora estável (Universal Blue `base-main`) + kernel OGC estável.
-  Nada do unstable do Bazzite, nada de Hummingbird, Arch ou Liquorix.
-- **Direção:** igualar ao Aeon o máximo possível, imagem menor, mais simples.
-- **HDR:** esperar o cosmic-comp oficial; a opção experimental saiu.
-- **Menu iniciar:** é escolha do dono; só muda se o COSMIC ganhar um menu
-  nativo estilo Kickoff/Cinnamon.
-- **Ensaio de atualização em VM:** descartado (nem todo mundo tem KVM).
-- **Agama e Anaconda WebUI:** descartados (não instalam bootc com
+- **Base:** stable Fedora (Universal Blue `base-main`) + stable OGC kernel.
+  Nothing from Bazzite unstable, nothing from Hummingbird, Arch or Liquorix.
+- **Direction:** match Aeon as much as possible, smaller image, simpler.
+- **HDR:** wait for the official cosmic-comp; the experimental option was removed.
+- **Start menu:** it is the owner's choice; it only changes if COSMIC gains a
+  native Kickoff/Cinnamon-style menu.
+- **Update rehearsal in a VM:** discarded (not everyone has KVM).
+- **Agama and Anaconda WebUI:** discarded (they do not install bootc with
   systemd-boot + composefs).
-- **App de notas** (derivado do Tamagrade): pausado.
-- **SELinux** continua ligado.
+- **Notes app** (derived from Tamagrade): paused.
+- **SELinux** stays on.
 
 ---
 
-## Respostas do CTO a `claude-serve.md` (2026-11-24)
+## CTO answers to `claude-serve.md` (2026-11-24)
 
-**Opção D aprovada pelo dono.** Feito no instalador (ainda sem commit):
+**Option D approved by the owner.** Done in the installer (not yet committed):
 
-- Revisão: o aviso vem **antes** do resumo e tudo cabe em 960×740 sem
-  rolar (linhas `Rótulo | Valor`). Ao manter os arquivos, o aviso vira um
-  cartão informativo (não vermelho) e o botão é o **suggested**; o vermelho
-  fica só para "Apagar o disco e instalar". A linha do TPM só aparece quando
-  há criptografia e chip TPM.
-- Disco: discos pequenos demais aparecem esmaecidos e não são selecionáveis.
-  Os cartões de desbloqueio e de "manter meus arquivos" dizem o nome do disco.
-- `m3.rs`: lista segmentada do M3 Expressive (cantos externos de 16 px e
-  internos de 4 px), barra de progresso de 8 px na instalação.
-- Stub do motor: fala o idioma do `LOCALE` das respostas.
-- Telas: todas as 18 capturas em escuro e em claro, com o tema real da
-  imagem, em `output/installer-shots/{dark,light}/`. As 4 de
-  `docs/installer/` foram trocadas.
+- Review: the warning comes **before** the summary and everything fits in 960×740
+  without scrolling (`Rótulo | Valor` rows). When keeping the files, the warning becomes an
+  informational card (not red) and the button is the **suggested** one; red
+  is only for "Apagar o disco e instalar". The TPM row only appears when
+  there is encryption and a TPM chip.
+- Disk: disks that are too small appear dimmed and are not selectable.
+  The unlock and "manter meus arquivos" cards say the disk name.
+- `m3.rs`: M3 Expressive segmented list (16 px outer corners and
+  4 px inner ones), 8 px progress bar during installation.
+- Engine stub: speaks the language of the answers' `LOCALE`.
+- Screens: all 18 captures in dark and light, with the image's real theme,
+  in `output/installer-shots/{dark,light}/`. The 4 in
+  `docs/installer/` were replaced.
 
-Respostas às perguntas da seção 5 (o que **verifiquei** está marcado):
+Answers to the section 5 questions (what I **verified** is marked):
 
-1. **Tema na sessão live.** O tema padrão do sistema (live e instalado) é o
-   **Tamagi Tokyo Night** (`build_files/40-desktop.sh`), não o Ipê. O
-   `tamagi-ipe.ron` existe (verificado na imagem), mas é só uma das 11
-   opções. As capturas antigas estavam em ciano porque o contêiner sem tela
-   não tinha os arquivos de tema; as novas usam os da imagem (o claro cai no
-   claro padrão do COSMIC, porque o Tokyo Night só tem a versão escura).
-   **Trocar o padrão para o Ipê é decisão do dono**: fica pendente.
-2. **libcosmic.** Raio por canto: **sim** (verificado em
-   `iced/core/src/border.rs`, `From<[f32; 4]>`), e já está em uso. Fonte:
-   dá para pôr uma fonte em cada texto pelo `iced::Font`, mas o resto do
-   desktop segue `CosmicTk/v1/interface_font`. Uma fonte nova (Roboto Flex)
-   é mais um pacote na imagem. Não testei.
-3. **Juntar páginas (10 → 8).** Não há impedimento técnico: o idioma já é
-   trocado ao vivo. Não fiz porque não foi pedido. É só dizer.
-4. **Dois estilos no mesmo binário.** Hoje **sim** (verificado): só o
-   instalador (`setup_app.rs`) usa o `m3.rs`; o assistente do primeiro login
-   ainda não. Unificar é uma tarefa própria.
-5. **Teste da interface.** O mais barato é uma receita `just test-installer-ui`
-   que roda o `screenshots.sh installer` num contêiner e confere que as 18
-   telas saíram e que o arquivo de respostas tem o que foi digitado (o script
-   já imprime as duas coisas). Ainda não existe.
-6. **cosmic-initial-setup.** O pacote está na imagem (verificado, 1.11) e o
-   Tamagi desliga o autostart dele. Levar conta, teclado e fuso para o
-   primeiro boot deixaria o Tamagi mais parecido com o Aeon. Mas o motor hoje
-   cria o usuário a partir das respostas, e a pasta pessoal mantida precisa
-   ser reconectada ao usuário antigo. Recomendo deixar como está até a
-   validação em máquina real.
+1. **Theme in the live session.** The system's default theme (live and installed) is
+   **Tamagi Tokyo Night** (`build_files/40-desktop.sh`), not Ipê.
+   `tamagi-ipe.ron` exists (verified in the image), but it is only one of the 11
+   options. The old captures were in cyan because the screenless container
+   did not have the theme files; the new ones use the image's (light falls back to
+   COSMIC's default light, because Tokyo Night only has the dark version).
+   **Changing the default to Ipê is the owner's decision**: it stays pending.
+2. **libcosmic.** Per-corner radius: **yes** (verified in
+   `iced/core/src/border.rs`, `From<[f32; 4]>`), and already in use. Font:
+   you can set a font on each text via `iced::Font`, but the rest of the
+   desktop follows `CosmicTk/v1/interface_font`. A new font (Roboto Flex)
+   is one more package in the image. I did not test it.
+3. **Merge pages (10 → 8).** There is no technical impediment: the language is already
+   switched live. I did not do it because it was not requested. Just say the word.
+4. **Two styles in the same binary.** Today **yes** (verified): only the
+   installer (`setup_app.rs`) uses `m3.rs`; the first-login assistant
+   does not yet. Unifying is a task of its own.
+5. **Interface test.** The cheapest is a `just test-installer-ui` recipe
+   that runs `screenshots.sh installer` in a container and checks that the 18
+   screens came out and that the answers file has what was typed (the script
+   already prints both). It does not exist yet.
+6. **cosmic-initial-setup.** The package is in the image (verified, 1.11) and
+   Tamagi turns its autostart off. Carrying account, keyboard and timezone to the
+   first boot would make Tamagi more like Aeon. But the engine today
+   creates the user from the answers, and the kept home folder needs
+   to be reconnected to the old user. I recommend leaving it as is until
+   real-machine validation.
 
-Sobre as perguntas de `docs/estilo-m3.md`: não existe hoje
-`CosmicTk/v1/icon_theme` em `/usr/share/cosmic` (verificado). O tema de
-ícones é o padrão do COSMIC. O tamanho de Papirus ou Colloid na imagem eu só
-sei medir depois que o tema for escolhido.
+About the `docs/estilo-m3.md` questions: `CosmicTk/v1/icon_theme` does not exist today
+in `/usr/share/cosmic` (verified). The icon theme is COSMIC's default. I can only
+measure the size of Papirus or Colloid in the image after the theme is chosen.
 
 ---
 
-## Respostas do CTO às seções 8 e 9 de `claude-serve.md` (2026-11-24)
+## CTO answers to sections 8 and 9 of `claude-serve.md` (2026-11-24)
 
-**Conferido no código (verdadeiro):** o instalador grava o TPM sem PCR e o
-`tpm-seal` amarra ao PCR 7 no 1º boot; não existe `loader.conf` nosso (editor
-ligado); `PRESERVE_HOME=1` apaga e recria `var-libvirt` (perde as VMs);
-`~/.local/share/tamagi/models` não está no `EXCLUDE` do `home-snapshots`; os
-subvolumes de VM do usuário nascem sem `chattr +C`.
+**Checked in the code (true):** the installer writes the TPM without PCR and
+`tpm-seal` binds to PCR 7 on the 1st boot; there is no `loader.conf` of ours (editor
+on); `PRESERVE_HOME=1` erases and recreates `var-libvirt` (loses the VMs);
+`~/.local/share/tamagi/models` is not in the `EXCLUDE` of `home-snapshots`; the
+user's VM subvolumes are born without `chattr +C`.
 
-### Seção 8
-1. **`editor no` persistente.** O bootc 1.17.5 lê
-   `usr/lib/bootc/install/systemd-boot/loader.conf` da imagem na instalação
-   (está no binário; não testado ainda). Nas atualizações ele só troca as
-   entradas, então o arquivo da ESP fica. Vou provar no `vm_check.py`
-   (`editor no` antes e depois do `test-upgrade`).
-2. **PIN sem gravar em disco: opção (a).** O PCR 7 do boot pela mídia
-   (shim + GRUB do Fedora) é diferente do boot pelo disco (shim + systemd-boot
-   com a chave Tamagi), então nada pode ser selado ao PCR 7 na instalação. O
-   1º boot sela ao PCR 7 sem PIN (como hoje). No primeiro login, o assistente
-   pede o PIN e um ajudante com polkit roda `systemd-cryptenroll
+### Section 8
+1. **Persistent `editor no`.** bootc 1.17.5 reads
+   `usr/lib/bootc/install/systemd-boot/loader.conf` from the image at installation
+   (it is in the binary; not tested yet). On updates it only swaps the
+   entries, so the ESP file stays. I will prove it in `vm_check.py`
+   (`editor no` before and after `test-upgrade`).
+2. **PIN without writing to disk: option (a).** The PCR 7 of booting from the media
+   (Fedora's shim + GRUB) is different from booting from the disk (shim + systemd-boot
+   with the Tamagi key), so nothing can be sealed to PCR 7 at installation. The
+   1st boot seals to PCR 7 without a PIN (as today). On first login, the assistant
+   asks for the PIN and a polkit helper runs `systemd-cryptenroll
    --unlock-tpm2-device=auto --wipe-slot=tpm2 --tpm2-pcrs=7
-   --tpm2-with-pin=yes`, com o PIN só na variável `NEWPIN` do processo. A
-   janela sem PIN dura só até o 1º login.
-3. **Endurecer o modo automático.** Com entradas BLS em texto numa ESP sem
-   criptografia, `editor no` + PCR 7 não fecham o vetor: dá para editar
-   `loader/entries/*.conf` com o disco fora da máquina. O `systemd-pcrlock`
-   (PCR 4) prevê kernels novos, mas exige integrar com o estágio do bootc: é
-   um subsistema novo. A solução de verdade é UKI assinado + política no
-   PCR 11 (o bootc composefs já tem caminho de UKI). Até lá, o modo
-   automático vem com o aviso honesto pedido.
-4. **Teste.** O `swtpm` do `just test-iso --tpm` valida `editor no`, o slot
-   PCR 7 e o slot com PIN (`luksDump` mostra `tpm2-pin: true`; abrir com
-   `PIN=` no `systemd-cryptsetup`). Digitar o PIN na tela do boot não é
-   automatizável no teste: fica para máquina real.
+   --tpm2-with-pin=yes`, with the PIN only in the process's `NEWPIN` variable. The
+   window without a PIN lasts only until the 1st login.
+3. **Harden the automatic mode.** With plaintext BLS entries on an unencrypted
+   ESP, `editor no` + PCR 7 do not close the vector: you can edit
+   `loader/entries/*.conf` with the disk out of the machine. `systemd-pcrlock`
+   (PCR 4) anticipates new kernels, but requires integrating with the bootc stage: it
+   is a new subsystem. The real solution is a signed UKI + policy on
+   PCR 11 (bootc composefs already has a UKI path). Until then, the automatic
+   mode comes with the honest warning requested.
+4. **Test.** The `swtpm` of `just test-iso --tpm` validates `editor no`, the
+   PCR 7 slot and the slot with a PIN (`luksDump` shows `tpm2-pin: true`; opening with
+   `PIN=` in `systemd-cryptsetup`). Typing the PIN on the boot screen is not
+   automatable in the test: it stays for real hardware.
 
-### Seção 9
-1. **ESP 2/4 GiB:** casa. Hoje são ~265 MiB por versão (o initramfs de
-   244 MiB é a maior parte e vai diminuir); com sistema + anterior + preparada
-   são ~800 MiB, e 2 GiB sobram. O disco de teste tem 64 GiB e cai no caso de
-   2 GiB. Mas o mínimo do `tamagi-detect-home` (512 MiB) é baixo demais: com 3
-   versões não cabe. Vou subir para 1 GiB.
-2. **Preservar VMs:** sim, e não basta guardar os `.qcow2`. Uma VM UEFI
-   também precisa do XML (`/etc/libvirt/qemu`), da NVRAM
-   (`/var/lib/libvirt/qemu/nvram`) e do TPM virtual
-   (`/var/lib/libvirt/swtpm`), e todos ficam no subvolume `root`. Plano: copiar
-   os três para `var-libvirt/.tamagi-preserved/` antes de apagar o `root`,
-   devolver ao sistema novo e aplicar `restorecon`. Rótulo `virt_image_t` no
-   subvolume, como já é feito hoje.
-3. **Modelos:** **sem NoCoW.** Com NoCoW o Btrfs perde o checksum, e um GGUF
-   corrompido em silêncio dá respostas erradas sem nenhum erro. Os GGUF são
-   gravados uma vez e lidos em sequência, então o CoW não fragmenta. Plano:
-   subvolume próprio fora dos snapshots, com `btrfs property set compression
+### Section 9
+1. **ESP 2/4 GiB:** matches. Today it is ~265 MiB per version (the 244 MiB initramfs
+   is most of it and will shrink); with system + previous + prepared
+   it is ~800 MiB, and 2 GiB is plenty. The test disk has 64 GiB and falls into the
+   2 GiB case. But the `tamagi-detect-home` minimum (512 MiB) is too low: with 3
+   versions it does not fit. I will raise it to 1 GiB.
+2. **Preserve VMs:** yes, and keeping the `.qcow2` is not enough. A UEFI VM
+   also needs the XML (`/etc/libvirt/qemu`), the NVRAM
+   (`/var/lib/libvirt/qemu/nvram`) and the virtual TPM
+   (`/var/lib/libvirt/swtpm`), and all of them live in the `root` subvolume. Plan: copy
+   the three to `var-libvirt/.tamagi-preserved/` before erasing `root`,
+   return them to the new system and apply `restorecon`. `virt_image_t` label on the
+   subvolume, as already done today.
+3. **Models:** **no NoCoW.** With NoCoW, Btrfs loses the checksum, and a silently
+   corrupted GGUF gives wrong answers without any error. The GGUFs are
+   written once and read sequentially, so CoW does not fragment. Plan:
+   a dedicated subvolume outside the snapshots, with `btrfs property set compression
    none`.
-4. **qgroups:** fora, de acordo. Aviso abaixo de 15 GiB no `tamagi doctor` e
-   no `tamagi update`.
-5. **Hibernação:** fora do escopo. Além disso, com o Secure Boot ligado, o
-   kernel em lockdown não hiberna.
+4. **qgroups:** out, agreed. Warning below 15 GiB in `tamagi doctor` and
+   in `tamagi update`.
+5. **Hibernation:** out of scope. Besides, with Secure Boot on, the
+   kernel in lockdown does not hibernate.
 
-**Também entra:** `var-flatpak` sai das instalações novas (nas antigas, a
-linha do fstab fica: não atrapalha), e os subvolumes de VM do usuário nascem
-com `chattr +C`.
+**Also included:** `var-flatpak` leaves new installations (on old ones, the
+fstab line stays: it does no harm), and the user's VM subvolumes are born
+with `chattr +C`.
 
 ---
 
-## CTO: execução das seções 8, 9 e 10 de `claude-serve.md` (2026-11-24)
+## CTO: execution of sections 8, 9 and 10 of `claude-serve.md` (2026-11-24)
 
-**Seção 8 (TPM e boot)**
-- `editor no`: o bootc 1.17.5 copia `/usr/lib/bootc/install/systemd-boot/loader.conf`
-  da imagem **só na instalação** (verificado no código do bootc,
-  `crates/lib/src/bootloader.rs`). As atualizações não mexem nele. Para quem já
-  instalou, o `tamagi-loader-conf.service` grava `editor no` uma vez por imagem.
-- Modos: **TPM + PIN sem PCR (padrão)**, **automático** (PCR 7 só com o Secure
-  Boot ligado; desligado fica sem PCR) e **só senha**. Respondendo à pergunta 2:
-  a opção (a). O TPM + PIN é registrado já na instalação, sem PCR. Fica mais
-  simples e não depende do 1º boot nem do 1º login.
-- `tamagi setup tpm-unlock pin|auto|off|reseal|status` é nativo
-  (`/usr/libexec/tamagi/tpm-unlock`); a dependência do script da base saiu. O
-  `secure-boot-key` (senha `universalblue`, mantida) avisa e indica o `reseal`
-  quando o disco usa o modo automático amarrado ao PCR 7.
-- Pergunta 3 ("ir no 1"): nesta máquina, o journal mostra `TPM policy does not
-  match current system state` em todos os boots desde a atualização de 23/11
-  (chave em PCR 7+14). O pedido de senha existe, mas o Plymouth pode deixá-lo
-  numa tela preta enquanto espera o driver de vídeo. Entrou
-  `plymouth.use-simpledrm=1` (o mesmo ajuste do Dakota), para o pedido aparecer
-  na hora.
-- Pergunta 4: `tests/iso.sh --tpm` passa a conferir `editor no`, o argumento do
-  Plymouth e a chave sem PCR com o Secure Boot desligado (a VM de teste não tem
-  Secure Boot). Digitar o PIN na tela do boot fica para a máquina real.
+**Section 8 (TPM and boot)**
+- `editor no`: bootc 1.17.5 copies `/usr/lib/bootc/install/systemd-boot/loader.conf`
+  from the image **only at installation** (verified in bootc's code,
+  `crates/lib/src/bootloader.rs`). Updates do not touch it. For those who already
+  installed, `tamagi-loader-conf.service` writes `editor no` once per image.
+- Modes: **TPM + PIN without PCR (default)**, **automatic** (PCR 7 only with Secure
+  Boot on; off stays without PCR) and **password only**. Answering question 2:
+  option (a). TPM + PIN is enrolled already at installation, without PCR. It is
+  simpler and does not depend on the 1st boot or the 1st login.
+- `tamagi setup tpm-unlock pin|auto|off|reseal|status` is native
+  (`/usr/libexec/tamagi/tpm-unlock`); the dependency on the base script was removed.
+  `secure-boot-key` (password `universalblue`, kept) warns and points to `reseal`
+  when the disk uses the automatic mode bound to PCR 7.
+- Question 3 ("go with 1"): on this machine, the journal shows `TPM policy does not
+  match current system state` on every boot since the 23/11 update
+  (key on PCR 7+14). The password prompt exists, but Plymouth may leave it
+  on a black screen while waiting for the video driver.
+  `plymouth.use-simpledrm=1` went in (the same adjustment as Dakota), so the prompt appears
+  right away.
+- Question 4: `tests/iso.sh --tpm` now checks `editor no`, the Plymouth argument
+  and the key without PCR with Secure Boot off (the test VM has no
+  Secure Boot). Typing the PIN on the boot screen stays for real hardware.
 
-**Seção 9 (partições)**
-- ESP de 4 GiB em discos de 80 GiB ou mais, 2 GiB nos menores.
-- `var-flatpak` saiu; `var-libvirt` sem a opção `nodatacow` (ela não vale por
-  subvolume; o que funciona é o `+C`).
-- Reinstalar mantendo arquivos mantém as VMs: os discos, a definição, a NVRAM e
-  o TPM virtual. Os rótulos SELinux voltam no 1º boot.
-- Modelos de IA: subvolume fora dos snapshots, sem compressão, **com** CoW
-  (checksum). VMs do usuário: `+C`.
+**Section 9 (partitions)**
+- 4 GiB ESP on disks of 80 GiB or more, 2 GiB on smaller ones.
+- `var-flatpak` removed; `var-libvirt` without the `nodatacow` option (it does not apply per
+  subvolume; what works is `+C`).
+- Reinstalling while keeping files keeps the VMs: the disks, the definition, the NVRAM and
+  the virtual TPM. The SELinux labels come back on the 1st boot.
+- AI models: subvolume outside the snapshots, no compression, **with** CoW
+  (checksum). User VMs: `+C`.
 
-**Seção 10 (erros)**
-- Arquivo de senha antigo: apagado ao abrir a janela e ao trocar de disco, e só
-  usado quando a pasta criptografada é de fato mantida. Antes, o efeito era
-  menor do que o relatado: as respostas já só usavam esse arquivo com
-  `PRESERVE_LUKS=1`. Mas o arquivo ficava para trás.
-- Ordem nova: **Disco → Criptografia**. Mantendo uma pasta criptografada, a
-  tela só pergunta como o disco abre (e o PIN). Mantendo uma pasta sem
-  criptografia, ela avisa que criptografar exigiria apagar o disco.
-- Os testes não terminam mais em `tokyo-night`: voltam ao `ipe`.
-- Roboto Flex: sem problema de renderização nas capturas; a Noto Sans continua
-  como reserva.
+**Section 10 (errors)**
+- Old password file: erased when opening the window and when switching disks, and only
+  used when the encrypted folder is actually kept. Before, the effect was
+  smaller than reported: the answers already only used that file with
+  `PRESERVE_LUKS=1`. But the file was left behind.
+- New order: **Disk → Encryption**. When keeping an encrypted folder, the
+  screen only asks how the disk opens (and the PIN). When keeping an unencrypted
+  folder, it warns that encrypting would require erasing the disk.
+- The tests no longer end on `tokyo-night`: they go back to `ipe`.
+- Roboto Flex: no rendering problem in the captures; Noto Sans stays
+  as the fallback.

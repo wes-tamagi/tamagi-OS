@@ -1,15 +1,15 @@
 ---
-# Constrói o Tamagi (Tamagi-DxAI e Tamagi-SKL), testa e publica no GHCR.
-# É de lá que as máquinas instaladas puxam atualizações:
-#   sudo bootc switch ghcr.io/<dono>/tamagi:latest      (Tamagi-DxAI)
-#   sudo bootc switch ghcr.io/<dono>/tamagi-skl:latest  (Tamagi-SKL)
+# Builds Tamagi (Tamagi-DxAI and Tamagi-SKL), tests and publishes to GHCR.
+# Installed machines pull updates from there:
+#   sudo bootc switch ghcr.io/<owner>/tamagi:latest      (Tamagi-DxAI)
+#   sudo bootc switch ghcr.io/<owner>/tamagi-skl:latest  (Tamagi-SKL)
 #
-# Fluxo e ações fixadas por commit seguem o ublue-os/image-template. Diferenças
-# do Tamagi: matriz multi-edição (dxai + skl) e a etapa de testes (tests/image.sh),
-# que roda antes de qualquer publicação.
+# Flow and commit-pinned actions follow ublue-os/image-template. Tamagi
+# differences: multi-edition matrix (dxai + skl) and the test step (tests/image.sh),
+# which runs before any publication.
 #
-# As imagens não contêm o Chrome (baixado na máquina do usuário), então podem
-# ser públicas.
+# The images do not contain Chrome (downloaded on the user's machine), so they
+# can be public.
 name: build
 
 on:
@@ -22,7 +22,7 @@ on:
     paths-ignore:
       - "**.md"
   schedule:
-    - cron: "17 5 * * *" # todo dia, para pegar atualizações da base (Universal Blue)
+    - cron: "17 5 * * *" # every day, to pick up base updates (Universal Blue)
   workflow_dispatch:
 
 env:
@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   build:
-    name: Construir, testar e publicar (${{ matrix.edition }})
+    name: Build, test and publish (${{ matrix.edition }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -50,22 +50,22 @@ jobs:
       packages: write
       id-token: write
     steps:
-      # Versões fixadas por commit; o dependabot propõe as atualizações.
+      # Versions pinned by commit; dependabot proposes the updates.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Liberar espaço em disco
+      - name: Free disk space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
 
-      - name: Preparar ambiente
+      - name: Prepare environment
         run: |
-          # O GHCR só aceita o dono em minúsculas.
+          # GHCR only accepts the owner in lowercase.
           echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> "$GITHUB_ENV"
           echo "IMAGE_NAME=${{ matrix.image_name }}" >> "$GITHUB_ENV"
           echo "TAMAGI_EDITION=${{ matrix.edition }}" >> "$GITHUB_ENV"
           echo "BUILD_DATE=$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
 
-      - name: Construir
+      - name: Build
         run: |
           sudo podman build \
             --build-arg FEDORA_VERSION=${FEDORA_VERSION} \
@@ -76,44 +76,44 @@ jobs:
             --build-arg IMAGE_REF=${IMAGE_REGISTRY}/${IMAGE_NAME} \
             -t ${IMAGE_NAME}:layers \
             .
-          # Rechunk: a imagem refeita só com o conteúdo real, em camadas por
-          # conteúdo (veja rechunk.sh). É esta que é testada e publicada.
+          # Rechunk: the image rebuilt with only the real content, in layers by
+          # content (see rechunk.sh). This is the one tested and published.
           sudo bash rechunk.sh ${IMAGE_NAME}:layers ${IMAGE_NAME}:build "$PWD/output/rechunk-${TAMAGI_EDITION}"
 
-      - name: Testar
+      - name: Test
         run: sudo podman run --rm -v ./tests:/tests:ro ${IMAGE_NAME}:build bash /tests/image.sh
 
-      # Daqui para baixo só no branch principal: um pull request constrói e
-      # testa, mas nunca publica nada em seu nome.
-      - name: Entrar no GHCR
+      # From here down only on the default branch: a pull request builds and
+      # tests, but never publishes anything in its name.
+      - name: Log in to GHCR
         if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
         run: echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Publicar
+      - name: Publish
         id: push
         if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
         run: |
           set -euo pipefail
-          # Uma imagem só, com inglês como idioma padrão: 45, 45.AAAAMMDD e latest.
-          # (A variante em português só é construída localmente: TAMAGI_DEFAULT_LANG=pt just build.)
+          # A single image, with English as the default language: 45, 45.YYYYMMDD and latest.
+          # (The Portuguese variant is only built locally: TAMAGI_DEFAULT_LANG=pt just build.)
           tags="${FEDORA_VERSION} ${FEDORA_VERSION}.${BUILD_DATE} latest"
           for tag in $tags; do
             sudo podman push --digestfile=/tmp/digestfile ${IMAGE_NAME}:build ${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}
           done
           echo "digest=$(sudo cat /tmp/digestfile)" >> "$GITHUB_OUTPUT"
 
-      # Assinatura da imagem (cosign), como no image-template. Só roda se o
-      # segredo SIGNING_SECRET existir no repositório:
-      #   cosign generate-key-pair      (sem senha)
+      # Image signing (cosign), as in image-template. Only runs if the
+      # SIGNING_SECRET secret exists in the repository:
+      #   cosign generate-key-pair      (no password)
       #   gh secret set SIGNING_SECRET < cosign.key
-      #   git add cosign.pub            (a chave pública vai para o repositório)
-      - name: Instalar o cosign
+      #   git add cosign.pub            (the public key goes into the repository)
+      - name: Install cosign
         if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: "v3.1.4"
 
-      - name: Assinar a imagem
+      - name: Sign the image
         if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
         env:
           COSIGN_EXPERIMENTAL: false
@@ -122,21 +122,21 @@ jobs:
           DIGEST: ${{ steps.push.outputs.digest }}
         run: |
           if [ -z "${COSIGN_PRIVATE_KEY}" ]; then
-            # O sistema instalado recusa imagem do Tamagi sem assinatura: publicar
-            # sem assinar deixaria todos sem atualização.
-            echo "::error::SIGNING_SECRET não configurado: a imagem foi publicada SEM assinatura e será recusada pelos sistemas instalados."
+            # The installed system refuses an unsigned Tamagi image: publishing
+            # without signing would leave everyone without updates.
+            echo "::error::SIGNING_SECRET not configured: the image was published UNSIGNED and will be refused by installed systems."
             exit 1
           fi
           echo "${{ secrets.GITHUB_TOKEN }}" | cosign login ghcr.io -u "${{ github.actor }}" --password-stdin
-          # Formato antigo de bundle, como no image-template (compatível com rpm-ostree).
+          # Old bundle format, as in image-template (compatible with rpm-ostree).
           cosign sign -y --new-bundle-format=false --use-signing-config=false \
             --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
-          # Segunda chave (cosign-2.pub), a que tem cópia de segurança com o
-          # mantenedor: os sistemas aceitam qualquer uma das duas. Enquanto o
-          # segredo SIGNING_SECRET_2 não existir, a imagem sai só com a primeira.
+          # Second key (cosign-2.pub), the one backed up with the
+          # maintainer: systems accept either of the two. While the
+          # SIGNING_SECRET_2 secret does not exist, the image ships only with the first.
           if [ -n "${COSIGN_PRIVATE_KEY_2}" ]; then
             cosign sign -y --new-bundle-format=false --use-signing-config=false \
               --key env://COSIGN_PRIVATE_KEY_2 ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
           else
-            echo "::warning::SIGNING_SECRET_2 não configurado: imagem assinada só com a primeira chave."
+            echo "::warning::SIGNING_SECRET_2 not configured: image signed only with the first key."
           fi

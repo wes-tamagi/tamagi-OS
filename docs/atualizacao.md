@@ -1,56 +1,56 @@
-# Guia Passo a Passo — Atualização Atômica do Tamagi OS (`bootc` + GHCR)
+# Step-by-Step Guide — Atomic Update of Tamagi OS (`bootc` + GHCR)
 
-> **Você não precisa reinstalar o sistema.**  
-> O Tamagi é um sistema atômico (`bootc` + `composefs`): ao trocar ou atualizar a imagem OCI, sua pasta pessoal (`/var/home`), Flatpaks, devboxes, agentes de IA e configurações permanecem intactos.
+> **You do not need to reinstall the system.**
+> Tamagi is an atomic system (`bootc` + `composefs`): when you switch or update the OCI image, your home folder (`/var/home`), Flatpaks, devboxes, AI agents and settings stay intact.
 
 ---
 
-## Parte 1 — Publicar as imagens assinadas no GitHub (GHCR)
+## Part 1 — Publish the signed images to GitHub (GHCR)
 
-O Tamagi exige assinatura criptográfica (`cosign`, chaves públicas em `cosign.pub` e `cosign-2.pub`) para aceitar qualquer imagem vinda de `ghcr.io/wes-tamagi`. O workflow `.github/workflows/build.yml` faz build, testes (`tests/image.sh`), publicação e assinatura automaticamente para as duas edições:
+Tamagi requires cryptographic signing (`cosign`, public keys in `cosign.pub` and `cosign-2.pub`) to accept any image coming from `ghcr.io/wes-tamagi`. The workflow `.github/workflows/build.yml` automatically builds, tests (`tests/image.sh`), publishes and signs both editions:
 
 - **Tamagi-DxAI:** `ghcr.io/wes-tamagi/tamagi:latest`
 - **Tamagi-SKL:** `ghcr.io/wes-tamagi/tamagi-skl:latest`
 
-### 1.1 Subir a branch para o GitHub
+### 1.1 Push the branch to GitHub
 
-No repositório local:
+In the local repository:
 
 ```bash
 git push origin feat/v1.5-dxai-skl
 ```
 
-*(Se pedir login no terminal, autentique antes com `gh auth login` ou configure sua chave SSH.)*
+*(If the terminal asks for a login, authenticate first with `gh auth login` or set up your SSH key.)*
 
-### 1.2 Conferir o secret de assinatura (`SIGNING_SECRET`)
+### 1.2 Check the signing secret (`SIGNING_SECRET`)
 
-No GitHub, acesse **Settings → Secrets and variables → Actions** no repositório `wes-tamagi/tamagi-OS` e confirme que existe:
+On GitHub, go to **Settings → Secrets and variables → Actions** in the `wes-tamagi/tamagi-OS` repository and confirm that these exist:
 
-- `SIGNING_SECRET`: conteúdo da chave privada correspondente a `cosign.pub` *(obrigatório — sem ela o workflow falha para não publicar uma imagem recusada pelas máquinas)*.
-- `SIGNING_SECRET_2` *(opcional)*: chave privada reserva correspondente a `cosign-2.pub`.
+- `SIGNING_SECRET`: contents of the private key matching `cosign.pub` *(required — without it the workflow fails so it does not publish an image the machines would reject)*.
+- `SIGNING_SECRET_2` *(optional)*: backup private key matching `cosign-2.pub`.
 
-### 1.3 Fazer o merge na branch `main`
+### 1.3 Merge into the `main` branch
 
-O workflow `.github/workflows/build.yml` só publica no GHCR a partir da branch padrão (`main`):
+The workflow `.github/workflows/build.yml` only publishes to GHCR from the default branch (`main`):
 
-1. Abra um Pull Request de `feat/v1.5-dxai-skl` → `main` (ou faça o merge na `main`).
-2. Acompanhe a aba **Actions → build** até os dois jobs (`dxai` e `skl`) ficarem verdes.
+1. Open a Pull Request from `feat/v1.5-dxai-skl` → `main` (or merge into `main`).
+2. Follow the **Actions → build** tab until both jobs (`dxai` and `skl`) turn green.
 
-*(Dica: também é possível disparar uma nova publicação manualmente em **Actions → build → Run workflow** na branch `main`.)*
+*(Tip: you can also trigger a new publication manually under **Actions → build → Run workflow** on the `main` branch.)*
 
-### 1.4 Deixar os pacotes públicos no GitHub Packages
+### 1.4 Make the packages public on GitHub Packages
 
-Na primeira publicação, o GHCR pode criar os pacotes como privados. Como o `bootc` roda como `root` sem credenciais de usuário, os pacotes precisam ser públicos:
+On the first publication, GHCR may create the packages as private. Since `bootc` runs as `root` without user credentials, the packages need to be public:
 
-1. Acesse o perfil/organização `wes-tamagi` no GitHub → aba **Packages**.
-2. Abra o pacote **`tamagi`** → **Package settings** → **Change visibility** → **Public**.
-3. Repita o mesmo para o pacote **`tamagi-skl`**.
+1. Go to the `wes-tamagi` profile/organization on GitHub → **Packages** tab.
+2. Open the **`tamagi`** package → **Package settings** → **Change visibility** → **Public**.
+3. Repeat the same for the **`tamagi-skl`** package.
 
 ---
 
-## Parte 2 — Migrar uma máquina já instalada (uma única vez)
+## Part 2 — Migrate an already-installed machine (one time only)
 
-Se o computador foi instalado a partir de uma ISO local antiga que gravou `localhost/tamagi:latest`, rode **uma única vez** o comando correspondente à edição instalada:
+If the computer was installed from an old local ISO that wrote `localhost/tamagi:latest`, run the command matching the installed edition **one time only**:
 
 ### Tamagi-DxAI
 
@@ -66,69 +66,69 @@ sudo bootc switch ghcr.io/wes-tamagi/tamagi-skl:latest
 systemctl reboot
 ```
 
-### Conferir depois de reiniciar
+### Check after rebooting
 
 ```bash
 sudo bootc status
 tamagi sys doctor
 ```
 
-No `bootc status`, o campo `Booted image` deve mostrar `ghcr.io/wes-tamagi/tamagi:latest` (ou `tamagi-skl:latest`).  
-No `Tamagi-DxAI`, as novidades desta revisão (`mise` nativo, `tamagi remove`, `tamagi install --native chrome`, `tamagi-fboot`, `tamagi-agent` unificado) já estarão ativas imediatamente.
+In `bootc status`, the `Booted image` field should show `ghcr.io/wes-tamagi/tamagi:latest` (or `tamagi-skl:latest`).
+On `Tamagi-DxAI`, the new features of this revision (native `mise`, `tamagi remove`, `tamagi install --native chrome`, `tamagi-fboot`, unified `tamagi-agent`) will already be active immediately.
 
 ---
 
-## Parte 3 — Atualizações do dia a dia
+## Part 3 — Day-to-day updates
 
-Depois do `bootc switch` inicial, não é mais preciso rodar `bootc` manualmente. O sistema atualiza em segundo plano (timer diário) ou sob demanda com um único comando:
+After the initial `bootc switch`, you no longer need to run `bootc` manually. The system updates in the background (daily timer) or on demand with a single command:
 
 ```bash
 tamagi update
 ```
 
-Isso atualiza em sequência:
-1. **Checkpoint automático** da pasta pessoal (`snapper`, para `tamagi rewind`);
-2. **Imagem atômica do sistema** (`bootc` + verificação de Secure Boot e quarentena);
-3. **Camadas nativas** (`tamagi-layer rebuild`, caso existam pacotes `--native` instalados);
+This updates, in sequence:
+1. **Automatic checkpoint** of the home folder (`snapper`, for `tamagi rewind`);
+2. **Atomic system image** (`bootc` + Secure Boot verification and quarantine);
+3. **Native layers** (`tamagi-layer rebuild`, if any `--native` packages are installed);
 4. **Flatpaks** (`--user`);
-5. **Caixas Distrobox** (Fedora/Ubuntu/openSUSE/Arch);
-6. **Agentes de IA**, **runtimes `mise`**, **Homebrew** (se instalado) e **Podman Quadlets (MCP)**.
+5. **Distrobox boxes** (Fedora/Ubuntu/openSUSE/Arch);
+6. **AI agents**, **`mise` runtimes**, **Homebrew** (if installed) and **Podman Quadlets (MCP)**.
 
-### Comandos úteis do `tamagi update`
+### Useful `tamagi update` commands
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `tamagi update` | Atualiza tudo e prepara a nova imagem para o próximo boot |
-| `tamagi update --reboot` | Atualiza tudo e reinicia automaticamente se houver nova imagem |
-| `tamagi update --soft-reboot` | Aplica com soft-reboot (ou reboot completo se o kernel mudou) |
-| `tamagi update --system` | Atualiza somente a imagem atômica do sistema |
-| `tamagi update check` | Verifica se há nova imagem no GHCR sem baixar |
-| `tamagi update changes` | Mostra o que muda na imagem pronta (kernel, COSMIC, pacotes) |
-| `tamagi update status` | Exibe timers automáticos, imagem preparada e quarentena |
-| `tamagi update drop` | Descarta uma atualização preparada antes de reiniciar |
-| `tamagi update rollback` | Volta para a imagem anterior no próximo boot |
-| `tamagi update auto on\|off` | Liga ou desliga as atualizações automáticas |
-| `tamagi update quarantine` | Lista digests bloqueados após falha de saúde no boot |
-| `tamagi update unquarantine` | Limpa a lista de quarentena |
+| `tamagi update` | Updates everything and prepares the new image for the next boot |
+| `tamagi update --reboot` | Updates everything and reboots automatically if there is a new image |
+| `tamagi update --soft-reboot` | Applies with a soft-reboot (or a full reboot if the kernel changed) |
+| `tamagi update --system` | Updates only the atomic system image |
+| `tamagi update check` | Checks whether there is a new image on GHCR without downloading |
+| `tamagi update changes` | Shows what changes in the prepared image (kernel, COSMIC, packages) |
+| `tamagi update status` | Shows automatic timers, the prepared image and quarantine |
+| `tamagi update drop` | Discards a prepared update before rebooting |
+| `tamagi update rollback` | Goes back to the previous image on the next boot |
+| `tamagi update auto on\|off` | Turns automatic updates on or off |
+| `tamagi update quarantine` | Lists digests blocked after a boot health failure |
+| `tamagi update unquarantine` | Clears the quarantine list |
 
 ---
 
-## Parte 4 — Novas ISOs já apontam para o GHCR
+## Part 4 — New ISOs already point to GHCR
 
-A partir do commit `dd52268`, o `Justfile` já define como padrão:
+Since commit `dd52268`, the `Justfile` already defines as default:
 
 - `TAMAGI_TARGET_IMGREF=ghcr.io/wes-tamagi/tamagi:latest`
 - `TAMAGI_SKL_TARGET_IMGREF=ghcr.io/wes-tamagi/tamagi-skl:latest`
 
-Portanto, qualquer ISO gerada com `just build-iso` continua instalando **100% offline** a partir do payload embutido na mídia, mas o sistema instalado já nasce apontando para o GHCR — dispensando o passo do `bootc switch`.
+Therefore, any ISO generated with `just build-iso` still installs **100% offline** from the payload embedded in the media, but the installed system already comes pointing to GHCR — skipping the `bootc switch` step.
 
 ---
 
-## Parte 5 — Solução rápida de problemas
+## Part 5 — Quick troubleshooting
 
-| Sintoma | Causa provável | Como resolver |
+| Symptom | Likely cause | How to fix |
 |---|---|---|
-| `dial tcp [::1]:443: connect: connection refused` (`localhost/tamagi:latest`) | Máquina instalada de ISO local sem `TARGET_IMGREF` | Execute a **Parte 2** (`sudo bootc switch ghcr.io/wes-tamagi/tamagi:latest`) |
-| `unauthorized` ou `denied` ao baixar de `ghcr.io/wes-tamagi/...` | Pacote ainda está como privado no GitHub Packages | Execute o passo **1.4** e mude a visibilidade para **Public** |
-| `Signature verification failed` / imagem recusada pela `policy.json` | Imagem publicada sem assinatura `cosign` válida | Garanta `SIGNING_SECRET` configurado no GitHub Actions e republique pelo workflow `build.yml` |
-| Sistema voltou sozinho para a imagem anterior após reiniciar | A verificação de saúde (`tamagi-boot-check`) detectou falha e colocou o digest em quarentena | Veja o motivo em `tamagi sys boot-report show` e confira `tamagi update quarantine` |
+| `dial tcp [::1]:443: connect: connection refused` (`localhost/tamagi:latest`) | Machine installed from a local ISO without `TARGET_IMGREF` | Run **Part 2** (`sudo bootc switch ghcr.io/wes-tamagi/tamagi:latest`) |
+| `unauthorized` or `denied` when downloading from `ghcr.io/wes-tamagi/...` | Package is still private on GitHub Packages | Run step **1.4** and change the visibility to **Public** |
+| `Signature verification failed` / image rejected by `policy.json` | Image published without a valid `cosign` signature | Make sure `SIGNING_SECRET` is configured in GitHub Actions and republish through the `build.yml` workflow |
+| System went back to the previous image on its own after rebooting | The health check (`tamagi-boot-check`) detected a failure and quarantined the digest | See the reason in `tamagi sys boot-report show` and check `tamagi update quarantine` |

@@ -15,7 +15,7 @@ for step in "${steps[@]}"; do
     sleep "${STUB_SLEEP:-0.5}"
 done
 if [[ -n ${STUB_FAIL:-} ]]; then
-    echo "ERRO: o bootc install falhou (código 1)" >&2
+    echo "ERROR: bootc install failed (code 1)" >&2
     exit 1
 fi
 echo "PROGRESS 100 $done_msg"

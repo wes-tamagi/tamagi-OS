@@ -1,14 +1,38 @@
 #!/usr/bin/bash
-# perf-helper — parte privilegiada do tamagi-perf (chamada via pkexec).
-# Aceita perfis fechados: eco, balanced, ai, performance, latency.
+# perf-helper — privileged half of tamagi-perf (called via pkexec).
+# Accepts closed profiles: eco, balanced, ai, performance, latency,
+# plus autopilot-on / autopilot-off (AI-aware scheduler switching).
 set -euo pipefail
 
-[[ $(id -u) == 0 ]] || { echo "erro: precisa de root" >&2; exit 1; }
+[[ $(id -u) == 0 ]] || { echo "error: needs root" >&2; exit 1; }
 
 PROFILE=${1:-}
 STATE_DIR=/var/lib/tamagi
 STATE_FILE="$STATE_DIR/perf-profile"
 SCX_ENV="$STATE_DIR/scx.env"
+AUTOPILOT_FLAG="$STATE_DIR/perf-autopilot"
+AUTOPILOT_PREV="$STATE_DIR/perf-autopilot-prev"
+AUTOPILOT_STATE="$STATE_DIR/perf-autopilot.state"
+
+case "$PROFILE" in
+    autopilot-on)
+        mkdir -p "$STATE_DIR"
+        touch "$AUTOPILOT_FLAG"
+        systemctl enable --now tamagi-ai-autopilot.timer 2>/dev/null || true
+        echo "AI autopilot on"
+        exit 0 ;;
+    autopilot-off)
+        rm -f "$AUTOPILOT_FLAG"
+        systemctl disable --now tamagi-ai-autopilot.timer 2>/dev/null || true
+        if [[ -r $AUTOPILOT_PREV ]]; then
+            prev=$(head -n 1 "$AUTOPILOT_PREV")
+            rm -f "$AUTOPILOT_PREV" "$AUTOPILOT_STATE"
+            exec "$0" "$prev"
+        fi
+        rm -f "$AUTOPILOT_STATE"
+        echo "AI autopilot off"
+        exit 0 ;;
+esac
 
 case "$PROFILE" in
     eco)
@@ -32,7 +56,7 @@ case "$PROFILE" in
         want_scx=1
         scx_sched=scx_rustland ;;
     *)
-        echo "usage: perf-helper <eco|balanced|ai|performance|latency>" >&2
+        echo "usage: perf-helper <eco|balanced|ai|performance|latency|autopilot-on|autopilot-off>" >&2
         exit 2 ;;
 esac
 

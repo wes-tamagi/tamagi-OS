@@ -1,5 +1,5 @@
-# Atualizações semanais das ações do GitHub usadas no CI (fixadas por commit),
-# como no ublue-os/image-template.
+# Weekly updates of the GitHub actions used in CI (pinned by commit),
+# as in ublue-os/image-template.
 version: 2
 updates:
   - package-ecosystem: "github-actions"

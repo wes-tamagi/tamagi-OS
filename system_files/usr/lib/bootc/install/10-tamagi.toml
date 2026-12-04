@@ -1,4 +1,4 @@
-# Padrões de instalação (bootc install / bootc-image-builder).
-# btrfs: snapshots e compressão, como no Aeon e no Omarchy.
+# Install defaults (bootc install / bootc-image-builder).
+# btrfs: snapshots and compression, like Aeon and Omarchy.
 [install.filesystem.root]
 type = "btrfs"

@@ -1,12 +1,13 @@
 #!/usr/bin/bash
-# tamagi-perf — motor adaptativo de desempenho (tuned + sched_ext + telemetria).
+# tamagi-perf — adaptive performance engine (tuned + sched_ext + telemetry).
 #
-#   tamagi-perf [status]                      telemetria de CPU, sched_ext, E/S, zram e rede
-#   tamagi-perf set <eco|balanced|performance|latency>
-#   tamagi-perf pick                          escolhe o perfil no menu
-#   tamagi-perf auto                          eco na bateria, balanced na tomada
-#   tamagi-perf bench                         micro-benchmark rápido (~3 s) de CPU, zstd e shell
-#   tamagi-perf --json                        telemetria em JSON (para agentes e diagnóstico)
+#   tamagi-perf [status]                      CPU, sched_ext, NPU, I/O, zram and network telemetry
+#   tamagi-perf set <eco|balanced|ai|performance|latency>
+#   tamagi-perf pick                          picks the profile from a menu
+#   tamagi-perf auto                          eco on battery, balanced on AC
+#   tamagi-perf autopilot <on|off|status>     AI profile while local inference runs
+#   tamagi-perf bench                         quick micro-benchmark (~3 s) of CPU, zstd and shell
+#   tamagi-perf --json                        telemetry as JSON (for agents and diagnostics)
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 
@@ -41,6 +42,16 @@ scx_status() {
     fi
 }
 
+npu_status() { # AI accelerators exposed by the kernel's DRM accel subsystem
+    local d driver out=""
+    for d in /sys/class/accel/accel*; do
+        [[ -d $d ]] || continue
+        driver=$(basename "$(readlink -f "$d/device/driver" 2>/dev/null || echo unknown)")
+        out+="${out:+, }$driver"
+    done
+    echo "${out:-none}"
+}
+
 on_battery() {
     local f
     for f in /sys/class/power_supply/AC*/online /sys/class/power_supply/ADP*/online; do
@@ -51,8 +62,9 @@ on_battery() {
 }
 
 cmd_status_json() {
-    local prof kver kflav drv gov epp scx dirty_bg dirty_b vfs nmi bbr
+    local prof kver kflav drv gov epp scx npu dirty_bg dirty_b vfs nmi bbr
     prof=$(current_profile)
+    npu=$(npu_status)
     kver=$(uname -r)
     kflav=$(read_first /usr/share/tamagi/kernel-flavor)
     drv=$(read_first /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver)
@@ -72,12 +84,13 @@ cmd_status_json() {
         --arg governor "$gov" \
         --arg epp "$epp" \
         --arg sched_ext "$scx" \
+        --arg npu "$npu" \
         --argjson dirty_background_bytes "${dirty_bg:-0}" \
         --argjson dirty_bytes "${dirty_b:-0}" \
         --argjson vfs_cache_pressure "${vfs:-100}" \
         --argjson nmi_watchdog "${nmi:-1}" \
         --arg tcp_cc "$bbr" \
-        '{profile:$profile, kernel:$kernel, flavor:$flavor, cpu:{driver:$cpu_driver, governor:$governor, epp:$epp}, sched_ext:$sched_ext, vm:{dirty_background_bytes:$dirty_background_bytes, dirty_bytes:$dirty_bytes, vfs_cache_pressure:$vfs_cache_pressure}, nmi_watchdog:$nmi_watchdog, tcp_cc:$tcp_cc}'
+        '{profile:$profile, kernel:$kernel, flavor:$flavor, cpu:{driver:$cpu_driver, governor:$governor, epp:$epp}, sched_ext:$sched_ext, npu:$npu, vm:{dirty_background_bytes:$dirty_background_bytes, dirty_bytes:$dirty_bytes, vfs_cache_pressure:$vfs_cache_pressure}, nmi_watchdog:$nmi_watchdog, tcp_cc:$tcp_cc}'
 }
 
 cmd_status() {
@@ -99,6 +112,7 @@ cmd_status() {
     echo "$(t "Kernel")                : $(uname -r) ($kflav)"
     echo "$(t "CPU (driver/gov/EPP)")  : $drv · $gov · $epp"
     echo "$(t "sched_ext scheduler") : $scx"
+    echo "$(t "NPU (AI accelerator)")  : $(npu_status)"
     echo "$(t "Writeback (dirty)")     : $(( dirty_bg / 1048576 )) MB / $(( dirty_b / 1048576 )) MB · vfs_cache_pressure=$vfs"
     echo "$(t "NMI watchdog")          : $([[ $nmi == 0 ]] && t "off" || t "running")"
     echo "$(t "Network (TCP)")            : $bbr ($qdisc)"
@@ -137,6 +151,26 @@ cmd_set() {
     echo "$(t "Performance profile activated"): $prof"
 }
 
+cmd_autopilot() {
+    local sub=${1:-status}
+    case "$sub" in
+        on|off)
+            if [[ $(id -u) == 0 ]]; then
+                "$HELPER" "autopilot-$sub"
+            else
+                pkexec "$HELPER" "autopilot-$sub"
+            fi
+            echo "$(t "AI autopilot"): $sub" ;;
+        status)
+            if [[ -f /var/lib/tamagi/perf-autopilot ]]; then
+                echo "$(t "AI autopilot"): $(t "on")"
+            else
+                echo "$(t "AI autopilot"): $(t "off")"
+            fi ;;
+        *) die "$(t "unknown profile"): '$sub' (on, off, status)" ;;
+    esac
+}
+
 cmd_pick() {
     [[ -t 0 ]] || { cmd_status; return 0; }
     local choice prof
@@ -153,13 +187,13 @@ cmd_pick() {
 cmd_bench() {
     echo "$(t "Running quick micro-benchmark…")"
     local t0 t1 ms
-    # 1) CPU/crypto: SHA-256 de 256 MiB de zeros
+    # 1) CPU/crypto: SHA-256 of 256 MiB of zeros
     t0=$(date +%s%3N)
     dd if=/dev/zero bs=1M count=256 status=none | sha256sum >/dev/null
     t1=$(date +%s%3N)
     ms=$(( t1 - t0 ))
     printf '  %-28s %d ms (%d MB/s)\n' "$(t "SHA-256 (256 MiB)")" "$ms" "$(( ms > 0 ? 256000 / ms : 0 ))"
-    # 2) Compressão zstd (64 MiB)
+    # 2) zstd compression (64 MiB)
     if command -v zstd >/dev/null 2>&1; then
         t0=$(date +%s%3N)
         dd if=/dev/zero bs=1M count=64 status=none | zstd -q -T0 -1 -c >/dev/null
@@ -167,7 +201,7 @@ cmd_bench() {
         ms=$(( t1 - t0 ))
         printf '  %-28s %d ms\n' "$(t "zstd -1 multi-core (64 MiB)")" "$ms"
     fi
-    # 3) Abertura de shell interativo (média de 5 execuções)
+    # 3) Interactive shell startup (average of 5 runs)
     t0=$(date +%s%3N)
     for _ in 1 2 3 4 5; do bash -ic 'exit' >/dev/null 2>&1 || true; done
     t1=$(date +%s%3N)
@@ -179,9 +213,10 @@ usage() {
     echo "tamagi-perf — $(t "performance profiles, sched_ext, and telemetry")"
     echo
     echo "  tamagi-perf [status]                      $(t "show performance telemetry")"
-    echo "  tamagi-perf set <eco|balanced|performance|latency>"
+    echo "  tamagi-perf set <eco|balanced|ai|performance|latency>"
     echo "  tamagi-perf pick                          $(t "pick a profile from a list")"
     echo "  tamagi-perf auto                          $(t "adjust based on AC or battery")"
+    echo "  tamagi-perf autopilot <on|off|status>     $(t "AI scheduler autopilot while local inference runs")"
     echo "  tamagi-perf bench                         $(t "quick micro-benchmark")"
     echo "  tamagi-perf --json                        $(t "telemetry as JSON")"
 }
@@ -191,6 +226,7 @@ case "${1:-status}" in
     --json)              cmd_status_json ;;
     set)         cmd_set "${2:-}" ;;
     pick)       cmd_pick ;;
+    autopilot)  cmd_autopilot "${2:-status}" ;;
     auto)                if on_battery; then cmd_set eco; else cmd_set balanced; fi ;;
     bench|benchmark)     cmd_bench ;;
     -h|--help|help) usage ;;

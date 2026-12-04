@@ -1,44 +1,40 @@
 #!/usr/bin/bash
-# claude — Claude Code, baixado na sua máquina no primeiro uso.
+# claude — Claude Code, downloaded on your machine on first use.
 #
-# O Claude Code é software da Anthropic (proprietário): a imagem pública do
-# Tamagi não o carrega. Na primeira vez este atalho baixa o binário oficial
-# (canal estável) direto da Anthropic, confere o SHA256 do manifesto
-# publicado e deixa o instalador do próprio Claude Code colocá-lo em
-# ~/.local/bin, de onde ele se atualiza sozinho. Depois, só repassa para lá.
+# Claude Code is Anthropic software (proprietary): the public Tamagi image
+# does not ship it. On first use this shortcut downloads the official binary
+# (stable channel) straight from Anthropic, checks the SHA256 against the
+# published manifest and lets Claude Code's own installer place it in
+# ~/.local/bin, from where it updates itself. Afterwards it just forwards there.
 #
-#   TAMAGI_CLAUDE_CHANNEL=latest claude    instala o canal "latest" em vez do estável
+#   TAMAGI_CLAUDE_CHANNEL=latest claude    installs the "latest" channel instead of stable
 set -euo pipefail
 
 USER_BIN="${HOME}/.local/bin/claude"
 BASE=https://downloads.claude.ai/claude-code-releases
 SELF=$(readlink -f "$0")
 
-# Já instalado na pasta pessoal: é ele que roda.
+# Already installed in the home folder: that is the one that runs.
 if [[ -x $USER_BIN && $(readlink -f "$USER_BIN") != "$SELF" ]]; then
     exec "$USER_BIN" "$@"
 fi
 
-case "${LANG:-}" in pt*) pt=1 ;; *) pt= ;; esac
-say() { if [[ -n $pt ]]; then echo "$1"; else echo "$2"; fi; }
-
 channel=${TAMAGI_CLAUDE_CHANNEL:-stable}
-[[ $channel =~ ^(stable|latest)$ ]] || { echo "TAMAGI_CLAUDE_CHANNEL: stable ou latest" >&2; exit 2; }
-say "Claude Code é da Anthropic e é baixado agora, na sua máquina (uso sujeito aos termos da Anthropic)." \
-    "Claude Code is Anthropic software and is downloaded now, on your machine (use is subject to Anthropic's terms)."
+[[ $channel =~ ^(stable|latest)$ ]] || { echo "TAMAGI_CLAUDE_CHANNEL: stable or latest" >&2; exit 2; }
+echo "Claude Code is Anthropic software and is downloaded now, on your machine (use is subject to Anthropic's terms)."
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 version=$(curl -fsSL "$BASE/$channel")
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Claude Code: versão inesperada do canal $channel" >&2; exit 1; }
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Claude Code: unexpected version from channel $channel" >&2; exit 1; }
 checksum=$(curl -fsSL "$BASE/$version/manifest.json" | jq -r '.platforms["linux-x64"].checksum')
-[[ $checksum =~ ^[0-9a-f]{64}$ ]] || { echo "Claude Code: manifesto sem checksum" >&2; exit 1; }
+[[ $checksum =~ ^[0-9a-f]{64}$ ]] || { echo "Claude Code: manifest without checksum" >&2; exit 1; }
 curl -fL --progress-bar -o "$tmp/claude" "$BASE/$version/linux-x64/claude"
 echo "$checksum  $tmp/claude" | sha256sum -c --quiet - \
-    || { echo "Claude Code: o arquivo baixado não confere com o checksum publicado" >&2; exit 1; }
+    || { echo "Claude Code: downloaded file does not match the published checksum" >&2; exit 1; }
 chmod +x "$tmp/claude"
-# O instalador do próprio Claude Code (o mesmo que o claude.ai/install.sh usa).
+# Claude Code's own installer (the same one claude.ai/install.sh uses).
 "$tmp/claude" install "$channel" >/dev/null
-[[ -x $USER_BIN ]] || { echo "Claude Code: a instalação não criou $USER_BIN" >&2; exit 1; }
-say "Claude Code $version instalado em $USER_BIN." "Claude Code $version installed in $USER_BIN."
+[[ -x $USER_BIN ]] || { echo "Claude Code: installation did not create $USER_BIN" >&2; exit 1; }
+echo "Claude Code $version installed in $USER_BIN."
 exec "$USER_BIN" "$@"

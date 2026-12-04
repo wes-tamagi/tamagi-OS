@@ -126,6 +126,7 @@ fn route_ai(args: &[String]) -> ! {
             println!("  tamagi ai shadow <list|diff|apply|drop>   manage CoW shadow workspaces");
             println!("  tamagi ai jail [opts]                     open a shell in the agent jail");
             println!("  tamagi ai mcp [list|add|remove|sync|status]");
+            println!("  tamagi ai profile [list|show|use|set-custom|domains|sync]");
             println!("  tamagi ai antigravity [open|install|remove]  Antigravity IDE on demand");
             println!("  tamagi ai setup|presets|pull|list|use|rm|start|stop|status|logs|chat  local llama.cpp");
             exit(0);
