@@ -1,12 +1,12 @@
-# Apps Flatpak do Tamagi (Flathub e COSMIC).
-#   <remote> <ID> <tipo> <categoria> <tamanho aproximado> <descrição>
-#   essencial  instalado automaticamente no 1º login (Tamagi-DxAI)
-#   opcional   oferecido no 1º login (basics.list) e em `tamagi pkg`
-flathub com.github.tchx84.Flatseal               essencial   Sistema         2MB    Flatseal — permissões dos apps Flatpak
-flathub org.gnome.Loupe                          essencial   Sistema         15MB   Loupe — imagens (Rust)
-cosmic  io.github.cosmic_utils.minimon-applet    essencial   Sistema         5MB    Monitor de CPU e memória na barra
-cosmic  io.github.cosmic_utils.weather-applet    essencial   Sistema         5MB    Clima na barra
-cosmic  io.github.cosmic_utils.cosmic-ext-applet-clipboard-manager essencial Sistema 5MB Histórico da área de transferência
+# Tamagi Flatpak apps (Flathub and COSMIC).
+#   <remote> <ID> <kind> <category> <approximate size> <description>
+#   essencial  installed automatically at first login (Tamagi-DxAI)
+#   opcional   offered at first login (basics.list) and in `tamagi pkg`
+flathub com.github.tchx84.Flatseal               essencial   System          2MB    Flatseal — Flatpak app permissions
+flathub org.gnome.Loupe                          essencial   System          15MB   Loupe — images
+cosmic  io.github.cosmic_utils.minimon-applet    essencial   System          5MB    CPU and memory monitor in the bar
+cosmic  io.github.cosmic_utils.weather-applet    essencial   System          5MB    Weather in the bar
+cosmic  io.github.cosmic_utils.cosmic-ext-applet-clipboard-manager essencial System 5MB Clipboard history
 flathub io.github.flattool.Warehouse             opcional    System          2MB    Warehouse — manage Flatpak apps
 flathub org.turbowarp.TurboWarp                  opcional    Education       120MB  TurboWarp — visual block programming (Scratch)
 flathub org.kde.okular                           opcional    Office          90MB   Okular — universal PDF and document viewer

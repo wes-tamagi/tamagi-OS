@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Orquestra o build do Tamagi dentro do contêiner (chamado pelo Containerfile).
+# Orchestrates the Tamagi build inside the container (called by the Containerfile).
 set -euo pipefail
 
 for script in /ctx/build_files/[0-9][0-9]-*.sh; do

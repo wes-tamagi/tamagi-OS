@@ -1,8 +1,8 @@
 #!/usr/bin/bash
-# tamagi-firstboot — conclui, no primeiro boot, o que foi respondido no
-# instalador (/etc/tamagi/install.conf). Suporta Tamagi-DxAI (1 conta admin)
-# e Tamagi-SKL (2 contas: admin com sudo + aluno sem sudo com login automático,
-# painel COSMIC travado e página inicial do Chromium gerenciada).
+# tamagi-firstboot — completes, on first boot, what was answered in the
+# installer (/etc/tamagi/install.conf). Supports Tamagi-DxAI (1 admin account)
+# and Tamagi-SKL (2 accounts: admin with sudo + student without sudo with
+# automatic login, locked COSMIC panel and managed Chromium homepage).
 set -euo pipefail
 export HOME="${HOME:-/root}"
 
@@ -18,7 +18,7 @@ EDITION=$(cat /usr/share/tamagi/edition 2>/dev/null || echo "${C[EDITION]:-dxai}
 
 create_account() { # create_account <user> <fullname> <pass_hash> <is_admin:1|0>
     local u=$1 fname=$2 phash=$3 is_admin=$4
-    [[ $u =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || { echo "nome de usuário inválido: $u" >&2; exit 1; }
+    [[ $u =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || { echo "invalid username: $u" >&2; exit 1; }
     local grp_args=()
     (( is_admin )) && grp_args=(--groups wheel)
     if ! id "$u" >/dev/null 2>&1; then
@@ -36,7 +36,7 @@ create_account() { # create_account <user> <fullname> <pass_hash> <is_admin:1|0>
             fi
             useradd --no-create-home --home-dir "$uhome" "${uid_args[@]}" --shell /bin/bash "${grp_args[@]}" \
                 --comment "${fname:-$u}" --password "${phash:-!}" "$u"
-            echo "usuário $u reconectado à pasta preservada $uhome"
+            echo "user $u reconnected to preserved folder $uhome"
             local ugroup; ugroup=$(id -gn "$u")
             if [[ $(stat -c '%u' "$uhome" 2>/dev/null) != "$(id -u "$u")" || $(stat -c '%g' "$uhome" 2>/dev/null) != "$(id -g "$u")" ]]; then
                 chown "$u:$ugroup" "$uhome"
@@ -54,10 +54,10 @@ create_account() { # create_account <user> <fullname> <pass_hash> <is_admin:1|0>
             [[ $(stat -f -c %T /var/home 2>/dev/null) == btrfs ]] && subvol=(--btrfs-subvolume-home)
             useradd --create-home "${subvol[@]}" --shell /bin/bash "${grp_args[@]}" \
                 --comment "${fname:-$u}" --password "${phash:-!}" "$u"
-            echo "usuário $u criado (admin=$is_admin)"
+            echo "user $u created (admin=$is_admin)"
         fi
         if (( is_admin )) && [[ $(stat -f -c %T /var/home 2>/dev/null) == btrfs && ${C[HOME_SNAPSHOTS]:-yes} != no ]]; then
-            /usr/libexec/tamagi/home-snapshots enable "$u" || echo "snapshots da pasta pessoal: não deu para ligar" >&2
+            /usr/libexec/tamagi/home-snapshots enable "$u" || echo "home snapshots: could not enable" >&2
         fi
         uhome=$(getent passwd "$u" | cut -d: -f6)
         local ugroup; ugroup=$(id -gn "$u")
@@ -76,26 +76,26 @@ if [[ -n $user ]]; then
 fi
 command -v restorecon >/dev/null && restorecon /var/home 2>/dev/null || true
 
-# ── Provisionamento específico do Tamagi-SKL / SKL (2 contas: admin + aluno) ──
+# ── Tamagi-SKL / SKL-specific provisioning (2 accounts: admin + student) ──
 student=""
 if [[ $EDITION == skl || $EDITION == skl-os ]]; then
     student=${C[STUDENT_USER]:-aluno}
     [[ $student == "$user" ]] && student=aluno
     create_account "$student" "Aluno" "" 0
-    # Conta aluno verdadeiramente sem senha (nunca travada com '!' no /etc/shadow)
-    # e no grupo nopasswdlogin para login/desbloqueio sem prompt no cosmic-greeter.
+    # Student account truly without a password (never locked with '!' in /etc/shadow)
+    # and in the nopasswdlogin group for prompt-free login/unlock in cosmic-greeter.
     passwd -d "$student" >/dev/null 2>&1 || true
     chage -M -1 "$student" >/dev/null 2>&1 || true
     getent group nopasswdlogin >/dev/null 2>&1 || groupadd -r nopasswdlogin
     usermod -aG nopasswdlogin "$student" 2>/dev/null || true
-    # O aluno nunca vê o assistente de primeiro login (experiência Chromebook).
+    # The student never sees the first-login assistant (Chromebook-style experience).
     shome=$(getent passwd "$student" | cut -d: -f6)
     if [[ -n $shome && -d $shome ]]; then
         install -d -o "$student" -g "$(id -gn "$student")" "$shome/.config/tamagi"
         touch "$shome/.config/tamagi/firstrun-done"
         chown "$student:$(id -gn "$student")" "$shome/.config/tamagi/firstrun-done"
     fi
-    # Login automático sem senha na conta aluno via cosmic-greeter (greetd)
+    # Passwordless automatic login on the student account via cosmic-greeter (greetd)
     mkdir -p /etc/tamagi
     printf 'ADMIN_USER=%s\nSTUDENT_USER=%s\n' "$user" "$student" > /etc/tamagi/skl.conf
     chmod 644 /etc/tamagi/skl.conf
@@ -105,25 +105,25 @@ if [[ $EDITION == skl || $EDITION == skl-os ]]; then
         fi
         cat >> /etc/greetd/cosmic-greeter.toml <<TOML
 
-# Tamagi-SKL: login automático na conta aluno (sem sudo e sem senha).
+# Tamagi-SKL: automatic login on the student account (no sudo, no password).
 [initial_session]
 command = "start-cosmic"
 user = "${student}"
 TOML
         command -v restorecon >/dev/null && restorecon /etc/greetd/cosmic-greeter.toml 2>/dev/null || true
     fi
-    # Aplica a página inicial digitada no instalador na política gerenciada do Chromium.
+    # Applies the homepage typed in the installer to Chromium's managed policy.
     skl_url=${C[SKL_HOMEPAGE]:-}
     if [[ $skl_url =~ ^https?://[^[:space:]]+$ && -x /usr/libexec/tamagi/tamagi-skl ]]; then
         /usr/libexec/tamagi/tamagi-skl homepage "$skl_url" || true
     fi
-    # Trava o painel COSMIC da conta aluno (root:root + chattr +i).
+    # Locks the student account's COSMIC panel (root:root + chattr +i).
     if [[ -x /usr/libexec/tamagi/tamagi-skl ]]; then
         /usr/libexec/tamagi/tamagi-skl panel-lock || true
     fi
 fi
 
-# Teclado para contas criadas e tela de login
+# Keyboard for the created accounts and the login screen
 layout=${C[XKB_LAYOUT]:-}
 if [[ -n $layout && $layout =~ ^[a-z0-9_,-]+$ ]]; then
     variant=${C[XKB_VARIANT]:-}

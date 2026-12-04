@@ -1,9 +1,10 @@
 #!/usr/bin/python3
-"""tamagi-workspace — ambientes declarativos por projeto (tamagi-workspace.toml).
+"""tamagi-workspace — declarative per-project environments (tamagi-workspace.toml).
 
-Detecta automaticamente o stack do projeto (Rust, Node/JS, Python, SQLite, Go,
-Ruby, .NET, Zig, C/C++ e bancos locais) e integra tamagi-devbox (Fedora padrão
-ou outra distro) + tamagi-db num único arquivo versionável no repositório.
+Automatically detects the project stack (Rust, Node/JS, Python, SQLite, Go,
+Ruby, .NET, Zig, C/C++ and local databases) and integrates tamagi-devbox
+(default Fedora or another distro) + tamagi-db into a single file that can be
+versioned in the repository.
 """
 import argparse
 import importlib.util
@@ -17,7 +18,7 @@ import subprocess
 import sys
 import tomllib
 
-# Carrega tamagi_i18n.py (funciona tanto no host quanto nos testes no repositório).
+# Loads tamagi_i18n.py (works both on the host and in the repository tests).
 def _load_i18n():
     for candidate in (
         pathlib.Path("/usr/libexec/tamagi/tamagi_i18n.py"),
@@ -49,7 +50,7 @@ def find_workspace_file(start=None):
 
 
 def detect_project(root):
-    """Detecta linguagens, bibliotecas nativas e bancos a partir dos arquivos do projeto."""
+    """Detects languages, native libraries and databases from the project files."""
     root = pathlib.Path(root).resolve()
     stack = []
     packages = []

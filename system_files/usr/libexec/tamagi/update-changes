@@ -1,16 +1,17 @@
 #!/usr/bin/python3
-"""update-changes — "o que muda nesta atualização", em linguagem simples.
+"""update-changes — "what changes in this update", in plain language.
 
-Compara a imagem em uso com a que está pronta para o próximo boot (as listas
-de pacotes que o system-update grava em /var/lib/tamagi/update) e mostra o que importa: kernel, desktop, drivers
-de vídeo, systemd, firmware… e quantos pacotes sobem de versão, entram e saem.
-Com a IA local ligada (`tamagi ai`), ela escreve um resumo curto no seu idioma.
+Compares the running image with the one staged for the next boot (the package
+lists that system-update writes in /var/lib/tamagi/update) and shows what
+matters: kernel, desktop, graphics drivers, systemd, firmware… and how many
+packages are upgraded, added and removed.
+With local AI on (`tamagi ai`), it writes a short summary in your language.
 
-  update-changes                     imagem em uso -> atualização pronta
-  update-changes --curto             uma linha (para a notificação)
-  update-changes --sem-ia            sem o resumo da IA local
-  update-changes --de A --para B     duas listas de pacotes ("nome época:versão-release" por linha)
-  update-changes --texto ARQUIVO     lê um diff no formato do `rpm-ostree db diff` (testes)
+  update-changes                     running image -> staged update
+  update-changes --curto             one line (for the notification)
+  update-changes --sem-ia            without the local AI summary
+  update-changes --de A --para B     two package lists ("name epoch:version-release" per line)
+  update-changes --texto FILE        reads a diff in `rpm-ostree db diff` format (tests)
 """
 import argparse
 import json
@@ -24,7 +25,7 @@ LANG = (os.environ.get("TAMAGI_LANG") or os.environ.get("LC_ALL") or os.environ.
         or os.environ.get("LANG") or "pt")[:2].lower()
 AI_URL = os.environ.get("TAMAGI_AI_URL", "http://127.0.0.1:%s/v1" % os.environ.get("TAMAGI_AI_PORT", "9931"))
 
-# Pacotes que contam a história de uma atualização, em ordem de destaque.
+# Packages that tell the story of an update, in order of prominence.
 HIGHLIGHTS = [
     ("kernel-core", {"pt": "Kernel", "en": "Kernel", "es": "Kernel", "fr": "Noyau"}),
     ("cosmic-comp", {"pt": "Desktop COSMIC", "en": "COSMIC desktop", "es": "Escritorio COSMIC", "fr": "Bureau COSMIC"}),
@@ -57,6 +58,8 @@ MSG = {
     "ai": {"pt": "Resumo da IA local", "en": "Local AI summary", "es": "Resumen de la IA local", "fr": "Résumé de l'IA locale"},
     "reboot": {"pt": "Entra em uso quando você reiniciar.", "en": "It takes effect when you reboot.",
                "es": "Entra en uso cuando reinicies.", "fr": "Elle s'applique au redémarrage."},
+    "no_list": {"pt": "lista de pacotes não encontrada", "en": "package list not found",
+                "es": "lista de paquetes no encontrada", "fr": "liste de paquets introuvable"},
 }
 
 
@@ -70,7 +73,7 @@ def label(names):
 
 
 def parse(text):
-    """Saída de texto do `rpm-ostree db diff` -> {upgraded: {nome: (de, para)}, downgraded, added, removed}."""
+    """Text output of `rpm-ostree db diff` -> {upgraded: {name: (from, to)}, downgraded, added, removed}."""
     out = {"upgraded": {}, "downgraded": {}, "added": [], "removed": []}
     section = None
     heads = {"Upgraded:": "upgraded", "Downgraded:": "downgraded", "Added:": "added", "Removed:": "removed"}
@@ -89,7 +92,7 @@ def parse(text):
             if m:
                 out[section][m.group(1)] = (m.group(2), m.group(3))
         else:
-            # nome-versão-release.arch -> nome
+            # name-version-release.arch -> name
             m = re.match(r"^(.+?)-(?:\d+:)?[^-]+-[^-]+$", item)
             out[section].append(m.group(1) if m else item)
     return out
@@ -105,7 +108,7 @@ STATUS = os.environ.get("TAMAGI_BOOTC_STATUS", "/run/tamagi/bootc-status.json")
 
 
 def staged_diff():
-    """Só vale se as listas gravadas são da imagem que está preparada agora."""
+    """Only valid if the saved lists belong to the image staged right now."""
     try:
         with open(STATUS, encoding="utf-8") as fh:
             staged = (json.load(fh).get("status", {}).get("staged") or {})
@@ -127,12 +130,12 @@ def read_list(path):
                 if name and evr:
                     out[name] = evr[2:] if evr.startswith("0:") else evr
     except OSError:
-        sys.exit(f"update-changes: {path}: lista de pacotes não encontrada")
+        sys.exit(f"update-changes: {path}: {tr('no_list')}")
     return out
 
 
 def diff(a, b):
-    """Duas listas de pacotes -> texto no formato do `rpm-ostree db diff` (o que parse() lê)."""
+    """Two package lists -> text in `rpm-ostree db diff` format (what parse() reads)."""
     old, new = read_list(a), read_list(b)
     lines = ["Upgraded:"]
     lines += [f"  {n} {old[n]} -> {new[n]}" for n in sorted(new) if n in old and old[n] != new[n]]
@@ -154,7 +157,7 @@ def highlights(d):
 
 
 def ai_summary(d, hl):
-    """Pede à IA local um resumo de 3 linhas. None se ela não estiver ligada."""
+    """Asks the local AI for a 3-line summary. None if it is not on."""
     try:
         with urllib.request.urlopen(AI_URL + "/models", timeout=2) as resp:
             models = [m["id"] for m in json.load(resp).get("data", [])]
@@ -164,10 +167,10 @@ def ai_summary(d, hl):
         return None
     lang = {"pt": "português do Brasil", "es": "español", "fr": "français"}.get(LANG, "English")
     pkgs = ", ".join(f"{n} {short_ver(o)}->{short_ver(v)}" for n, (o, v) in list(d["upgraded"].items())[:80])
-    prompt = (f"Responda em {lang}, em no máximo 3 frases curtas, para alguém que não é técnico: "
-              f"o que esta atualização do sistema muda na prática? Destaques: {'; '.join(hl) or 'nenhum'}. "
-              f"Novos: {', '.join(d['added'][:30]) or 'nenhum'}. Removidos: {', '.join(d['removed'][:30]) or 'nenhum'}. "
-              f"Atualizados: {pkgs or 'nenhum'}. Não invente números de versão nem correções que não estejam na lista.")
+    prompt = (f"Respond in {lang}, in at most 3 short sentences, for someone who is not technical: "
+              f"what does this system update change in practice? Highlights: {'; '.join(hl) or 'none'}. "
+              f"Added: {', '.join(d['added'][:30]) or 'none'}. Removed: {', '.join(d['removed'][:30]) or 'none'}. "
+              f"Upgraded: {pkgs or 'none'}. Do not invent version numbers or fixes that are not in the list.")
     body = json.dumps({"model": models[0], "messages": [{"role": "user", "content": prompt}],
                        "max_tokens": 220, "temperature": 0.2}).encode()
     req = urllib.request.Request(AI_URL + "/chat/completions", data=body,

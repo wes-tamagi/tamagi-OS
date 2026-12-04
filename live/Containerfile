@@ -1,4 +1,4 @@
-# Tamagi — ambiente live da mídia de instalação multi-edição (Tamagi-DxAI + Tamagi-SKL + SKL).
+# Tamagi — live environment of the multi-edition installation media (Tamagi-DxAI + Tamagi-SKL + SKL).
 
 ARG IMAGE=localhost/tamagi:latest
 FROM ${IMAGE}

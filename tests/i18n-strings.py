@@ -1,12 +1,12 @@
 #!/usr/bin/python3
-"""Lista os textos traduzíveis das ferramentas do Tamagi (os que passam por
-t/tl e pelos auxiliares step/ask/confirm/input/pick) e confere os catálogos,
-além de validar todas as traduções de actions.toml.
+"""Lists the translatable strings of the Tamagi tools (those that go through
+t/tl and the step/ask/confirm/input/pick helpers) and checks the catalogs,
+as well as validating every translation of actions.toml.
 
-  i18n-strings.py <raiz>           lista os textos (um por linha)
-  i18n-strings.py <raiz> --check   falha se faltar tradução em pt/es/fr
-As mensagens são escritas em inglês (a chave dos catálogos).
-<raiz> é a raiz do sistema ("/" na imagem, system_files no repositório)."""
+  i18n-strings.py <root>           lists the strings (one per line)
+  i18n-strings.py <root> --check   fails if a translation is missing in pt/es/fr
+The messages are written in English (the catalog key).
+<root> is the system root ("/" in the image, system_files in the repository)."""
 import pathlib
 import re
 import sys
@@ -21,7 +21,7 @@ LIBEXEC_SCRIPTS = [
     "tamagi-panel", "tamagi-theme", "tamagi-update",
     "tamagi-mcp", "tamagi-boot-report", "tamagi-windows", "tamagi-db", "tamagi-vm",
     "tamagi-devbox", "tamagi-font", "tamagi-antigravity", "tamagi-try",
-    "tamagi-isolate", "tamagi-privacy",
+    "tamagi-isolate", "isolate-window", "tamagi-privacy",
     "tamagi-browser", "tamagi-harden", "tamagi-webapp",
     "tamagi-perf", "tamagi-dns", "tamagi-workspace", "tamagi-doctor", "tamagi-gaming",
     "tamagi-cfs", "tamagi-skl",
@@ -67,26 +67,26 @@ def check_actions_toml(root):
     bad = 0
     path = root / "usr/share/tamagi/actions.toml"
     if not path.is_file():
-        print("falta usr/share/tamagi/actions.toml")
+        print("missing usr/share/tamagi/actions.toml")
         return 1
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     for cid, meta in data.get("categories", {}).items():
         for lang in ("pt", "en", "es", "fr"):
             if not meta.get(lang):
-                print(f"actions.toml: categoria '{cid}' sem tradução '{lang}'")
+                print(f"actions.toml: category '{cid}' missing translation '{lang}'")
                 bad += 1
     seen_ids = set()
     for a in data.get("action", []):
         aid = a.get("id", "?")
         if aid in seen_ids:
-            print(f"actions.toml: ação duplicada '{aid}'")
+            print(f"actions.toml: duplicate action '{aid}'")
             bad += 1
         seen_ids.add(aid)
         for field in ("title", "subtitle"):
             m = a.get(field, {})
             for lang in ("pt", "en", "es", "fr"):
                 if not isinstance(m, dict) or not m.get(lang):
-                    print(f"actions.toml: ação '{aid}' sem {field}.{lang}")
+                    print(f"actions.toml: action '{aid}' missing {field}.{lang}")
                     bad += 1
     return bad
 
@@ -137,8 +137,8 @@ def catalog(root):
 
 
 def flatpak_catalog(root):
-    """Categorias e descrições de flatpaks.list que o assistente mostra
-    (tipos recomendado e opcional): passam por t() e precisam de tradução."""
+    """Categories and descriptions of flatpaks.list that the wizard shows
+    (the recomendado and opcional types): they go through t() and need translation."""
     path = root / "usr/share/tamagi/flatpaks.list"
     found = []
     if path.is_file():
@@ -172,10 +172,10 @@ def main():
         bad += len(missing)
         for extra in ("keys",):
             if not (root / f"usr/share/tamagi/{extra}.{lang}.txt").is_file():
-                print(f"{lang}: falta {extra}.{lang}.txt")
+                print(f"{lang}: missing {extra}.{lang}.txt")
                 bad += 1
     bad += check_actions_toml(root)
-    print(f"{len(wanted)} textos + actions.toml, {bad} problema(s)")
+    print(f"{len(wanted)} strings + actions.toml, {bad} problem(s)")
     sys.exit(1 if bad else 0)
 
 

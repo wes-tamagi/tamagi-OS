@@ -1,17 +1,17 @@
 #!/usr/bin/python3
-"""Gera um tema do COSMIC (.ron) para cada tema do Tamagi.
+"""Generate a COSMIC theme (.ron) for each Tamagi theme.
 
-    make-cosmic-themes.py <pasta dos .conf> <pasta de saída> [modelo-escuro.ron modelo-claro.ron]
+    make-cosmic-themes.py <conf dir> <output dir> [dark-template.ron light-template.ron]
 
-O tema do COSMIC é o arquivo que "Aparência > Importar" (ou
-`cosmic-settings appearance import`) lê. A paleta-base, os espaçamentos e os
-cantos vêm de um tema que o próprio COSMIC distribui (o modelo); do tema do
-Tamagi entram o fundo (BG), o destaque (WALL[2]), o tom do texto (FG) e as
-cores de sucesso, aviso e erro (verde, amarelo e vermelho da PALETTE).
+The COSMIC theme is the file that "Appearance > Import" (or
+`cosmic-settings appearance import`) reads. The base palette, the spacing and the
+corners come from a theme that COSMIC itself ships (the template); from the Tamagi
+theme come the background (BG), the accent (WALL[2]), the text tone (FG) and the
+success, warning and error colors (green, yellow and red from PALETTE).
 
-Os cantos seguem a escala do Material 3 Expressive (docs/estilo-m3.md):
-4 px (extra pequeno), 8 px (pequeno), 12 px (médio), 28 px (extra grande,
-diálogos) e pílula nos botões (o radius_xl do COSMIC)."""
+The corners follow the Material 3 Expressive scale (docs/estilo-m3.md):
+4 px (extra small), 8 px (small), 12 px (medium), 28 px (extra large,
+dialogs) and pill on buttons (COSMIC's radius_xl)."""
 import pathlib
 import re
 import sys
@@ -38,21 +38,21 @@ def rgb(color, alpha=False):
 
 
 def replace(text, key, value):
-    """Troca o valor de uma chave de primeiro nível (None ou Some((...)))."""
+    """Replace the value of a top-level key (None or Some((...)))."""
     pattern = re.compile(rf"^    {key}: (?:None|Some\(\(.*?^    \)\)),$", re.M | re.S)
-    assert len(pattern.findall(text)) == 1, f"o modelo mudou de formato: {key}"
+    assert len(pattern.findall(text)) == 1, f"the template changed format: {key}"
     return pattern.sub(f"    {key}: {value},", text)
 
 
-# radius_0, xs, s, m, l, xl do COSMIC <- None, ExtraSmall, Small, Medium,
-# ExtraLarge e Full do Material 3.
+# COSMIC's radius_0, xs, s, m, l, xl <- None, ExtraSmall, Small, Medium,
+# ExtraLarge and Full from Material 3.
 M3_RADII = {"radius_0": 0, "radius_xs": 4, "radius_s": 8, "radius_m": 12, "radius_l": 28, "radius_xl": 160}
 
 
 def corner_radii(text):
     for key, value in M3_RADII.items():
         pattern = re.compile(rf"^        {key}: \([^)]*\),$", re.M)
-        assert len(pattern.findall(text)) == 1, f"o modelo mudou de formato: {key}"
+        assert len(pattern.findall(text)) == 1, f"the template changed format: {key}"
         v = f"{value:.1f}"
         text = pattern.sub(f"        {key}: ({v}, {v}, {v}, {v}),", text)
     return text
@@ -82,7 +82,7 @@ def main():
         text = corner_radii(text)
         (out / f"tamagi-{path.stem}.ron").write_text(text, encoding="utf-8")
         count += 1
-    print(f"temas do COSMIC gerados: {count} em {out}")
+    print(f"COSMIC themes generated: {count} in {out}")
 
 
 if __name__ == "__main__":

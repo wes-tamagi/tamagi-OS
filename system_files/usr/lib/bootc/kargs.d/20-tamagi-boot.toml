@@ -1,9 +1,9 @@
-# Boot silencioso e rápido sem Plymouth: o logotipo do firmware (BGRT) permanece
-# na tela até o cosmic-greeter assumir, sem carregar Cairo/Pango/60 quadros PNG
-# no initramfs nem aguardar plymouth-quit-wait.
+# Silent, fast boot without Plymouth: the firmware logo (BGRT) stays on screen
+# until cosmic-greeter takes over, without loading Cairo/Pango/60 PNG frames
+# into the initramfs or waiting for plymouth-quit-wait.
 #
-# Caso o disco criptografado (LUKS) peça senha ou PIN (sem desbloqueio automático
-# via TPM), o systemd-ask-password-console exibe o prompt limpo no console nativo,
-# funcionando de forma determinística em qualquer GPU (incluindo NVIDIA).
-# rd.systemd.show_status=auto só exibe mensagens se algum serviço falhar ou demorar.
+# If the encrypted disk (LUKS) asks for a password or PIN (no automatic unlock
+# via TPM), systemd-ask-password-console shows a clean prompt on the native
+# console, working deterministically on any GPU (including NVIDIA).
+# rd.systemd.show_status=auto only shows messages if a service fails or is slow.
 kargs = ["quiet", "loglevel=3", "rd.systemd.show_status=auto", "rd.udev.log_level=3"]

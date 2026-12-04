@@ -1,22 +1,22 @@
 #!/usr/bin/bash
-# Pacotes sempre na versão mais nova (decisão de 2026-11-24).
+# Packages always at the newest version (decision of 2026-11-24).
 #
-# 1. Tudo o que veio na base sobe para a última versão do Fedora estável
-#    (repositório updates): a imagem base pode ter alguns dias, o build não.
-#    O kernel fica de fora: ele é trocado logo depois pelo do sabor escolhido
-#    (12-kernel.sh), e uma imagem bootc tem um kernel só.
-# 2. O bootc vem do updates-testing do Fedora, que é onde as versões novas
-#    chegam primeiro (correções do backend composefs e do systemd-boot, que o
-#    Tamagi usa). Só ele: o resto continua no estável. O build confere que a
-#    versão instalada é a mais nova que o Fedora oferece.
+# 1. Everything that came in the base is upgraded to the latest stable Fedora
+#    version (updates repository): the base image may be a few days old, the build is not.
+#    The kernel is left out: it is swapped right after for the chosen flavor's
+#    kernel (12-kernel.sh), and a bootc image has only one kernel.
+# 2. bootc comes from Fedora's updates-testing, which is where new versions
+#    land first (fixes to the composefs backend and systemd-boot, which
+#    Tamagi uses). Only it: the rest stays on stable. The build checks that the
+#    installed version is the newest Fedora offers.
 set -euo pipefail
 
 dnf5 -y upgrade --refresh --exclude='kernel*'
 
-# Quando o dnf5 atualiza o selinux-policy-targeted num build de contêiner, o RPM
-# sobrescreve file_contexts.subs_dist com a variante tradicional (/var/home -> /home
-# em vez de /home -> /var/home), fazendo restorecon/tmpfiles rotularem /var/home
-# como default_t. Restaura os aliases do fedora-bootc / rpm-ostree.
+# When dnf5 updates selinux-policy-targeted in a container build, the RPM
+# overwrites file_contexts.subs_dist with the traditional variant (/var/home -> /home
+# instead of /home -> /var/home), making restorecon/tmpfiles label /var/home
+# as default_t. Restore the fedora-bootc / rpm-ostree aliases.
 subs=/etc/selinux/targeted/contexts/files/file_contexts.subs_dist
 if [[ -f $subs ]]; then
     sed -i 's|^/var/home[[:space:]]\+/home$|# /var/home /home|' "$subs"
@@ -35,5 +35,5 @@ fi
 dnf5 -y upgrade --enablerepo=updates-testing bootc
 have=$(rpm -q --qf '%{VERSION}-%{RELEASE}' bootc)
 newest=$(dnf5 -q repoquery --enablerepo=updates-testing --latest-limit 1 --qf '%{VERSION}-%{RELEASE}' bootc | tail -1)
-[[ -n $newest && $have == "$newest" ]] || { echo "bootc $have instalado, mas o Fedora oferece $newest" >&2; exit 1; }
-echo "bootc $have (o mais novo do Fedora)"
+[[ -n $newest && $have == "$newest" ]] || { echo "bootc $have installed, but Fedora offers $newest" >&2; exit 1; }
+echo "bootc $have (the newest from Fedora)"

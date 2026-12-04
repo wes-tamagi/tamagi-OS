@@ -7,7 +7,7 @@ After=network.target
 ExecStart=/usr/libexec/tamagi/ai serve
 Restart=on-failure
 RestartSec=5
-# Um modelo local não deve derrubar a sessão quando faltar memória.
+# A local model must not take down the session when memory runs out.
 OOMScoreAdjust=500
 
 [Install]

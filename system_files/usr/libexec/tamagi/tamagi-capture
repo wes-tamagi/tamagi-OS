@@ -63,7 +63,7 @@ def notify(title, body=""):
 
 
 def portal_screenshot():
-    """Captura pelo portal (seleção de área do COSMIC). Devolve o caminho ou None."""
+    """Capture through the portal (COSMIC's area selection). Returns the path or None."""
     import gi
     gi.require_version("Gio", "2.0")
     from gi.repository import Gio, GLib
@@ -120,7 +120,7 @@ def text():
         out = subprocess.run(["tesseract", shot, "-", "-l", ocr_langs(), "--psm", "6"],
                              capture_output=True, text=True, check=False).stdout.strip()
     finally:
-        # A captura do OCR é só um meio: não fica em Imagens.
+        # The OCR screenshot is only a means: it does not stay in Pictures.
         try:
             os.unlink(shot)
         except OSError:
@@ -162,7 +162,7 @@ def record():
         notify(tr("installing"))
         subprocess.run(["flatpak", "install", "--user", "-y", "--noninteractive", "flathub", RECORDER],
                        check=True)
-    out = videos_dir() / f"tela-{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}.mp4"
+    out = videos_dir() / f"screen-{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}.mp4"
     proc = subprocess.Popen(
         ["flatpak", "run", "--command=gpu-screen-recorder", f"--filesystem={out.parent}", RECORDER,
          "-w", "portal", "-restore-portal-session", "yes", "-f", "60", "-a", "default_output",
@@ -178,7 +178,7 @@ def stop():
     pid = recording_pid()
     if not pid:
         return 0
-    # SIGINT faz o gpu-screen-recorder fechar o arquivo direito.
+    # SIGINT makes gpu-screen-recorder close the file properly.
     try:
         os.killpg(pid, signal.SIGINT)
     except OSError:

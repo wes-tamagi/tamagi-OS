@@ -1,18 +1,18 @@
 #!/usr/bin/bash
-# Chamado pelo autostart da sessão: abre a configuração inicial uma única vez.
+# Called by the session autostart: opens the initial setup exactly once.
 [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/tamagi/firstrun-done" ]] && exit 0
-# Na mídia de instalação quem aparece é o instalador, não o assistente.
+# On the installation media the installer shows up, not the assistant.
 [[ -e /run/tamagi-live ]] && exit 0
-# Em edições escolares (SKL), a conta aluno entra direto no desktop (estilo Chromebook).
+# In school editions (SKL), the student account goes straight to the desktop (Chromebook style).
 _ed=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
 if [[ $_ed == skl || $_ed == skl-os ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
     exit 0
 fi
 sleep 4
-# Se o assistente do COSMIC estiver aberto (alguém o religou), ele tem a vez.
+# If the COSMIC assistant is open (someone re-enabled it), it has the turn.
 while pgrep -x cosmic-initial- >/dev/null 2>&1 || pgrep -f '(^|/)cosmic-initial-setup( |$)' >/dev/null 2>&1; do sleep 2; done
-# A janela nativa (tamagi-welcome, libcosmic). Se ela não abrir (sai com erro
-# sem ter concluído), entra o assistente em texto, numa janela de terminal.
+# The native window (tamagi-welcome, libcosmic). If it does not open (exits
+# with an error without finishing), the text assistant takes over, in a terminal window.
 if command -v tamagi-welcome >/dev/null 2>&1 && [[ ${TAMAGI_FIRSTRUN_TEXT:-} != 1 ]]; then
     tamagi-welcome && exit 0
     [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/tamagi/firstrun-done" ]] && exit 0

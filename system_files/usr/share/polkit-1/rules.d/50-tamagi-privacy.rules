@@ -1,6 +1,6 @@
-// Modo privacidade (tamagi-privacy): quem é administrador, na sessão
-// ativa e local, liga e desliga sem digitar a senha — só este programa.
-// O convidado (tamagi-guest) nunca, nem com senha.
+// Privacy mode (tamagi-privacy): an administrator in the active local
+// session toggles it without typing a password — this program only.
+// The guest (tamagi-guest) never can, even with a password.
 polkit.addRule(function(action, subject) {
     if (action.id == "org.freedesktop.policykit.exec" &&
         action.lookup("program") == "/usr/libexec/tamagi/privacy-helper" &&

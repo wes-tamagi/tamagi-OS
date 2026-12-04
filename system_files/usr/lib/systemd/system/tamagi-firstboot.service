@@ -1,5 +1,5 @@
 [Unit]
-Description=Tamagi: conclui a instalação (usuário e teclado escolhidos no instalador)
+Description=Tamagi: finishes the installation (user and keyboard chosen in the installer)
 Documentation=file:///usr/share/doc/tamagi/README.md
 ConditionPathExists=/etc/tamagi/install.conf
 After=local-fs.target systemd-sysusers.service systemd-tmpfiles-setup.service

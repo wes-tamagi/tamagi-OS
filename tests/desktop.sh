@@ -1,13 +1,13 @@
 #!/usr/bin/bash
-# Teste do desktop, DENTRO do contêiner da imagem: sobe a sessão COSMIC
-# sobre um servidor X virtual, confere os componentes e salva /out/desktop.png.
+# Desktop test, INSIDE the image container: starts the COSMIC session on a
+# virtual X server, checks the components and saves /out/desktop.png.
 #   just test-desktop
-# Sem logind nem GPU o COSMIC mostra a tela de bloqueio; o teste prova que o
-# compositor e os componentes da sessão sobem com os padrões do Tamagi.
+# Without logind or a GPU COSMIC shows the lock screen; the test proves that
+# the compositor and the session components come up with Tamagi defaults.
 set -uo pipefail
 
 dnf5 -y -q install xorg-x11-server-Xvfb dbus-daemon ImageMagick libxkbcommon-x11 >/dev/null 2>&1 \
-    || { echo "não consegui instalar as dependências do teste"; exit 1; }
+    || { echo "could not install the test dependencies"; exit 1; }
 useradd -m tester 2>/dev/null || true
 mkdir -p /out /run/dbus && chmod 777 /out
 [[ -e /var/run ]] || ln -s ../run /var/run
@@ -23,15 +23,15 @@ cosmic-session >/tmp/cosmic.log 2>&1 &
 sleep 30
 fail=0
 for proc in cosmic-comp cosmic-panel cosmic-bg cosmic-launcher cosmic-settings-daemon cosmic-notifications; do
-    # -f e não -x: o kernel corta o nome do processo em 15 letras
-    if pgrep -f "(^|/)$proc( |$)" >/dev/null; then echo "  $proc: rodando"; else echo "  $proc: NÃO subiu"; fail=1; fi
+    # -f, not -x: the kernel truncates the process name to 15 characters
+    if pgrep -f "(^|/)$proc( |$)" >/dev/null; then echo "  $proc: running"; else echo "  $proc: did NOT start"; fail=1; fi
 done
-import -window root /out/desktop.png 2>/dev/null && echo "  captura: /out/desktop.png"
+import -window root /out/desktop.png 2>/dev/null && echo "  screenshot: /out/desktop.png"
 sed 's/\x1b\[[0-9;]*m//g' /tmp/cosmic.log | grep -iE 'panic|shortcuts.*(error|invalid)' | head -5
 exit $fail
 SESSION
 runuser -u tester -- dbus-run-session -- bash /tmp/session.sh 2>/dev/null
 rc=$?
 echo
-[[ $rc -eq 0 ]] && echo "RESULTADO: ok — a sessão COSMIC sobe com os padrões do Tamagi" || echo "RESULTADO: FALHA"
+[[ $rc -eq 0 ]] && echo "RESULT: ok — the COSMIC session comes up with Tamagi defaults" || echo "RESULT: FAIL"
 exit $rc

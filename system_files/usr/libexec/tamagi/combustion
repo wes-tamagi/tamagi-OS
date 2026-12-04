@@ -1,34 +1,35 @@
 #!/usr/bin/bash
-# tamagi-combustion — provisionamento no primeiro boot, no formato do
-# Combustion do openSUSE (https://github.com/openSUSE/combustion), que é o que
-# o Aeon usa junto com o seu instalador.
+# tamagi-combustion — first-boot provisioning, in the format of openSUSE's
+# Combustion (https://github.com/openSUSE/combustion), which is what Aeon uses
+# alongside its installer.
 #
-# Um pendrive (ou disco de VM) com um sistema de arquivos de rótulo
-# "combustion" (ou "ignition", como no Aeon) e, dentro dele:
+# A USB stick (or VM disk) with a filesystem labelled "combustion" (or
+# "ignition", as in Aeon) and, inside it:
 #
-#   combustion/script        um script; roda como root, uma única vez
-#   combustion/<o que for>   arquivos que o script usa (ficam ao lado dele)
+#   combustion/script        a script; runs as root, exactly once
+#   combustion/<anything>    files the script uses (kept next to it)
 #
-# No primeiro boot do sistema instalado, antes da tela de login, o script é
-# copiado para o disco e executado com a pasta dele como pasta atual. Serve
-# para deixar uma máquina pronta sem tocar nela: usuários, chaves SSH, Wi-Fi,
-# nome do computador, `tamagi pkg …`.
+# On the first boot of the installed system, before the login screen, the
+# script is copied to disk and executed with its folder as the working
+# directory. It lets you get a machine ready without touching it: users, SSH
+# keys, Wi-Fi, computer name, `tamagi pkg …`.
 #
-# Diferenças para o Combustion original (lá ele roda no initrd, dentro de um
-# snapshot do transactional-update):
-#   - aqui o sistema já está de pé: /usr é somente-leitura (imagem bootc), e o
-#     script escreve em /etc e /var, como qualquer administrador;
-#   - `# combustion: network` no script espera a rede (até 60 s) antes de rodar;
-#     `# combustion: prepare` não existe aqui e é ignorado;
-#   - ignition/config.ign (o Ignition do CoreOS) NÃO é interpretado: é só
-#     avisado no registro. O que ele faria cabe no script.
+# Differences from the original Combustion (there it runs in the initrd,
+# inside a transactional-update snapshot):
+#   - here the system is already up: /usr is read-only (bootc image), and the
+#     script writes to /etc and /var, like any administrator;
+#   - `# combustion: network` in the script waits for the network (up to 60 s)
+#     before running; `# combustion: prepare` does not exist here and is ignored;
+#   - ignition/config.ign (CoreOS Ignition) is NOT interpreted: it is only
+#     noted in the log. What it would do fits in the script.
 #
-# Só no primeiro boot de uma instalação nova: o instalador deixa a marca
-# /etc/tamagi/first-boot no sistema novo, e este serviço só existe para ela.
-# Passado esse boot, com ou sem pendrive, a marca é apagada e fica o resultado
-# em /var/lib/tamagi/combustion-done: um pendrive esquecido ou plugado depois
-# não roda nada, e máquinas já instaladas não passam a rodar isto ao atualizar.
-# Registro: /var/log/tamagi-combustion.log e `journalctl -u tamagi-combustion`.
+# Only on the first boot of a new installation: the installer leaves the
+# /etc/tamagi/first-boot mark on the new system, and this service only exists
+# for it. After that boot, with or without a stick, the mark is removed and
+# the result stays in /var/lib/tamagi/combustion-done: a forgotten stick or
+# one plugged in later runs nothing, and already-installed machines do not
+# start running this when they update.
+# Log: /var/log/tamagi-combustion.log and `journalctl -u tamagi-combustion`.
 set -uo pipefail
 
 MARK=/etc/tamagi/first-boot
@@ -47,45 +48,45 @@ finish() {
 [[ -e $MARK && ! -e $STAMP ]] || exit 0
 mkdir -p "$(dirname "$LOG")"
 
-# O pendrive pode demorar um instante para aparecer.
+# The USB stick may take a moment to appear.
 udevadm settle --timeout=10 2>/dev/null || true
 dev=""
 for label in combustion COMBUSTION ignition IGNITION; do
     dev=$(blkid -L "$label" 2>/dev/null) && [[ -n $dev ]] && break
     dev=""
 done
-[[ -n $dev ]] || finish "sem mídia de provisionamento"
+[[ -n $dev ]] || finish "no provisioning media"
 
 mkdir -p "$MNT"
 if ! mount -o ro,nosuid,nodev "$dev" "$MNT" 2>>"$LOG"; then
-    log "combustion: não consegui montar $dev"
-    finish "falha ao montar $dev" 0
+    log "combustion: could not mount $dev"
+    finish "failed to mount $dev" 0
 fi
 trap 'umount "$MNT" 2>/dev/null; rmdir "$MNT" 2>/dev/null' EXIT
 
 [[ -f $MNT/ignition/config.ign ]] \
-    && log "combustion: ignition/config.ign encontrado, mas o Ignition não é interpretado no Tamagi (use combustion/script)"
+    && log "combustion: ignition/config.ign found, but Ignition is not interpreted in Tamagi (use combustion/script)"
 if [[ ! -f $MNT/combustion/script ]]; then
-    log "combustion: $dev não tem combustion/script; nada a fazer"
-    finish "sem combustion/script"
+    log "combustion: $dev has no combustion/script; nothing to do"
+    finish "no combustion/script"
 fi
 
-# Cópia para o disco: o script roda mesmo que o pendrive seja retirado.
+# Copy to disk: the script runs even if the stick is removed.
 rm -rf "$WORK"
 mkdir -p "$WORK"
 cp -a "$MNT/combustion/." "$WORK/"
 chmod 700 "$WORK"
 if grep -qE '^#[[:space:]]*combustion:.*\bnetwork\b' "$WORK/script"; then
-    log "combustion: esperando a rede (até 60 s)"
-    nm-online -q -t 60 2>/dev/null || log "combustion: a rede não subiu; o script roda assim mesmo"
+    log "combustion: waiting for the network (up to 60 s)"
+    nm-online -q -t 60 2>/dev/null || log "combustion: network did not come up; the script runs anyway"
 fi
-log "combustion: executando combustion/script de $dev"
+log "combustion: running combustion/script from $dev"
 rc=0
 ( cd "$WORK" && bash ./script ) >>"$LOG" 2>&1 || rc=$?
 if (( rc == 0 )); then
-    log "combustion: script concluído"
+    log "combustion: script finished"
     rm -rf "$WORK"
     finish "ok ($dev)"
 fi
-log "combustion: o script terminou com código $rc (arquivos mantidos em $WORK)"
-finish "script falhou com código $rc ($dev)" 1
+log "combustion: script exited with code $rc (files kept in $WORK)"
+finish "script failed with code $rc ($dev)" 1

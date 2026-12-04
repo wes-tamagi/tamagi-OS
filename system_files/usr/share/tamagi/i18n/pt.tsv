@@ -315,6 +315,9 @@ Zed — code editor	Zed — editor de código
 Flatseal — Flatpak app permissions	Flatseal — permissões dos apps Flatpak
 Warehouse — manage Flatpak apps	Warehouse — gerenciar apps Flatpak
 Loupe — images	Loupe — imagens
+CPU and memory monitor in the bar	Monitor de CPU e memória na barra
+Weather in the bar	Clima na barra
+Clipboard history	Histórico da área de transferência
 Papers — PDF and documents	Papers — PDF e documentos
 Update cancelled by Secure Boot: the Universal Blue key is missing.	Atualização cancelada pelo Secure Boot: falta a chave do Universal Blue.
 password	senha
@@ -558,6 +561,9 @@ Performance profile	Perfil de desempenho
 Kernel	Kernel
 CPU (driver/gov/EPP)	CPU (driver/gov/EPP)
 sched_ext scheduler	Escalonador sched_ext
+NPU (AI accelerator)	NPU (acelerador de IA)
+AI autopilot	Piloto automático de IA
+AI scheduler autopilot while local inference runs	Piloto automático do escalonador de IA enquanto a inferência local roda
 Writeback (dirty)	Writeback (dirty)
 NMI watchdog	NMI watchdog
 Network (TCP)	Rede (TCP)
@@ -1377,3 +1383,4 @@ Global anycast DNS with DNS-over-TLS	DNS anycast global com DNS-over-TLS
 Security & malware blocking with DNS-over-TLS	Segurança e bloqueio de malware com DNS-over-TLS
 Cisco OpenDNS reliable resolver with DNS-over-TLS	Resolvedor confiável Cisco OpenDNS com DNS-over-TLS
 Use network-assigned DNS (best for captive portals)	Usar o DNS da rede/roteador (melhor para portais cativos)
+code	código

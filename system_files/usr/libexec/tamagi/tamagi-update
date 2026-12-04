@@ -1,20 +1,20 @@
 #!/usr/bin/bash
-# tamagi-update — um comando para atualizar tudo (sistema, Flatpaks, caixas, agentes de IA).
+# tamagi-update — one command to update everything (system, Flatpaks, boxes, AI agents).
 #
-#   tamagi-update              sistema + Flatpaks + subsistemas/caixas + agentes de IA
-#   tamagi-update --reboot     atualiza tudo e reinicia se houver nova imagem
-#   tamagi-update --soft-reboot atualiza tudo e faz soft-reboot (ou reboot completo se o kernel mudou)
-#   tamagi-update --arch       só pacotes do Arch (pacman e AUR)
-#   tamagi-update --system     só a imagem do sistema
-#   tamagi-update check        verifica se há atualização da imagem sem baixar
-#   tamagi-update rollback     volta para a imagem anterior do sistema (bootc rollback)
-#   tamagi-update drop         descarta uma atualização preparada antes de reiniciar
-#   tamagi-update history      mostra o histórico recente de atualizações do sistema
-#   tamagi-update status       timers automáticos, imagem pronta e digests em quarentena
-#   tamagi-update auto on|off  liga ou desliga a atualização automática
-#   tamagi-update quarantine   mostra digests bloqueados após falha de boot
-#   tamagi-update unquarantine limpa a quarentena de digests
-#   tamagi-update changes      o que muda na atualização pronta (com resumo da IA local)
+#   tamagi-update              system + Flatpaks + subsystems/boxes + AI agents
+#   tamagi-update --reboot     updates everything and reboots if there is a new image
+#   tamagi-update --soft-reboot updates everything and soft-reboots (or full reboot if the kernel changed)
+#   tamagi-update --arch       Arch packages only (pacman and AUR)
+#   tamagi-update --system     system image only
+#   tamagi-update check        checks for an image update without downloading
+#   tamagi-update rollback     goes back to the previous system image (bootc rollback)
+#   tamagi-update drop         discards a staged update before rebooting
+#   tamagi-update history      shows the recent system update history
+#   tamagi-update status       automatic timers, staged image and quarantined digests
+#   tamagi-update auto on|off  turns automatic updating on or off
+#   tamagi-update quarantine   shows digests blocked after a boot failure
+#   tamagi-update unquarantine clears the digest quarantine
+#   tamagi-update changes      what changes in the staged update (with local AI summary)
 set -uo pipefail
 # shellcheck source=/dev/null
 . /usr/libexec/tamagi/i18n
@@ -81,7 +81,7 @@ update_system() {
     fi
 }
 
-update_layers() { # camadas do tamagi-layer feitas para uma versão anterior da imagem
+update_layers() { # tamagi-layer layers built for an earlier version of the image
     local stale
     stale=$(tamagi-layer stale 2>/dev/null) || return 0
     [[ -n $stale ]] || return 0
@@ -91,7 +91,7 @@ update_layers() { # camadas do tamagi-layer feitas para uma versão anterior da 
 
 all_boxes() { podman ps -a --filter label=manager=distrobox --format '{{.Names}}' 2>/dev/null; }
 
-arch_boxes() { # caixas distrobox cuja distro é Arch
+arch_boxes() { # distrobox boxes whose distro is Arch
     local name
     for name in $(all_boxes); do
         podman inspect --format '{{.ImageName}}' "$name" 2>/dev/null | grep -qi arch && echo "$name"
@@ -115,7 +115,7 @@ update_arch() {
     (( found )) || echo "$(t "No Arch box. Create one with"): tamagi dev box create arch"
 }
 
-on_battery() { # só a bateria do computador conta: a de mouse, teclado ou fone sem fio (scope=Device) não
+on_battery() { # only the computer's battery counts: mouse, keyboard or wireless headset batteries (scope=Device) do not
     local s
     for s in /sys/class/power_supply/*; do
         [[ $(cat "$s/type" 2>/dev/null) == Battery ]] || continue
@@ -125,21 +125,21 @@ on_battery() { # só a bateria do computador conta: a de mouse, teclado ou fone 
     return 1
 }
 
-update_auto() { # chamado pelo tamagi-autoupdate.timer: sem perguntas e sem senha
+update_auto() { # called by tamagi-autoupdate.timer: no questions and no password
     if on_battery; then tl "On battery: deferring until next run."; return 0; fi
     local box
     for box in $(all_boxes); do
         echo; echo -e "\033[1;34m── $(t "Box") $box\033[0m"
         distrobox upgrade "$box" </dev/null || failed+=("caixa:$box")
     done
-    # A imagem nova é preparada pelo sistema em segundo plano
-    # (tamagi-system-update.timer); aqui só o aviso, uma vez por imagem.
+    # The new image is staged by the system in the background
+    # (tamagi-system-update.timer); here only the notification, once per image.
     local staged seen="${XDG_RUNTIME_DIR:-/tmp}/tamagi-update-notified"
     staged=$(staged_digest)
     if [[ -n $staged && $(cat "$seen" 2>/dev/null) != "$staged" ]]; then
         echo "$staged" > "$seen"
-        # O que muda, numa linha (kernel, desktop, drivers…); detalhes e resumo
-        # da IA local: tamagi-update changes.
+        # What changes, in one line (kernel, desktop, drivers…); details and
+        # local AI summary: tamagi-update changes.
         changes=$(/usr/libexec/tamagi/update-changes --curto 2>/dev/null || true)
         notify-send -a Tamagi -i system-software-update "$(t "System update ready")" \
             "${changes:+$changes
@@ -147,7 +147,7 @@ update_auto() { # chamado pelo tamagi-autoupdate.timer: sem perguntas e sem senh
     fi
 }
 
-timer_line() { # timer_line <rótulo> [--user] <unit>
+timer_line() { # timer_line <label> [--user] <unit>
     local label=$1 scope=() unit next_word; shift
     [[ $1 == --user ]] && { scope=(--user); shift; }
     unit=$1

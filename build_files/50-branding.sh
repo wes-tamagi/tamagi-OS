@@ -1,6 +1,6 @@
 #!/usr/bin/bash
-# Identidade da imagem (Tamagi-DxAI ou Tamagi-SKL). ID=fedora e VERSION_ID são
-# mantidos de propósito para bootc, distrobox e repositórios.
+# Image identity (Tamagi-DxAI or Tamagi-SKL). ID=fedora and VERSION_ID are
+# kept on purpose for bootc, distrobox and repositories.
 
 OS_RELEASE=/usr/lib/os-release
 BUILD_DATE=$(date -u +%Y%m%d)
@@ -30,7 +30,7 @@ case "$EDITION" in
         LOGO_NAME="skl"
         ;;
     *)
-        echo "TAMAGI_EDITION inválido: $EDITION" >&2
+        echo "invalid TAMAGI_EDITION: $EDITION" >&2
         exit 1
         ;;
 esac
@@ -40,7 +40,7 @@ echo "$EDITION" > /usr/share/tamagi/edition
 
 dnf5 -y swap fedora-logos generic-logos 2>/dev/null || true
 dnf5 -y remove fedora-workstation-backgrounds 2>/dev/null || true
-rpm -q fedora-logos >/dev/null 2>&1 && { echo "fedora-logos continua na imagem" >&2; exit 1; }
+rpm -q fedora-logos >/dev/null 2>&1 && { echo "fedora-logos is still in the image" >&2; exit 1; }
 
 sed -i \
     -e "s|^NAME=.*|NAME=\"${PRODUCT_NAME}\"|" \
@@ -86,27 +86,27 @@ JSON
 install -Dm644 /ctx/README.md /usr/share/doc/tamagi/README.md
 install -Dm644 /ctx/NOTICE /usr/share/doc/tamagi/NOTICE
 grep -q "^LOGO=${LOGO_NAME}\$" "$OS_RELEASE" && [[ -f /usr/share/icons/hicolor/scalable/apps/${LOGO_NAME}.svg ]] \
-    || { echo "os-release sem o logo (${LOGO_NAME})" >&2; exit 1; }
+    || { echo "os-release missing the logo (${LOGO_NAME})" >&2; exit 1; }
 grep -qi 'fedoraproject' <(grep -E '^(HOME|DOCUMENTATION|SUPPORT)_URL=' "$OS_RELEASE") \
-    && { echo "os-release ainda aponta para o Fedora" >&2; exit 1; } || true
+    && { echo "os-release still points to Fedora" >&2; exit 1; } || true
 
-# ── Initramfs enxuto (sem Plymouth para boot mais rápido e prompt LUKS determinístico) ──
+# ── Lean initramfs (no Plymouth for faster boot and a deterministic LUKS prompt) ──
 dnf -y remove plymouth 'plymouth-*' 2>/dev/null || true
 rm -rf /usr/share/plymouth
 
 kver=$(ls /usr/lib/modules)
 img="/usr/lib/modules/$kver/initramfs.img"
 before=$(lsinitrd -m "$img" 2>/dev/null | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=|plymouth$)' | sort)
-[[ $(wc -l <<<"$before") -gt 20 ]] || { echo "não consegui ler os módulos do initramfs da base" >&2; exit 1; }
+[[ $(wc -l <<<"$before") -gt 20 ]] || { echo "could not read the base initramfs modules" >&2; exit 1; }
 dracut --force --no-hostonly --reproducible --zstd --add ostree --omit plymouth --kver "$kver" "$img"
 chmod 0600 "$img"
 after=$(lsinitrd -m "$img" | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=)' | sort)
 missing=$(comm -23 <(echo "$before") <(echo "$after"))
-[[ -z $missing ]] || { echo "initramfs novo perdeu módulos: $missing" >&2; exit 1; }
-grep -qx plymouth <<<"$after" && { echo "plymouth ainda entrou no initramfs" >&2; exit 1; } || true
-echo "Initramfs: sem Plymouth ($(wc -l <<<"$after") módulos do dracut)"
+[[ -z $missing ]] || { echo "new initramfs lost modules: $missing" >&2; exit 1; }
+grep -qx plymouth <<<"$after" && { echo "plymouth still made it into the initramfs" >&2; exit 1; } || true
+echo "Initramfs: no Plymouth ($(wc -l <<<"$after") dracut modules)"
 
-# ── Só imagens do Tamagi assinadas ──
+# ── Only signed Tamagi images ──
 POLICY=/etc/containers/policy.json
 if [[ ! -f $POLICY ]]; then
     install -d /etc/containers

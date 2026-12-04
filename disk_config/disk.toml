@@ -1,4 +1,4 @@
-# Disco de teste para VM (just build-qcow2). NÃO use esta senha fora de testes.
+# Test disk for the VM (just build-qcow2). Do NOT use this password outside tests.
 [[customizations.user]]
 name = "tamagi"
 password = "tamagi"

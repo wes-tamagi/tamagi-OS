@@ -20,7 +20,7 @@ rm -rf "$CACHE/cosmic" "$CACHE/fonts" "${OUT:?}/dark" "${OUT:?}/light"
 cid=$(podman create "$IMAGE")
 trap 'podman rm -f "$cid" >/dev/null 2>&1 || true' EXIT
 podman cp "$cid:/usr/share/cosmic" "$CACHE/cosmic"
-# A fonte da interface (Roboto Flex) também vem da imagem.
+# The interface font (Roboto Flex) also comes from the image.
 podman cp "$cid:/usr/share/fonts/roboto-flex" "$CACHE/fonts"
 
 podman run --rm \

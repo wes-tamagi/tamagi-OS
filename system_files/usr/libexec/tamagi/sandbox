@@ -1,25 +1,24 @@
 #!/usr/bin/python3 -I
-"""sandbox — roda um comando preso pelo Landlock (o pledge/unveil do Linux).
+"""sandbox — runs a command confined by Landlock (Linux's pledge/unveil).
 
-Inspirado no pledge(2)/unveil(2) do OpenBSD: o processo declara o que pode
-tocar, e o kernel recusa o resto, também para os filhos e mesmo que o comando
-tente outra coisa. Não precisa de root nem de contêiner.
+Inspired by OpenBSD's pledge(2)/unveil(2): the process declares what it may
+touch, and the kernel refuses the rest, for children too and even if the
+command tries something else. No root or container needed.
 
-  sandbox --mode leitura -- <comando...>
-      lê o sistema todo, menos os segredos (chaves SSH/GPG, tokens, perfis de
-      navegador), não grava em lugar nenhum (só numa pasta temporária própria),
-      não abre conexões TCP e não manda sinais para processos de fora.
-  sandbox --mode usuario -- <comando...>
-      grava na pasta pessoal, em /tmp e em /run/user; os segredos ficam só
-      leitura (dá para usá-los, não apagá-los, movê-los nem trocá-los). Rede
-      liberada. Programas que precisam de setuid (sudo, podman/distrobox
-      rootless via newuidmap) não funcionam aqui: o Landlock exige
-      no_new_privs.
+  sandbox --mode leitura -- <command...>
+      reads the whole system except secrets (SSH/GPG keys, tokens, browser
+      profiles), writes nowhere (only in its own temporary folder), opens no
+      TCP connections and sends no signals to outside processes.
+  sandbox --mode usuario -- <command...>
+      writes in the home folder, /tmp and /run/user; secrets stay read-only
+      (you can use them, not delete, move or replace them). Network allowed.
+      Programs that need setuid (sudo, rootless podman/distrobox via
+      newuidmap) do not work here: Landlock requires no_new_privs.
 
-Sem Landlock no kernel, recusa (código 125), a não ser com --se-possivel,
-que então roda o comando sem isolamento.
-Lista dos segredos: SECRETS abaixo, mais ~/.config/tamagi/sandbox-segredos
-(um caminho por linha, relativo à pasta pessoal ou absoluto).
+Without Landlock in the kernel it refuses (code 125), unless --se-possivel
+is given, which then runs the command without isolation.
+Secret list: SECRETS below, plus ~/.config/tamagi/sandbox-segredos
+(one path per line, relative to the home folder or absolute).
 """
 import ctypes
 import os
@@ -32,7 +31,7 @@ import tempfile
 SYS_CREATE, SYS_ADD, SYS_RESTRICT = 444, 445, 446
 PR_SET_NO_NEW_PRIVS = 38
 
-# Direitos de arquivo do Landlock, por versão da interface (ABI).
+# Landlock file rights, per interface version (ABI).
 EXECUTE, WRITE_FILE, READ_FILE, READ_DIR = 1 << 0, 1 << 1, 1 << 2, 1 << 3
 REMOVE_DIR, REMOVE_FILE, MAKE_CHAR, MAKE_DIR = 1 << 4, 1 << 5, 1 << 6, 1 << 7
 MAKE_REG, MAKE_SOCK, MAKE_FIFO, MAKE_BLOCK, MAKE_SYM = 1 << 8, 1 << 9, 1 << 10, 1 << 11, 1 << 12
@@ -44,7 +43,7 @@ NET_BIND_TCP, NET_CONNECT_TCP = 1 << 0, 1 << 1
 SCOPE_ABSTRACT_UNIX, SCOPE_SIGNAL = 1 << 0, 1 << 1
 
 HOME = os.path.realpath(os.path.expanduser("~"))
-# Segredos: nem leitura no modo "leitura"; só leitura no modo "usuario".
+# Secrets: not even readable in "leitura" mode; read-only in "usuario" mode.
 SECRETS = [
     ".ssh", ".gnupg", ".password-store", ".pki", ".aws", ".azure", ".kube", ".docker",
     ".netrc", ".git-credentials", ".claude", ".claude.json", ".gemini", ".codex", ".qwen", ".hermes",
@@ -113,16 +112,16 @@ class Ruleset:
             os.close(pfd)
 
     def allow_except(self, root, rights, excluded, excluded_rights=0):
-        """Libera `root` inteiro, menos os caminhos em `excluded` (que recebem
-        só `excluded_rights`).
+        """Allows the whole `root`, except the paths in `excluded` (which get
+        only `excluded_rights`).
 
-        No Landlock uma regra vale para tudo abaixo da pasta, e só existe
-        "liberar". Então as pastas acima de um segredo (/, /var/home/<você>,
-        ~/.config…) só podem ser listadas: criar, apagar ou renomear entradas
-        nelas valeria também dentro do segredo (daria para tirá-lo do lugar).
-        O resto é liberado filho a filho. Consequência no modo "usuario": não
-        se cria nem apaga arquivo direto na raiz da pasta pessoal nem direto
-        em ~/.config ou ~/.local/share (nas subpastas, sim).
+        In Landlock a rule applies to everything below the folder, and only
+        "allow" exists. So the folders above a secret (/, /var/home/<you>,
+        ~/.config…) can only be listed: creating, deleting or renaming entries
+        in them would also apply inside the secret (you could move it away).
+        The rest is allowed child by child. Consequence in "usuario" mode: you
+        cannot create or delete files directly at the root of the home folder
+        or directly in ~/.config or ~/.local/share (in subfolders, yes).
         """
         root = os.path.realpath(root)
         if any(inside(root, e) for e in excluded):
@@ -171,13 +170,13 @@ def main(argv):
     if abi < 1:
         if best_effort:
             os.execvp(argv[0], argv)
-        print("sandbox: o kernel não tem Landlock; comando não executado", file=sys.stderr)
+        print("sandbox: the kernel has no Landlock; command not executed", file=sys.stderr)
         return 125
 
     fs_all = FS_BY_ABI[max(k for k in FS_BY_ABI if k <= abi)]
     secrets = secret_paths()
     if mode == "leitura":
-        net = NET_BIND_TCP | NET_CONNECT_TCP          # nenhuma porta liberada: TCP bloqueado
+        net = NET_BIND_TCP | NET_CONNECT_TCP          # no port allowed: TCP blocked
         scoped = SCOPE_ABSTRACT_UNIX | SCOPE_SIGNAL
     else:
         net = 0
@@ -197,15 +196,15 @@ def main(argv):
     else:
         rs.allow_except("/", READ, secrets)
         rs.allow_except(HOME, write, secrets, READ)
-        # allow_except também aqui: se a pasta pessoal (ou um segredo) estiver
-        # dentro de uma destas, os segredos continuam só leitura.
+        # allow_except here too: if the home folder (or a secret) is inside
+        # one of these, the secrets stay read-only.
         for d in ("/tmp", "/var/tmp", f"/run/user/{os.getuid()}", "/dev/shm"):
             rs.allow_except(d, write, secrets, READ)
         rs.allow("/dev", READ_FILE | WRITE_FILE | IOCTL_DEV)
 
     os.environ["TAMAGI_SANDBOX"] = mode
     prog = shutil.which(argv[0]) or argv[0]
-    # O comando roda num filho; o pai só espera e apaga a pasta temporária.
+    # The command runs in a child; the parent only waits and removes the temporary folder.
     pid = os.fork()
     if pid == 0:
         try:

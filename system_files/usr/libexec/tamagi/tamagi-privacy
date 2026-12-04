@@ -25,7 +25,7 @@ IDLE="$CFG/cosmic/com.system76.CosmicIdle/v1/screen_off_time"
 HELPER=${TAMAGI_PRIVACY_HELPER:-/usr/libexec/tamagi/privacy-helper}
 
 conf() { [[ -r $CONF ]] && sed -n "s/^$1=//p" "$CONF" | tail -1; }
-save_file() { # save_file <arquivo> <nome>: guarda o conteúdo atual (ou "ausente")
+save_file() { # save_file <file> <name>: saves the current content (or the __ausente__ marker)
     if [[ -f $1 ]]; then cp "$1" "$RUN/$2"; else echo "__ausente__" > "$RUN/$2"; fi
 }
 restore_file() {
@@ -38,19 +38,19 @@ is_on() { [[ -d $RUN ]]; }
 on() {
     is_on && { echo "$(t "Privacy mode is already on")"; return 0; }
     mkdir -p "$RUN"
-    # Microfones: muta todos e lembra quais estavam abertos.
+    # Microphones: mute all and remember which were open.
     local id
     for id in $(sources); do
         wpctl get-volume "$id" 2>/dev/null | grep -q MUTED && continue
         echo "$id" >> "$RUN/mics"
         wpctl set-mute "$id" 1
     done
-    # Não perturbe e tela apagando em 1 minuto.
+    # Do not disturb and screen blanking after 1 minute.
     save_file "$NOTIF" notif; mkdir -p "$(dirname "$NOTIF")"; echo true > "$NOTIF"
     save_file "$IDLE" idle; mkdir -p "$(dirname "$IDLE")"; echo "Some(60000)" > "$IDLE"
-    # Câmera, Bluetooth, firewall e mDNS (root).
+    # Camera, Bluetooth, firewall and mDNS (root).
     pkexec "$HELPER" on || echo "$(t "warning: the system part was not applied")" >&2
-    # Wi-Fi com MAC sorteado.
+    # Wi-Fi with a random MAC.
     if [[ $(conf MAC) != nao ]]; then
         local uuid
         uuid=$(nmcli -t -f UUID,TYPE connection show --active 2>/dev/null | awk -F: '$2=="802-11-wireless"{print $1; exit}')
@@ -60,12 +60,12 @@ on() {
                 && nmcli -w 20 connection up "$uuid" >/dev/null 2>&1 || true
         fi
     fi
-    # Nó de saída do Tailscale.
+    # Tailscale exit node.
     local exit_node; exit_node=$(conf EXIT_NODE)
     if [[ -n $exit_node ]] && tailscale status >/dev/null 2>&1; then
         { tailscale set --exit-node="$exit_node" 2>/dev/null || sudo -n tailscale set --exit-node="$exit_node" 2>/dev/null; } && touch "$RUN/tailscale"
     fi
-    # Indicador: notificação fixa enquanto o modo estiver ligado.
+    # Indicator: persistent notification while the mode is on.
     notify-send -a Tamagi -u critical -i security-high -p "$(t "Privacy mode on")" \
         "$(t "Camera and microphones off, Bluetooth and local network closed.") Super+Ctrl+P" \
         > "$RUN/notif-id" 2>/dev/null || true
@@ -85,7 +85,7 @@ off() {
             && nmcli -w 20 connection up "$uuid" >/dev/null 2>&1 || true
     fi
     [[ -f $RUN/tailscale ]] && { tailscale set --exit-node= 2>/dev/null || sudo -n tailscale set --exit-node= 2>/dev/null || true; }
-    # Fecha a notificação fixa (substitui por uma curta).
+    # Close the persistent notification (replace it with a short one).
     if [[ -s $RUN/notif-id ]]; then
         notify-send -a Tamagi -t 3000 -i security-low -r "$(cat "$RUN/notif-id")" \
             "$(t "Privacy mode off")" "$(t "Everything is back as it was.")" 2>/dev/null || true

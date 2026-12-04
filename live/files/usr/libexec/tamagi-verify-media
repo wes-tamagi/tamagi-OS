@@ -1,8 +1,8 @@
 #!/usr/bin/bash
-# tamagi-verify-media — confere todas as edições embutidas na mídia OCI
-# (Tamagi-DxAI e Tamagi-SKL) deduplicando os blobs compartilhados por SHA-256.
+# tamagi-verify-media — verifies every edition embedded in the OCI media
+# (Tamagi-DxAI and Tamagi-SKL), deduplicating shared blobs by SHA-256.
 set -uo pipefail
-dir=${1:?pasta da imagem OCI}
+dir=${1:?OCI image folder}
 state=${2:-}
 
 verify() {
@@ -11,11 +11,11 @@ verify() {
     (( ${#digests[@]} > 0 )) || return 1
     for d in "${digests[@]}"; do
         manifest="$dir/blobs/${d/://}"
-        [[ -f $manifest ]] || { echo "manifesto ausente: $d" >&2; return 1; }
+        [[ -f $manifest ]] || { echo "missing manifest: $d" >&2; return 1; }
         if jq -e '.manifests' "$manifest" >/dev/null 2>&1; then
             d=$(jq -r '.manifests[0].digest' "$manifest")
             manifest="$dir/blobs/${d/://}"
-            [[ -f $manifest ]] || { echo "manifesto interno ausente: $d" >&2; return 1; }
+            [[ -f $manifest ]] || { echo "missing inner manifest: $d" >&2; return 1; }
         fi
         all_digests+=("$d")
         while IFS= read -r layer_d; do

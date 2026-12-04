@@ -1,6 +1,6 @@
 #!/usr/bin/bash
-# Desktop COSMIC: tela de login, papéis de parede enxutos e padrões por edição
-# (Tamagi-DxAI ou Tamagi-SKL).
+# COSMIC desktop: login screen, lean wallpapers and per-edition defaults
+# (Tamagi-DxAI or Tamagi-SKL).
 
 C=/usr/share/cosmic
 EDITION=${TAMAGI_EDITION:-dxai}
@@ -10,26 +10,26 @@ systemctl set-default graphical.target
 
 rm -f /etc/xdg/autostart/com.system76.CosmicInitialSetup.desktop
 
-# ── Papéis de parede enxutos (dieta v1.5) ──
-# Em vez de 40 PNGs 4K (8 estilos x 5 temas), renderizamos em 2560px apenas:
-#   - ipe e ipe-light: mon, ondas e seigaiha (6 arquivos)
-#   - gruvbox, nord, tokyo-night: mon (3 arquivos, para troca de tema manter papel)
-# Total: 9 PNGs leves (economia >75% em /usr/share/backgrounds/tamagi).
+# ── Lean wallpapers (v1.5 diet) ──
+# Instead of 40 4K PNGs (8 styles x 5 themes), we render at 2560px only:
+#   - ipe and ipe-light: mon, waves and seigaiha (6 files)
+#   - gruvbox, nord, tokyo-night: mon (3 files, so switching theme keeps the wallpaper)
+# Total: 9 light PNGs (>75% savings in /usr/share/backgrounds/tamagi).
 WALL_SVG=/tmp/tamagi-wallpapers
 python3 /ctx/build_files/make-wallpapers.py /usr/share/tamagi/themes "$WALL_SVG" /tmp/tamagi-wallpapers.xml
 mkdir -p /usr/share/backgrounds/tamagi
 render_wall() {
     local svg="$WALL_SVG/$1.svg"
-    [[ -f $svg ]] || { echo "SVG ausente: $svg" >&2; exit 1; }
+    [[ -f $svg ]] || { echo "SVG missing: $svg" >&2; exit 1; }
     python3 -c 'import sys, xml.dom.minidom as m; m.parse(sys.argv[1])' "$svg"
     rsvg-convert -w 2560 "$svg" -o "/usr/share/backgrounds/tamagi/$1.png"
 }
 for w in ipe ipe-mon ipe-seigaiha ipe-light ipe-light-mon ipe-light-seigaiha gruvbox-mon nord-mon tokyo-night-mon; do
     render_wall "$w"
 done
-# Em Tamagi-SKL, remove os papéis de parede ilustrados extras para enxugar ainda mais.
-# Em Tamagi-DxAI, importa os papéis de parede espaciais sem marca Pop!_OS/COSMIC
-# (NASA/ESA) do pacote cosmic-wallpapers e remove quaisquer variantes com logo.
+# On Tamagi-SKL, remove the extra illustrated wallpapers to slim down further.
+# On Tamagi-DxAI, import the unbranded Pop!_OS/COSMIC space wallpapers
+# (NASA/ESA) from the cosmic-wallpapers package and remove any variants with a logo.
 if [[ $EDITION == skl || $EDITION == skl-os ]]; then
     rm -rf /usr/share/backgrounds/tamagi/art /usr/share/backgrounds/cosmic
 else
@@ -63,11 +63,11 @@ RON
     echo true > "$C/$bg_dir/v1/same-on-all"
 done
 
-# ── Temas do COSMIC (.ron + miniaturas) ──
+# ── COSMIC themes (.ron + thumbnails) ──
 python3 /ctx/build_files/make-cosmic-themes.py /usr/share/tamagi/themes /usr/share/cosmic-themes
 n_conf=$(find /usr/share/tamagi/themes -name '*.conf' | wc -l)
 [[ $(find /usr/share/cosmic-themes -name 'tamagi-*.ron' | wc -l) -eq $n_conf ]] \
-    || { echo "faltou gerar tema do COSMIC para algum tema do Tamagi" >&2; exit 1; }
+    || { echo "failed to generate a COSMIC theme for some Tamagi theme" >&2; exit 1; }
 for conf in /usr/share/tamagi/themes/*.conf; do
     name=$(basename "$conf" .conf)
     rsvg-convert -w 768 -h 432 "$WALL_SVG/$name-mon.svg" -o "/usr/share/cosmic-themes/tamagi-$name.png"
@@ -77,19 +77,19 @@ THEME_TMP=$(mktemp -d)
 for theme in ipe-light ipe; do
     XDG_CONFIG_HOME="$THEME_TMP" HOME="$THEME_TMP" timeout 60 \
         cosmic-settings appearance import "/usr/share/cosmic-themes/tamagi-$theme.ron" >/dev/null 2>&1 \
-        || { echo "cosmic-settings não importou tamagi-$theme.ron" >&2; exit 1; }
+        || { echo "cosmic-settings did not import tamagi-$theme.ron" >&2; exit 1; }
 done
 compgen -G "$THEME_TMP/cosmic/com.system76.CosmicTheme.Dark.Builder/v*/bg_color" >/dev/null \
     && compgen -G "$THEME_TMP/cosmic/com.system76.CosmicTheme.Light.Builder/v*/bg_color" >/dev/null \
-    || { echo "o import do tema não gravou os modos claro e escuro" >&2; exit 1; }
+    || { echo "the theme import did not write the light and dark modes" >&2; exit 1; }
 for d in "$THEME_TMP"/cosmic/com.system76.CosmicTheme.*; do
     [[ -n $(find "$d" -type f -print -quit) ]] || continue
     mkdir -p "$C/$(basename "$d")"
     cp -a "$d/." "$C/$(basename "$d")/"
 done
-echo "tema padrão do COSMIC: Tamagi Ipê (escuro) e Ipê Claro"
+echo "COSMIC default theme: Tamagi Ipê (dark) and Ipê Claro"
 
-# ── Janelas & Teclado ──
+# ── Windows & Keyboard ──
 if [[ $EDITION == skl || $EDITION == skl-os ]]; then
     echo false > "$C/com.system76.CosmicComp/v1/autotile"
 else
@@ -100,7 +100,7 @@ fi
 case "${TAMAGI_DEFAULT_LANG:-en}" in
     en) XKB_DEFAULT=us ;;
     pt) XKB_DEFAULT=br ;;
-    *)  echo "TAMAGI_DEFAULT_LANG deve ser en ou pt" >&2; exit 1 ;;
+    *)  echo "TAMAGI_DEFAULT_LANG must be en or pt" >&2; exit 1 ;;
 esac
 echo "${TAMAGI_DEFAULT_LANG:-en}" > /usr/share/tamagi/default-lang
 if [[ ${TAMAGI_DEFAULT_LANG:-en} == pt ]]; then
@@ -127,16 +127,16 @@ python3 - "$rules" <<'PY'
 import sys
 path = sys.argv[1]
 text = open(path, encoding="utf-8").read().rstrip()
-assert text.endswith("]"), "tiling_exception_defaults mudou de formato"
+assert text.endswith("]"), "tiling_exception_defaults changed format"
 text = text[:-1].rstrip() + '\n\t// Tamagi\n\t(appid: "tamagi-popup", titles: [".*"]),\n\t(appid: "org.tamagi.Dns", titles: [".*"]),\n\t(appid: "org.tamagi.Welcome", titles: [".*"]),\n\t(appid: "zenity", titles: [".*"]),\n]\n'
 open(path, "w", encoding="utf-8").write(text)
 PY
 
 sed -i 's|^\(\s*Terminal: \)"cosmic-term",|\1"/usr/libexec/tamagi/term",|' "$C/com.system76.CosmicSettings.Shortcuts/v1/system_actions"
 grep -q 'Terminal: "/usr/libexec/tamagi/term"' "$C/com.system76.CosmicSettings.Shortcuts/v1/system_actions" \
-    || { echo "system_actions do COSMIC mudou de formato" >&2; exit 1; }
+    || { echo "COSMIC system_actions changed format" >&2; exit 1; }
 
-# ── Arquivos (COSMIC Files): grade, pastas primeiro ──
+# ── Files (COSMIC Files): grid, folders first ──
 F="$C/com.system76.CosmicFiles/v1"
 mkdir -p "$F"
 rm -f "$F/tab"
@@ -153,9 +153,9 @@ cat > "$F/tab" <<'RON'
 )
 RON
 
-# ── Fontes e Ícones Vetoriais (Papirus SVG + Cosmic/Adwaita fallback + Roboto Flex + JetBrains Mono) ──
-# Garante que Papirus, Papirus-Dark e Papirus-Light existam e herdem Cosmic, Pop, Adwaita e hicolor
-# (corrige ícones faltando / triângulo com exclamação no painel, configurações e paleta).
+# ── Fonts and Vector Icons (Papirus SVG + Cosmic/Adwaita fallback + Roboto Flex + JetBrains Mono) ──
+# Ensure Papirus, Papirus-Dark and Papirus-Light exist and inherit Cosmic, Pop, Adwaita and hicolor
+# (fixes missing icons / exclamation triangle in the panel, settings and palette).
 for ptheme in Papirus Papirus-Dark Papirus-Light; do
     tidx="/usr/share/icons/$ptheme/index.theme"
     if [[ ! -f $tidx && -d /usr/share/icons/Papirus ]]; then
@@ -184,7 +184,7 @@ echo '"Papirus-Dark"' > "$C/com.system76.CosmicTk/v1/icon_theme"
 install -d "$C/com.system76.CosmicEdit/v1"
 rm -f "$C/com.system76.CosmicEdit/v1/font_name"
 echo '"JetBrains Mono"' > "$C/com.system76.CosmicEdit/v1/font_name"
-grep -aq interface_font /usr/bin/cosmic-settings || { echo "o libcosmic desta versão não lê mais CosmicTk/interface_font" >&2; exit 1; }
+grep -aq interface_font /usr/bin/cosmic-settings || { echo "this version's libcosmic no longer reads CosmicTk/interface_font" >&2; exit 1; }
 install -Dm644 /dev/stdin /etc/dconf/db/local.d/10-tamagi-fonts <<'DCONF'
 [org/gnome/desktop/interface]
 font-name='Roboto Flex 11'
@@ -199,17 +199,17 @@ use-system-font=true
 DCONF
 [[ -e /etc/dconf/profile/user ]] || printf 'user-db:user\nsystem-db:local\n' | install -Dm644 /dev/stdin /etc/dconf/profile/user
 dconf update
-rpm -q google-noto-sans-fonts >/dev/null 2>&1 && { echo "google-noto-sans-fonts (estática) duplicaria a Noto Sans variável" >&2; exit 1; }
+rpm -q google-noto-sans-fonts >/dev/null 2>&1 && { echo "google-noto-sans-fonts (static) would duplicate the variable Noto Sans" >&2; exit 1; }
 fc-cache -f >/dev/null
-[[ $(fc-match -f '%{family}' sans-serif) == "Roboto Flex" ]] || { echo "sans-serif não é Roboto Flex" >&2; exit 1; }
-[[ $(fc-list 'Roboto Flex' family | sort -u) == "Roboto Flex" ]] || { echo "Roboto Flex ausente ou duplicada" >&2; exit 1; }
-[[ $(fc-match -f '%{family}' 'sans-serif:lang=ja') != "Roboto Flex" ]] || { echo "sem fonte de reserva para japonês" >&2; exit 1; }
+[[ $(fc-match -f '%{family}' sans-serif) == "Roboto Flex" ]] || { echo "sans-serif is not Roboto Flex" >&2; exit 1; }
+[[ $(fc-list 'Roboto Flex' family | sort -u) == "Roboto Flex" ]] || { echo "Roboto Flex missing or duplicated" >&2; exit 1; }
+[[ $(fc-match -f '%{family}' 'sans-serif:lang=ja') != "Roboto Flex" ]] || { echo "no fallback font for Japanese" >&2; exit 1; }
 
-# ── Barra e Menu Iniciar ──
+# ── Panel and Start Menu ──
 if [[ $EDITION == skl || $EDITION == skl-os ]]; then
     /usr/libexec/tamagi/tamagi-panel defaults-skl "$C"
-    # Conta aluno sem senha (grupo nopasswdlogin): permite login/desbloqueio sem
-    # pedir senha no cosmic-greeter; conta admin (wheel) continua exigindo senha.
+    # Passwordless student account (nopasswdlogin group): allows login/unlock without
+    # asking for a password in cosmic-greeter; the admin account (wheel) still requires a password.
     printf 'g nopasswdlogin -\n' | install -Dm644 /dev/stdin /usr/lib/sysusers.d/tamagi-skl.conf
     getent group nopasswdlogin >/dev/null 2>&1 || groupadd -r nopasswdlogin
     for pamname in cosmic-greeter greetd; do
@@ -222,7 +222,7 @@ if [[ $EDITION == skl || $EDITION == skl-os ]]; then
             fi
         fi
     done
-    # Experiência Chromebook: tela escurece sem prender o aluno em tela de senha.
+    # Chromebook experience: the screen dims without trapping the student at a password screen.
     install -d "$C/com.system76.CosmicIdle/v1"
     echo 'Some(600000)' > "$C/com.system76.CosmicIdle/v1/screen_off_time"
     echo 'None' > "$C/com.system76.CosmicIdle/v1/suspend_on_ac_time"
@@ -231,13 +231,13 @@ else
     /usr/libexec/tamagi/tamagi-panel defaults "$C"
 fi
 dock_changed=$(rpm -V cosmic-panel 2>/dev/null | grep 'CosmicPanel\.Dock/' | grep -c '^..5' || true)
-[[ $dock_changed -eq 0 ]] || { echo "tamagi-panel alterou os padrões do Dock (hardlink)" >&2; exit 1; }
+[[ $dock_changed -eq 0 ]] || { echo "tamagi-panel changed the Dock defaults (hardlink)" >&2; exit 1; }
 
-command -v cosmic-ext-classic-menu-applet >/dev/null || { echo "applet do menu iniciar não instalado" >&2; exit 1; }
+command -v cosmic-ext-classic-menu-applet >/dev/null || { echo "start menu applet not installed" >&2; exit 1; }
 [[ -f /usr/share/applications/com.championpeak87.cosmic-ext-classic-menu.desktop ]] \
-    || { echo "o applet do menu mudou de identificador" >&2; exit 1; }
+    || { echo "the menu applet changed its identifier" >&2; exit 1; }
 MENU_ICON=/usr/share/tamagi/menu/tamagi-start-symbolic.svg
-[[ -f $MENU_ICON ]] || { echo "falta o ícone do menu: $MENU_ICON" >&2; exit 1; }
+[[ -f $MENU_ICON ]] || { echo "missing menu icon: $MENU_ICON" >&2; exit 1; }
 rsvg-convert "$MENU_ICON" -o /tmp/menu-icon-check.png && [[ -s /tmp/menu-icon-check.png ]] && rm -f /tmp/menu-icon-check.png
 M="$C/com.championpeak87.cosmic-ext-classic-menu/v1"
 mkdir -p "$M"
@@ -249,16 +249,16 @@ echo IconOnly > "$M/applet_button_style"
 echo "\"$MENU_ICON\"" > "$M/button_icon"
 echo true > "$M/focused_menu"
 grep -aq focused_menu /usr/bin/cosmic-ext-classic-menu-applet \
-    || { echo "o applet do menu não conhece focused_menu" >&2; exit 1; }
+    || { echo "the menu applet does not know focused_menu" >&2; exit 1; }
 
 mkdir -p "$C/com.system76.CosmicAppletTime/v1"
 echo true > "$C/com.system76.CosmicAppletTime/v1/military_time"
 
-# ── WebApps de sistema e favoritos por edição ──
+# ── System WebApps and per-edition favorites ──
 if [[ $EDITION == skl || $EDITION == skl-os ]]; then
-    # Tamagi-SKL / SKL (experiência Chromebook): atalhos WebApp (Google Classroom,
-    # Drive, Docs, Planilhas, Apresentações e Gemini) com --password-store=basic
-    # (nunca pede senha do keyring) + abertura automática do Chromium maximizado.
+    # Tamagi-SKL / SKL (Chromebook experience): WebApp shortcuts (Google Classroom,
+    # Drive, Docs, Sheets, Slides and Gemini) with --password-store=basic
+    # (never asks for the keyring password) + automatic opening of maximized Chromium.
     cat > /usr/share/applications/tamagi-skl-classroom.desktop <<'DESKTOP'
 [Desktop Entry]
 Type=Application
@@ -345,11 +345,11 @@ X-GNOME-Autostart-enabled=true
 NoDisplay=true
 DESKTOP
 
-    # Política padrão gerenciada do Chromium para Tamagi-SKL / SKL (estilo Chromebook):
-    # - nunca salva senhas (PasswordManagerEnabled: false)
-    # - barra de favoritos da escola sempre visível (BookmarkBarEnabled: true)
-    # - destrói cookies/login ao fechar (ClearBrowsingDataOnExitList)
-    # - mantém histórico por exatamente 15 dias = 360 horas (BrowsingDataLifetime)
+    # Default managed Chromium policy for Tamagi-SKL / SKL (Chromebook style):
+    # - never saves passwords (PasswordManagerEnabled: false)
+    # - school bookmarks bar always visible (BookmarkBarEnabled: true)
+    # - destroys cookies/login on close (ClearBrowsingDataOnExitList)
+    # - keeps history for exactly 15 days = 360 hours (BrowsingDataLifetime)
     install -Dm644 /dev/stdin /etc/chromium/policies/managed/tamagi-skl.json <<'JSON'
 {
   "BrowserSignin": 0,
@@ -428,8 +428,8 @@ RON
 ]
 RON
 else
-    # Tamagi-DxAI: WebApp Lark Suite pré-configurada (100% compatível com GHCR
-    # público; o instalador nativo sob demanda também está em `tamagi pkg lark`).
+    # Tamagi-DxAI: pre-configured Lark Suite WebApp (100% compatible with public
+    # GHCR; the on-demand native installer is also at `tamagi pkg lark`).
     cat > /usr/share/applications/tamagi-lark.desktop <<'DESKTOP'
 [Desktop Entry]
 Type=Application
@@ -461,14 +461,14 @@ RON
     "com.system76.CosmicSettings",
 ]
 RON
-    # Tamagi-DxAI traz Steam e gamescope nativos: registra a sessão Tamagi Gaming (HDR) no login.
+    # Tamagi-DxAI ships native Steam and gamescope: register the Tamagi Gaming (HDR) session at login.
     if [[ -f /usr/share/tamagi/layer-overlays/gaming/usr/share/wayland-sessions/tamagi-gaming.desktop ]]; then
         install -Dm644 /usr/share/tamagi/layer-overlays/gaming/usr/share/wayland-sessions/tamagi-gaming.desktop \
             /usr/share/wayland-sessions/tamagi-gaming.desktop
     fi
 fi
 
-# ── Atalhos do Tamagi por cima dos padrões do COSMIC ──
+# ── Tamagi shortcuts on top of the COSMIC defaults ──
 python3 - "$C/com.system76.CosmicSettings.Shortcuts/v1/defaults" <<'PY'
 import re
 import sys
@@ -515,7 +515,7 @@ end = max(i for i, line in enumerate(kept) if line.strip() == "}")
 new = ["", "    // Tamagi"] + [f'    (modifiers: {m}, key: "{k}"): {a},' for m, k, a in ours]
 kept[end:end] = new
 open(path, "w", encoding="utf-8").write("\n".join(kept) + "\n")
-print(f"atalhos do COSMIC: {len(ours)} do Tamagi aplicados")
+print(f"COSMIC shortcuts: {len(ours)} from Tamagi applied")
 PY
 
 install -Dm644 /dev/stdin /etc/xdg/xdg-terminals.list <<'LIST'

@@ -17,7 +17,7 @@
 #
 # It writes the same answers file the installer window writes, and calls the
 # same back end (/usr/libexec/tamagi-install). On the console it ends with
-# "TAMAGI-AUTOINSTALL: OK" or "TAMAGI-AUTOINSTALL: FALHOU (código N)", and then
+# "TAMAGI-AUTOINSTALL: OK" or "TAMAGI-AUTOINSTALL: FAILED (code N)", and then
 # powers the computer off.
 set -uo pipefail
 
@@ -32,7 +32,7 @@ log() { echo "[tamagi-autoinstall] $*" | tee -a "$LOG" >&2; }
 finish() {
     local rc=$1
     rm -f "$KEY" "$ANSWERS"
-    if (( rc == 0 )); then echo "TAMAGI-AUTOINSTALL: OK"; else echo "TAMAGI-AUTOINSTALL: FALHOU (código $rc)"; fi
+    if (( rc == 0 )); then echo "TAMAGI-AUTOINSTALL: OK"; else echo "TAMAGI-AUTOINSTALL: FAILED (code $rc)"; fi
     sync
     [[ -n ${TAMAGI_AUTOINSTALL_NO_POWEROFF:-} ]] || systemctl poweroff --no-block
     exit "$rc"

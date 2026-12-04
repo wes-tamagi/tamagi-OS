@@ -1,9 +1,9 @@
 #!/usr/bin/python3
-"""Gera os papéis de parede SVG de cada tema a partir das cores do .conf:
-o estilo "ondas" e sete estilos do Japão do século XVII (veja STYLES).
+"""Generate each theme's SVG wallpapers from the .conf colors:
+the "waves" style and seven styles from 17th-century Japan (see STYLES).
 
-Uso: make-wallpapers.py <dir-temas> <dir-saida> <xml-gnome>
-Arte própria do Tamagi: faixas onduladas em degradê, sem imagens de terceiros.
+Usage: make-wallpapers.py <themes-dir> <output-dir> <gnome-xml>
+Tamagi's own art: gradient wave bands, no third-party images.
 """
 import math
 import pathlib
@@ -18,12 +18,12 @@ def read_theme(path):
     name = re.search(r'^NAME="(.*)"', text, re.M).group(1)
     wall = re.search(r"^WALL=\((.*)\)", text, re.M).group(1).replace('"', "").split()
     if len(wall) != 5 or not all(re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in wall):
-        raise SystemExit(f"{path}: WALL precisa de 5 cores #rrggbb")
+        raise SystemExit(f"{path}: WALL needs 5 #rrggbb colors")
     return name, wall
 
 
 def wave(y0, amp, period, phase):
-    """Caminho fechado: onda senoidal em y0 descendo até a base."""
+    """Closed path: a sine wave at y0 descending to the base."""
     pts = []
     for x in range(0, W + 1, 96):
         y = y0 + amp * math.sin(2 * math.pi * x / period + phase) \
@@ -61,13 +61,13 @@ def svg(colors):
 '''
 
 
-# ── Estilos do Japão do século XVII (início do período Edo) ─────────────────
-# Arte própria, desenhada por geometria: nenhum arquivo de terceiros.
-#   mon       brasão no estilo dos kamon: um anel (環, "tamaki") com três
-#             joias (玉, "tama", a hōju em forma de gota) e ondas seigaiha
-#   seigaiha  青海波, "ondas do mar azul": escamas de arcos concêntricos
-#   asanoha   麻の葉, folha de cânhamo: estrelas de seis pontas em malha
-#   byobu     屏風, biombo: faixas de nuvem (suyari-gasumi), lua e monte
+# ── Styles from 17th-century Japan (early Edo period) ─────────────────
+# Own art, drawn by geometry: no third-party files.
+#   mon       kamon-style crest: a ring (環, "tamaki") with three
+#             jewels (玉, "tama", the drop-shaped hōju) and seigaiha waves
+#   seigaiha  青海波, "blue sea waves": scales of concentric arcs
+#   asanoha   麻の葉, hemp leaf: six-pointed stars in a mesh
+#   byobu     屏風, folding screen: cloud bands (suyari-gasumi), moon and mount
 
 def head(colors):
     deep, base, c1, c2, c3 = colors
@@ -99,7 +99,7 @@ def head(colors):
 
 
 def seigaiha_group(colors, r, y0, y1, opacity):
-    """Escamas: cada uma são arcos concêntricos; as fileiras de baixo cobrem as de cima."""
+    """Scales: each one is concentric arcs; the lower rows cover the upper ones."""
     deep, base, c1, c2, c3 = colors
     rings = "".join(
         f'<circle r="{r * k:.1f}" fill="{deep}" stroke="{c}" stroke-width="{r * 0.055:.1f}"/>'
@@ -119,7 +119,7 @@ def seigaiha_group(colors, r, y0, y1, opacity):
 
 
 def jewel(cx, cy, size, angle):
-    """Hōju (joia): gota com a ponta para fora, girada em torno do centro do brasão."""
+    """Hōju (jewel): a drop with the tip pointing outward, rotated around the crest's center."""
     s = size
     d = (f"M0,{-1.25 * s:.1f} C{0.22 * s:.1f},{-0.8 * s:.1f} {s:.1f},{-0.55 * s:.1f} {s:.1f},{0.1 * s:.1f} "
          f"A{s:.1f},{s:.1f} 0 1 1 {-s:.1f},{0.1 * s:.1f} "
@@ -142,7 +142,7 @@ def crest(colors, cx, cy, radius, opacity=1.0):
 
 
 def wordmark(colors, cx, y):
-    """Assinatura tipográfica minimalista 'TAMAGI' (usada apenas em 2 papéis de parede)."""
+    """Minimalist typographic signature 'TAMAGI' (used on only 2 wallpapers)."""
     _deep, _base, c1, _c2, c3 = colors
     return (f'  <text x="{cx}" y="{y}" text-anchor="middle" '
             f'font-family="Roboto Flex, Inter, Noto Sans, sans-serif" '
@@ -205,7 +205,7 @@ def svg_byobu(colors):
         cloud(1900, 1380, 2300, 140, c3, 0.26), cloud(2500, 1490, 1600, 90, c1, 0.18),
         cloud(-200, 1840, 2600, 150, c1, 0.22), cloud(1500, 1950, 2700, 130, c2, 0.24),
     ]
-    mx, my = W * 0.36, H * 0.86          # monte com o cume nevado
+    mx, my = W * 0.36, H * 0.86          # mount with a snow-capped peak
     mount = (f'<path d="M{mx - 1500:.0f},{H} C{mx - 700:.0f},{my - 250:.0f} {mx - 330:.0f},{my - 760:.0f} {mx - 150:.0f},{my - 900:.0f} '
              f'L{mx + 150:.0f},{my - 900:.0f} C{mx + 330:.0f},{my - 760:.0f} {mx + 700:.0f},{my - 250:.0f} {mx + 1500:.0f},{H} Z" fill="{c2}" fill-opacity="0.30"/>'
              f'<path d="M{mx - 150:.0f},{my - 900:.0f} L{mx + 150:.0f},{my - 900:.0f} C{mx + 230:.0f},{my - 840:.0f} {mx + 300:.0f},{my - 760:.0f} {mx + 340:.0f},{my - 690:.0f} '
@@ -217,7 +217,7 @@ def svg_byobu(colors):
 
 
 def svg_shippo(colors):
-    """Shippō (sete tesouros): círculos que se cruzam formando pétalas."""
+    """Shippō (seven treasures): intersecting circles forming petals."""
     deep, base, c1, c2, c3 = colors
     r = 190
     circles = []
@@ -240,7 +240,7 @@ def svg_shippo(colors):
 
 
 def svg_hinode(colors):
-    """Hinode (nascer do sol): raios saindo do horizonte, sobre ondas."""
+    """Hinode (sunrise): rays rising from the horizon, over waves."""
     deep, base, c1, c2, c3 = colors
     cx, cy = W * 0.5, H * 0.78
     rays = []
@@ -263,7 +263,7 @@ def svg_hinode(colors):
 
 
 def svg_uroko(colors):
-    """Uroko (escamas): triângulos alternados, como em quimonos de teatro."""
+    """Uroko (scales): alternating triangles, as on theater kimonos."""
     deep, base, c1, c2, c3 = colors
     a = 260.0
     h = a * math.sqrt(3) / 2
@@ -290,11 +290,11 @@ def main():
     for conf in sorted(themes.glob("*.conf")):
         name, wall = read_theme(conf)
         target = out / f"{conf.stem}.svg"
-        target.write_text(svg(wall), encoding="utf-8")       # estilo "ondas"
+        target.write_text(svg(wall), encoding="utf-8")       # "waves" style
         for style, draw in STYLES.items():
             if style == "mon":
-                # Apenas 2 papéis de parede (ipe-mon e ipe-light-mon) trazem 'TAMAGI' escrito;
-                # os outros 4 do conjunto Ipê (ondas e seigaiha) ficam limpos, sem texto.
+                # Only 2 wallpapers (ipe-mon and ipe-light-mon) carry 'TAMAGI' written;
+                # the other 4 of the Ipê set (waves and seigaiha) stay clean, without text.
                 branded = conf.stem in ("ipe", "ipe-light")
                 (out / f"{conf.stem}-{style}.svg").write_text(draw(wall, branded=branded), encoding="utf-8")
             else:

@@ -47,11 +47,11 @@ else
     [[ -f $src ]] || { echo "$(t "file not found"): $src" >&2; exit 1; }
     name=$(basename "$src")
     cp -- "$src" "$jail/home/$name"
-    f="$HOME/$name"                      # caminho visto de dentro da jaula
+    f="$HOME/$name"                      # path as seen from inside the jail
     case ${name,,} in
         *.sh|*.bash) run=(bash "$f") ;;
         *.py)        run=(python3 "$f") ;;
-        *.appimage)  chmod +x "$jail/home/$name"; run=("$f") ;;   # sem FUSE: extrai e roda
+        *.appimage)  chmod +x "$jail/home/$name"; run=("$f") ;;   # no FUSE: extracts and runs
         *)           chmod +x "$jail/home/$name"; run=("$f") ;;
     esac
     run+=("$@")
@@ -64,7 +64,7 @@ args=(
     --tmpfs /tmp
     --tmpfs /var/tmp
     --tmpfs /run
-    # /home e /root são links para /var no Fedora atômico: esconde os destinos.
+    # /home and /root are links into /var on atomic Fedora: hide the targets.
     --tmpfs /var/home --tmpfs /var/roothome
     --bind "$jail/home" "$(realpath "$HOME")"
     --chdir "$HOME"
@@ -86,7 +86,7 @@ if [[ $gui == 1 ]]; then
     args+=(--dir "$rt" --setenv XDG_RUNTIME_DIR "$rt" --dev-bind-try /dev/dri /dev/dri)
     [[ -n ${WAYLAND_DISPLAY:-} && -S $rt/$WAYLAND_DISPLAY ]] && args+=(--ro-bind "$rt/$WAYLAND_DISPLAY" "$rt/$WAYLAND_DISPLAY")
     [[ -S $rt/pipewire-0 ]] && args+=(--ro-bind "$rt/pipewire-0" "$rt/pipewire-0")
-    # X11 (Xwayland): muitos AppImages e o Wine só falam X11.
+    # X11 (Xwayland): many AppImages and Wine only speak X11.
     [[ -n ${DISPLAY:-} && -d /tmp/.X11-unix ]] && args+=(--ro-bind /tmp/.X11-unix /tmp/.X11-unix)
 else
     args+=(--unsetenv WAYLAND_DISPLAY --unsetenv DISPLAY)

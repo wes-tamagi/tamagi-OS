@@ -1,10 +1,11 @@
 #!/usr/bin/python3
-"""gum-multi — wrapper PTY para `gum choose --no-limit` que corrige a tecla Espaço.
+"""gum-multi — PTY wrapper for `gum choose --no-limit` that fixes the Space key.
 
-No gum v2 (Bubble Tea v2, Fedora 45), `gum choose --no-limit` ignora a barra de
-espaço (0x20) e só alterna a seleção com Tab (0x09) ou 'x'. Este wrapper repassa
-todos os argumentos para `gum choose --no-limit` num PTY e traduz Espaço -> Tab,
-mantendo 100% da interface, cores, --selected, --height, --header e resize.
+In gum v2 (Bubble Tea v2, Fedora 45), `gum choose --no-limit` ignores the space
+bar (0x20) and only toggles the selection with Tab (0x09) or 'x'. This wrapper
+forwards all arguments to `gum choose --no-limit` in a PTY and translates
+Space -> Tab, keeping 100% of the interface, colors, --selected, --height,
+--header and resize.
 """
 import errno
 import fcntl
@@ -22,10 +23,11 @@ _KITTY_SPACE = re.compile(rb"\x1b\[32(?::[0-9]*)?(?:;1(?::([123]))?)?(?:;32)?u")
 
 
 def translate_space(data: bytes) -> bytes:
-    """Traduz Espaço -> Tab preservando todas as outras sequências de escape.
+    """Translates Space -> Tab preserving all other escape sequences.
 
-    Cobre 0x20 puro (mesmo colado a setas no mesmo read), Kitty keyboard
-    protocol (CSI 32 u; ignora key-release :3u) e modifyOtherKeys (CSI 27;1;32~).
+    Covers plain 0x20 (even glued to arrow keys in the same read), the Kitty
+    keyboard protocol (CSI 32 u; ignores key-release :3u) and modifyOtherKeys
+    (CSI 27;1;32~).
     """
     out = bytearray()
     i = 0
@@ -89,7 +91,7 @@ def copy_winsize(src_fd, dst_fd):
 def main():
     args = ["gum", "choose", "--no-limit", *sys.argv[1:]]
     if not sys.stdin.isatty():
-        # Quando recebe opções por stdin (pipe), abre /dev/tty para ler teclado.
+        # When options arrive via stdin (pipe), open /dev/tty to read the keyboard.
         try:
             tty_fd = os.open("/dev/tty", os.O_RDWR)
         except OSError:
@@ -99,9 +101,9 @@ def main():
         tty_fd = sys.stdin.fileno()
         in_data = None
 
-    # Canal para stdout real (as opções escolhidas que o chamador captura).
+    # Channel for the real stdout (the chosen options the caller captures).
     out_r, out_w = os.pipe()
-    # Canal para stdin pipeado (se houver opções via stdin).
+    # Channel for piped stdin (if there are options via stdin).
     if in_data is not None:
         in_r, in_w = os.pipe()
     else:
@@ -137,7 +139,7 @@ def main():
     os.close(out_w)
     if in_r is not None:
         os.close(in_r)
-        # Escreve a lista de opções para o stdin do gum e fecha.
+        # Write the option list to gum's stdin and close it.
         try:
             view = memoryview(in_data)
             while view:

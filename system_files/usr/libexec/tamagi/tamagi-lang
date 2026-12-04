@@ -1,12 +1,12 @@
 #!/usr/bin/bash
-# tamagi-lang — idioma do sistema: português (Brasil), inglês (EUA), espanhol ou francês.
+# tamagi-lang — system language: Portuguese (Brazil), English (US), Spanish or French.
 #
-#   tamagi-lang            mostra o idioma atual
-#   tamagi-lang pick       escolhe numa lista
+#   tamagi-lang            shows the current language
+#   tamagi-lang pick       chooses from a list
 #   tamagi-lang set <pt|en|es|fr>
 #
-# Troca o idioma das ferramentas do Tamagi na hora (~/.config/tamagi/lang) e
-# do sistema inteiro (desktop COSMIC e apps) no próximo login.
+# Changes the language of the Tamagi tools immediately (~/.config/tamagi/lang)
+# and of the whole system (COSMIC desktop and apps) on the next login.
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 
@@ -37,7 +37,7 @@ set_lang() {
     else sudo localectl set-locale "LANG=${LOCALE[$code]}"; fi
     # shellcheck disable=SC2034  # read by the i18n library sourced below
     TAMAGI_LANG=$code
-    # Recarrega traduções no idioma recém-escolhido para a mensagem de confirmação.
+    # Reload translations in the newly chosen language for the confirmation message.
     # shellcheck source=/dev/null
     . /usr/libexec/tamagi/i18n
     echo "${NAME[$code]} — $(t "Tamagi tools updated immediately; full desktop on next login.")"

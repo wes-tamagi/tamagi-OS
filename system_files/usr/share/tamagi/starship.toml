@@ -1,4 +1,4 @@
-# Prompt padrão do Tamagi: curto, e deixa claro quando você está num distrobox.
+# Tamagi's default prompt: short, and makes it clear when you are in a distrobox.
 add_newline = true
 format = "$container$directory$git_branch$git_status$cmd_duration$line_break$character"
 

@@ -1,10 +1,10 @@
 #!/usr/bin/bash
-# tamagi-panel — estilo da barra do desktop (COSMIC), com um comando.
+# tamagi-panel — desktop bar style (COSMIC), with one command.
 #
-#   centro   (padrão DxAI) uma barra embaixo, menu iniciar à esquerda e apps no centro
-#   classico uma barra embaixo, menu iniciar e apps à esquerda
-#   cosmic   o layout original do COSMIC: painel em cima e dock embaixo
-#   skl      (padrão Tamagi-SKL) barra minimalista escolar travada
+#   centro   (DxAI default) one bar at the bottom, start menu on the left and apps in the center
+#   classico one bar at the bottom, start menu and apps on the left
+#   cosmic   the original COSMIC layout: panel on top and dock at the bottom
+#   skl      (Tamagi-SKL default) locked minimalist school bar
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 
@@ -19,7 +19,7 @@ TRAY='"com.system76.CosmicAppletInputSources", "com.system76.CosmicAppletStatusA
 SKL_TRAY='"com.system76.CosmicAppletInputSources", "com.system76.CosmicAppletAudio", "com.system76.CosmicAppletNetwork", "com.system76.CosmicAppletBattery", "com.system76.CosmicAppletTime", "com.system76.CosmicAppletPower"'
 COSMIC_TRAY='"com.system76.CosmicAppletInputSources","com.system76.CosmicAppletA11y", "com.system76.CosmicAppletStatusArea", "com.system76.CosmicAppletTiling", "com.system76.CosmicAppletAudio", "com.system76.CosmicAppletBluetooth", "com.system76.CosmicAppletNetwork", "com.system76.CosmicAppletBattery", "com.system76.CosmicAppletNotifications", "com.system76.CosmicAppletPower"'
 
-write() { # write <raiz> <layout>
+write() { # write <root> <layout>
     local root=$1 layout=$2 p="$1/com.system76.CosmicPanel.Panel/v1"
     mkdir -p "$root/com.system76.CosmicPanel/v1" "$p"
     put() { rm -f "$1"; printf '%s\n' "$2" > "$1"; }
@@ -68,7 +68,7 @@ write() { # write <raiz> <layout>
             set_key opacity 1.0
             set_key plugins_center 'Some(["com.system76.CosmicAppletTime"])'
             set_key plugins_wings "Some(([\"com.system76.CosmicPanelWorkspacesButton\", \"com.system76.CosmicPanelAppButton\"], [$COSMIC_TRAY]))" ;;
-        *) echo "estilo desconhecido: $layout (use: ${LAYOUTS[*]})" >&2; exit 2 ;;
+        *) echo "unknown style: $layout (use: ${LAYOUTS[*]})" >&2; exit 2 ;;
     esac
 }
 
@@ -77,8 +77,8 @@ current() { cat "$STATE" 2>/dev/null || echo centro; }
 case "${1:-}" in
     list)         printf '%s\n' "${LAYOUTS[@]}" ;;
     current)      current ;;
-    defaults)     write "${2:?raiz}" "${3:-centro}" ;;
-    defaults-skl) write "${2:?raiz}" skl ;;
+    defaults)     write "${2:?root}" "${3:-centro}" ;;
+    defaults-skl) write "${2:?root}" skl ;;
     pick)
         opts=("$(t "centro — one bar at the bottom, apps in the center")"
               "$(t "classico — one bar at the bottom, apps on the left")"

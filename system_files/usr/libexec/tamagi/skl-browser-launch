@@ -1,15 +1,15 @@
 #!/usr/bin/bash
-# skl-browser-launch — inicia o Chromium automaticamente na sessão do aluno
-# (Tamagi-SKL). Antes de abrir, limpa cookies/tokens residuais de um eventual
-# desligamento forçado na tomada, preservando o histórico (gerido pela política
-# de 15 dias / 360 h em /etc/chromium/policies/managed/tamagi-skl.json).
+# skl-browser-launch — starts Chromium automatically in the student session
+# (Tamagi-SKL). Before opening, it clears cookies/tokens left over from a
+# possible forced power-off, preserving history (managed by the 15-day / 360 h
+# policy in /etc/chromium/policies/managed/tamagi-skl.json).
 set -euo pipefail
 
-# Apenas nas edições escolares (Tamagi-SKL / SKL) e fora da mídia live.
+# Only in school editions (Tamagi-SKL / SKL) and outside the live media.
 _skl_edition=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
 [[ $_skl_edition == skl || $_skl_edition == skl-os ]] || exit 0
 [[ ! -e /run/tamagi-live ]] || exit 0
-# Conta admin (grupo wheel) não abre em modo aluno automático.
+# Admin account (wheel group) does not open in automatic student mode.
 id -nG 2>/dev/null | grep -qw wheel && exit 0
 
 prof="${XDG_CONFIG_HOME:-$HOME/.config}/chromium/Default"
