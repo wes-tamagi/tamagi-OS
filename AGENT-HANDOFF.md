@@ -54,6 +54,7 @@ Fedora 45 stable `updates` = **bootc 1.17.1-1.fc45**; `updates-testing` = **1.17
 | [`RETURN.md`](./RETURN.md) | Build artifacts, validation history, and strategic notes |
 | [`docs/validation.md`](./docs/validation.md) | Required validation chain (`just lint` → `just test-iso`) and reporting rules |
 | [`docs/tamagi-1.7.4-ideas.md`](./docs/tamagi-1.7.4-ideas.md) | Detailed proposals for Tamagi `1.7.4` |
+| [`docs/tamagi-1.7.5-plan.md`](./docs/tamagi-1.7.5-plan.md) | 1.7.5 plan: RAM reduction + AMD CPU/GPU improvements (proposal) |
 | [`docs/ai-models-comparison.md`](./docs/ai-models-comparison.md) | 2026 comparison of Qwen, Mistral, GLM-5.3, DeepSeek, Kimi, MiniMax, Gemini, Codex |
 | [`docs/arquitetura-recomendacoes.md`](./docs/arquitetura-recomendacoes.md) | Architecture audit and pending cleanups (`updates-testing`, Phase 2 applet) |
 | [`ROADMAP-2.0.md`](./ROADMAP-2.0.md) | Long-term plan for Tamagi `2.0` ("Tachico B") |
@@ -61,8 +62,19 @@ Fedora 45 stable `updates` = **bootc 1.17.1-1.fc45**; `updates-testing` = **1.17
 
 ---
 
-## 4. Handoff Rules
+## 4. Next: `1.7.5` (proposal, branch `feat/v1.7.5`)
+
+[`docs/tamagi-1.7.5-plan.md`](./docs/tamagi-1.7.5-plan.md) — owner goals: lower RAM
+consumption (explicit zram config, KV-cache q8_0 + smaller default ctx, sooner
+idle unload, libcosmic applet/gtk4 removal, MemoryHigh) and AMD CPU/GPU
+improvements (amd_pstate active + per-profile EPP, amd_prefcore, scx_lavd,
+opt-in amdgpu GTT tuning, ROCm via catalog). Baseline measurement first
+(`tests/ram.sh` + doctor `mem` section); gated items need owner approval.
+`v1.7.4` shipped: merge `d2df1f3` pushed, CI run `47295588185` success (recorded
+in [`RETURN.md`](./RETURN.md)).
+
+## 5. Handoff Rules
 
 1. **Before editing code:** Read `AGENTS.md`, check this file for owner-approved scope, and inspect the actual executable files (`Containerfile`, `build_files/`, `Justfile`, `tests/`).
 2. **Before claiming work is done:** Run the required checks from [`docs/validation.md`](./docs/validation.md) and report exact pass/fail/not-run status.
-3. **Never commit or push to `main`:** Always work on a feature branch (currently `feat/v1.7.4`) and wait for owner approval before committing or releasing.
+3. **Never commit or push to `main`:** Always work on a feature branch (currently `feat/v1.7.5`) and wait for owner approval before committing or releasing.
