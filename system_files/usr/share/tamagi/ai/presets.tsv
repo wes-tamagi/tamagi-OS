@@ -1,4 +1,6 @@
-# preset	repositório Hugging Face	arquivo_ou_auto	tamanho_GB	contexto	papel	descrição_pt	descrição_en
+# preset	Hugging Face repository	file_or_auto	size_GB	context	role	description_pt	description_en
+qwen3-emb	Qwen/Qwen3-Embedding-0.6B-GGUF	auto:Q8_0	0.6	32768	embedding	Qwen 3 Embedding 0.6B — embeddings multilíngues e RAG local (MTEB)	Qwen 3 Embedding 0.6B — multilingual embeddings & local RAG (MTEB)
+bge-m3	ggml-org/bge-m3-Q8_0-GGUF	auto:Q8_0	0.6	8192	embedding	BGE-M3 — busca semântica e recuperação híbrida multilíngue	BGE-M3 — multilingual semantic search & hybrid retrieval
 qwen35-0.8b	unsloth/Qwen3.5-0.8B-GGUF	Qwen3.5-0.8B-Q4_K_M.gguf	0.5	32768	vision	Qwen 3.5 0.8B — ultracompacto multimodal (texto, imagem)	Qwen 3.5 0.8B — ultracompact multimodal (text, vision)
 qwen3-1.7b	unsloth/Qwen3-1.7B-GGUF	Qwen3-1.7B-Q4_K_M.gguf	1.0	32768	reasoning	Qwen 3 1.7B — texto e raciocínio leve (≤ 2B)	Qwen 3 1.7B — lightweight text & reasoning (≤ 2B)
 qwen35-2b	unsloth/Qwen3.5-2B-GGUF	Qwen3.5-2B-Q4_K_M.gguf	1.2	32768	vision	Qwen 3.5 2B — multimodal compacto (texto, imagem)	Qwen 3.5 2B — compact multimodal (text, vision)
@@ -6,6 +8,7 @@ mini	ggml-org/gemma-4-E2B-it-GGUF	gemma-4-E2B-it-Q4_0.gguf	2.6	8192	general	Gemm
 ministral-3b	unsloth/Ministral-3-3B-Instruct-2512-GGUF	Ministral-3-3B-Instruct-2512-Q4_K_M.gguf	2.0	32768	vision	Ministral 3 3B Instruct — 3.4B multimodal (visão; 4B)	Ministral 3 3B Instruct — 3.4B multimodal (vision; 4B)
 ministral-3r	unsloth/Ministral-3-3B-Reasoning-2512-GGUF	Ministral-3-3B-Reasoning-2512-Q4_K_M.gguf	2.0	32768	reasoning	Ministral 3 3B Reasoning — 3.4B raciocínio e visão (4B)	Ministral 3 3B Reasoning — 3.4B reasoning & vision (4B)
 qwen35-4b	unsloth/Qwen3.5-4B-GGUF	Qwen3.5-4B-Q4_K_M.gguf	2.6	32768	vision	Qwen 3.5 4B — multimodal equilibrado (texto, imagem)	Qwen 3.5 4B — balanced multimodal (text, vision)
+qwen3-emb4b	Qwen/Qwen3-Embedding-4B-GGUF	auto:Q4_K_M	2.5	32768	embedding	Qwen 3 Embedding 4B — embeddings de alta precisão para RAG (100+ idiomas)	Qwen 3 Embedding 4B — high-precision RAG embeddings (100+ languages)
 leve	ggml-org/gemma-4-E4B-it-GGUF	gemma-4-E4B-it-Q4_0.gguf	4.3	16384	general	Gemma 4 E4B — multimodal (texto, imagem, áudio; 8–16 GB RAM)	Gemma 4 E4B — multimodal (text, image, audio; 8–16 GB RAM)
 deepseek-r1	unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF	DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf	4.7	32768	reasoning	DeepSeek-R1 0528 Qwen3 8B — raciocínio passo a passo (8B)	DeepSeek-R1 0528 Qwen3 8B — step-by-step reasoning (8B)
 mistral	unsloth/Ministral-3-8B-Instruct-2512-GGUF	Ministral-3-8B-Instruct-2512-Q4_K_M.gguf	4.8	32768	vision	Ministral 3 8B Instruct — 8.4B multimodal com visão (8B)	Ministral 3 8B Instruct — 8.4B multimodal vision (8B)
@@ -24,3 +27,4 @@ grande	ggml-org/Qwen3.6-35B-A3B-GGUF	Qwen3.6-35B-A3B-Q4_K_M.gguf	19.1	32768	gene
 workstation	unsloth/Mistral-Small-4-119B-2603-GGUF	Mistral-Small-4-119B-2603-UD-IQ1_M.gguf	30.1	65536	workstation	Mistral Small 4 119B — MoE multimodal (instruct, raciocínio, agentes; 64B+)	Mistral Small 4 119B — granular MoE (instruct, reasoning, agents; 64B+)
 llama70	unsloth/Llama-3.3-70B-Instruct-GGUF	Llama-3.3-70B-Instruct-Q4_K_M.gguf	39.6	32768	workstation	Llama 3.3 70B — denso geral (80 GB+ RAM / multi-GPU; 64B+)	Llama 3.3 70B — general dense (80 GB+ RAM / multi-GPU; 64B+)
 qwen3-80b	unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF	Qwen3-Next-80B-A3B-Instruct-Q4_K_M.gguf	45.2	32768	workstation	Qwen3-Next 80B-A3B — 80B MoE (3B ativos; 96 GB+ RAM; 64B+)	Qwen3-Next 80B-A3B — 80B MoE (3B active; 96 GB+ RAM; 64B+)
+qwen3-coder	unsloth/Qwen3-Coder-Next-GGUF	auto:Q4_K_M	46.0	65536	code	Qwen3-Coder-Next — 80B MoE (3B ativos) especialista em agentes de código	Qwen3-Coder-Next — 80B MoE (3B active) coding-agent specialist

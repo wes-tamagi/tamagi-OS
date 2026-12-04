@@ -2,20 +2,31 @@
 """mcp-tamagi-os — read-only Model Context Protocol (MCP) server for Tamagi OS.
 
 Exposes structured, strictly read-only system diagnostics over stdio JSON-RPC 2.0
-to OpenCode (anomalyco/opencode), Claude Code, Gemini CLI, Antigravity, and Codex
-with 0 MB idle RAM and zero write capability:
+to OpenCode (anomalyco/opencode), Qwen Code, Gemini CLI, Antigravity, Hermes,
+Claude Code, and Codex with 0 MB idle RAM and zero write capability:
   - tamagi_doctor      -> structured JSON from `tamagi-doctor --json`
   - tamagi_composefs   -> composefs-rs & bootc verity status (`tamagi-cfs status --json`)
   - tamagi_why         -> provenance of a file, command, port, or systemd unit
   - tamagi_layers      -> active systemd-sysext layers (`tamagi-layer list`)
+  - tamagi_boot_errors -> redacted `journalctl -b -p err` boot errors
+  - tamagi_deployments -> `bootc status --json` active/staged/rollback deployments
+  - tamagi_ai_profile  -> active local/cloud AI provider profile (`ai-profile show --json`)
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
 
 SAFE_TARGET = re.compile(r"^[A-Za-z0-9_./:@+-]{1,160}$")
+
+# Redact common tokens/credentials from journal lines before returning to an AI agent.
+SECRET_PATTERNS = (
+    (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{8,}"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)((?:api[_-]?key|token|secret|password|passwd)\s*[=:]\s*)\S+"), r"\1[REDACTED]"),
+    (re.compile(r"\b(?:sk|ghp|gho|ghu|ghs|AIza|xoxb|xoxp)[A-Za-z0-9_-]{12,}\b"), "[REDACTED]"),
+)
 
 TOOLS = [
     {
@@ -45,7 +56,45 @@ TOOLS = [
         "description": "List reversible systemd-sysext layers installed over /usr.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
+    {
+        "name": "tamagi_boot_errors",
+        "description": "Return redacted current-boot error logs (`journalctl -b -p err`) for read-only troubleshooting.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lines": {
+                    "type": "integer",
+                    "description": "Maximum number of lines to return (1-100, default 40).",
+                    "minimum": 1,
+                    "maximum": 100,
+                }
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "tamagi_deployments",
+        "description": "Inspect bootc active, staged, and rollback OCI deployments (`bootc status --json`).",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "tamagi_ai_profile",
+        "description": "Show the active Tamagi AI local/cloud provider profile (endpoint, model, domain; never returns secrets).",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
+
+
+def libexec_path(name: str) -> str:
+    base = os.environ.get("TAMAGI_LIBEXEC", "/usr/libexec/tamagi")
+    return os.path.join(base, name)
+
+
+def redact_secrets(text: str) -> str:
+    out = text
+    for pattern, repl in SECRET_PATTERNS:
+        out = pattern.sub(repl, out)
+    return out
 
 
 def run_ro(argv: list[str]) -> str:
@@ -60,16 +109,31 @@ def run_ro(argv: list[str]) -> str:
 
 def call_tool(name: str, args: dict) -> tuple[str, bool]:
     if name == "tamagi_doctor":
-        return run_ro(["/usr/libexec/tamagi/tamagi-doctor", "--json"]), False
+        return run_ro([libexec_path("tamagi-doctor"), "--json"]), False
     if name == "tamagi_composefs":
-        return run_ro(["/usr/libexec/tamagi/tamagi-cfs", "status", "--json"]), False
+        return run_ro([libexec_path("tamagi-cfs"), "status", "--json"]), False
     if name == "tamagi_layers":
         return run_ro(["/usr/bin/tamagi-layer", "list"]), False
     if name == "tamagi_why":
         target = str(args.get("target", "")).strip()
         if not SAFE_TARGET.match(target) or ".." in target:
             return "invalid target", True
-        return run_ro(["/usr/libexec/tamagi/tamagi-why", target, "--json"]), False
+        return run_ro([libexec_path("tamagi-why"), target, "--json"]), False
+    if name == "tamagi_boot_errors":
+        raw_lines = args.get("lines", 40)
+        try:
+            limit = max(1, min(100, int(raw_lines)))
+        except (TypeError, ValueError):
+            limit = 40
+        raw = run_ro(["journalctl", "-b", "-p", "err", "--no-pager", "-n", str(limit)])
+        return redact_secrets(raw), False
+    if name == "tamagi_deployments":
+        out = run_ro(["bootc", "status", "--json"])
+        if out.startswith("error:"):
+            out = run_ro(["bootc", "status"])
+        return out, False
+    if name == "tamagi_ai_profile":
+        return run_ro([libexec_path("ai-profile"), "show", "--json"]), False
     return f"unknown tool: {name}", True
 
 
@@ -89,7 +153,7 @@ def handle(req: dict) -> None:
                 "result": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "tamagi-os", "version": "1.7.3"},
+                    "serverInfo": {"name": "tamagi-os", "version": "1.7.4"},
                 },
             })
         return
@@ -117,9 +181,27 @@ def handle(req: dict) -> None:
 
 def main() -> int:
     if "--self-test" in sys.argv:
-        txt, err = call_tool("tamagi_composefs", {})
-        assert not err and "bootc" in txt, txt
-        print("mcp-tamagi-os: ok")
+        sample = "Authorization: Bearer supersecrettoken12345 api_key=sk-proj1234567890abcd"
+        redacted = redact_secrets(sample)
+        redaction_ok = (
+            "supersecrettoken12345" not in redacted
+            and "sk-proj1234567890abcd" not in redacted
+            and "[REDACTED]" in redacted
+        )
+        prof_txt, prof_err = call_tool("tamagi_ai_profile", {})
+        prof_ok = False
+        if not prof_err:
+            try:
+                prof_ok = "profile" in json.loads(prof_txt)
+            except ValueError:
+                prof_ok = False
+        assert redaction_ok and prof_ok, (redacted, prof_txt)
+        print(json.dumps({
+            "ok": True,
+            "tools": len(TOOLS),
+            "redaction": redaction_ok,
+            "ai_profile": prof_ok,
+        }))
         return 0
     for line in sys.stdin:
         line = line.strip()

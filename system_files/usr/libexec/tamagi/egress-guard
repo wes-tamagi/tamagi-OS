@@ -26,6 +26,7 @@ import socket
 import subprocess
 import sys
 import threading
+import tomllib
 
 DEFAULT_ALLOW = (
     # AI agent APIs
@@ -51,6 +52,10 @@ DEFAULT_ALLOW = (
     "inference-api.nousresearch.com",
     "hermes-agent.nousresearch.com",
     "api.mistral.ai",
+    "api.z.ai",
+    "api.deepseek.com",
+    "api.moonshot.ai",
+    "api.minimax.io",
     "huggingface.co",
     "cdn-lfs.hf.co",
     "cas-bridge.xethub.hf.co",
@@ -73,6 +78,25 @@ DEFAULT_ALLOW = (
 ALLOWED_PORTS = {80, 443, 9931}
 
 
+def _profile_domains() -> list[str]:
+    cfg_base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    toml_path = pathlib.Path(cfg_base) / "tamagi" / "ai.toml"
+    if not toml_path.is_file():
+        return []
+    try:
+        with open(toml_path, "rb") as fh:
+            data = tomllib.load(fh)
+    except (OSError, tomllib.TOMLDecodeError):
+        return []
+    ai = data.get("ai") if isinstance(data, dict) and isinstance(data.get("ai"), dict) else {}
+    dom = ai.get("domain")
+    if isinstance(dom, str):
+        dom = dom.strip().lower().lstrip(".")
+        if dom and dom not in ("localhost", "127.0.0.1", "::1"):
+            return [dom]
+    return []
+
+
 def build_allowlist(extra_csv: str) -> tuple[str, ...]:
     extra = [d.strip().lower().lstrip(".") for d in extra_csv.split(",") if d.strip()]
     env_extra = [
@@ -81,7 +105,7 @@ def build_allowlist(extra_csv: str) -> tuple[str, ...]:
         if d.strip()
     ]
     seen = []
-    for d in (*DEFAULT_ALLOW, *env_extra, *extra):
+    for d in (*DEFAULT_ALLOW, *_profile_domains(), *env_extra, *extra):
         if d and d not in seen:
             seen.append(d)
     return tuple(seen)

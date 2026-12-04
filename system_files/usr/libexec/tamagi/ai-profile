@@ -1,0 +1,406 @@
+#!/usr/bin/python3
+"""ai-profile — unified local/cloud AI provider profile manager for Tamagi OS.
+
+Manages ~/.config/tamagi/ai.toml without storing plaintext API keys (only the
+environment variable name is persisted), and syncs OpenCode (~/.config/opencode/
+opencode.json) plus active domain hints for egress-guard.
+"""
+
+import argparse
+import json
+import os
+import pathlib
+import re
+import sys
+import tomllib
+import urllib.parse
+
+NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
+ENV_RE = re.compile(r"^[A-Z_][A-Z0-9_]{0,63}$")
+
+BUILTIN_PROFILES = {
+    "local": {
+        "name": "Tamagi (llama.cpp local)",
+        "url": "http://127.0.0.1:9931/v1",
+        "model": "",
+        "api_key_env": "",
+        "domain": "",
+        "notes": "100% offline local llama.cpp Vulkan/CPU router (port 9931)",
+    },
+    "glm": {
+        "name": "Z.ai GLM-5.3",
+        "url": "https://api.z.ai/api/paas/v4",
+        "model": "glm-5.3",
+        "api_key_env": "ZAI_API_KEY",
+        "domain": "api.z.ai",
+        "notes": "GLM-5.3 / GLM-5.3-Flash — 1M context, strong terminal & security agent",
+    },
+    "deepseek": {
+        "name": "DeepSeek",
+        "url": "https://api.deepseek.com/v1",
+        "model": "deepseek-reasoner",
+        "api_key_env": "DEEPSEEK_API_KEY",
+        "domain": "api.deepseek.com",
+        "notes": "DeepSeek-R2 / V3.2 — deep reasoning & cost-efficient backend logic",
+    },
+    "qwen": {
+        "name": "Qwen (DashScope)",
+        "url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "model": "qwen3-coder-plus",
+        "api_key_env": "DASHSCOPE_API_KEY",
+        "domain": "dashscope.aliyuncs.com",
+        "notes": "Qwen3-Coder / Qwen3.5 — strong agentic coding & tool calling",
+    },
+    "mistral": {
+        "name": "Mistral AI",
+        "url": "https://api.mistral.ai/v1",
+        "model": "devstral-latest",
+        "api_key_env": "MISTRAL_API_KEY",
+        "domain": "api.mistral.ai",
+        "notes": "Devstral / Codestral / Mistral Large 3 — EU/GDPR coding & FIM",
+    },
+    "kimi": {
+        "name": "Moonshot Kimi",
+        "url": "https://api.moonshot.ai/v1",
+        "model": "kimi-k2.5",
+        "api_key_env": "MOONSHOT_API_KEY",
+        "domain": "api.moonshot.ai",
+        "notes": "Kimi K2.5 / K3 — multimodal visual-to-code & multi-agent swarms",
+    },
+    "minimax": {
+        "name": "MiniMax",
+        "url": "https://api.minimax.io/v1",
+        "model": "MiniMax-M2.7",
+        "api_key_env": "MINIMAX_API_KEY",
+        "domain": "api.minimax.io",
+        "notes": "MiniMax M2.7 / M3.1 — ultra-fast, low-cost interactive coding loops",
+    },
+}
+
+
+def config_dir() -> pathlib.Path:
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    return pathlib.Path(base) / "tamagi"
+
+
+def ai_toml_path() -> pathlib.Path:
+    return config_dir() / "ai.toml"
+
+
+def opencode_cfg_path() -> pathlib.Path:
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    return pathlib.Path(base) / "opencode" / "opencode.json"
+
+
+def load_toml() -> dict:
+    path = ai_toml_path()
+    if not path.is_file():
+        return {}
+    try:
+        with open(path, "rb") as fh:
+            data = tomllib.load(fh)
+        return data if isinstance(data, dict) else {}
+    except (OSError, tomllib.TOMLDecodeError):
+        return {}
+
+
+def all_profiles(data: dict) -> dict[str, dict]:
+    merged = {k: dict(v) for k, v in BUILTIN_PROFILES.items()}
+    custom = data.get("profiles")
+    if isinstance(custom, dict):
+        for k, v in custom.items():
+            if isinstance(k, str) and NAME_RE.match(k) and isinstance(v, dict):
+                entry = merged.get(k, {"name": k, "notes": "Custom OpenAI-compatible profile"}).copy()
+                for field in ("name", "url", "model", "api_key_env", "domain", "notes"):
+                    if isinstance(v.get(field), str):
+                        entry[field] = v[field].strip()
+                merged[k] = entry
+    return merged
+
+
+def active_state(data: dict) -> dict:
+    ai = data.get("ai") if isinstance(data.get("ai"), dict) else {}
+    profiles = all_profiles(data)
+    prof_id = str(ai.get("profile") or "local").strip() or "local"
+    base = profiles.get(prof_id, BUILTIN_PROFILES["local"])
+    url = str(ai.get("url") or base.get("url") or BUILTIN_PROFILES["local"]["url"]).strip()
+    model = str(ai.get("model") if "model" in ai else base.get("model", "")).strip()
+    api_key_env = str(ai.get("api_key_env") if "api_key_env" in ai else base.get("api_key_env", "")).strip()
+    domain = str(ai.get("domain") if "domain" in ai else base.get("domain", "")).strip()
+    if not domain:
+        domain = extract_domain(url)
+    return {
+        "profile": prof_id,
+        "name": base.get("name", prof_id),
+        "url": url,
+        "model": model,
+        "api_key_env": api_key_env,
+        "api_key_set": bool(api_key_env and os.environ.get(api_key_env)),
+        "domain": domain,
+        "config": str(ai_toml_path()),
+    }
+
+
+def extract_domain(url: str) -> str:
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except ValueError:
+        return ""
+    host = (parsed.hostname or "").strip().lower()
+    if host in ("", "127.0.0.1", "localhost", "::1"):
+        return ""
+    return host
+
+
+def toml_quote(val: str) -> str:
+    escaped = val.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def save_toml(active: dict, custom_profiles: dict[str, dict]) -> None:
+    path = ai_toml_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [
+        "# Tamagi OS unified AI provider profile (managed by `tamagi ai profile`)",
+        "# API keys are never stored here — only the environment variable name.",
+        "",
+        "[ai]",
+        f"profile = {toml_quote(active['profile'])}",
+        f"url = {toml_quote(active['url'])}",
+        f"model = {toml_quote(active['model'])}",
+        f"api_key_env = {toml_quote(active['api_key_env'])}",
+        f"domain = {toml_quote(active['domain'])}",
+        "",
+    ]
+    for name in sorted(custom_profiles):
+        p = custom_profiles[name]
+        lines.extend([
+            f"[profiles.{name}]",
+            f"name = {toml_quote(str(p.get('name', name)))}",
+            f"url = {toml_quote(str(p.get('url', '')))}",
+            f"model = {toml_quote(str(p.get('model', '')))}",
+            f"api_key_env = {toml_quote(str(p.get('api_key_env', '')))}",
+            f"domain = {toml_quote(str(p.get('domain', '')))}",
+            "",
+        ])
+    tmp = path.with_suffix(".toml.tmp")
+    tmp.write_text("\n".join(lines), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def sync_opencode(active: dict) -> None:
+    cfg = opencode_cfg_path()
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    data = {"$schema": "https://opencode.ai/config.json"}
+    if cfg.is_file():
+        try:
+            loaded = json.loads(cfg.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = loaded
+        except (OSError, ValueError):
+            pass
+
+    providers = data.setdefault("provider", {})
+    if not isinstance(providers, dict):
+        providers = {}
+        data["provider"] = providers
+
+    prof = active["profile"]
+    model = active["model"]
+    if prof == "local":
+        entry = providers.get("tamagi")
+        if not isinstance(entry, dict):
+            entry = {
+                "npm": "@ai-sdk/openai-compatible",
+                "name": "Tamagi (llama.cpp local)",
+                "options": {"baseURL": active["url"]},
+                "models": {},
+            }
+        else:
+            entry.setdefault("options", {})["baseURL"] = active["url"]
+        providers["tamagi"] = entry
+        if model:
+            data["model"] = f"tamagi/{model}"
+    else:
+        provider_key = f"tamagi-{prof}"
+        opts = {"baseURL": active["url"]}
+        if active["api_key_env"]:
+            opts["apiKey"] = f"{{env:{active['api_key_env']}}}"
+        models = {model: {"name": model}} if model else {}
+        providers[provider_key] = {
+            "npm": "@ai-sdk/openai-compatible",
+            "name": active["name"],
+            "options": opts,
+            "models": models,
+        }
+        if model:
+            data["model"] = f"{provider_key}/{model}"
+
+    tmp = cfg.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, cfg)
+
+
+def cmd_list(as_json: bool) -> int:
+    data = load_toml()
+    state = active_state(data)
+    profiles = all_profiles(data)
+    if as_json:
+        out = []
+        for pid, p in profiles.items():
+            out.append({
+                "id": pid,
+                "active": pid == state["profile"],
+                "name": p.get("name", pid),
+                "url": p.get("url", ""),
+                "model": p.get("model", ""),
+                "api_key_env": p.get("api_key_env", ""),
+                "domain": p.get("domain", ""),
+                "notes": p.get("notes", ""),
+            })
+        print(json.dumps({"active": state["profile"], "profiles": out}, indent=2))
+        return 0
+
+    print(f"{'':2}{'PROFILE':12} {'DEFAULT MODEL':22} {'ENV VAR':18} {'DESCRIPTION'}")
+    for pid, p in profiles.items():
+        mark = "*" if pid == state["profile"] else " "
+        model = p.get("model") or "(auto local)"
+        env = p.get("api_key_env") or "(none)"
+        print(f"{mark} {pid:12} {model:22} {env:18} {p.get('notes', '')}")
+    return 0
+
+
+def cmd_show(as_json: bool) -> int:
+    state = active_state(load_toml())
+    if as_json:
+        print(json.dumps(state, indent=2))
+        return 0
+    print(f"Profile : {state['profile']} ({state['name']})")
+    print(f"URL     : {state['url']}")
+    print(f"Model   : {state['model'] or '(auto local)'}")
+    if state["api_key_env"]:
+        status = "set" if state["api_key_set"] else "not set"
+        print(f"API Key : ${state['api_key_env']} ({status})")
+    else:
+        print("API Key : none (local)")
+    print(f"Domain  : {state['domain'] or 'localhost only'}")
+    print(f"Config  : {state['config']}")
+    return 0
+
+
+def cmd_use(name: str, model_override: str | None, do_sync: bool) -> int:
+    data = load_toml()
+    profiles = all_profiles(data)
+    if name not in profiles:
+        print(f"error: unknown AI profile '{name}' (available: {', '.join(sorted(profiles))})", file=sys.stderr)
+        return 1
+    chosen = profiles[name]
+    custom = data.get("profiles") if isinstance(data.get("profiles"), dict) else {}
+    active = {
+        "profile": name,
+        "name": chosen.get("name", name),
+        "url": chosen.get("url", ""),
+        "model": model_override.strip() if model_override is not None else chosen.get("model", ""),
+        "api_key_env": chosen.get("api_key_env", ""),
+        "domain": chosen.get("domain") or extract_domain(chosen.get("url", "")),
+    }
+    save_toml(active, custom)
+    if do_sync:
+        sync_opencode(active)
+    print(f"Active AI profile: {active['profile']} -> {active['url']} ({active['model'] or 'auto local'})")
+    if active["api_key_env"] and not os.environ.get(active["api_key_env"]):
+        print(f"Hint: export {active['api_key_env']}=<your-key> before running cloud requests.")
+    return 0
+
+
+def cmd_set_custom(name: str, url: str, model: str, env_var: str, do_sync: bool) -> int:
+    if not NAME_RE.match(name) or name == "local":
+        print(f"error: invalid profile name '{name}' (use lowercase letters, digits, '-' or '_')", file=sys.stderr)
+        return 1
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        print(f"error: invalid URL '{url}' (expected http:// or https://)", file=sys.stderr)
+        return 1
+    if env_var and not ENV_RE.match(env_var):
+        print(f"error: invalid environment variable name '{env_var}'", file=sys.stderr)
+        return 1
+
+    data = load_toml()
+    custom = dict(data.get("profiles")) if isinstance(data.get("profiles"), dict) else {}
+    domain = extract_domain(url)
+    entry = {
+        "name": f"Custom ({name})",
+        "url": url.rstrip("/"),
+        "model": model.strip(),
+        "api_key_env": env_var.strip(),
+        "domain": domain,
+    }
+    custom[name] = entry
+    active = {"profile": name, **entry}
+    save_toml(active, custom)
+    if do_sync:
+        sync_opencode(active)
+    print(f"Saved & activated custom AI profile '{name}' -> {entry['url']} ({entry['model']})")
+    return 0
+
+
+def cmd_domains() -> int:
+    state = active_state(load_toml())
+    if state["domain"]:
+        print(state["domain"])
+    return 0
+
+
+def cmd_sync() -> int:
+    state = active_state(load_toml())
+    sync_opencode(state)
+    print(f"Synced OpenCode config with profile '{state['profile']}'.")
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(
+        prog="tamagi ai profile",
+        description="Switch Tamagi AI between local llama.cpp and OpenAI-compatible cloud providers.",
+    )
+    sub = p.add_subparsers(dest="cmd")
+
+    p_list = sub.add_parser("list", help="List available AI profiles")
+    p_list.add_argument("--json", action="store_true", help="Output JSON")
+
+    p_show = sub.add_parser("show", help="Show the active AI profile")
+    p_show.add_argument("--json", action="store_true", help="Output JSON")
+
+    p_use = sub.add_parser("use", help="Activate a profile and sync OpenCode")
+    p_use.add_argument("name", help="Profile name (local, glm, deepseek, qwen, mistral, kimi, minimax, or custom)")
+    p_use.add_argument("--model", default=None, help="Override the default model ID")
+    p_use.add_argument("--no-sync", action="store_true", help="Skip updating OpenCode config")
+
+    p_custom = sub.add_parser("set-custom", help="Define and activate a custom OpenAI-compatible profile")
+    p_custom.add_argument("name", help="Profile identifier (e.g. corporate-llm)")
+    p_custom.add_argument("url", help="Base URL (e.g. https://llm.example.com/v1)")
+    p_custom.add_argument("model", help="Default model ID")
+    p_custom.add_argument("--env", default="OPENAI_API_KEY", help="Environment variable holding the API key")
+    p_custom.add_argument("--no-sync", action="store_true", help="Skip updating OpenCode config")
+
+    sub.add_parser("domains", help="Print active cloud provider domain for egress-guard")
+    sub.add_parser("sync", help="Re-sync OpenCode config with ~/.config/tamagi/ai.toml")
+
+    args = p.parse_args()
+    if args.cmd in (None, "show"):
+        return cmd_show(getattr(args, "json", False))
+    if args.cmd == "list":
+        return cmd_list(args.json)
+    if args.cmd == "use":
+        return cmd_use(args.name, args.model, not args.no_sync)
+    if args.cmd == "set-custom":
+        return cmd_set_custom(args.name, args.url, args.model, args.env, not args.no_sync)
+    if args.cmd == "domains":
+        return cmd_domains()
+    if args.cmd == "sync":
+        return cmd_sync()
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
