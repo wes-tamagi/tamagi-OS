@@ -326,7 +326,7 @@ fn check_gpu() -> CheckItem {
 
 fn is_skl() -> bool {
     fs::read_to_string("/usr/share/tamagi/edition")
-        .map(|s| matches!(s.trim(), "skl" | "skl-os"))
+        .map(|s| s.trim() == "skl")
         .unwrap_or(false)
 }
 
@@ -386,7 +386,7 @@ fn check_composefs() -> CheckItem {
 
 fn check_kvm() -> CheckItem {
     if is_skl() {
-        return CheckItem { id: "virtualization", status: "OK", summary: "Tamagi-SKL".into(), fix: String::new() };
+        return CheckItem { id: "virtualization", status: "OK", summary: "SKL".into(), fix: String::new() };
     }
     match OpenOptions::new().read(true).write(true).open("/dev/kvm") {
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
@@ -456,7 +456,7 @@ fn check_desktop() -> CheckItem {
 
 fn check_ai() -> CheckItem {
     if is_skl() {
-        return CheckItem { id: "ai", status: "OK", summary: "Tamagi-SKL".into(), fix: String::new() };
+        return CheckItem { id: "ai", status: "OK", summary: "SKL".into(), fix: String::new() };
     }
     if !Path::new("/usr/lib64/ggml/libggml-vulkan.so").is_file() {
         return CheckItem { id: "ai", status: "WARN", summary: t("llama.cpp Vulkan backend missing"), fix: String::new() };

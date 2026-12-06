@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # COSMIC desktop: login screen, lean wallpapers and per-edition defaults
-# (Tamagi-DxAI or Tamagi-SKL).
+# (Tamagi-DxAI or SKL).
 
 C=/usr/share/cosmic
 EDITION=${TAMAGI_EDITION:-dxai}
@@ -27,10 +27,10 @@ render_wall() {
 for w in ipe ipe-mon ipe-seigaiha ipe-light ipe-light-mon ipe-light-seigaiha gruvbox-mon nord-mon tokyo-night-mon; do
     render_wall "$w"
 done
-# On Tamagi-SKL, remove the extra illustrated wallpapers to slim down further.
+# On SKL, remove the extra illustrated wallpapers to slim down further.
 # On Tamagi-DxAI, import the unbranded Pop!_OS/COSMIC space wallpapers
 # (NASA/ESA) from the cosmic-wallpapers package and remove any variants with a logo.
-if [[ $EDITION == skl || $EDITION == skl-os ]]; then
+if [[ $EDITION == skl ]]; then
     rm -rf /usr/share/backgrounds/tamagi/art /usr/share/backgrounds/cosmic
 else
     if [[ -d /usr/share/backgrounds/cosmic ]]; then
@@ -90,7 +90,7 @@ done
 echo "COSMIC default theme: Tamagi Ipê (dark) and Ipê Claro"
 
 # ── Windows & Keyboard ──
-if [[ $EDITION == skl || $EDITION == skl-os ]]; then
+if [[ $EDITION == skl ]]; then
     echo false > "$C/com.system76.CosmicComp/v1/autotile"
 else
     echo true > "$C/com.system76.CosmicComp/v1/autotile"
@@ -207,7 +207,7 @@ fc-cache -f >/dev/null
 # google-noto-sans-cjk-fonts on purpose (owner decision; install CJK fonts on demand).
 
 # ── Panel and Start Menu ──
-if [[ $EDITION == skl || $EDITION == skl-os ]]; then
+if [[ $EDITION == skl ]]; then
     /usr/libexec/tamagi/tamagi-panel defaults-skl "$C"
     # Passwordless student account (nopasswdlogin group): allows login/unlock without
     # asking for a password in cosmic-greeter; the admin account (wheel) still requires a password.
@@ -256,8 +256,8 @@ mkdir -p "$C/com.system76.CosmicAppletTime/v1"
 echo true > "$C/com.system76.CosmicAppletTime/v1/military_time"
 
 # ── System WebApps and per-edition favorites ──
-if [[ $EDITION == skl || $EDITION == skl-os ]]; then
-    # Tamagi-SKL / SKL (Chromebook experience): WebApp shortcuts (Google Classroom,
+if [[ $EDITION == skl ]]; then
+    # SKL (Chromebook experience): WebApp shortcuts (Google Classroom,
     # Drive, Docs, Sheets, Slides and Gemini) with --password-store=basic
     # (never asks for the keyring password) + automatic opening of maximized Chromium.
     cat > /usr/share/applications/tamagi-skl-classroom.desktop <<'DESKTOP'
@@ -339,14 +339,14 @@ DESKTOP
     cat > /etc/xdg/autostart/tamagi-skl-browser.desktop <<'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=Tamagi-SKL Browser
+Name=SKL Browser
 Comment=Start Chromium on student login
 Exec=/usr/libexec/tamagi/skl-browser-launch
 X-GNOME-Autostart-enabled=true
 NoDisplay=true
 DESKTOP
 
-    # Default managed Chromium policy for Tamagi-SKL / SKL (Chromebook style):
+    # Default managed Chromium policy for SKL (Chromebook style):
     # - never saves passwords (PasswordManagerEnabled: false)
     # - school bookmarks bar always visible (BookmarkBarEnabled: true)
     # - destroys cookies/login on close (ClearBrowsingDataOnExitList)

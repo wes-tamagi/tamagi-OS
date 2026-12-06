@@ -85,8 +85,8 @@ def main():
     ap.add_argument("--lang", default="en")
     ap.add_argument("--screenshot")
     ap.add_argument("--preserved-file", help="expected file coming from a preserved /var/home")
-    ap.add_argument("--skl", action="store_true", help="validate the Tamagi-SKL / SKL (school) edition")
-    ap.add_argument("--skl-name", default="Tamagi-SKL", help="expected name in os-release for SKL")
+    ap.add_argument("--skl", action="store_true", help="validate the SKL (school) edition")
+    ap.add_argument("--skl-name", default="SKL", help="expected name in os-release for SKL")
     ap.add_argument("--extra-mount", help="expected file on a secondary disk mounted at /mnt/...")
     args = ap.parse_args()
 
@@ -254,7 +254,7 @@ def main():
     zone = want[2]
     check(f"timezone {zone}", out == zone, out)
     out, _ = run("hostnamectl hostname")
-    want_host = ("skl" if args.skl_name == "SKL" else "tamagi-skl") if args.skl else "tamagi-dxai"
+    want_host = "skl" if args.skl else "tamagi-dxai"
     check("computer name", out in (want_host, "tamagi"), out)
     if args.extra_mount:
         out, _ = sudo(f"sh -c 'cat {args.extra_mount!r}; grep -E \" /(var/)?mnt/\" /etc/fstab'")

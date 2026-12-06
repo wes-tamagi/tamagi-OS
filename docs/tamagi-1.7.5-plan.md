@@ -49,8 +49,7 @@ effect of A2/A3 before/after.
 ## Validation
 
 - Narrowest chain per change; full chain before the bump:
-  `just lint → build → test → build-skl → test-skl → build-skl-fork →
-  test-skl-fork → test-desktop → test-installer-ui → build-iso → test-iso →
+  `just lint → build → test → build-skl → test-skl → test-desktop → test-installer-ui → build-iso → test-iso →
   test-preserve-home → test-upgrade`, plus `tests/ram.sh` on both editions.
 - `tests/vm_check.py`: conditional AMD assertions (only when the VM CPU is AMD,
   i.e. host-passthrough on the owner's machine): `amd_pstate` status active,

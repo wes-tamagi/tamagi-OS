@@ -19,8 +19,7 @@ EDITION=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
 IS_SKL=0
 EDITION_NAME="Tamagi-DxAI"
 case "$EDITION" in
-    skl)    IS_SKL=1; EDITION_NAME="Tamagi-SKL" ;;
-    skl-os) IS_SKL=1; EDITION_NAME="SKL" ;;
+    skl) IS_SKL=1; EDITION_NAME="SKL" ;;
 esac
 # Exported: several checks run in `bash -c '…'` and test IS_SKL inside the quotes.
 export IS_SKL
@@ -28,11 +27,8 @@ echo "Detected edition: $EDITION_NAME ($EDITION)"
 
 section "Identity"
 check "os-release says $EDITION_NAME"       grep -q "^NAME=\"${EDITION_NAME}\"" /usr/lib/os-release
-if [[ $EDITION == skl-os ]]; then
-    check "version 0.1, codename Semente"   grep -q "^PRETTY_NAME=\"SKL 0.1 (Semente)\"" /usr/lib/os-release
-else
-    check "version 1.7.4, codename Kazunobu M" grep -q "^PRETTY_NAME=\"${EDITION_NAME} 1.7.4 (Kazunobu M)\"" /usr/lib/os-release
-fi
+# SKL follows Tamagi's version and codename (owner decision, 2026-12-06).
+check "version 1.7.4, codename Kazunobu M" grep -q "^PRETTY_NAME=\"${EDITION_NAME} 1.7.4 (Kazunobu M)\"" /usr/lib/os-release
 check "VERSION_ID stays Fedora's"    grep -qE '^VERSION_ID=4[0-9]' /usr/lib/os-release
 check "ID stays fedora"                 grep -q '^ID=fedora' /usr/lib/os-release
 check "image-info.json is valid JSON"      jq -e '."image-name"' /usr/share/tamagi/image-info.json
@@ -144,8 +140,9 @@ if (( IS_SKL )); then
         [[ -f /etc/chromium/tamagi.conf ]] && bash -n /etc/chromium/tamagi.conf
         CHROMIUM_FLAGS=""
         . /etc/chromium/tamagi.conf
-        ! grep -q -- "oauth2-client-id" <<<"$CHROMIUM_FLAGS" && ! grep -q "!= skl &&" /etc/chromium/tamagi.conf || grep -q "!= skl-os" /etc/chromium/tamagi.conf
-        grep -q "skl-os" /usr/libexec/tamagi/skl-browser-launch
+        ! grep -q -- "oauth2-client-id" <<<"$CHROMIUM_FLAGS"
+        grep -q "_tamagi_edition != skl" /etc/chromium/tamagi.conf
+        grep -q "_skl_edition == skl ]]" /usr/libexec/tamagi/skl-browser-launch
         jq -e ".PasswordManagerEnabled == false and .BrowserSignin == 0 and (.ClearBrowsingDataOnExitList | index(\"cookies_and_other_site_data\") != null) and .BrowsingDataLifetime[0].time_to_live_in_hours == 360" /etc/chromium/policies/managed/tamagi-skl.json >/dev/null
         for app in docs sheets slides gemini; do
             desktop-file-validate "/usr/share/applications/tamagi-skl-$app.desktop"
@@ -569,7 +566,7 @@ check "tamagi-update, preserved snapper and layer autorebuild are correct" bash 
 '
 check "lean boot: Plymouth removed from the image and the initramfs" bash -c '! rpm -q plymouth >/dev/null 2>&1 && img=$(ls /usr/lib/modules/*/initramfs.img) && ! lsinitrd -m "$img" | grep -qx plymouth'
 LOGO_WANT=tamagi
-[[ $EDITION == skl-os ]] && LOGO_WANT=skl
+(( IS_SKL )) && LOGO_WANT=skl
 check "branding: no Fedora logos; os-release with the logo ($LOGO_WANT) and Tamagi's addresses" bash -c "! rpm -q fedora-logos >/dev/null && rpm -q generic-logos >/dev/null && grep -qx 'LOGO=${LOGO_WANT}' /usr/lib/os-release && ! grep -E '^(HOME|DOCUMENTATION|SUPPORT)_URL=' /usr/lib/os-release | grep -qi fedoraproject && grep -qx 'ID=fedora' /usr/lib/os-release && test -s /usr/share/icons/hicolor/scalable/apps/${LOGO_WANT}.svg && test -s /usr/share/doc/tamagi/NOTICE"
 check "Antigravity: the catalog installs the CLI (agy) via Google's installer; the IDE stays out of the catalog" bash -c 'grep -qP "^antigravity\t.*\tagent:antigravity\tAntigravity CLI" /usr/share/tamagi/catalog.tsv && grep -q "antigravity.google/cli/install.sh" /usr/libexec/tamagi/agent-manager && grep -q "install_agy && menu_entry agy" /usr/libexec/tamagi/agent-manager && ! grep -q "tamagi-antigravity install" /usr/libexec/tamagi/agent-manager'
 check "Antigravity IDE: on demand in the browser box" bash -c '! rpm -q antigravity >/dev/null 2>&1 && [[ ! -e /etc/yum.repos.d/antigravity.repo ]] && grep -q "app antigravity" /usr/libexec/tamagi/tamagi-antigravity && grep -q "antigravity-rpm" /usr/libexec/tamagi/browser-provision && desktop-file-validate /usr/share/tamagi/desktop/agy.desktop && grep -q "install chrome --box" /usr/libexec/tamagi/tamagi-antigravity && grep -q "\.local/bin" /usr/lib/environment.d/50-tamagi-path.conf'

@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Builds Tamagi's multi-edition install ISO (Tamagi-DxAI + Tamagi-SKL).
+# Builds Tamagi's multi-edition install ISO (Tamagi-DxAI + SKL).
 # All rootless: nothing here asks for sudo.
 #
 #   live/build-iso.sh <dxai-image> <live-image> <output.iso> [skl-image]
@@ -9,7 +9,6 @@ IMAGE=${1:?Tamagi-DxAI image}
 LIVE=${2:?live image}
 OUT=${3:?output .iso file}
 SKL_IMAGE=${4:-}
-SKL_FORK_IMAGE=${5:-}
 LABEL=TAMAGI_LIVE
 
 mkdir -p "$(dirname "$OUT")"
@@ -32,23 +31,16 @@ if [[ ${TAMAGI_ISO_NO_PAYLOAD:-0} != 1 ]]; then
     podman push --quiet --compression-format zstd --compression-level "${TAMAGI_ISO_ZSTD_LEVEL:-19}" \
         "$IMAGE" "oci:$WORK/tree/tamagi-oci:dxai"
     if [[ -n $SKL_IMAGE ]] && podman image exists "$SKL_IMAGE"; then
-        step "Tamagi-SKL image in OCI format (tag :skl, shared layers deduplicated)"
+        step "SKL image in OCI format (tag :skl, shared layers deduplicated)"
         podman push --quiet --compression-format zstd --compression-level "${TAMAGI_ISO_ZSTD_LEVEL:-19}" \
             "$SKL_IMAGE" "oci:$WORK/tree/tamagi-oci:skl"
     else
-        echo "warning: Tamagi-SKL image ($SKL_IMAGE) not found; skipping tag :skl" >&2
-    fi
-    if [[ -n $SKL_FORK_IMAGE ]] && podman image exists "$SKL_FORK_IMAGE"; then
-        step "SKL (fork) image in OCI format (tag :skl-os, shared layers deduplicated)"
-        podman push --quiet --compression-format zstd --compression-level "${TAMAGI_ISO_ZSTD_LEVEL:-19}" \
-            "$SKL_FORK_IMAGE" "oci:$WORK/tree/tamagi-oci:skl-os"
-    else
-        echo "warning: SKL fork image ($SKL_FORK_IMAGE) not found; skipping tag :skl-os" >&2
+        echo "warning: SKL image ($SKL_IMAGE) not found; skipping tag :skl" >&2
     fi
     du -sh "$WORK/tree/tamagi-oci"
 fi
 
-step "Live environment in squashfs, kernel, initramfs and GRUB (Tamagi-DxAI / Tamagi-SKL)"
+step "Live environment in squashfs, kernel, initramfs and GRUB (Tamagi-DxAI / SKL)"
 podman run --rm \
     --mount "type=image,source=$LIVE,destination=/live" \
     -v "$OUT_DIR":/out:Z -v "$SCRIPT_DIR":/ctx:ro,Z \

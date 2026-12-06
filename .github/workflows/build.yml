@@ -1,8 +1,8 @@
 ---
-# Builds Tamagi (Tamagi-DxAI and Tamagi-SKL), tests and publishes to GHCR.
+# Builds Tamagi (Tamagi-DxAI and SKL, the school edition), tests and publishes to GHCR.
 # Installed machines pull updates from there:
 #   sudo bootc switch ghcr.io/<owner>/tamagi:latest      (Tamagi-DxAI)
-#   sudo bootc switch ghcr.io/<owner>/tamagi-skl:latest  (Tamagi-SKL)
+#   sudo bootc switch ghcr.io/<owner>/skl:latest  (SKL)
 #
 # Flow and commit-pinned actions follow ublue-os/image-template. Tamagi
 # differences: multi-edition matrix (dxai + skl) and the test step (tests/image.sh),
@@ -44,7 +44,7 @@ jobs:
           - edition: dxai
             image_name: tamagi
           - edition: skl
-            image_name: tamagi-skl
+            image_name: skl
     permissions:
       contents: read
       packages: write

@@ -144,8 +144,7 @@ Other disks
 Other disks detected
 /run/media (on demand)
 Secondary HDD/SSD
-Standalone school & institutional fork: student auto-login, locked panel, managed Chromium and teacher SSH.
-Tamagi school edition with classroom policies and remote administration.
+School and institutional edition: student auto-login, locked panel, managed Chromium and teacher SSH.
 tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acceleration.
 Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.
 Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg

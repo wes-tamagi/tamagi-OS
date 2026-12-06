@@ -5,7 +5,7 @@
 [[ -e /run/tamagi-live ]] && exit 0
 # In school editions (SKL), the student account goes straight to the desktop (Chromebook style).
 _ed=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
-if [[ $_ed == skl || $_ed == skl-os ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
+if [[ $_ed == skl ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
     exit 0
 fi
 sleep 4

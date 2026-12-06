@@ -1,10 +1,10 @@
 # Tamagi — bootc images on Fedora bootc (quay.io/fedora/fedora-bootc) with COSMIC and the Fedora kernel.
 # Two editions from the same source (ARG TAMAGI_EDITION):
 #   dxai  Tamagi-DxAI — atomic workstation for AI agents, containers, VM and base gaming
-#   skl   Tamagi-SKL  — lean school edition with locked panel, managed Chromium and admin SSH
+#   skl   SKL         — school edition (school + skills) with locked panel, managed Chromium and admin SSH
 #
 #   just build              (Tamagi-DxAI)
-#   just build-skl          (Tamagi-SKL)
+#   just build-skl          (SKL)
 
 ARG FEDORA_VERSION=45
 ARG BASE_IMAGE=quay.io/fedora/fedora-bootc

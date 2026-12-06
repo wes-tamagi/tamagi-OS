@@ -383,13 +383,12 @@ impl Setup {
     }
 
     fn is_skl(&self) -> bool {
-        matches!(self.edition.as_str(), "skl" | "skl-os")
+        self.edition == "skl"
     }
 
     fn edition_name(&self) -> &'static str {
         match self.edition.as_str() {
-            "skl-os" => "SKL",
-            "skl" => "Tamagi-SKL",
+            "skl" => "SKL",
             _ => "Tamagi-DxAI",
         }
     }
@@ -700,16 +699,9 @@ impl Setup {
                 Message::Edition("dxai"),
             ),
             m3::list_item(
-                self.edition == "skl-os",
-                "SKL".into(),
-                Some(tr("Standalone school & institutional fork: student auto-login, locked panel, managed Chromium and teacher SSH.")),
-                Some("Fork".into()),
-                Message::Edition("skl-os"),
-            ),
-            m3::list_item(
                 self.edition == "skl",
-                "Tamagi-SKL".into(),
-                Some(tr("Tamagi school edition with classroom policies and remote administration.")),
+                "SKL".into(),
+                Some(tr("School and institutional edition: student auto-login, locked panel, managed Chromium and teacher SSH.")),
                 None,
                 Message::Edition("skl"),
             ),

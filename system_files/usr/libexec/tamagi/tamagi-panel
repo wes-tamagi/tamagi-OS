@@ -4,7 +4,7 @@
 #   centro   (DxAI default) one bar at the bottom, start menu on the left and apps in the center
 #   classico one bar at the bottom, start menu and apps on the left
 #   cosmic   the original COSMIC layout: panel on top and dock at the bottom
-#   skl      (Tamagi-SKL default) locked minimalist school bar
+#   skl      (SKL default) locked minimalist school bar
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 

@@ -1309,8 +1309,7 @@ Other disks	Outros discos
 Other disks detected	Outros discos encontrados
 /run/media (on demand)	/run/media (sob demanda)
 Secondary HDD/SSD	HD/SSD secundário
-Standalone school & institutional fork: student auto-login, locked panel, managed Chromium and teacher SSH.	Fork escolar e institucional independente: login automático do aluno, painel travado, Chromium gerenciado e SSH do professor.
-Tamagi school edition with classroom policies and remote administration.	Edição escolar do Tamagi com políticas de sala de aula e administração remota.
+School and institutional edition: student auto-login, locked panel, managed Chromium and teacher SSH.	Edição escolar e institucional: login automático do aluno, painel travado, Chromium gerenciado e SSH do professor.
 tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acceleration.	marque os drivers NVIDIA GeForce / RTX abaixo para aceleração completa em Wayland, Vulkan e NVENC.
 Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.	Marque os apps iniciais, os drivers de GPU e um navegador, depois revise. Nada é instalado antes de você confirmar.
 Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg	Marque o que quiser agora (incluindo LibreOffice, GE-Proton ou OpenCode). Todo o resto fica a um comando: tamagi pkg

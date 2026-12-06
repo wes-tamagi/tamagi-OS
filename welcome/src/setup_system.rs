@@ -44,11 +44,10 @@ pub fn uefi() -> bool {
     env("TAMAGI_SETUP_LSBLK").is_some() || std::path::Path::new("/sys/firmware/efi").is_dir()
 }
 
-/// Edition picked at ISO boot (`tamagi.edition=dxai|skl|skl-os`), overridable via env.
+/// Edition picked at ISO boot (`tamagi.edition=dxai|skl`), overridable via env.
 pub fn edition() -> String {
     if let Some(v) = env("TAMAGI_SETUP_EDITION") {
         return match v.as_str() {
-            "skl-os" => "skl-os".into(),
             "skl" => "skl".into(),
             _ => "dxai".into(),
         };
@@ -56,7 +55,7 @@ pub fn edition() -> String {
     if let Ok(cmdline) = std::fs::read_to_string("/proc/cmdline") {
         for tok in cmdline.split_whitespace() {
             if let Some(val) = tok.strip_prefix("tamagi.edition=") {
-                if val == "skl" || val == "skl-os" {
+                if val == "skl" {
                     return val.into();
                 }
             }

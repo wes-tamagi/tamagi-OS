@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Image identity (Tamagi-DxAI or Tamagi-SKL). ID=fedora and VERSION_ID are
+# Image identity (Tamagi-DxAI or SKL, the school edition). ID=fedora and VERSION_ID are
 # kept on purpose for bootc, distrobox and repositories.
 
 OS_RELEASE=/usr/lib/os-release
@@ -16,13 +16,7 @@ case "$EDITION" in
         LOGO_NAME="tamagi"
         ;;
     skl)
-        PRODUCT_NAME="Tamagi-SKL"
-        PRODUCT_VARIANT="Tamagi-SKL"
-        PRODUCT_VARIANT_ID="tamagi-skl"
-        PRODUCT_HOST="tamagi-skl"
-        LOGO_NAME="tamagi"
-        ;;
-    skl-os)
+        # SKL = school + skills: the single school edition, on Tamagi's version.
         PRODUCT_NAME="SKL"
         PRODUCT_VARIANT="SKL"
         PRODUCT_VARIANT_ID="skl"

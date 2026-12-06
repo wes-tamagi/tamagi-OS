@@ -8,14 +8,14 @@ systemctl enable tamagi-firstboot.service tamagi-tpm-seal.service tamagi-combust
 # Tailscale pre-available in the image, but off by default (0 MB RAM when idle).
 systemctl disable tailscaled.service 2>/dev/null || true
 
-if [[ $EDITION == skl || $EDITION == skl-os ]]; then
-    # Tamagi-SKL edition (School):
+if [[ $EDITION == skl ]]; then
+    # SKL edition (School):
     # - No graphical store or Flatpak auto-install (Flatpaks only via terminal);
     # - SSH + Cockpit web enabled for teacher/principal monitoring and management (wheel group).
     systemctl --global disable tamagi-flatpak-setup.service 2>/dev/null || true
     systemctl enable sshd.service cockpit.socket
     install -Dm644 /dev/stdin /etc/ssh/sshd_config.d/50-tamagi-skl.conf <<'SSH'
-# Tamagi-SKL: remote access for administrators only (teacher/principal/IT).
+# SKL: remote access for administrators only (teacher/principal/IT).
 PermitRootLogin no
 AllowGroups wheel
 SSH

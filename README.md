@@ -239,10 +239,9 @@ The UEFI-only ISO boots a dedicated live COSMIC session (with pre-built linker/h
   installation, the Disk step asks whether to keep them on demand in
   `/run/media` (COSMIC Files) or mount existing partitions automatically in
   `/mnt/<label-or-disk>` (`/etc/fstab` with `nofail`, never erasing their data).
-- **Editions (`Tamagi-DxAI`, `Tamagi-SKL`, and `SKL` fork):** the multi-edition
-  ISO embeds `:dxai`, `:skl`, and the standalone `:skl-os` (`SKL` school fork,
-  built from [`skl/`](skl/README.md) via `just build-skl-fork`) deduplicated in
-  `tamagi-oci/`.
+- **Editions (`Tamagi-DxAI` and `SKL`):** the multi-edition ISO embeds `:dxai`
+  and `:skl` (SKL = school + skills, the school edition, on Tamagi's version)
+  deduplicated in `tamagi-oci/`.
 - **TPM 2.0 disk encryption:** with a TPM 2.0 chip the installer asks how
   the disk opens at startup:
   - **TPM + PIN (recommended, default):** a short PIN, bound to no PCR. The

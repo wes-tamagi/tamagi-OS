@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # tamagi-firstboot — completes, on first boot, what was answered in the
 # installer (/etc/tamagi/install.conf). Supports Tamagi-DxAI (1 admin account)
-# and Tamagi-SKL (2 accounts: admin with sudo + student without sudo with
+# and SKL (2 accounts: admin with sudo + student without sudo with
 # automatic login, locked COSMIC panel and managed Chromium homepage).
 set -euo pipefail
 export HOME="${HOME:-/root}"
@@ -76,9 +76,9 @@ if [[ -n $user ]]; then
 fi
 command -v restorecon >/dev/null && restorecon /var/home 2>/dev/null || true
 
-# ── Tamagi-SKL / SKL-specific provisioning (2 accounts: admin + student) ──
+# ── SKL-specific provisioning (2 accounts: admin + student) ──
 student=""
-if [[ $EDITION == skl || $EDITION == skl-os ]]; then
+if [[ $EDITION == skl ]]; then
     student=${C[STUDENT_USER]:-aluno}
     [[ $student == "$user" ]] && student=aluno
     create_account "$student" "Aluno" "" 0
@@ -105,7 +105,7 @@ if [[ $EDITION == skl || $EDITION == skl-os ]]; then
         fi
         cat >> /etc/greetd/cosmic-greeter.toml <<TOML
 
-# Tamagi-SKL: automatic login on the student account (no sudo, no password).
+# SKL: automatic login on the student account (no sudo, no password).
 [initial_session]
 command = "start-cosmic"
 user = "${student}"

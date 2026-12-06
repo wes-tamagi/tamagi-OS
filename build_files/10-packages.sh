@@ -5,8 +5,8 @@
 EDITION=${TAMAGI_EDITION:-dxai}
 case "$EDITION" in
     dxai)       PKG_FILE=/ctx/build_files/packages.txt ;;
-    skl|skl-os) PKG_FILE=/ctx/build_files/packages-skl.txt ;;
-    *)          echo "invalid TAMAGI_EDITION: $EDITION (use dxai, skl or skl-os)" >&2; exit 1 ;;
+    skl)        PKG_FILE=/ctx/build_files/packages-skl.txt ;;
+    *)          echo "invalid TAMAGI_EDITION: $EDITION (use dxai or skl)" >&2; exit 1 ;;
 esac
 
 mapfile -t PACKAGES < <(sed -e 's/#.*//' -e 's/[[:space:]]//g' "$PKG_FILE" | grep -v '^$')
@@ -73,9 +73,9 @@ if command -v cosmic-term >/dev/null 2>&1; then echo "cosmic-term is still in th
 # A single command: `tamagi` (no ujust).
 if command -v ujust >/dev/null 2>&1; then echo "ujust is still in the image" >&2; exit 1; fi
 
-# Tamagi-SKL / SKL edition (School): no graphical store (Flatpaks only via terminal),
+# SKL edition (School): no graphical store (Flatpaks only via terminal),
 # no llama.cpp, no chromedriver, no heavy AI/dev tools.
-if [[ $EDITION == skl || $EDITION == skl-os ]]; then
+if [[ $EDITION == skl ]]; then
     dnf5 -y remove --no-autoremove cosmic-store 2>/dev/null || true
     rpm -q cosmic-session cosmic-comp cosmic-files >/dev/null || { echo "removing cosmic-store took part of COSMIC with it" >&2; exit 1; }
     rm -rf /usr/bin/llama-* /usr/lib64/ggml /usr/lib64/libllama* /usr/lib64/libggml* \
@@ -107,7 +107,7 @@ install -Dm755 btm /usr/bin/btm
 
 # mise (Tamagi-DxAI only): runtime manager in ~/.local/share/mise
 # (no root and without touching /usr) for Node/Python agents, MCPs and projects.
-if [[ $EDITION != skl && $EDITION != skl-os ]]; then
+if [[ $EDITION != skl ]]; then
     curl -fsSLO "https://github.com/jdx/mise/releases/download/${MISE_VERSION}/mise-${MISE_VERSION}-linux-x64"
     curl -fsSLO "https://github.com/jdx/mise/releases/download/${MISE_VERSION}/SHASUMS256.txt"
     grep -E " (\./)?mise-${MISE_VERSION}-linux-x64\$" SHASUMS256.txt | sha256sum -c -

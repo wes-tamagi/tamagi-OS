@@ -1,14 +1,12 @@
-# Tamagi — image development tasks (Tamagi-DxAI, Tamagi-SKL and the SKL fork). `just` lists everything.
+# Tamagi — image development tasks (Tamagi-DxAI and SKL, the school edition). `just` lists everything.
 
 image := env("TAMAGI_IMAGE", "localhost/tamagi")
-skl_image := env("TAMAGI_SKL_IMAGE", "localhost/tamagi-skl")
-skl_fork_image := env("SKL_FORK_IMAGE", "localhost/skl")
+skl_image := env("TAMAGI_SKL_IMAGE", "localhost/skl")
 tag := env("TAMAGI_TAG", "latest")
 fedora := env("FEDORA_VERSION", "45")
 kernel := env("KERNEL_FLAVOR", "main")
 target := env("TAMAGI_TARGET_IMGREF", "ghcr.io/wes-tamagi/tamagi:latest")
-skl_target := env("TAMAGI_SKL_TARGET_IMGREF", "ghcr.io/wes-tamagi/tamagi-skl:latest")
-skl_fork_target := env("SKL_FORK_TARGET_IMGREF", "ghcr.io/wes-tamagi/skl:latest")
+skl_target := env("TAMAGI_SKL_TARGET_IMGREF", "ghcr.io/wes-tamagi/skl:latest")
 iso := "output/imagens_iso/tamagi_nova.iso"
 bib := "quay.io/centos-bootc/bootc-image-builder:latest"
 
@@ -27,44 +25,28 @@ build *ARGS:
         -t {{ image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; else podman tag {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; fi
 
-# Build the Tamagi-SKL OCI image (lean school edition: locked panel, managed Chromium, admin SSH)
+# Build the SKL OCI image (school + skills: locked panel, managed Chromium, admin SSH)
 build-skl *ARGS:
     podman build --pull=newer \
         --build-arg FEDORA_VERSION={{ fedora }} \
         --build-arg TAMAGI_EDITION=skl \
-        --build-arg IMAGE_NAME=tamagi-skl \
+        --build-arg IMAGE_NAME=skl \
         --build-arg IMAGE_REF={{ skl_image }} \
         --build-arg KERNEL_FLAVOR={{ kernel }} \
         --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
         -t {{ skl_image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }} "$(pwd)/output/rechunk-skl"; else podman tag {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }}; fi
 
-# Build the SKL fork OCI image (temporary name: SKL, skl-os edition)
-build-skl-fork *ARGS:
-    podman build --pull=newer \
-        --build-arg FEDORA_VERSION={{ fedora }} \
-        --build-arg IMAGE_NAME=skl \
-        --build-arg IMAGE_REF={{ skl_fork_image }} \
-        --build-arg KERNEL_FLAVOR={{ kernel }} \
-        --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
-        -f skl/Containerfile \
-        -t {{ skl_fork_image }}:{{ tag }}-layers {{ ARGS }} .
-    if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ skl_fork_image }}:{{ tag }}-layers {{ skl_fork_image }}:{{ tag }} "$(pwd)/output/rechunk-skl-fork"; else podman tag {{ skl_fork_image }}:{{ tag }}-layers {{ skl_fork_image }}:{{ tag }}; fi
-
-# Build all editions (Tamagi-DxAI + Tamagi-SKL + SKL fork)
-build-all: build build-skl build-skl-fork
+# Build both editions (Tamagi-DxAI + SKL)
+build-all: build build-skl
 
 # Tamagi-DxAI image tests
 test:
     podman run --rm -v ./tests:/tests:ro,Z {{ image }}:{{ tag }} bash /tests/image.sh
 
-# Tamagi-SKL image tests
+# SKL image tests
 test-skl:
     podman run --rm -v ./tests:/tests:ro,Z {{ skl_image }}:{{ tag }} bash /tests/image.sh
-
-# SKL fork image tests
-test-skl-fork:
-    podman run --rm -v ./tests:/tests:ro,Z {{ skl_fork_image }}:{{ tag }} bash /tests/image.sh
 
 # End-to-end test of the local agent
 test-agent:
@@ -134,29 +116,25 @@ lint:
         && python3 tests/i18n-strings.py system_files --check \
         && echo "lint ok"'
 
-# ── Installer: multi-edition live ISO (Tamagi-DxAI + Tamagi-SKL + SKL) ──
+# ── Installer: multi-edition live ISO (Tamagi-DxAI + SKL) ──
 
 build-live *ARGS:
     podman build --build-arg IMAGE={{ image }}:{{ tag }} \
         --build-arg TARGET_IMGREF={{ target }} \
         --build-arg SKL_TARGET_IMGREF={{ skl_target }} \
-        --build-arg SKL_FORK_TARGET_IMGREF={{ skl_fork_target }} \
         -t {{ image }}-live:{{ tag }} {{ ARGS }} -f live/Containerfile .
 
-# Generate output/imagens_iso/tamagi_nova.iso with Tamagi-DxAI, Tamagi-SKL and SKL deduplicated into tamagi-oci/
+# Generate output/imagens_iso/tamagi_nova.iso with Tamagi-DxAI and SKL deduplicated into tamagi-oci/
 build-iso: build-live
     mkdir -p output/imagens_iso
-    bash live/build-iso.sh {{ image }}:{{ tag }} {{ image }}-live:{{ tag }} {{ iso }} {{ skl_image }}:{{ tag }} {{ skl_fork_image }}:{{ tag }}
+    bash live/build-iso.sh {{ image }}:{{ tag }} {{ image }}-live:{{ tag }} {{ iso }} {{ skl_image }}:{{ tag }}
 
-# Install the ISO in a VM (DxAI by default; pass --skl or --skl-os to test Tamagi-SKL or SKL)
+# Install the ISO in a VM (DxAI by default; pass --skl to test SKL)
 test-iso *ARGS:
     bash tests/iso.sh {{ iso }} {{ ARGS }}
 
 test-iso-skl:
     bash tests/iso.sh {{ iso }} --skl
-
-test-iso-skl-fork:
-    bash tests/iso.sh {{ iso }} --skl-os
 
 test-preserve-home:
     bash tests/iso.sh {{ iso }} --preserve-home

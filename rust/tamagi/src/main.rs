@@ -99,8 +99,7 @@ fn cmd_list() {
     let width = COMMANDS.iter().map(|(name, _)| name.len()).max().unwrap_or(0);
     let edition = fs::read_to_string("/usr/share/tamagi/edition").unwrap_or_else(|_| "dxai".into());
     let label = match edition.trim() {
-        "skl" => "Tamagi-SKL",
-        "skl-os" => "SKL",
+        "skl" => "SKL",
         _ => "Tamagi-DxAI",
     };
     ui::phase(&format!("tamagi ({label}) — {}", t("one command for the whole system")));

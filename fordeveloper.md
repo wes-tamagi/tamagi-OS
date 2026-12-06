@@ -12,7 +12,7 @@ Tamagi OS is an **atomic desktop Linux distribution** built as a `bootc` OCI con
 - **Desktop:** System76 COSMIC (Wayland, Rust) with custom themes, `systemd-boot`, and `composefs`.
 - **Editions (from the same source):**
   - `Tamagi-DxAI` (`dxai`) — daily workstation for AI agents (`llama.cpp`, `opencode`, MCP Quadlets), containers (`podman`/`distrobox`), VMs (`QEMU/KVM + Cockpit`), and native Steam/gaming.
-  - `Tamagi-SKL` (`skl`) / `SKL` (`skl-os`) — lean classroom/institutional edition (managed Chromium, locked panel, SSH + Cockpit admin, no gaming/AI bloat).
+  - `SKL` (`skl`; school + skills) — lean classroom/institutional edition, on Tamagi's version (managed Chromium, locked panel, SSH + Cockpit admin, no gaming/AI bloat).
 - **Installer:** `tamagi-welcome --install` (Rust + `libcosmic`, in `welcome/`) driving `/usr/libexec/tamagi-install` (`live/`).
 
 ---

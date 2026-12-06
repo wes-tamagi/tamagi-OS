@@ -1,4 +1,4 @@
-// Tamagi-SKL guard: max 1 normal browser window and max 2 tabs per window.
+// SKL guard: max 1 normal browser window and max 2 tabs per window.
 const MAX_TABS = 2;
 
 async function enforceWindows() {

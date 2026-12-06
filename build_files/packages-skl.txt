@@ -1,4 +1,4 @@
-# RPM packages added to the quay.io/fedora/fedora-bootc base for Tamagi-SKL (School).
+# RPM packages added to the quay.io/fedora/fedora-bootc base for SKL (School).
 # Ultra-lean edition: 100% official Fedora + RPM Fusion Free (codecs at build) +
 # 100% Flathub (no fedora-flatpak), native Chromium only (no chromedriver/OAuth2),
 # locked minimal COSMIC (no cosmic-store), SSH + Cockpit (admin only) and Tailscale.

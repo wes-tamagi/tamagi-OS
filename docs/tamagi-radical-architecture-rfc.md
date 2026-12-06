@@ -351,7 +351,7 @@ The first round failed 2 checks on each edition. Those were the BUG-24/25/26 fai
 - after the last build, BUG-28 and the RAM-aware projector choice changed `ai` and the TSVs. With those files mounted over the built DxAI image: `tests/image.sh` **445 ok, 0 failure(s)**; `just lint` 982 strings, 0 problems. A fresh `just build` waits on BUG-27's mirror window.
 
 **Not run / blocked:**
-- `just build-skl-fork` + `test-skl-fork` are blocked by BUG-27's mirror window: `kernel-devel` for the base 7.3.6 kernel is not on the mirrors yet. Because of that, the ISO above still carries the previous (1.7.4) `skl-os` image, which no longer deduplicates against the new layers (≈ +530 MB).
+- The SKL fork no longer exists (merged into SKL, Gate 1). New builds are blocked by BUG-27's mirror window: `kernel-devel` for the base 7.3.6 kernel is not on the mirrors yet. Because of that, the ISO above still carries the previous (1.7.4) `skl-os` image, which no longer deduplicates against the new layers (≈ +530 MB).
 - `just test-upgrade`, `test-iso-skl` and `test-iso-skl-fork` have not run.
 
 Re-run the fork build and the ISO once the mirrors sync.
@@ -383,7 +383,11 @@ Track O adds O7: prefer the MoE preset on AMD APUs.
 
 All gates **approved** by the owner, with one clarification:
 
-1. **Gate 1 — Base:** all editions stay on `fedora-bootc`. Merge Tamagi-SKL and the SKL fork into one school image; CentOS only on the §0.1 triggers.
+1. **Gate 1 — Base:** all editions stay on `fedora-bootc`; CentOS only on the §0.1 triggers.
+   - **Done:** the school editions merged into one image named **SKL** (school + skills).
+   - Edition id `skl`, `ghcr.io/wes-tamagi/skl`, on Tamagi's version and codename.
+   - The `skl/` fork and the `skl-os` edition were removed, and the ISO carries two editions.
+   - There was no transition period: no Tamagi-SKL installations were in use (owner).
 2. **Gate 2 — Kernel / Secure Boot:** the official Fedora kernel stays. `v4l2loopback` moves to the catalog when the Secure Boot work starts. A pinned `sched-ext/scx` build stage for `scx_lavd` is approved (commit + checksum, per `AGENTS.md`).
 3. **Gate 3 — Desktop:** **keep COSMIC.**
    - The rule "launcher, not a bar" is about `tamagi-launcher` being only a launcher (§5–6), **not** about removing the bar or the classic menu.

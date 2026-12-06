@@ -22,7 +22,6 @@ cat > /etc/tamagi-live.conf <<CONF
 PAYLOAD_DIR=/run/initramfs/live/tamagi-oci
 TARGET_IMGREF=${TARGET_IMGREF:-}
 SKL_TARGET_IMGREF=${SKL_TARGET_IMGREF:-}
-SKL_FORK_TARGET_IMGREF=${SKL_FORK_TARGET_IMGREF:-}
 CONF
 # "We are on the media" marker: the first-login assistant does not appear here.
 echo 'f /run/tamagi-live 0644 root root -' > /usr/lib/tmpfiles.d/tamagi-live.conf
