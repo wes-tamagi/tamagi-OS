@@ -62,7 +62,7 @@ tamagi ai run --host --offline --shadow --shadow-id ornith-sprint opencode
 ## Task O1 — Lint gate against bare internal helpers (BUG-17, remaining part)
 
 - **Read only:**
-  - `Justfile` lines `119–135` (the `lint` recipe);
+  - `Justfile` lines `101–117` (the `lint` recipe);
   - `system_files/usr/share/tamagi/actions.toml`: `grep -n 'command = ' | head -40` for the shape.
 - **Change:** in the `lint` recipe, after the existing `! grep -rnE "tamagi (agents|devbox|db) "` line, add a gate that fails when `actions.toml` `command =` lines call a retired bare helper:
   ```bash
@@ -83,7 +83,7 @@ tamagi ai run --host --offline --shadow --shadow-id ornith-sprint opencode
 
 - **Read only:**
   - `system_files/usr/libexec/tamagi/egress-guard` lines `100–195` (`explicit_hosts`, `build_allowlist`, `is_public_ip`, `connect_safe_upstream`, `is_allowed`) and `413–470` (`main`);
-  - `tests/image.sh` lines `593–604`.
+  - `tests/image.sh` lines `606–617`.
 - **Change:**
   1. Add a `--self-test` mode to `main()`. It prints one JSON line `{"ok": true, "checks": N}` and exits 0, or names the failing check and exits 1. No network access.
      - `is_public_ip`: false for `127.0.0.1`, `10.0.0.1`, `172.16.0.1`, `192.168.1.1`, `169.254.169.254`, `::1`, `fe80::1`, `fc00::1`, `::ffff:192.168.1.1`, `0.0.0.0`; true for `1.1.1.1` and `2606:4700:4700::1111`.
@@ -109,7 +109,7 @@ tamagi ai run --host --offline --shadow --shadow-id ornith-sprint opencode
 
 ## Task O4 — Scale `--cache-ram` to the machine (1.7.5 RAM goal, plan A2 "next")
 
-- **Read only:** `system_files/usr/libexec/tamagi/ai` lines `117` (`ram_gb`) and `375–395` (`cmd_serve`).
+- **Read only:** `system_files/usr/libexec/tamagi/ai` lines `117` (`ram_gb`) and `383–403` (`cmd_serve`).
 - **Fact:** `llama-server`'s `--cache-ram` defaults to **8192 MiB**. That is host RAM reserved for prompt-cache reuse, too much on 8–16 GB laptops.
 - **Change:** in `cmd_serve`, compute a default from `ram_gb`: ≤ 16 → `1024`, ≤ 32 → `2048`, else `4096`.
   - Honour `TAMAGI_AI_CACHE_RAM` (validated `^-?[0-9]+$`) as an override, and pass `--cache-ram "$value"`.
@@ -120,12 +120,12 @@ tamagi ai run --host --offline --shadow --shadow-id ornith-sprint opencode
 
 - **Read only:**
   - `system_files/usr/share/tamagi/ai/presets.tsv` lines `1` and `14–16`;
-  - `tests/image.sh` line `369`.
+  - `tests/image.sh` line `366`.
 - **Change:**
   1. Insert after `qwen35-9b`:
      `ornith	bartowski/Ornith-1.5-9B-GGUF	Ornith-1.5-9B-Q4_K_M.gguf	5.5	32768	code	Ornith 1.5 9B — agente de código e raciocínio (8 GB VRAM)	Ornith 1.5 9B — coding & reasoning agent (8 GB VRAM)`.
      Fields are TAB-separated; the size column is GiB like its neighbours (5.91 GB = 5.5 GiB).
-  2. Update the regex and the count `29 → 30` in `tests/image.sh` L369, plus the description string.
+  2. Update the regex and the count `29 → 30` in `tests/image.sh` L366, plus the description string.
 - **Verify:** `awk -F'\t' 'NF != 8 && !/^#/' system_files/usr/share/tamagi/ai/presets.tsv` prints nothing.
 
 ## Task O6 — Read-only review of the approval allowlist
@@ -219,7 +219,7 @@ tamagi ai run --host --offline --shadow --shadow-id gemma4-sprint opencode
   - Keep the Gemma QAT entries and the `qwen3-emb` embedding model.
   - Add `ornith`.
   - Write natural Brazilian Portuguese descriptions.
-- **Do not edit the file** (Gate 6). If approved, the owner applies it together with Ornith task O5 and the count in `tests/image.sh` L369.
+- **Do not edit the file** (Gate 6). If approved, the owner applies it together with Ornith task O5 and the count in `tests/image.sh` L366.
 
 ---
 
