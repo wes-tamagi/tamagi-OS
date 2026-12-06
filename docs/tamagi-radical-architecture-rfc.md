@@ -287,7 +287,7 @@ The 1.7.4 idea #1 (`cosmic-ext-tamagi-applet`) would add a fifth.
    - The question opens `tamagi ai ask --local`, a new agent flag that ignores the `ai.toml` cloud profile and uses only `127.0.0.1` and the `ai.env` model. The question is passed as one argument, never as shell text (tested with a hostile question).
    - Checks: 7 unit tests; protocol runs of the built binary; image test with the static binary overlaid (445 ok).
    - It still reads Tamagi's `actions.toml` when present and degrades to the local-AI and app results elsewhere.
-   - The publish destination (Tamagi GitHub release, COSMIC/pop-launcher plugin listing…) is the owner's call before anything is published.
+   - Published as GitHub releases: tag `tamagi-launcher-v<version>`, static x86_64 tarball + `SHA256SUMS`.
 4. **Phase 2 (2.0):** status as launcher *results*, not a bar. The first rows on an empty query show "AI: medio (local) · DNS: Cloudflare · Perf: balanced · Update staged", each actionable.
 4. **M3 polish in `welcome/` (no gate):**
    - `m3::mix` in linear sRGB → Oklab mixing plus a WCAG contrast clamp (≥ 4.5:1 for `on*` colors);
@@ -388,7 +388,7 @@ All gates **approved** by the owner, with one clarification:
 3. **Gate 3 — Desktop:** **keep COSMIC.**
    - The rule "launcher, not a bar" is about `tamagi-launcher` being only a launcher (§5–6), **not** about removing the bar or the classic menu.
    - Keep the desktop-neutral boundary and the Fedora 46 checkpoint from §3 option C as engineering hygiene.
-4. **Gate 4 — Launcher only:** cancel `cosmic-ext-tamagi-applet`. Phase 1 (prefix-free verbs, sub-items) **plus an "ask the local AI" option**, packaged standalone and publishable (destination to confirm).
+4. **Gate 4 — Launcher only:** cancel `cosmic-ext-tamagi-applet`. Phase 1 (prefix-free verbs, sub-items) **plus an "ask the local AI" option**, packaged standalone. Published as the GitHub pre-release [`tamagi-launcher-v1.1.0`](https://github.com/wes-tamagi/tamagi-OS/releases/tag/tamagi-launcher-v1.1.0).
 5. **Gate 5 — Encryption:** encrypt everything (as today). Add `no-read/write-workqueue` after an `fio` measurement on the owner's hardware, and make TPM+PIN the pre-selected default when a TPM 2.0 exists.
 6. **Gate 6 — AI + fixes:** the `ornith` preset, keeping Gemma QAT `Q4_0`, `--cache-ram` scaling, trimming the catalog, and committing the fixes (committed as `c9bf015`). `ornith`, `--cache-ram` and the trim proposal are queued for the local models (O4, O5, G4).
 7. **BUG-18 — CJK fonts:** option B. CJK stays out of the image (en/pt/es/fr only), and the Japanese-fallback assertion in `40-desktop.sh` is dropped as intentional.

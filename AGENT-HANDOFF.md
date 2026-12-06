@@ -93,7 +93,7 @@ font question (BUG-18).
 
 **Approved 2026-12-06 and implemented:** Tamagi Launcher.
 - Standalone crate `rust/tamagi-launcher/`, prefix-free matches, `ia <question>` → `tamagi ai ask --local`; see the [RFC §5–6](./docs/tamagi-radical-architecture-rfc.md).
-- **Publish destination still to be chosen by the owner** (`publish = false` until then).
+- Published on 2026-12-06 as the GitHub pre-release `tamagi-launcher-v1.1.0` (static x86_64 tarball + SHA256SUMS), built from `b71af14`.
 
 ## 5. Handoff Rules
 

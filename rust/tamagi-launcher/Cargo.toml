@@ -8,7 +8,7 @@ repository = "https://github.com/wes-tamagi/tamagi-OS"
 readme = "README.md"
 keywords = ["cosmic", "pop-launcher", "launcher", "llama-cpp", "tamagi"]
 categories = ["command-line-utilities"]
-# Publish destination still to be confirmed by the owner.
+# Published as GitHub releases (tag tamagi-launcher-v<version>), not on crates.io.
 publish = false
 
 [[bin]]
