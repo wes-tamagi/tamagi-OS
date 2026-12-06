@@ -24,7 +24,8 @@
 #                                 and open-source package registries (default with --shadow)
 #   --allow-domain <domain>       add an extra allowed domain to --egress-guard
 #   --full-net                    disable automatic --egress-guard when using --shadow
-#   --offline                     cut all network access inside the jail
+#   --offline                     no internet inside the jail; only the local llama.cpp
+#                                 model (127.0.0.1:9931) stays reachable
 #   --db                          snapshot running `tamagi dev db` databases before launch
 #   --no-snapshot                 skip pre-agent git/Btrfs save point
 #   --host                        run on the host instead of the development box
@@ -93,7 +94,7 @@ SH
 }
 
 DOWNLOAD_TMP=""
-EGRESS_PID=""
+EGRESS_PID="" EGRESS_SOCK=""
 EGRESS_TMP=""
 cleanup_runtime() {
     [[ -n $EGRESS_PID ]] && kill "$EGRESS_PID" 2>/dev/null || true
@@ -323,20 +324,25 @@ print(changed)
 PY
 }
 
-start_egress_daemon() {
-    local allow_csv=$1
+# Sets EGRESS_SOCK. Call it directly, never as $(start_egress_daemon …): in a
+# subshell EGRESS_PID would not reach the cleanup trap, and the daemon would keep
+# the command substitution's pipe open, so the run would hang before starting.
+start_egress_daemon() { # start_egress_daemon <allow_csv> [local-only]
+    local allow_csv=$1 mode=${2:-}
+    local -a extra=()
+    [[ $mode == local-only ]] && extra=(--local-only)
     [[ -x $GUARD_HOST ]] || die "missing $GUARD_HOST"
     EGRESS_TMP=$(mktemp -d "${TMPDIR:-/tmp}/tamagi-egress.XXXXXX")
     chmod 700 "$EGRESS_TMP"
     local sock="$EGRESS_TMP/proxy.sock"
-    "$GUARD_HOST" --daemon "$sock" --allow "$allow_csv" --log "$EGRESS_TMP/egress.log" &
+    "$GUARD_HOST" --daemon "$sock" --allow "$allow_csv" "${extra[@]}" --log "$EGRESS_TMP/egress.log" >/dev/null 2>&1 &
     EGRESS_PID=$!
     for _ in $(seq 30); do
         [[ -S $sock ]] && break
         sleep 0.1
     done
     [[ -S $sock ]] || die "could not start egress-guard socket"
-    echo "$sock"
+    EGRESS_SOCK=$sock
 }
 
 cmd_run() {
@@ -428,13 +434,22 @@ PY
         if (( print )); then
             opts+=(--egress-sock "/tmp/tamagi-egress-preview.sock")
         else
-            local sock
-            sock=$(start_egress_daemon "$allow_domains")
-            opts+=(--egress-sock "$sock")
+            start_egress_daemon "$allow_domains"
+            opts+=(--egress-sock "$EGRESS_SOCK")
         fi
     fi
 
-    (( offline )) && opts+=(--offline)
+    # --offline: no internet, but the local llama.cpp model stays reachable through a
+    # guard that allows nothing else (--local-only).
+    if (( offline )); then
+        if (( print )); then
+            opts+=(--egress-sock "/tmp/tamagi-egress-preview.sock")
+        else
+            start_egress_daemon "" local-only
+            opts+=(--egress-sock "$EGRESS_SOCK")
+        fi
+        opts+=(--offline)
+    fi
     (( print )) && opts+=(--print)
     opts+=(--root "$root" --cwd "$(realpath "$PWD")")
 
@@ -457,7 +472,9 @@ PY
         fi
     fi
 
-    if (( ! print && (shadow || egress) )); then
+    # A guard daemon (egress or --offline) must outlive the jail and be stopped by
+    # the EXIT trap, so those runs wait for the jail instead of exec-ing it.
+    if (( ! print && (shadow || egress || offline) )); then
         local rc=0 started ended nchg=0
         started=$(date -Iseconds)
         if (( in_box )); then

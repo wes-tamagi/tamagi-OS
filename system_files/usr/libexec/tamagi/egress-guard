@@ -380,13 +380,36 @@ def run_daemon(sock_path: str, allow_csv: str, log_path: str | None, local_only:
             pass
 
 
-def run_bridge(sock_path: str, port: int, cmd: list[str]) -> int:
+def _listen(port: int) -> socket.socket:
     listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     listener.bind(("127.0.0.1", port))
     listener.listen(64)
+    return listener
 
-    def forward_one(tcp_conn: socket.socket) -> None:
+
+def _serve(listener: socket.socket, handler) -> None:
+    def accept_loop() -> None:
+        while True:
+            try:
+                c, _ = listener.accept()
+            except OSError:
+                break
+            threading.Thread(target=handler, args=(c,), daemon=True).start()
+
+    threading.Thread(target=accept_loop, daemon=True).start()
+
+
+def run_bridge(sock_path: str, port: int, cmd: list[str], local_port: int = 0) -> int:
+    """Inside the jail (own network namespace):
+    - port > 0: an HTTP proxy endpoint on 127.0.0.1:<port> relayed to the guard daemon;
+    - local_port > 0: 127.0.0.1:<local_port> tunnels to the host's local llama.cpp
+      server through a CONNECT on the daemon, which allows only 127.0.0.1:9931 on
+      the host loopback. Clients that skip the proxy for 127.0.0.1 (NO_PROXY) then
+      still reach the local model, and --offline jails get the model and nothing else."""
+    listeners = []
+
+    def forward_proxy(tcp_conn: socket.socket) -> None:
         try:
             ux = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             ux.connect(sock_path)
@@ -395,19 +418,40 @@ def run_bridge(sock_path: str, port: int, cmd: list[str]) -> int:
             return
         relay_bidirectional(tcp_conn, ux)
 
-    def accept_loop() -> None:
-        while True:
-            try:
-                c, _ = listener.accept()
-            except OSError:
-                break
-            threading.Thread(target=forward_one, args=(c,), daemon=True).start()
+    def forward_local(tcp_conn: socket.socket) -> None:
+        try:
+            ux = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            ux.settimeout(15.0)
+            ux.connect(sock_path)
+            ux.sendall(f"CONNECT 127.0.0.1:{local_port} HTTP/1.1\r\nHost: 127.0.0.1:{local_port}\r\n\r\n".encode())
+            head = b""
+            while b"\r\n\r\n" not in head and len(head) < 4096:
+                chunk = ux.recv(1024)
+                if not chunk:
+                    break
+                head += chunk
+            if not head.startswith(b"HTTP/1.1 200"):
+                raise OSError("local model tunnel refused")
+            ux.settimeout(None)
+            rest = head.split(b"\r\n\r\n", 1)[1]
+            if rest:
+                tcp_conn.sendall(rest)
+        except OSError:
+            tcp_conn.close()
+            return
+        relay_bidirectional(tcp_conn, ux)
 
-    threading.Thread(target=accept_loop, daemon=True).start()
+    if port > 0:
+        listeners.append(_listen(port))
+        _serve(listeners[-1], forward_proxy)
+    if local_port > 0:
+        listeners.append(_listen(local_port))
+        _serve(listeners[-1], forward_local)
     try:
         return subprocess.call(cmd)
     finally:
-        listener.close()
+        for listener in listeners:
+            listener.close()
 
 
 def main() -> int:
@@ -455,15 +499,21 @@ def main() -> int:
         return run_daemon(sock_path, allow_csv, log_path, local_only=local_only)
     if args[0] == "--bridge":
         if "--" not in args or len(args) < 4:
-            print("usage: egress-guard --bridge <unix_sock> <port> -- <command>...", file=sys.stderr)
+            print("usage: egress-guard --bridge <unix_sock> <port|0> [--local-port <port>] -- <command>...", file=sys.stderr)
             return 2
         sep = args.index("--")
         sock_path = args[1]
         port = int(args[2])
+        local_port = 0
+        opts = args[3:sep]
+        if len(opts) == 2 and opts[0] == "--local-port":
+            local_port = int(opts[1])
+        elif opts:
+            return 2
         cmd = args[sep + 1 :]
         if not cmd:
             return 2
-        return run_bridge(sock_path, port, cmd)
+        return run_bridge(sock_path, port, cmd, local_port)
     print(__doc__, file=sys.stderr)
     return 2
 

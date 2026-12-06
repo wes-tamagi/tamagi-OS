@@ -51,9 +51,13 @@ no-mmproj-offload = true
 
 `reasoning-budget` is a Tamagi choice rather than a card value: it caps `<think>` length on long agent loops. It is `-1` (unlimited) by default, and 0 ends thinking immediately.
 
-Run the agent in a shadow, offline except the local server:
+Run the agent in a shadow (it edits a CoW copy; you review the diff before applying):
 
 ```bash
+# Tamagi 1.7.4 (installed today): --offline cannot reach the local model (BUG-30),
+# so use the host network inside the shadow:
+tamagi ai run --host --full-net --shadow --shadow-id ornith-sprint opencode
+# From the 1.7.5 image on: no internet, local model only
 tamagi ai run --host --offline --shadow --shadow-id ornith-sprint opencode
 ```
 
@@ -175,7 +179,7 @@ min-p = 0.0
 Run it in its own shadow:
 
 ```bash
-tamagi ai run --host --offline --shadow --shadow-id gemma4-sprint opencode
+tamagi ai run --host --full-net --shadow --shadow-id gemma4-sprint opencode   # 1.7.5+: --offline
 ```
 
 ### Task G1 — Material 3 screenshot audit (`medio`, vision)

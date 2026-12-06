@@ -614,6 +614,11 @@ check "egress-guard: allows AI APIs, registries and local llama.cpp; blocks unkn
     "$G" --check-host custom.internal:443 --allow custom.internal | grep -qx ALLOW
     "$G" --check-host 127.0.0.1:9931 --local-only | grep -qx ALLOW
     ! "$G" --check-host api.anthropic.com:443 --local-only >/dev/null
+    # BUG-30/31: the jail bridge tunnels the local model, and the guard daemon is
+    # started without a subshell (no hang, no leaked daemon).
+    grep -q -- "--local-port" "$G"
+    ! grep -qF "\$(start_egress_daemon" /usr/libexec/tamagi/agent-manager
+    grep -qF "start_egress_daemon \"\" local-only" /usr/libexec/tamagi/agent-manager
 '
 check "tamagi sys shield lease: term, closed list, expiry and return (simulated)" bash -c 'export TAMAGI_LEASE_DIR=/tmp/leases TAMAGI_LEASE_DRYRUN=1 TAMAGI_LANG=en; rm -rf $TAMAGI_LEASE_DIR; H=/usr/libexec/tamagi/lease-helper; systemctl is-enabled tamagi-lease-expire.service >/dev/null && tamagi sys shield lease | grep -q "Nothing is on lease" && tamagi sys shield lease vm 30 | grep -q "On lease until" && tamagi sys shield lease port 8080 >/dev/null && [[ $($H list | wc -l) == 2 ]] && ! $H grant shell 5 2>/dev/null && ! $H grant vm 99999 2>/dev/null && ! $H grant port 5 70000 2>/dev/null && TAMAGI_LEASE_NOW=$(( $(date +%s) + 2400 )) $H expire | grep -qx "expired: vm" && [[ $($H list | cut -d" " -f1) == port-8080 ]] && tamagi sys shield lease end port 8080 | grep -q "remove-port=8080/tcp" && [[ -z $($H list) ]] && ! grep -q "security_driver" $H'
 if (( ! IS_SKL )); then
