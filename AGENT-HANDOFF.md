@@ -55,6 +55,8 @@ Fedora 45 stable `updates` = **bootc 1.17.1-1.fc45**; `updates-testing` = **1.17
 | [`docs/validation.md`](./docs/validation.md) | Required validation chain (`just lint` → `just test-iso`) and reporting rules |
 | [`docs/tamagi-1.7.4-ideas.md`](./docs/tamagi-1.7.4-ideas.md) | Detailed proposals for Tamagi `1.7.4` |
 | [`docs/tamagi-1.7.5-plan.md`](./docs/tamagi-1.7.5-plan.md) | 1.7.5 plan: RAM reduction + AMD CPU/GPU improvements (proposal) |
+| [`docs/tamagi-radical-architecture-rfc.md`](./docs/tamagi-radical-architecture-rfc.md) | Base/kernel/desktop/encryption/launcher RFC, owner gates 1–6, and the BUG-01…29 audit with fix status |
+| [`docs/local-llm-work-ornith-gemma4.md`](./docs/local-llm-work-ornith-gemma4.md) | Open task queues for the local models: Ornith-1.5-9B (code) and the Gemma 4 family (vision, translations, MTP, catalog) |
 | [`docs/ai-models-comparison.md`](./docs/ai-models-comparison.md) | 2026 comparison of Qwen, Mistral, GLM-5.3, DeepSeek, Kimi, MiniMax, Gemini, Codex |
 | [`docs/arquitetura-recomendacoes.md`](./docs/arquitetura-recomendacoes.md) | Architecture audit and pending cleanups (`updates-testing`, Phase 2 applet) |
 | [`ROADMAP-2.0.md`](./ROADMAP-2.0.md) | Long-term plan for Tamagi `2.0` ("Tachico B") |
@@ -72,6 +74,22 @@ opt-in amdgpu GTT tuning, ROCm via catalog). Baseline measurement first
 (`tests/ram.sh` + doctor `mem` section); gated items need owner approval.
 `v1.7.4` shipped: merge `d2df1f3` pushed, CI run `47295588185` success (recorded
 in [`RETURN.md`](./RETURN.md)).
+
+**Working tree of `feat/v1.7.5` (uncommitted):** audit fixes BUG-01…29 from the
+[RFC §7](./docs/tamagi-radical-architecture-rfc.md). Green:
+- `just lint` (981 strings, 0 problems);
+- `just dev-test` (8 suites, 131 tests);
+- `just build` + `just test` (**445 ok, 0 failure(s)**; bootc lint 13 passed);
+- `just build-skl` + `just test-skl` (**409 ok, 0 failure(s)**).
+
+Also green: `test-desktop`, `test-installer-ui`, `build-iso`, `test-iso`, `test-preserve-home`.
+
+**Blocked:** SKL fork build. Fedora shipped kernel 7.3.7, and the 7.3.6 headers are not on the mirrors yet (BUG-27, fix in `12-kernel.sh` awaiting a build). Re-run `build-skl-fork` → `test-skl-fork` → `build-iso` once the mirrors sync.
+
+**Not run:** `test-upgrade`, `test-iso-skl*`.
+
+Commit only with the owner's agreement. Open owner decisions: RFC §9 gates 1–6 + the CJK
+font question (BUG-18).
 
 ## 5. Handoff Rules
 
