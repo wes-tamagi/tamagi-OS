@@ -14,11 +14,29 @@ CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/tamagi"
 ENV_FILE="$CONF_DIR/ai.env"
 PRESET_INI="$CONF_DIR/llama-presets.ini"
 MODELS_DIR="${TAMAGI_AI_MODELS:-${XDG_DATA_HOME:-$HOME/.local/share}/tamagi/models}"
+# Multimodal projectors live OUTSIDE --models-dir: the llama.cpp router treats every
+# subdirectory there as a model, so a shared "mmproj/" folder would show up as a bogus one.
+MMPROJ_DIR="${TAMAGI_AI_MMPROJ_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/tamagi/mmproj}"
 PRESETS_FILE="${TAMAGI_AI_PRESETS:-/usr/share/tamagi/ai/presets.tsv}"
 UNIT=llama-server.service
 
-# shellcheck disable=SC1090
-[[ -f $ENV_FILE ]] && source "$ENV_FILE"
+load_env_safe() {
+    [[ -f $ENV_FILE ]] || return 0
+    local line k v
+    while IFS= read -r line || [[ -n $line ]]; do
+        line="${line#"${line%%[![:space:]]*}"}"
+        [[ -z $line || $line == \#* || $line != *=* ]] && continue
+        k=${line%%=*}
+        v=${line#*=}
+        [[ $k =~ ^TAMAGI_AI_[A-Z0-9_]+$ ]] || continue
+        v="${v%\"}"
+        v="${v#\"}"
+        v="${v%\'}"
+        v="${v#\'}"
+        printf -v "$k" '%s' "$v"
+    done < "$ENV_FILE"
+}
+load_env_safe
 PORT="${TAMAGI_AI_PORT:-9931}"
 CTX="${TAMAGI_AI_CTX:-16384}"
 URL="http://127.0.0.1:$PORT"
@@ -81,13 +99,19 @@ EOF
 }
 
 set_conf() { # set_conf KEY value
+    local key=$1 val=${2//$'\n'/} tmp
+    [[ $key =~ ^TAMAGI_AI_[A-Z0-9_]+$ ]] || die "invalid config key: $key"
+    val=${val//\"/}
     mkdir -p "$CONF_DIR"
     touch "$ENV_FILE"
-    if grep -q "^$1=" "$ENV_FILE"; then
-        sed -i "s|^$1=.*|$1=$2|" "$ENV_FILE"
-    else
-        echo "$1=$2" >> "$ENV_FILE"
-    fi
+    tmp=$(mktemp "$CONF_DIR/ai.env.XXXXXX")
+    awk -v k="$key" -v v="$val" '
+        BEGIN { done = 0 }
+        index($0, k "=") == 1 { print k "=\"" v "\""; done = 1; next }
+        { print }
+        END { if (!done) print k "=\"" v "\"" }
+    ' "$ENV_FILE" > "$tmp"
+    mv "$tmp" "$ENV_FILE"
 }
 
 ram_gb() { awk '/MemTotal/ {printf "%d", $2/1024/1024 + 0.5}' /proc/meminfo; }
@@ -127,12 +151,8 @@ recommend() {
 
 cmd_presets() {
     local rec; rec=$(recommend)
-    local h_preset h_role h_size h_desc rec_mark
-    if [[ $TAMAGI_LANG == pt ]]; then
-        h_preset=PRESET; h_role=ROLE; h_size=SIZE; h_desc=DESCRIPTION; rec_mark='  ← recommended here'
-    else
-        h_preset=PRESET; h_role=ROLE; h_size=SIZE; h_desc=DESCRIPTION; rec_mark='  ← recommended here'
-    fi
+    local h_preset=PRESET h_role=ROLE h_size=SIZE h_desc=DESCRIPTION rec_mark
+    rec_mark="  ← $(t "recommended here")"
     printf '%-12s %-11s %7s  %s\n' "$h_preset" "$h_role" "$h_size" "$h_desc"
     local name _r _f size _ctx role desc_pt desc_en desc
     while IFS=$'\t' read -r name _r _f size _ctx role desc_pt desc_en; do
@@ -167,11 +187,60 @@ download() { # download URL destination-file
     fi
     info "$(t "Downloading") $(basename "$dest")"
     curl -fL -C - --retry 3 --progress-bar -o "$dest.part" "$url"
+    # A Hugging Face page (e.g. a /blob/ link) downloads fine as HTML: refuse
+    # anything that is not a GGUF file instead of installing it as a model.
+    if [[ $(head -c4 "${dest:?}.part" 2>/dev/null) != GGUF ]]; then
+        rm -f "${dest:?}.part"
+        die "$(t "the download is not a GGUF model file (a web page?)"): $url"
+    fi
     mv "$dest.part" "$dest"
 }
 
+resolve_mmproj() { # resolve_mmproj user/repo -> prints rfilename if repo ships a multimodal projector
+    # Preference: on <= 16 GB RAM a Q8_0 projector when the repo has one (Gemma 4 E2B/E4B:
+    # 0.56 GB instead of 0.99 GB BF16, loaded next to the model); otherwise F16 (every
+    # backend, incl. Vulkan), then BF16, then whatever exists.
+    local repo=$1 list pick=""
+    list=$(curl -fsSL "https://huggingface.co/api/models/$repo" 2>/dev/null \
+        | jq -r '.siblings[].rfilename | select(endswith(".gguf"))' 2>/dev/null \
+        | grep -iE '(^|/)mmproj' || true)
+    [[ -n $list ]] || return 0
+    if (( $(ram_gb) <= 16 )); then
+        pick=$(grep -iE 'q8_0\.gguf$' <<<"$list" | head -1 || true)
+    fi
+    [[ -n $pick ]] || pick=$(grep -iE '(^|[^b])f16\.gguf$' <<<"$list" | head -1 || true)
+    [[ -n $pick ]] || pick=$(grep -iE 'bf16\.gguf$' <<<"$list" | head -1 || true)
+    [[ -n $pick ]] || pick=$(head -1 <<<"$list")
+    echo "$pick"
+}
+
+register_mmproj_ini() { # register_mmproj_ini model_id [mmproj_path] — no path drops the key
+    local mid=$1 mpath=${2:-} tmp
+    [[ -n $mpath || -f $PRESET_INI ]] || return 0
+    mkdir -p "$CONF_DIR"
+    touch "$PRESET_INI"
+    tmp=$(mktemp "$CONF_DIR/llama-presets.XXXXXX")
+    python3 -I - "$PRESET_INI" "$mid" "$mpath" > "$tmp" <<'PY'
+import configparser, sys
+ini_path, mid, mpath = sys.argv[1], sys.argv[2], sys.argv[3]
+cfg = configparser.RawConfigParser()
+cfg.optionxform = str
+cfg.read(ini_path, encoding="utf-8")
+if mpath:
+    if not cfg.has_section(mid):
+        cfg.add_section(mid)
+    cfg.set(mid, "mmproj", mpath)
+elif cfg.has_section(mid):
+    cfg.remove_option(mid, "mmproj")
+    if not cfg.options(mid):
+        cfg.remove_section(mid)
+cfg.write(sys.stdout)
+PY
+    mv "$tmp" "$PRESET_INI"
+}
+
 cmd_pull() { # prints the model id on the last line (file name without .gguf)
-    local spec=${1:-} repo file url quant base
+    local spec=${1:-} repo="" file url quant base model_id mmproj_file mmproj_dest
     [[ -n $spec ]] || die "tamagi ai pull <preset|user/repo[:QUANT]|URL>"
     if repo=$(preset_field "$spec" 2 2>/dev/null); then
         file=$(preset_field "$spec" 3)
@@ -181,7 +250,8 @@ cmd_pull() { # prints the model id on the last line (file name without .gguf)
         fi
         url="https://huggingface.co/$repo/resolve/main/$file"
     elif [[ $spec == http*://*.gguf* ]]; then
-        url=$spec; file=$(basename "${spec%%\?*}")
+        # .../blob/main/x.gguf is the web page; .../resolve/main/x.gguf is the file.
+        url=${spec/\/blob\//\/resolve\/}; file=$(basename "${spec%%\?*}"); repo=""
     elif [[ $spec == */* ]]; then
         IFS=$'\t' read -r repo file < <(resolve_hf "$spec")
         url="https://huggingface.co/$repo/resolve/main/$file"
@@ -189,8 +259,18 @@ cmd_pull() { # prints the model id on the last line (file name without .gguf)
         die "'$spec' — $(t "unknown preset") ('tamagi ai presets')"
     fi
     base=$(basename "$file")
+    model_id="${base%.gguf}"
     download "$url" "$MODELS_DIR/$base" >&2
-    echo "${base%.gguf}"
+    if [[ -n $repo ]]; then
+        mmproj_file=$(resolve_mmproj "$repo")
+        if [[ -n $mmproj_file ]]; then
+            mkdir -p "$MMPROJ_DIR"
+            mmproj_dest="$MMPROJ_DIR/${model_id}-mmproj.gguf"
+            download "https://huggingface.co/$repo/resolve/main/$mmproj_file" "$mmproj_dest" >&2
+            register_mmproj_ini "$model_id" "$mmproj_dest"
+        fi
+    fi
+    echo "$model_id"
 }
 
 installed() { find "$MODELS_DIR" -maxdepth 1 -name '*.gguf' -printf '%f\n' 2>/dev/null | sed 's/\.gguf$//' | sort; }
@@ -222,7 +302,8 @@ cmd_rm() {
     [[ -n $want ]] || die "tamagi ai rm <model>"
     match=$(installed | grep -iF -- "$want" | head -1) || true
     [[ -n $match ]] || die "'$want' — $(t "model is not installed")"
-    rm -f "$MODELS_DIR/$match.gguf"
+    rm -f "${MODELS_DIR:?}/${match:?}.gguf" "${MMPROJ_DIR:?}/${match:?}-mmproj.gguf"
+    register_mmproj_ini "$match"
     echo "$(t "Removed"): $match"
     systemctl --user try-restart "$UNIT" 2>/dev/null || true
 }

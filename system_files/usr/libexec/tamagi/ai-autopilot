@@ -16,10 +16,11 @@ HELPER=/usr/libexec/tamagi/perf-helper
 [[ $(id -u) == 0 ]] || { echo "ai-autopilot: needs root" >&2; exit 1; }
 
 cpu_ticks() { # utime+stime summed over every llama-server process
-    local pid total=0
+    local pid ticks total=0
     for pid in $(pgrep -x llama-server 2>/dev/null || true); do
         [[ -r /proc/$pid/stat ]] || continue
-        total=$(( total + $(awk '{print $14 + $15}' "/proc/$pid/stat") ))
+        ticks=$(awk '{s=$0; sub(/^.*\)[[:space:]]+/, "", s); split(s, a, /[[:space:]]+/); printf "%d", a[12] + a[13]}' "/proc/$pid/stat" 2>/dev/null || echo 0)
+        total=$(( total + ticks ))
     done
     echo "$total"
 }
@@ -36,10 +37,16 @@ now=$(cpu_ticks)
 last=$now idle=0
 if [[ -r $STATE ]]; then
     read -r last idle < "$STATE" || { last=$now; idle=0; }
+    [[ $last =~ ^[0-9]+$ ]] || last=$now
+    [[ $idle =~ ^[0-9]+$ ]] || idle=0
+    # If llama-server restarted since the previous sample, reset the tick baseline.
+    (( now < last )) && last=0
 fi
 active=0
-if agent_running || (( now > last )); then active=1; fi
-printf '%s %s\n' "$now" "$(( active ? 0 : idle + 1 ))" > "$STATE"
+# Require >= 50 clock ticks (~0.5s CPU over 30s) so idle healthcheck polls do not trip the AI profile.
+if agent_running || (( now - last >= 50 )); then active=1; fi
+new_idle=$(( active ? 0 : idle + 1 ))
+printf '%s %s\n' "$now" "$new_idle" > "$STATE"
 
 current=$(head -n 1 "$STATE_DIR/perf-profile" 2>/dev/null || echo balanced)
 if (( active )); then
@@ -51,7 +58,7 @@ if (( active )); then
         fi
         "$HELPER" ai
     fi
-elif (( idle + 1 >= 2 )) && [[ -f $PREV ]]; then
+elif (( new_idle >= 2 )) && [[ -f $PREV ]]; then
     prev=$(head -n 1 "$PREV")
     rm -f "$PREV"
     "$HELPER" "$prev"

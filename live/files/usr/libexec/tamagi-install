@@ -694,7 +694,7 @@ UUID=$BTRFS_UUID /var/log btrfs subvol=var-log,compress=zstd:1,noatime 0 0
 UUID=$BTRFS_UUID /var/lib/libvirt/images btrfs subvol=var-libvirt,noatime 0 0
 UUID=$ESP_UUID /efi vfat umask=0077,shortname=winnt,x-systemd.automount,x-systemd.idle-timeout=2min 0 2
 FSTAB
-grep -q ' /var/home btrfs ' "$DEPLOY/etc/fstab" || die "could not record the home subvolume in /etc/fstab"
+grep -qE '^UUID=[^[:space:]]+ /var/home (btrfs|ext4|xfs) ' "$DEPLOY/etc/fstab" || die "could not record /var/home in /etc/fstab"
 
 # ── Other internal disks (HDD/SSD/NVMe): /run/media (default) or /mnt/<disk> ──
 configure_extra_disks() {

@@ -3,7 +3,7 @@
 # kept on purpose for bootc, distrobox and repositories.
 
 OS_RELEASE=/usr/lib/os-release
-BUILD_DATE=$(date -u +%Y%m%d)
+BUILD_DATE=$(date -u ${SOURCE_DATE_EPOCH:+-d "@$SOURCE_DATE_EPOCH"} +%Y%m%d)
 TAMAGI_URL=https://github.com/wes-tamagi/tamagi-OS
 EDITION=${TAMAGI_EDITION:-dxai}
 

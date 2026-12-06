@@ -22,9 +22,22 @@ echo "kernel: official Fedora ($kver, flavor $FLAVOR)"
 # (the repo was already installed and disabled in 10-packages.sh) and remove the
 # build dependencies (gcc, kernel-devel, akmods) right after to
 # keep the image lean and free of compilers.
+# Headers for EXACTLY the base kernel (served by updates or updates-archive).
+# akmods requires "(kernel-devel-matched if kernel-core)"; left unversioned,
+# dnf picks the newest kernel-devel-matched, which requires the newest kernel, so
+# a mirror already carrying a newer kernel would upgrade the image's kernel
+# mid-build (05-latest.sh excludes kernel* on purpose) and break akmods.
+dnf5 -q repoquery "kernel-devel-$kver" | grep -q . || {
+    echo "kernel-devel-$kver is not on the mirrors: Fedora published a newer kernel and" >&2
+    echo "updates-archive has not synced yet. Retry in a few hours, or once the" >&2
+    echo "fedora-bootc base image ships the new kernel." >&2
+    exit 1
+}
 dnf5 -y install --setopt=install_weak_deps=False \
     --enablerepo=rpmfusion-free,rpmfusion-free-updates \
-    kernel-devel-matched akmods akmod-v4l2loopback v4l2loopback
+    "kernel-devel-$kver" "kernel-devel-matched-$kver" akmods akmod-v4l2loopback v4l2loopback
+[[ $(ls /usr/lib/modules) == "$kver" ]] \
+    || { echo "the kernel changed during the build: $(ls /usr/lib/modules | tr '\n' ' ')" >&2; exit 1; }
 
 akmods --force --kernels "$kver" --kmod v4l2loopback
 depmod -a "$kver"

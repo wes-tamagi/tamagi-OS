@@ -455,7 +455,8 @@ def main():
         print("  tamagi sys dns status [--json]")
         return 0
 
-    if cmd == "--list":
+    # argparse files "--list" under the unknown options, not under cmd.
+    if cmd == "--list" or "--list" in unknown:
         for p in PROVIDERS:
             print(f"{p['id']:<12} {p['name']:<18} {p['ips']}")
         return 0

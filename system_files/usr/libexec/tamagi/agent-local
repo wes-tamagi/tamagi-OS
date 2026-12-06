@@ -56,7 +56,6 @@ READ_ONLY_SUB = {
     "brew": {"list", "info", "search"},
     "tamagi-theme": {"list", "current", "styles"},
     "tamagi-update": {"status", "quarantine"},
-    "tamagi": {"sys", "update", "rewind"},
     "tamagi-boot-report": {"list", "status"},
     "virsh": {"list", "dominfo", "nodeinfo", "net-list", "pool-list", "version"},
     "mise": {"ls", "list", "current", "doctor", "settings", "version", "--version"},
@@ -79,6 +78,53 @@ READ_ONLY_SUB = {
     "ip": {None, "a", "addr", "address", "link", "r", "route", "neigh", "rule"},
     "nmcli": {None, "device", "connection", "general", "radio"},
 }
+TAMAGI_READ_ONLY = {
+    ("update", "status"),
+    ("update", "quarantine"),
+    ("pkg", "list"),
+    ("pkg", "ids"),
+    ("pkg", "browser", "list"),
+    ("pkg", "gaming", "status"),
+    ("pkg", "windows", "status"),
+    ("ai", "status"),
+    ("ai", "list"),
+    ("ai", "presets"),
+    ("ai", "recommend"),
+    ("ai", "agents", "list"),
+    ("ai", "agents", "installed"),
+    ("ai", "mcp", "list"),
+    ("ai", "mcp", "status"),
+    ("ai", "profile", "list"),
+    ("ai", "profile", "show"),
+    ("ai", "shadow", "list"),
+    ("ai", "flights", "list"),
+    ("dev", "box", "list"),
+    ("dev", "box", "status"),
+    ("dev", "box", "distros"),
+    ("dev", "db", "snapshots"),
+    ("dev", "vm", "status"),
+    ("dev", "workspace", "status"),
+    ("sys", "status"),
+    ("sys", "profiles"),
+    ("sys", "export"),
+    ("sys", "diff"),
+    ("sys", "why"),
+    ("sys", "cfs", "status"),
+    ("sys", "rewind", "list"),
+    ("sys", "boot-report", "status"),
+    ("sys", "perf", "status"),
+    ("sys", "dns", "status"),
+    ("sys", "lang", "list"),
+    ("sys", "shield", "harden", "status"),
+    ("sys", "shield", "privacy", "status"),
+    ("sys", "shield", "tailscale", "status"),
+    ("sys", "desktop", "theme", "list"),
+    ("sys", "desktop", "theme", "current"),
+    ("sys", "desktop", "panel", "list"),
+    ("sys", "desktop", "panel", "current"),
+    ("sys", "desktop", "tiling", "status"),
+}
+
 # Arguments that turn a "read-only" command into writing or execution.
 WRITE_ARGS = {
     "sed": ("-i", "--in-place"),
@@ -335,6 +381,18 @@ def is_read_only(command):
         prog, rest = os.path.basename(argv[0]), argv[1:]
         if any(a == w or a.startswith(w + "=") for a in rest for w in WRITE_ARGS.get(prog, ())):
             return False
+        if prog == "tamagi":
+            plain = tuple(a for a in rest if not a.startswith("-"))
+            if not rest:
+                continue
+            if plain[:2] == ("sys", "doctor") and not any(a in ("--fix", "-fix") for a in rest):
+                continue
+            # `tamagi sys export <file>` writes the file: only the bare form prints.
+            if plain[:2] == ("sys", "export") and (len(plain) > 2 or len(rest) > 2):
+                return False
+            if any(plain[:len(ro)] == ro for ro in TAMAGI_READ_ONLY):
+                continue
+            return False
         if prog in READ_ONLY_SUB:
             words = [a for a in rest if a not in ("--user", "--system", "--no-pager", "--no-color")]
             sub = words[0] if words and not (prog == "journalctl") else None
@@ -342,10 +400,6 @@ def is_read_only(command):
                     and words[0] not in READ_ONLY_SUB[prog]:
                 plain = [w for w in words if not w.startswith("-")]
                 sub = plain[0] if plain else None
-            if prog == "tamagi" and sub == "ai":
-                if len(words) < 2 or words[1] not in {"status", "list", "presets", "recommend"}:
-                    return False
-                continue
             if sub not in READ_ONLY_SUB[prog]:
                 return False
             continue

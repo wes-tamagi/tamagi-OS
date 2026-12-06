@@ -22,6 +22,8 @@ case "$EDITION" in
     skl)    IS_SKL=1; EDITION_NAME="Tamagi-SKL" ;;
     skl-os) IS_SKL=1; EDITION_NAME="SKL" ;;
 esac
+# Exported: several checks run in `bash -c '…'` and test IS_SKL inside the quotes.
+export IS_SKL
 echo "Detected edition: $EDITION_NAME ($EDITION)"
 
 section "Identity"
@@ -51,7 +53,7 @@ LIBEXEC_HELPERS=(tamagi-cfs tamagi-theme tamagi-keys tamagi-panel tamagi-lang \
                  tamagi-perf tamagi-workspace tamagi-doctor tamagi-gaming \
                  tamagi-mcp tamagi-vm tamagi-try tamagi-why tamagi-skl tamagi-dns \
                  tamagi-lease tamagi-setup tamagi-status)
-check "clean PATH: internal helpers live in /usr/libexec/tamagi (no 35 duplicates in /usr/bin)" bash -c '
+check "clean PATH: internal helpers live in /usr/libexec/tamagi (no 35 duplicates in /usr/bin)" bash -ec '
     for h in '"${LIBEXEC_HELPERS[*]}"'; do
         [[ -x /usr/libexec/tamagi/$h ]] || { echo "faltou /usr/libexec/tamagi/$h"; exit 1; }
         [[ ! -e /usr/bin/$h ]] || { echo "ainda em /usr/bin/$h"; exit 1; }
@@ -59,7 +61,7 @@ check "clean PATH: internal helpers live in /usr/libexec/tamagi (no 35 duplicate
     [[ ! -e /usr/bin/tamagi-menu ]]
 '
 if (( IS_SKL )); then
-    check "$EDITION_NAME lean: no cosmic-store, cosmic-term, steam, chromedriver, llama-server, mise, libvirt, gamescope or gnome-disks" bash -c 'for c in cosmic-store cosmic-term steam chromedriver llama-server llama-cli claude opencode mise virsh qemu-kvm gamescope mangohud gnome-disks cosmic-ext-storage tamagi-agents; do ! command -v "$c" >/dev/null 2>&1 || { echo "ainda presente: $c"; exit 1; }; done'
+    check "$EDITION_NAME lean: no cosmic-store, cosmic-term, steam, chromedriver, llama-server, mise, libvirt, gamescope or gnome-disks" bash -c 'for c in cosmic-store cosmic-term steam chromedriver llama-server llama-cli claude opencode qwen qwen-code hermes mise virsh qemu-kvm gamescope mangohud gnome-disks cosmic-ext-storage tamagi-agents; do ! command -v "$c" >/dev/null 2>&1 || { echo "ainda presente: $c"; exit 1; }; done'
 else
     for cmd in rg bat eza zoxide mise scx_rusty scx_rustland llama-server llama-cli claude opencode steam chromedriver rclone gnome-disks gamescope mangohud gamemoderun virsh qemu-kvm cockpit-bridge; do
         check "DxAI command $cmd" command -v "$cmd"
@@ -99,7 +101,7 @@ check "Windows/NAS (SMB) and MTP folders in the image; NFS/SSHFS, OCR, adb and n
 check "local network discovery (mDNS)"    rpm -q avahi nss-mdns
 check "driverless printing and scanning"     rpm -q cups cups-browsed ipp-usb sane-airscan
 check "broad Wi-Fi/BT/WWAN firmware (Intel MVM/DVM/MLD/legacy/BT, Realtek, MediaTek, Atheros, Broadcom, Libertas, NXP, TI, Atmel, Qcom, iw, regdb)" rpm -q iwlwifi-mvm-firmware iwlwifi-dvm-firmware iwlwifi-mld-firmware iwlegacy-firmware iwlbluetooth-firmware realtek-firmware mt7xxx-firmware mediatek-firmware atheros-firmware brcmfmac-firmware b43-openfwwf libertas-firmware nxpwireless-firmware tiwilink-firmware atmel-firmware qcom-wwan-firmware wireless-regdb iw usb_modeswitch-data
-check "Wi-Fi stability and low latency (modprobe ASPM/powersave, NetworkManager, sysctl tcp_notsent_lowat)" bash -c '
+check "Wi-Fi stability and low latency (modprobe ASPM/powersave, NetworkManager, sysctl tcp_notsent_lowat)" bash -ec '
     grep -q "options iwlwifi power_save=0" /usr/lib/modprobe.d/60-tamagi-wifi.conf
     grep -q "options iwlmvm power_scheme=1" /usr/lib/modprobe.d/60-tamagi-wifi.conf
     grep -q "options rtw89_pci disable_aspm_l1=y" /usr/lib/modprobe.d/60-tamagi-wifi.conf
@@ -108,7 +110,7 @@ check "Wi-Fi stability and low latency (modprobe ASPM/powersave, NetworkManager,
     grep -q "net.ipv4.tcp_notsent_lowat = 131072" /usr/lib/sysctl.d/61-tamagi-performance.conf
     grep -q "DNSOverTLS=no" /usr/lib/systemd/resolved.conf.d/10-tamagi-dns.conf
 '
-check "quick DNS picker (Cloudflare, Google, Quad9, OpenDNS, DHCP, custom + polkit + desktop)" bash -c '
+check "quick DNS picker (Cloudflare, Google, Quad9, OpenDNS, DHCP, custom + polkit + desktop)" bash -ec '
     D=$(mktemp -d); trap "rm -rf $D" EXIT
     export TAMAGI_DNS_DRYRUN=1 TAMAGI_DNS_CONF_DIR="$D/conf" TAMAGI_DNS_STATE_DIR="$D/state"
     desktop-file-validate /usr/share/applications/tamagi-dns.desktop
@@ -135,7 +137,7 @@ check "firewall active by default"          systemctl is-enabled firewalld
 
 section "Browsers (native Chromium + extras) and WebApps"
 if (( IS_SKL )); then
-    check "SKL: native Chromium WITHOUT ChromeDriver and WITHOUT OAuth2, with session policy (no passwords, clears login on exit, 15-day history = 360h)" bash -c '
+    check "SKL: native Chromium WITHOUT ChromeDriver and WITHOUT OAuth2, with session policy (no passwords, clears login on exit, 15-day history = 360h)" bash -ec '
         rpm -q chromium >/dev/null
         ! rpm -q chromedriver >/dev/null 2>&1
         for p in firefox google-chrome-stable; do ! rpm -q "$p" >/dev/null 2>&1 || exit 1; done
@@ -152,7 +154,7 @@ if (( IS_SKL )); then
         test -x /usr/libexec/tamagi/skl-browser-launch
     '
 else
-    check "native Chromium + ChromeDriver with Google OAuth2, Lark WebApp and English by default" bash -c '
+    check "native Chromium + ChromeDriver with Google OAuth2, Lark WebApp and English by default" bash -ec '
         rpm -q chromium chromedriver >/dev/null
         for p in firefox google-chrome-stable; do ! rpm -q "$p" >/dev/null 2>&1 || exit 1; done
         [[ -f /etc/chromium/tamagi.conf ]] && bash -n /etc/chromium/tamagi.conf
@@ -174,7 +176,7 @@ fi
 check "generic browser entry opens the default" bash -c 'grep -q "^Exec=/usr/libexec/tamagi/tamagi-browser %U" /usr/share/applications/tamagi-browser.desktop && desktop-file-validate /usr/share/applications/tamagi-browser.desktop && [[ ! -e /usr/share/applications/google-chrome.desktop ]]'
 check "default browser: the generic entry points to tamagi-browser" grep -q 'x-scheme-handler/https=tamagi-browser.desktop' /etc/xdg/mimeapps.list
 check "the browser box is Fedora"    grep -q 'fedora-toolbox:45' /usr/libexec/tamagi/tamagi-browser
-check "tamagi-browser: native Chromium active by default and other browsers optional" bash -c '
+check "tamagi-browser: native Chromium active by default and other browsers optional" bash -ec '
     o=$(TAMAGI_LANG=en tamagi-browser list)
     ! tamagi-browser install opera-gx --native 2>/dev/null || exit 1
     ! tamagi-browser remove chromium 2>/dev/null || exit 1
@@ -190,10 +192,10 @@ check "OnlyOffice in the Flatpak list"    grep -qE '^flathub +org.onlyoffice.des
 check "cosmic-flatpak remote configured"  grep -q '^Url=https://apt.pop-os.org/cosmic/' /etc/flatpak/remotes.d/cosmic.flatpakrepo
 check "Flatpak list only uses flathub and cosmic" bash -c '! grep -vE "^(#|$|flathub |cosmic )" /usr/share/tamagi/flatpaks.list | grep -q .'
 check "tamagi-pkg and the Omarchy repository are gone (other distros' packages: boxes)" bash -c '! command -v tamagi-pkg && [[ ! -e /usr/share/tamagi/omarchy && ! -e /usr/share/applications/tamagi-sideload.desktop ]] && ! grep -q sideload /etc/xdg/mimeapps.list'
-check "web app (shared, isolated and presets) generates a valid .desktop and cleans up on removal" bash -c '
+check "web app (shared, isolated and presets) generates a valid .desktop and cleans up on removal" bash -ec '
     tamagi-webapp install "Meu Teste" https://exemplo.invalid >/dev/null
     desktop-file-validate ~/.local/share/applications/webapp-meu-teste.desktop
-    grep -q "Exec=tamagi-browser app --app=" ~/.local/share/applications/webapp-meu-teste.desktop
+    grep -q "Exec=/usr/libexec/tamagi/tamagi-browser app --app=" ~/.local/share/applications/webapp-meu-teste.desktop
     tamagi-webapp list | grep -q "Meu Teste"
     tamagi-webapp install "Iso Test" https://exemplo.invalid --isolated >/dev/null
     desktop-file-validate ~/.local/share/applications/webapp-iso-test.desktop
@@ -296,7 +298,7 @@ if (( IS_SKL )); then
 else
     check "DxAI: native mise on the host (shims in PATH) and isolated per box in the devboxes" bash -c 'command -v mise >/dev/null && mise --version | grep -qE "^[0-9]+\." && grep -q "mise/shims" /usr/lib/environment.d/50-tamagi-path.conf && grep -q "mise activate bash" /etc/profile.d/tamagi.sh && grep -q "install_mise" /usr/libexec/tamagi/devbox-provision && grep -q "MISE_DATA_DIR=.*mise-\$_box" /usr/libexec/tamagi/devbox-provision && grep -q "ensure_host_node" /usr/libexec/tamagi/agent-manager'
 fi
-check "unified tamagi pkg (no tamagi-install/tamagi-remove), --native, remove and Tab completion" bash -c '
+check "unified tamagi pkg (no tamagi-install/tamagi-remove), --native, remove and Tab completion" bash -ec '
     ! command -v tamagi-install >/dev/null 2>&1 && ! command -v tamagi-remove >/dev/null 2>&1
     D=/tmp/inst-nat; rm -rf "$D"; mkdir -p "$D/bin"
     printf "%s\n" "#!/bin/bash" "echo browser:\$*" >> "$D/bin/tamagi-browser"
@@ -382,7 +384,8 @@ safe = ["ls -la /etc", "cat /usr/lib/os-release", "df -h | grep home", "systemct
         "systemctl --user status llama-server", "journalctl -b -n 50", "bootc status", "flatpak list",
         "rpm -q firefox", "git status", "git log --oneline -5", "distrobox list", "ip a", "ip -br a",
         "free -h", "hostnamectl", "nmcli device", "sed -n 1,5p /etc/os-release",
-        "find /etc -name '*.conf'", "ps aux | sort -k3 -r | head -5", "systemctl --failed"]
+        "find /etc -name '*.conf'", "ps aux | sort -k3 -r | head -5", "systemctl --failed",
+        "tamagi update status", "tamagi sys status", "tamagi sys doctor --json", "tamagi ai status"]
 unsafe = ["rm -rf ~", "sudo bootc upgrade", "ls; rm x", "tamagi-browser remove", "tamagi-harden strict",
           "tamagi-layer add x strace", "cat a > b", "echo $(rm x)", "ls && rm x",
           "ls || rm x", "ls & rm x", "systemctl restart sshd", "flatpak install x",
@@ -394,7 +397,10 @@ unsafe = ["rm -rf ~", "sudo bootc upgrade", "ls; rm x", "tamagi-browser remove",
           "uniq a b", "xargs rm", "tee /etc/x", "cat < /etc/shadow", "rg --pre=sh x",
           "bat --pager 'sh -c id' f", "git log --output=/tmp/x", "sort --compress-program=sh f",
           "fastfetch --command-text id", "find . -fprint0 /tmp/x", "rpm -e bash",
-          "git -C /tmp push", "systemctl -H host restart x"]
+          "git -C /tmp push", "systemctl -H host restart x",
+          "tamagi update", "tamagi sys apply -y ai", "tamagi sys doctor --fix",
+          "tamagi sys shield harden strict", "tamagi sys rewind restore 1",
+          "tamagi sys export /tmp/x.toml", "tamagi sys desktop tiling off"]
 errs = [("deveria ser leitura", c) for c in safe if not agent.is_read_only(c)]
 errs += [("deveria pedir confirmação", c) for c in unsafe if agent.is_read_only(c)]
 for e in errs: print("   ", e)
@@ -507,7 +513,7 @@ check "tamagi-snap: state without snapshots and refuses paths outside the home f
 check "Windows: Bottles offered at first login and .exe/.msi open in it" bash -c 'grep -qE "^flathub +com.usebottles.bottles" /usr/share/tamagi/flatpaks.list && grep -q "^application/x-ms-dos-executable=com.usebottles.bottles.desktop" /etc/xdg/mimeapps.list && grep -q "^application/x-msi=com.usebottles.bottles.desktop" /etc/xdg/mimeapps.list'
 check "Windows: tamagi-windows pins the dockur image and does not install anything on its own" bash -c 'grep -q "^IMAGE=\"docker.io/dockurr/windows:[0-9]" /usr/libexec/tamagi/tamagi-windows && tamagi-windows status | grep -qiE "não instalado|not installed" && [[ ! -e $HOME/.config/containers/systemd/tamagi-windows.container ]]'
 check "tamagi-db: empty list and refuses unknown database" bash -c 'tamagi-db list | grep -qiE "nenhum|no database" && ! tamagi-db add oracle 2>/dev/null'
-check "tamagi-mcp: .image Quadlets, isolated runners (--cap-drop=ALL) and sync to Claude/Gemini/OpenCode/Codex" bash -c '
+check "tamagi-mcp: .image Quadlets, isolated runners (--cap-drop=ALL) and sync to Claude/Gemini/OpenCode/Codex" bash -ec '
     H=/tmp/mcp-test; rm -rf "$H"; mkdir -p "$H"
     export HOME="$H" XDG_CONFIG_HOME="$H/.config" XDG_DATA_HOME="$H/.local/share" TAMAGI_MCP_OFFLINE=1
     tamagi-mcp list | grep -q "memory"
@@ -533,7 +539,7 @@ check "tamagi-theme: Neovim (LazyVim) colors in every theme" bash -c 'for th in 
 check "languages: mise presets in the box (tamagi dev box lang)" bash -c 'o=$(tamagi-devbox lang </dev/null); grep -q "^  ruby " <<<"$o" && grep -q "^  dotnet " <<<"$o" && ! tamagi-devbox lang "x;rm" 2>/dev/null'
 check "tamagi-font: swaps the COSMIC font" bash -c 'tamagi-font list | grep -qx "JetBrains Mono" && alt=$(tamagi-font list | grep -vx "JetBrains Mono" | head -1) && [[ -n $alt ]] && GSETTINGS_BACKEND=memory tamagi-font set "$alt" >/dev/null && grep -q "$alt" $HOME/.config/cosmic/com.system76.CosmicTk/v1/monospace_font && GSETTINGS_BACKEND=memory tamagi-font reset >/dev/null && grep -q "JetBrains Mono" $HOME/.config/cosmic/com.system76.CosmicTk/v1/monospace_font'
 check "VMs (libvirt and Windows) stay outside the home folder snapshots" bash -c 'grep -q ".local/share/libvirt/images" /usr/libexec/tamagi/home-snapshots && grep -q ".local/share/tamagi-windows" /usr/libexec/tamagi/home-snapshots && grep -q ".local/share/flatpak" /usr/libexec/tamagi/home-snapshots && grep -q ".local/share/Steam" /usr/libexec/tamagi/home-snapshots && grep -q "prune_space" /usr/libexec/tamagi/home-snapshots && grep -q "flock" /usr/libexec/tamagi/system-update && grep -q "pre_update_snapshot" /usr/libexec/tamagi/tamagi-update'
-check "tamagi-update, preserved snapper and layer autorebuild are correct" bash -c '
+check "tamagi-update, preserved snapper and layer autorebuild are correct" bash -ec '
     for cmd in check drop rollback history "--soft-reboot"; do
         grep -q -- "$cmd" /usr/libexec/tamagi/tamagi-update || exit 1
     done
@@ -555,7 +561,21 @@ check "first boot: only essential Flatpaks (--user); Loupe and Flatseal essentia
 check "single catalog of optionals (tamagi pkg): essential items, Bazzite, GE-Proton, GPU drivers (CUDA/ROCm/oneAPI), conflict-free codecs/AMD, Lark, Sniffnet and Flathub" bash -c 'C=/usr/share/tamagi/catalog.tsv; for id in opera-gx whatsapp lark firefox chrome vivaldi virt-manager windows steam ge-proton lutris wine devbox-fedora devbox-ubuntu devbox-opensuse devbox-arch claude antigravity codex clio qwen opencode openclaw local-ai rocm video-amd video-intel intel-compute video-nvidia nvidia-cuda vulkan-tools codecs-extra lact openrgb solaar disk-tools sniffnet wireshark vpn-extra net-fs hardening-extra; do grep -qP "^$id\t" $C || { echo "falta $id"; exit 1; }; done; ! grep -vE "^#" $C | awk -F"\t" "NF != 5 || \$4 !~ /^(flatpak|gaming|agent|run):/ {bad=1} END {exit !bad}" && ! grep -q "mesa-vdpau-drivers" $C && grep -q "mesa-va-drivers-freeworld.i686" $C && grep -q "tamagi-rpmfusion-free" /usr/bin/tamagi-layer && o=$(TAMAGI_LANG=en tamagi pkg list) && grep -q "^  steam .*\[Games\]" <<<"$o" && grep -q "^  rocm .*\[Drivers\]" <<<"$o" && grep -q "^  okular " <<<"$o" && grep -q "^  onlyoffice " <<<"$o" && grep -q "^  libreoffice " <<<"$o" && ! TAMAGI_INSTALL_NO_FLATHUB=1 tamagi pkg inexistente 2>/dev/null && grep -q "flathub.org/api/v2/search" /usr/bin/tamagi'
 check "first login with OnlyOffice, LibreOffice, GE-Proton, OpenCode and GPU drivers: valid basics.list and drivers.list" bash -c 'B=/usr/share/tamagi/basics.list; D=/usr/share/tamagi/drivers.list; n=0; while read -r state id _; do [[ $state == on || $state == off ]] || continue; n=$((n+1)); grep -qP "^$id\t(?!Browsers)" /usr/share/tamagi/catalog.tsv || grep -qE "^(flathub|cosmic) +$id +opcional " /usr/share/tamagi/flatpaks.list || { echo "fora do catálogo: $id"; exit 1; }; done < $B; (( n >= 18 )) && grep -q "^on " $B && for app in org.onlyoffice.desktopeditors org.libreoffice.LibreOffice ge-proton opencode org.kde.okular org.videolan.VLC org.inkscape.Inkscape org.gimp.GIMP dev.mariinkys.Cedilla com.francescogaglione.chronos com.github.flxzt.rnote app.drey.KeyRack org.gnome.Snapshot app.drey.Warp com.system76.Popsicle io.github.seadve.Kooha com.belmoussaoui.Authenticator sniffnet; do grep -qE "^(on|off) +$app" $B || { echo "falta app: $app"; exit 1; }; done; dn=0; while read -r state id _; do [[ $state == on || $state == off ]] || continue; dn=$((dn+1)); grep -qP "^$id\t" /usr/share/tamagi/catalog.tsv || { echo "driver fora do catálogo: $id"; exit 1; }; done < $D; (( dn >= 8 ))'
 check "lean first login: browser, initial apps and GPU drivers (theme, panel and tiling stay in COSMIC)" bash -c 'F=/usr/libexec/tamagi/tamagi-firstrun; ! grep -q "Which profile?" $F && ! grep -q "tamagi apply" $F && grep -q "opera-gx  Opera GX" $F && grep -q "basics.list" $F && grep -q "drivers.list" $F && grep -q "Which browser?" $F && grep -q "tamagi pkg --actions" $F && ! grep -qE "tamagi-theme (set|pick)|tamagi-panel|mise use|tamagi-ai setup" $F'
-check "on-demand AI agents: catalog, checked digest, qwen-code, hermes and npm in the box" bash -c 'o=$(tamagi ai agents list); for a in claude antigravity codex clio qwen opencode gemini openclaw hermes local; do grep -q "^  $a " <<<"$o" || exit 1; done; [[ $(/usr/bin/qwen --tamagi-stub-check) == qwen-stub-ok && $(/usr/bin/qwen-code --tamagi-stub-check) == qwen-stub-ok && $(/usr/bin/hermes --tamagi-stub-check) == hermes-stub-ok ]]; grep -q "SyntheticAutonomicMind/CLIO" /usr/libexec/tamagi/agent-manager && grep -q "hermes-agent.nousresearch.com/install.sh" /usr/libexec/tamagi/agent-manager && grep -qw perl /usr/libexec/tamagi/devbox-provision && grep -q "sha256sum -c" /usr/libexec/tamagi/agent-manager && grep -q "npm install -g --prefix" /usr/libexec/tamagi/agent-manager && /usr/libexec/tamagi/egress-guard --check-host portal.nousresearch.com >/dev/null && /usr/libexec/tamagi/egress-guard --check-host chat.qwen.ai >/dev/null && ! tamagi ai agents install inexistente 2>/dev/null'
+check "on-demand AI agents: catalog, checked digest, qwen-code, hermes and npm in the box" bash -ec '
+    o=$(tamagi ai agents list)
+    for a in claude antigravity codex clio qwen opencode gemini openclaw hermes local; do grep -q "^  $a " <<<"$o" || exit 1; done
+    if (( ! IS_SKL )); then
+        [[ $(/usr/bin/qwen --tamagi-stub-check) == qwen-stub-ok && $(/usr/bin/qwen-code --tamagi-stub-check) == qwen-stub-ok && $(/usr/bin/hermes --tamagi-stub-check) == hermes-stub-ok ]]
+    fi
+    grep -q "SyntheticAutonomicMind/CLIO" /usr/libexec/tamagi/agent-manager
+    grep -q "hermes-agent.nousresearch.com/install.sh" /usr/libexec/tamagi/agent-manager
+    grep -qw perl /usr/libexec/tamagi/devbox-provision
+    grep -q "sha256sum -c" /usr/libexec/tamagi/agent-manager
+    grep -q "npm install -g --prefix" /usr/libexec/tamagi/agent-manager
+    /usr/libexec/tamagi/egress-guard --check-host portal.nousresearch.com >/dev/null
+    /usr/libexec/tamagi/egress-guard --check-host chat.qwen.ai >/dev/null
+    ! tamagi ai agents install inexistente 2>/dev/null
+'
 check "gamescope with HDR: gaming session on the DxAI login screen, options and EDID detection" bash -c 'F=/usr/share/tamagi/layer-overlays/gaming/usr/share/wayland-sessions/tamagi-gaming.desktop; grep -qx "Exec=/usr/libexec/tamagi/gamescope-session" $F && if (( IS_SKL )); then [[ ! -e /usr/share/wayland-sessions/tamagi-gaming.desktop ]]; else [[ -f /usr/share/wayland-sessions/tamagi-gaming.desktop ]]; fi && grep -q -- "--overlay gaming" /usr/libexec/tamagi/tamagi-gaming && export TAMAGI_ASSUME_HDR=1 && export XDG_CONFIG_HOME=/tmp/gs && rm -rf /tmp/gs && tamagi-gaming hdr | grep -q "^HDR  *: on" && tamagi-gaming hdr nits 300 >/dev/null && grep -qx "SDR_NITS=300" /tmp/gs/tamagi/gamescope.conf && /usr/libexec/tamagi/gamescope-session --print-args 1 | grep -qx -- "--hdr-enabled" && tamagi-gaming hdr off >/dev/null && ! /usr/libexec/tamagi/gamescope-session --print-args 1 | grep -q hdr && ! tamagi-gaming hdr nits abc 2>/dev/null && python3 -I /usr/libexec/tamagi/hdr-displays; [[ $? -le 1 ]]'
 check "English is the source language: with no language set English comes out; pt, es and fr are catalogs" bash -c '[[ ! -e /usr/share/tamagi/i18n/en.tsv ]] && for l in pt es fr; do test -s /usr/share/tamagi/i18n/$l.tsv && test -s /usr/share/tamagi/keys.$l.txt || exit 1; done; env -u TAMAGI_LANG -u LANG -u LC_ALL -u LC_MESSAGES tamagi | grep -q "one command for the whole system" && TAMAGI_LANG=pt tamagi | grep -q "um comando para o sistema inteiro" && TAMAGI_LANG=de tamagi-layer --help | grep -q "Fedora packages" && TAMAGI_LANG=fr tamagi pkg list | grep -q "\[Jeux\]" && ! grep -lE "\bt[l]? \"[^\"]*[áéíóúâêôãõç]" /usr/libexec/tamagi/tamagi-* | grep -q .'
 check "ready-made profiles: ai, dev, gamer and office are valid TOML and enter the plan" bash -c 'for f in ai dev gamer office; do python3 -c "import tomllib,sys; tomllib.load(open(sys.argv[1],\"rb\"))" /usr/share/tamagi/profiles/$f.toml || exit 1; done; tamagi sys profiles | grep -q "tamagi sys apply ai" && o=$(tamagi sys diff ai) && grep -q "agente: codex" <<<"$o" && grep -q "caixa dev (fedora)" <<<"$o" && tamagi sys diff gamer | grep -q "gaming-tools.*\[pede senha\]" && ! tamagi sys diff http://exemplo.invalid/x.toml 2>/dev/null && ! tamagi sys diff inexistente 2>/dev/null'
@@ -570,7 +590,7 @@ if (( ! IS_SKL )); then
 fi
 check "own installer in the image (tamagi-welcome --install) and bootc 1.17.5 or newer" bash -c 'tamagi-welcome --help | grep -q -- "--install" && v=$(rpm -q --qf "%{VERSION}" bootc) && [[ $(printf "%s\n" 1.17.5 "$v" | sort -V | head -1) == 1.17.5 ]] && ! command -v tik >/dev/null && if (( IS_SKL )); then ! rpm -q zenity >/dev/null 2>&1; fi'
 check "tamagi sys status: what runs in the background, in text and JSON" bash -c 'F=/tmp/fakectl; printf "%s\n" "#!/bin/bash" "case \"\$*\" in *is-active*fstrim*) echo activating;; *is-active*snapper-timeline*) echo active;; *is-active*) echo inactive;; *snapper*) echo exited;; *) echo running;; esac" > $F; chmod +x $F; o=$(TAMAGI_LANG=en tamagi sys status) && grep -q "Nothing is running in the background" <<<"$o" && o=$(TAMAGI_LANG=pt TAMAGI_STATUS_SYSTEMCTL=$F tamagi sys status) && grep -q "Fazendo o TRIM do SSD" <<<"$o" && ! grep -q "snapshot" <<<"$o" && [[ $(TAMAGI_STATUS_SYSTEMCTL=$F tamagi sys status --json | jq -r ".running | join(\",\")") == fstrim.service ]] && while IFS=$(printf "\t") read -r _ _ what; do grep -qP "^\Q$what\E\t" /usr/share/tamagi/i18n/pt.tsv || { echo "sem tradução: $what"; exit 1; }; done < <(sed -n "/^JOBS=/,/^\$/p" /usr/libexec/tamagi/tamagi-status | grep -P "\t")'
-check "egress-guard: allows AI APIs, registries and local llama.cpp; blocks unknown domains and raw IPs" bash -c '
+check "egress-guard: allows AI APIs, registries and local llama.cpp; blocks unknown domains and raw IPs" bash -ec '
     G=/usr/libexec/tamagi/egress-guard
     test -x "$G"
     "$G" --check-host api.anthropic.com:443 | grep -qx ALLOW
@@ -579,6 +599,8 @@ check "egress-guard: allows AI APIs, registries and local llama.cpp; blocks unkn
     ! "$G" --check-host evil-exfil.example.com:443 >/dev/null
     ! "$G" --check-host 1.1.1.1:443 >/dev/null
     "$G" --check-host custom.internal:443 --allow custom.internal | grep -qx ALLOW
+    "$G" --check-host 127.0.0.1:9931 --local-only | grep -qx ALLOW
+    ! "$G" --check-host api.anthropic.com:443 --local-only >/dev/null
 '
 check "tamagi sys shield lease: term, closed list, expiry and return (simulated)" bash -c 'export TAMAGI_LEASE_DIR=/tmp/leases TAMAGI_LEASE_DRYRUN=1 TAMAGI_LANG=en; rm -rf $TAMAGI_LEASE_DIR; H=/usr/libexec/tamagi/lease-helper; systemctl is-enabled tamagi-lease-expire.service >/dev/null && tamagi sys shield lease | grep -q "Nothing is on lease" && tamagi sys shield lease vm 30 | grep -q "On lease until" && tamagi sys shield lease port 8080 >/dev/null && [[ $($H list | wc -l) == 2 ]] && ! $H grant shell 5 2>/dev/null && ! $H grant vm 99999 2>/dev/null && ! $H grant port 5 70000 2>/dev/null && TAMAGI_LEASE_NOW=$(( $(date +%s) + 2400 )) $H expire | grep -qx "expired: vm" && [[ $($H list | cut -d" " -f1) == port-8080 ]] && tamagi sys shield lease end port 8080 | grep -q "remove-port=8080/tcp" && [[ -z $($H list) ]] && ! grep -q "security_driver" $H'
 if (( ! IS_SKL )); then
@@ -604,7 +626,7 @@ check "official Fedora kernel (main) is the default, with v4l2loopback via RPM F
 check "Secure Boot: guard on and only cancels in the dangerous case" bash -c 'grep -q secureboot-guard /usr/libexec/tamagi/system-update && G=/usr/libexec/tamagi/secureboot-guard; printf "x" > /tmp/k; printf "Fedora Secure Boot Signer" > /tmp/kf; TAMAGI_SB_DRYRUN=1 TAMAGI_SB_ENABLED=1 TAMAGI_SB_KEY=0 TAMAGI_STAGED_VMLINUZ=/tmp/k $G >/dev/null; [[ $? == 3 ]] && TAMAGI_SB_DRYRUN=1 TAMAGI_SB_ENABLED=1 TAMAGI_SB_KEY=1 TAMAGI_STAGED_VMLINUZ=/tmp/k $G && TAMAGI_SB_DRYRUN=1 TAMAGI_SB_ENABLED=0 TAMAGI_SB_KEY=0 TAMAGI_STAGED_VMLINUZ=/tmp/k $G && TAMAGI_SB_DRYRUN=1 TAMAGI_SB_ENABLED=1 TAMAGI_SB_KEY=0 TAMAGI_STAGED_VMLINUZ=/tmp/kf $G'
 check "go back in time: joins snapshots and system; tamagi sys rewind forwards" bash -c 'mkdir -p $HOME/.snapshots/7/snapshot/.config/tamagi && printf "<snapshot><date>2026-11-20 13:00:00</date></snapshot>" > $HOME/.snapshots/7/info.xml && touch $HOME/.snapshots/7/snapshot/.config/tamagi/tamagi.toml && tamagi-rewind list | grep -qE "snapshot 7, tamagi.toml" && tamagi sys rewind --help | grep -q "timeline"; r=$?; rm -rf $HOME/.snapshots; exit $r'
 check "privacy mode: simulated helper, polkit rule and Super+Ctrl+P" bash -c 'TAMAGI_PRIVACY_DRYRUN=1 /usr/libexec/tamagi/privacy-helper on >/dev/null && test -s /usr/share/polkit-1/rules.d/50-tamagi-privacy.rules && grep -q "privacy-helper" /usr/share/polkit-1/rules.d/50-tamagi-privacy.rules && grep -q "(modifiers: \[Super, Ctrl\], key: \"p\"): Spawn(\"tamagi sys shield privacy\")" /usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/defaults && tamagi-privacy --help | grep -q microphone'
-check "shadow workspaces (CoW): live tree isolation, diff, apply with save-point and drop" bash -c '
+check "shadow workspaces (CoW): live tree isolation, diff, apply with save-point and drop" bash -ec '
     H=/tmp/shw; rm -rf "$H"; mkdir -p "$H/proj" "$H/s1"
     export HOME="$H" XDG_DATA_HOME="$H/.local/share" TAMAGI_LANG=en
     cd "$H/proj" && git init -q . && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
@@ -646,7 +668,7 @@ check "mcelog is skipped outside Intel processors" bash -c 'systemctl cat mcelog
 check "performance: fixed writeback, nmi_watchdog=0, NVMe none, lean boot" bash -c 'grep -q "^vm.dirty_bytes = 268435456" /usr/lib/sysctl.d/61-tamagi-performance.conf && grep -q "^kernel.nmi_watchdog = 0" /usr/lib/sysctl.d/61-tamagi-performance.conf && grep -q "nvme.*=\"none\"" /usr/lib/udev/rules.d/60-tamagi-ioschedulers.rules && ! systemctl is-enabled NetworkManager-wait-online.service 2>/dev/null | grep -qx enabled && ! systemctl is-enabled dnf-makecache.timer 2>/dev/null | grep -qx enabled && ! systemctl is-enabled virtqemud.service 2>/dev/null | grep -qx enabled'
 check "tamagi-devbox: Fedora, Ubuntu, openSUSE and Arch; database clients, mise and bridge to the browser" bash -c 'o=$(tamagi-devbox distros); [[ $(wc -l <<<"$o") -eq 4 ]] && for d in fedora ubuntu opensuse arch; do grep -q "^  $d " <<<"$o" || exit 1; done; P=/usr/libexec/tamagi/devbox-provision; head -1 $P | grep -qx "#!/usr/bin/env bash" && grep -q "sqlite-devel" $P && grep -q "nodejs npm" $P && grep -q "postgresql mariadb valkey" $P && grep -q "distrobox-host-exec xdg-open" $P && grep -q "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH" $P && ! tamagi-devbox create gentoo 2>/dev/null'
 check "tamagi-perf: telemetry, JSON, polkit, ai profile (scx_rustland), NPU detection, AI autopilot and valid tamagi-scx unit" bash -c 'tamagi-perf --json | jq -e ".profile and .kernel and .vm and .npu" && test -x /usr/libexec/tamagi/perf-helper && test -x /usr/libexec/tamagi/scx-launch && grep -q "scx_rustland" /usr/libexec/tamagi/scx-launch && grep -q "enable --now tamagi-scx.service" /usr/libexec/tamagi/perf-helper && grep -q "autopilot-on" /usr/libexec/tamagi/perf-helper && test -x /usr/libexec/tamagi/ai-autopilot && grep -q "perf-helper" /usr/share/polkit-1/rules.d/50-tamagi-perf.rules && systemd-analyze verify /usr/lib/systemd/system/tamagi-scx.service /usr/lib/systemd/system/tamagi-ai-autopilot.service /usr/lib/systemd/system/tamagi-ai-autopilot.timer'
-check "tamagi ai heal: offline recovery assistant (allowlisted actions, Landlock collection, local model only)" bash -c '
+check "tamagi ai heal: offline recovery assistant (allowlisted actions, Landlock collection, local model only)" bash -ec '
     test -x /usr/libexec/tamagi/ai-heal
     python3 -c "import ast; ast.parse(open(\"/usr/libexec/tamagi/ai-heal\").read())"
     /usr/libexec/tamagi/ai-heal --self-test | jq -e ".ok == true and .checks >= 3" >/dev/null
@@ -658,7 +680,7 @@ check "tamagi ai heal: offline recovery assistant (allowlisted actions, Landlock
 '
 check "tamagi-workspace: detects Rust/Node/SQLite and generates tamagi-workspace.toml" bash -c 'w=/tmp/ws-test; rm -rf "$w"; mkdir -p "$w"; printf "[dependencies]\nrusqlite = \"0.32\"\n" > "$w/Cargo.toml"; printf "{\"scripts\":{\"dev\":\"vite\"}}\n" > "$w/package.json"; tamagi-workspace -C "$w" init >/dev/null && test -f "$w/tamagi-workspace.toml" && tamagi-workspace -C "$w" status --json | jq -e ".configured == true and .distro == \"fedora\" and (.stack | index(\"rust\") != null) and (.stack | index(\"node\") != null) and (.stack | index(\"sqlite\") != null)"; rc=$?; rm -rf "$w"; exit $rc'
 check "tamagi-doctor: 14 checks in JSON (including composefs) + --report Markdown" bash -c 'tamagi-doctor --json | jq -e "(.checks | length) == 14 and any(.checks[]; .id == \"composefs\") and all(.checks[]; .id and .status and .summary)" && tamagi-doctor --report | grep -q "Tamagi Soak-Test Report"'
-check "composefs-rs + bootc + MCP OS: cfsctl, tamagi-cfs, mcp-tamagi-os and theme sync (foot + OpenCode)" bash -c '
+check "composefs-rs + bootc + MCP OS: cfsctl, tamagi-cfs, mcp-tamagi-os and theme sync (foot + OpenCode)" bash -ec '
     cfsctl --help >/dev/null
     tamagi-cfs status --json | jq -e ".cfsctl == true" >/dev/null
     tamagi sys cfs --help | grep -q "tamagi-cfs"
@@ -682,6 +704,8 @@ check "composefs-rs + bootc + MCP OS: cfsctl, tamagi-cfs, mcp-tamagi-os and them
     tamagi ai profile use local >/dev/null
     rm -rf /tmp/aip-test
     export XDG_CONFIG_HOME=/tmp/th-test XDG_DATA_HOME=/tmp/th-data; rm -rf /tmp/th-test /tmp/th-data
+    # tamagi-theme only themes OpenCode for users who have its config directory.
+    mkdir -p /tmp/th-test/opencode
     tamagi-theme set nord >/dev/null 2>&1
     test -s /tmp/th-test/foot/foot.ini
     jq -e ".theme.primary" /tmp/th-test/opencode/themes/tamagi.json >/dev/null

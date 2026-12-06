@@ -20,20 +20,28 @@ while read -r copr; do
 done < "$work/coprs"
 while IFS='=' read -r id base key; do
     [[ -n $id && -n $base ]] || continue
+    [[ -n $key ]] || { echo "missing gpgkey for repository $id" >&2; exit 1; }
     base=${base//\$basearch/$arch}
-    repo+=("--repofrompath=$id,$base")
-    if [[ -n $key ]]; then repo+=("--setopt=$id.gpgcheck=1" "--setopt=$id.gpgkey=$key"); else repo+=("--setopt=$id.gpgcheck=0"); fi
+    repo+=("--repofrompath=$id,$base" "--setopt=$id.gpgcheck=1" "--setopt=$id.gpgkey=$key")
 done < "$work/repos"
 if [[ $(cat "$work/rpmfusion" 2>/dev/null || echo 0) == 1 ]]; then
+    rf_free_key="https://rpmfusion.org/keys?action=AttachFile&do=get&target=RPM-GPG-KEY-rpmfusion-free-fedora-2020"
+    [[ -f /etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-free-fedora-$ver ]] && rf_free_key="file:///etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-free-fedora-$ver"
+    rf_nonfree_key="https://rpmfusion.org/keys?action=AttachFile&do=get&target=RPM-GPG-KEY-rpmfusion-nonfree-fedora-2020"
+    [[ -f /etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-fedora-$ver ]] && rf_nonfree_key="file:///etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-fedora-$ver"
     repo+=(
         "--repofrompath=tamagi-rpmfusion-free,https://download1.rpmfusion.org/free/fedora/releases/$ver/Everything/$arch/os/"
-        "--setopt=tamagi-rpmfusion-free.gpgcheck=0"
+        "--setopt=tamagi-rpmfusion-free.gpgcheck=1"
+        "--setopt=tamagi-rpmfusion-free.gpgkey=$rf_free_key"
         "--repofrompath=tamagi-rpmfusion-free-updates,https://download1.rpmfusion.org/free/fedora/updates/$ver/$arch/"
-        "--setopt=tamagi-rpmfusion-free-updates.gpgcheck=0"
+        "--setopt=tamagi-rpmfusion-free-updates.gpgcheck=1"
+        "--setopt=tamagi-rpmfusion-free-updates.gpgkey=$rf_free_key"
         "--repofrompath=tamagi-rpmfusion-nonfree,https://download1.rpmfusion.org/nonfree/fedora/releases/$ver/Everything/$arch/os/"
-        "--setopt=tamagi-rpmfusion-nonfree.gpgcheck=0"
+        "--setopt=tamagi-rpmfusion-nonfree.gpgcheck=1"
+        "--setopt=tamagi-rpmfusion-nonfree.gpgkey=$rf_nonfree_key"
         "--repofrompath=tamagi-rpmfusion-nonfree-updates,https://download1.rpmfusion.org/nonfree/fedora/updates/$ver/$arch/"
-        "--setopt=tamagi-rpmfusion-nonfree-updates.gpgcheck=0"
+        "--setopt=tamagi-rpmfusion-nonfree-updates.gpgcheck=1"
+        "--setopt=tamagi-rpmfusion-nonfree-updates.gpgkey=$rf_nonfree_key"
     )
 fi
 

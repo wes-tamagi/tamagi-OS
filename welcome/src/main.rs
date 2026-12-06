@@ -86,7 +86,7 @@ fn main() -> std::process::ExitCode {
             // Clock: 24 hours, except in English, which uses AM/PM.
             system::write_clock(i18n::lang());
             // The terminal apps start in step with the COSMIC theme.
-            system::spawn_quiet(&["tamagi-theme", "sync"]);
+            system::spawn_quiet(&["tamagi", "sys", "desktop", "theme", "sync"]);
             let result = app::run();
             system::remove_sudo_shim();
             match result {

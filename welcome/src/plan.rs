@@ -86,7 +86,7 @@ pub fn steps(choices: &Choices) -> Vec<Step> {
     if choices.tpm {
         // TPM + PIN: the disk password and the new PIN are typed in a terminal
         // (systemd-cryptenroll asks there; nothing goes through this window).
-        steps.push(Step { argv: argv(&["foot", "--title", "Tamagi", "--", "tamagi-setup", "tpm-unlock", "pin"]), title: "Encrypted disk", weight: 1 });
+        steps.push(Step { argv: argv(&["foot", "--title", "Tamagi", "--", "tamagi", "sys", "setup", "tpm-unlock", "pin"]), title: "Encrypted disk", weight: 1 });
     }
     let actions = choices.actions();
     if !actions.is_empty() {
@@ -165,7 +165,7 @@ mod tests {
     fn tpm_goes_first() {
         let choices = Choices { browser: None, picked: s(&["flatpak:flathub:org.gimp.GIMP"]), tpm: true };
         let all = steps(&choices);
-        assert_eq!(all[0].argv, s(&["foot", "--title", "Tamagi", "--", "tamagi-setup", "tpm-unlock", "pin"]));
+        assert_eq!(all[0].argv, s(&["foot", "--title", "Tamagi", "--", "tamagi", "sys", "setup", "tpm-unlock", "pin"]));
         assert_eq!(all[1].argv, s(&["tamagi", "pkg", "--actions", "flatpak:flathub:org.gimp.GIMP"]));
         assert_eq!(all.len(), 2);
         assert!(!choices.is_empty());

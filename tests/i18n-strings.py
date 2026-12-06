@@ -92,17 +92,14 @@ def check_actions_toml(root):
 
 
 def command_list(root):
-    """Groups and descriptions of the COMMANDS table of `tamagi` (shown by
-    `tamagi` with no arguments): they go through t() as variables."""
+    """Descriptions of the PROFILES, COMMANDS and FILE_COMMANDS tables of
+    `tamagi` (shown by `tamagi` with no arguments): they go through t()."""
     # `tamagi` is a Rust program: the table is in its source, in the repository.
     src = root.parent / "rust/tamagi/src/main.rs"
     if not src.is_file():
         return []
     text = src.read_text(encoding="utf-8")
-    found = []
-    for group, desc in re.findall(r'^    \("([^"]+)", "[a-z-]+", "([^"]+)"\),$', text, re.M):
-        found += [group, desc]
-    return found
+    return re.findall(r'^    \("[^"]+", "([^"]+)"\),$', text, re.M)
 
 
 def devbox_labels(root):

@@ -100,8 +100,10 @@ Super+Space opens the menu · Super+K shows shortcuts · Super+A quick actions.	
 e.g. rust@latest, node@lts, python@3.13, go	ex. : rust@latest, node@lts, python@3.13, go
 error	erreur
 This machine	Cette machine
+recommended here	recommandé ici
 no .gguf file found	aucun fichier .gguf trouvé
 Already installed	Déjà installé
+the download is not a GGUF model file (a web page?)	le téléchargement n'est pas un fichier de modèle GGUF (une page web ?)
 Downloading	Téléchargement
 unknown preset	profil inconnu
 No models installed. Run: tamagi ai setup	Aucun modèle installé. Lancez : tamagi ai setup
@@ -505,7 +507,7 @@ only build the file (-o <file>), without installing	génère seulement le fichie
 mkfs.erofs missing (erofs-utils package)	mkfs.erofs manquant (paquet erofs-utils)
 nothing to do: all requested packages are already in the image	rien à faire : tout est déjà dans l'image
 these base image packages would be upgraded by the layer:	ces paquets de l'image seraient mis à jour par la couche :
-update the system first (tamagi-update) or retry with --allow-upgrade	mettez d'abord le système à jour (tamagi-update) ou réessayez avec --allow-upgrade
+update the system first (tamagi update) or retry with --allow-upgrade	mettez d'abord le système à jour (tamagi update) ou réessayez avec --allow-upgrade
 packages install nothing into /usr	les paquets n'installent rien dans /usr
 specify at least one package	indiquez au moins un paquet
 invalid package	paquet invalide
@@ -866,6 +868,7 @@ Distrobox boxes	Boîtes distrobox
 enter a project folder: the jail cannot be the whole home folder	entrez dans le dossier d'un projet : la cage ne peut pas être tout le dossier personnel
 Save point (git)	Point de retour (git)
 Save point (files)	Point de retour (fichiers)
+warning: database snapshot failed	avertissement : échec de l'instantané de la base de données
 runs in the development box	s'exécute dans la boîte de développement
 Jail	Cage
 on the host, without compilers	sur l'hôte, sans compilateurs

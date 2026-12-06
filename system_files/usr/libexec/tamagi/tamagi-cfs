@@ -48,7 +48,8 @@ cmd_status() {
             --arg booted "$booted_verity" \
             --arg staged "$staged_verity" \
             --arg rollback "$rollback_verity" \
-            '{bootc: $bootc, cmdline_digest: $digest, root_mount: $root, kernel_fsverity: ($fsverity == "yes"), verity: {booted: $booted, staged: $staged, rollback: $rollback}}'
+            --argjson cfsctl "$(command -v cfsctl >/dev/null 2>&1 && echo true || echo false)" \
+            '{bootc: $bootc, cfsctl: $cfsctl, cmdline_digest: $digest, root_mount: $root, kernel_fsverity: ($fsverity == "yes"), verity: {booted: $booted, staged: $staged, rollback: $rollback}}'
         return 0
     fi
     echo ":: $(t "Composefs & bootc integrity")"

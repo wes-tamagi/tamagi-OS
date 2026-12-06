@@ -62,7 +62,7 @@ def abi_version(libc):
 
 
 def secret_paths():
-    paths = list(SECRETS)
+    paths = list(SECRETS) + [f"/run/user/{os.getuid()}/keyring"]
     extra = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.join(HOME, ".config")),
                          "tamagi", "sandbox-segredos")
     try:

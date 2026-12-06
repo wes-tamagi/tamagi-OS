@@ -85,7 +85,7 @@ fn valid_copr(s: &str) -> bool {
     }
 }
 
-/// ^[a-z][a-z0-9-]*=https://[^=[:space:],]+(=https://[^=[:space:],]+)?$
+/// ^[a-z][a-z0-9-]*=https://[^=[:space:],]+=https://[^=[:space:],]+$
 fn valid_repo(s: &str) -> bool {
     let url = |u: &str| match u.strip_prefix("https://") {
         Some(rest) => !rest.is_empty() && all(rest, |c| c != '=' && c != ',' && !c.is_whitespace()),
@@ -99,7 +99,7 @@ fn valid_repo(s: &str) -> bool {
         return false;
     }
     let id_ok = matches!(id.chars().next(), Some('a'..='z')) && all(id, |c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
-    id_ok && base.is_some_and(url) && key.map_or(true, url)
+    id_ok && base.is_some_and(url) && key.is_some_and(url)
 }
 
 /// ^[A-Za-z0-9@_.-]+\.(service|socket|timer|path)$
@@ -138,7 +138,7 @@ fn parse_build_args(args: &[String], overlay_dir: &Path) -> Result<Request, Refu
             "--rpmfusion" => r.rpmfusion = true,
             "--repo" => {
                 if !valid_repo(next) {
-                    return Err(Refused::Text("--repo id=https://baseurl[=https://gpgkey]".into()));
+                    return Err(Refused::Text("--repo id=https://baseurl=https://gpgkey".into()));
                 }
                 r.repos.push(next.into());
                 i += 1;
@@ -339,7 +339,7 @@ impl App {
         println!("  tamagi-layer temp                    {}", t("writable /usr until next reboot"));
         println!("  tamagi-layer build <nome> <pacote>…  {}", t("only build the file (-o <file>), without installing"));
         println!("  --copr owner/project   --rpmfusion   --allow-upgrade");
-        println!("  --repo id=baseurl[=gpgkey-url]       {}", t("extra RPM repository (e.g. Google Chrome's)"));
+        println!("  --repo id=baseurl=gpgkey-url         {}", t("extra RPM repository (e.g. Google Chrome's)"));
         println!("  --unit name.socket                   {}", t("systemd unit the layer starts at every boot"));
         println!("  --overlay name                       {}", t("extra files of the image that go in with the layer"));
         exit(code)
@@ -465,7 +465,7 @@ impl App {
         c.arg(w.join("inner.sh")).arg(w).arg(&r.name).arg(if r.allow_upgrade { "1" } else { "0" });
         c.env("MSG_ALREADY", self.t("nothing to do: all requested packages are already in the image"))
             .env("MSG_UPGRADED", self.t("these base image packages would be upgraded by the layer:"))
-            .env("MSG_UPGRADE_HINT", self.t("update the system first (tamagi-update) or retry with --allow-upgrade"))
+            .env("MSG_UPGRADE_HINT", self.t("update the system first (tamagi update) or retry with --allow-upgrade"))
             .env("MSG_NOUSR", self.t("packages install nothing into /usr"));
         self.run(c)?;
 
@@ -763,15 +763,16 @@ mod tests {
     #[test]
     fn repos() {
         assert!(valid_repo("docker-ce=https://download.docker.com/linux/fedora/45/x86_64/stable=https://download.docker.com/linux/fedora/gpg"));
-        assert!(valid_repo("chrome=https://dl.google.com/linux/chrome/rpm/stable/$basearch"));
+        assert!(valid_repo("chrome=https://dl.google.com/linux/chrome/rpm/stable/$basearch=https://dl.google.com/linux/linux_signing_key.pub"));
+        assert!(!valid_repo("chrome=https://dl.google.com/linux/chrome/rpm/stable/$basearch"));
         assert!(!valid_repo("ruim"));
-        assert!(!valid_repo("x=http://insecure.example/repo"));
-        assert!(!valid_repo("X=https://example.org/r"));
-        assert!(!valid_repo("x=https://example.org/r,--setopt=evil"));
+        assert!(!valid_repo("x=http://insecure.example/repo=https://example.org/key"));
+        assert!(!valid_repo("X=https://example.org/r=https://example.org/key"));
+        assert!(!valid_repo("x=https://example.org/r,--setopt=evil=https://example.org/key"));
         assert!(!valid_repo("x=https://example.org/r=https://k=https://extra"));
-        assert!(!valid_repo("x=https://example.org/a b"));
-        assert!(!valid_repo("x=https://"));
-        assert!(!valid_repo("=https://example.org/r"));
+        assert!(!valid_repo("x=https://example.org/a b=https://example.org/key"));
+        assert!(!valid_repo("x=https://=https://example.org/key"));
+        assert!(!valid_repo("=https://example.org/r=https://example.org/key"));
     }
 
     #[test]
@@ -788,11 +789,11 @@ mod tests {
 
     #[test]
     fn parses_a_full_request() {
-        let r = parse(&["virt", "--rpmfusion", "--copr", "o/p", "--repo", "a=https://e.org/r", "--unit", "x.socket", "--allow-upgrade", "-o", "/tmp/x.raw", "qemu-kvm", "virt-manager"]).unwrap();
+        let r = parse(&["virt", "--rpmfusion", "--copr", "o/p", "--repo", "a=https://e.org/r=https://e.org/gpg", "--unit", "x.socket", "--allow-upgrade", "-o", "/tmp/x.raw", "qemu-kvm", "virt-manager"]).unwrap();
         assert_eq!(r.name, "virt");
         assert_eq!(r.pkgs, strs(&["qemu-kvm", "virt-manager"]));
         assert_eq!(r.coprs, strs(&["o/p"]));
-        assert_eq!(r.repos, strs(&["a=https://e.org/r"]));
+        assert_eq!(r.repos, strs(&["a=https://e.org/r=https://e.org/gpg"]));
         assert_eq!(r.units, strs(&["x.socket"]));
         assert!(r.rpmfusion && r.allow_upgrade);
         assert_eq!(r.out, "/tmp/x.raw");
@@ -806,12 +807,13 @@ mod tests {
         assert_eq!(parse(&["ok"]), Err(Refused::Key("specify at least one package", String::new())));
         assert_eq!(parse(&["Ruim Nome", "cowsay"]), Err(Refused::Key("invalid name", ": 'Ruim Nome'".into())));
         assert_eq!(parse(&["ok", "x;rm"]), Err(Refused::Key("invalid package", ": x;rm".into())));
-        assert_eq!(parse(&["x", "--repo", "ruim", "cowsay"]), Err(Refused::Text("--repo id=https://baseurl[=https://gpgkey]".into())));
+        assert_eq!(parse(&["x", "--repo", "ruim", "cowsay"]), Err(Refused::Text("--repo id=https://baseurl=https://gpgkey".into())));
+        assert_eq!(parse(&["x", "--repo", "a=https://e.org/r", "cowsay"]), Err(Refused::Text("--repo id=https://baseurl=https://gpgkey".into())));
         assert_eq!(parse(&["x", "--unit", "ruim", "cowsay"]), Err(Refused::Text("--unit name.service|socket|timer|path".into())));
         assert_eq!(parse(&["x", "--copr", "ruim", "cowsay"]), Err(Refused::Text("--copr dono/projeto".into())));
         assert_eq!(parse(&["x", "--nope", "cowsay"]), Err(Refused::Key("unknown option", ": --nope".into())));
         assert_eq!(parse(&["x", "cowsay", "--overlay", "gaming"]), Err(Refused::Text("--overlay <name in /nonexistent-overlays>".into())));
-        assert_eq!(parse(&["x", "cowsay", "--repo"]), Err(Refused::Text("--repo id=https://baseurl[=https://gpgkey]".into())));
+        assert_eq!(parse(&["x", "cowsay", "--repo"]), Err(Refused::Text("--repo id=https://baseurl=https://gpgkey".into())));
         assert_eq!(parse(&["x", "cowsay", "-o"]), Err(Refused::Text("-o <arquivo>".into())));
     }
 
@@ -847,6 +849,7 @@ mod tests {
     fn the_inner_script_is_the_shell_one() {
         assert!(INNER.starts_with("set -euo pipefail\n"));
         assert!(INNER.contains("usr/lib/opt") && INNER.contains("tamagi-layer-$name-var.conf") && INNER.contains("%{NAME}.%{ARCH}"));
+        assert!(!INNER.contains("gpgcheck=0"));
         assert!(INNER.trim_end().ends_with("chmod 0644 \"$work/layer.raw\""));
     }
 }

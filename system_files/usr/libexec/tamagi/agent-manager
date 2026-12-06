@@ -279,7 +279,8 @@ save_point() {
     if (( db )); then
         for name in postgres mysql mariadb redis valkey mongo; do
             [[ $(podman container inspect -f '{{.State.Running}}' "tamagi-db-$name" 2>/dev/null) == true ]] || continue
-            tamagi-db snapshot "$name" "before-$label-$stamp" || true
+            "${TAMAGI_LIBEXEC:-/usr/libexec/tamagi}/tamagi-db" snapshot "$name" "before-$label-$stamp" \
+                || echo "$(t "warning: database snapshot failed"): $name" >&2
         done
     fi
 }

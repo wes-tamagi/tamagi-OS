@@ -294,7 +294,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "bash -c '. /usr/libexec/tamagi/i18n; pkg=$(gum input --placeholder \"$(t \"Fedora package to try (e.g. htop)\")\") || exit 0; [[ -n $pkg ]] && tamagi-try $pkg'"
+command = "bash -c '. /usr/libexec/tamagi/i18n; pkg=$(gum input --placeholder \"$(t \"Fedora package to try (e.g. htop)\")\") || exit 0; [[ -n $pkg ]] && tamagi dev try \"$pkg\"'"
 keywords = "try experimentar testar descartavel disposable package pacote"
 [action.title]
 pt = "Experimentar um pacote sem instalar"
@@ -378,7 +378,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "bash -c '. /usr/libexec/tamagi/i18n; tool=$(gum input --placeholder \"$(t \"e.g. rust@latest, node@lts, python@3.13, go\")\") || exit 0; [[ -n $tool ]] && tamagi-devbox lang $tool'"
+command = "bash -c '. /usr/libexec/tamagi/i18n; tool=$(gum input --placeholder \"$(t \"e.g. rust@latest, node@lts, python@3.13, go\")\") || exit 0; [[ -n $tool ]] && tamagi dev box lang \"$tool\"'"
 keywords = "mise rust node python go java bun deno runtime dev"
 [action.title]
 pt = "Instalar linguagem ou runtime (mise, na caixa dev)"
@@ -1201,7 +1201,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "hostnamectl && echo && tamagi-doctor --report"
+command = "hostnamectl && echo && tamagi sys doctor --report"
 keywords = "info hardware specs cpu gpu ram npu kernel edition"
 [action.title]
 pt = "Informações da máquina"

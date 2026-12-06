@@ -123,10 +123,10 @@ lint:
             system_files/etc/profile.d/tamagi.sh system_files/usr/share/bash-completion/completions/tamagi \
             $(grep -lE "^#!/usr/bin/(env )?bash" system_files/usr/bin/* system_files/usr/libexec/tamagi/* live/files/usr/libexec/*) \
         && python3 -c "import ast, sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]" \
-            system_files/usr/libexec/tamagi/agent-local system_files/usr/libexec/tamagi/ai-profile system_files/usr/libexec/tamagi/tamagi-dns \
+            system_files/usr/libexec/tamagi/agent-local system_files/usr/libexec/tamagi/ai-heal system_files/usr/libexec/tamagi/ai-profile system_files/usr/libexec/tamagi/tamagi-dns \
             system_files/usr/libexec/tamagi/tamagi-snap system_files/usr/libexec/tamagi/tamagi-capture system_files/usr/libexec/tamagi/tamagi-rewind \
             system_files/usr/libexec/tamagi/tamagi-workspace \
-            system_files/usr/libexec/tamagi/egress-guard \
+            system_files/usr/libexec/tamagi/egress-guard system_files/usr/libexec/tamagi/sandbox system_files/usr/libexec/tamagi/hdr-displays \
             system_files/usr/libexec/tamagi/mcp-tamagi-os \
             system_files/usr/libexec/tamagi/tamagi_i18n.py system_files/usr/libexec/tamagi/gum-multi \
             system_files/usr/libexec/tamagi/update-changes \

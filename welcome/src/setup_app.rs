@@ -311,7 +311,7 @@ impl Application for Setup {
                     }
                     self.keep = found.preservable();
                     if self.keep && !self.user_touched && self.user.is_empty() {
-                        if let Some(first_user) = found.users().split_whitespace().next() {
+                        if let Some(first_user) = found.first_user() {
                             if check_username(first_user, sys::user_taken).is_ok() {
                                 self.user = first_user.to_string();
                             }

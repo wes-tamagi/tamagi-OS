@@ -249,6 +249,12 @@ impl Found {
         self.get("USERS")
     }
 
+    pub fn first_user(&self) -> Option<&str> {
+        self.users()
+            .split(|c: char| c == ',' || c.is_whitespace())
+            .find(|s| !s.is_empty())
+    }
+
     /// The lines added to the answers to keep it.
     fn answers(&self) -> Vec<(String, String)> {
         let mut out = vec![("PRESERVE_HOME".to_string(), "1".to_string()), ("PRESERVE_MODE".to_string(), self.get("PRESERVABLE").to_string())];
@@ -547,5 +553,12 @@ mod tests {
         assert_eq!(parse_progress("PROGRESS 250 x"), Some((100, "x".into())));
         assert_eq!(parse_progress("PROGRESS x y"), None);
         assert_eq!(parse_progress("bootc: copying"), None);
+    }
+
+    #[test]
+    fn first_user_handles_comma_and_space_lists() {
+        assert_eq!(Found::parse("USERS=ana,bia\n").first_user(), Some("ana"));
+        assert_eq!(Found::parse("USERS=ana bia\n").first_user(), Some("ana"));
+        assert_eq!(Found::parse("USERS=\n").first_user(), None);
     }
 }

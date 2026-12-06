@@ -28,6 +28,12 @@ student_home() {
     getent passwd "$u" | cut -d: -f6
 }
 
+student_wayland() {
+    local uid=$1 wl=""
+    wl=$(find "/run/user/$uid" -maxdepth 1 -type s -name 'wayland-*' -printf '%f\n' 2>/dev/null | sort | head -1 || true)
+    echo "${wl:-wayland-1}"
+}
+
 cmd_status() {
     local u home url locked="no"
     u=$(student_user)
@@ -54,10 +60,12 @@ cmd_history() {
     home=$(student_home)
     db="$home/.config/chromium/Default/History"
     [[ -f $db ]] || { echo "$(t "No browsing history yet.")"; return 0; }
-    tmp=$(mktemp /tmp/tamagi-skl-hist.XXXXXX)
-    trap 'rm -f "$tmp"' RETURN
-    cp "$db" "$tmp"
-    python3 - "$tmp" "$days" <<'PY'
+    tmp=$(mktemp -d /tmp/tamagi-skl-hist.XXXXXX)
+    trap 'rm -rf "$tmp"' RETURN
+    cp "$db" "$tmp/History"
+    [[ -f "$db-wal" ]] && cp "$db-wal" "$tmp/History-wal"
+    [[ -f "$db-shm" ]] && cp "$db-shm" "$tmp/History-shm"
+    python3 - "$tmp/History" "$days" <<'PY'
 import datetime, sqlite3, sys
 db_path, days = sys.argv[1], int(sys.argv[2])
 cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
@@ -89,12 +97,13 @@ cmd_homepage() {
 
 cmd_open() {
     need_root
-    local url=${1:-} u uid
+    local url=${1:-} u uid wl
     [[ $url =~ ^https?://[^[:space:]]+$ ]] || die "usage: sudo tamagi-skl open https://..."
     u=$(student_user)
     uid=$(id -u "$u" 2>/dev/null) || die "student user not found: $u"
+    wl=$(student_wayland "$uid")
     runuser -u "$u" -- env XDG_RUNTIME_DIR="/run/user/$uid" \
-        WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}" \
+        WAYLAND_DISPLAY="$wl" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
         setsid -f /usr/bin/chromium-browser "$url" >/dev/null 2>&1
     echo "$(t "Opened on student session"): $url"
@@ -147,13 +156,14 @@ cmd_panel_lock() {
 
 cmd_reset_session() {
     need_root
-    local u uid
+    local u uid wl
     u=$(student_user)
     uid=$(id -u "$u" 2>/dev/null) || die "student user not found: $u"
     pkill -u "$u" -x chrome 2>/dev/null || pkill -u "$u" -f chromium-browser 2>/dev/null || true
     sleep 1
+    wl=$(student_wayland "$uid")
     runuser -u "$u" -- env XDG_RUNTIME_DIR="/run/user/$uid" \
-        WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}" \
+        WAYLAND_DISPLAY="$wl" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
         setsid -f /usr/libexec/tamagi/skl-browser-launch >/dev/null 2>&1
     echo "$(t "Student browser session reset (login cleared, 15-day history kept).")"

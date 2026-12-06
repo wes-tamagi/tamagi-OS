@@ -119,6 +119,7 @@ fn route_ai(args: &[String]) -> ! {
             ui::phase(&format!("tamagi ai — {}", t("AI agents, Shadow CoW, flights, MCP Quadlets, and local llama.cpp")));
             println!();
             println!("  tamagi ai ask [prompt]                    chat with local system agent");
+            println!("  tamagi ai heal [--plan]                   offline AI diagnosis + confirmed recovery");
             println!("  tamagi ai code [args]                     launch OpenCode connected to Tamagi AI & MCP");
             println!("  tamagi ai agents [list|install|remove|update]");
             println!("  tamagi ai run [opts] <agent>              run coding agent jailed (--shadow, --egress-guard)");

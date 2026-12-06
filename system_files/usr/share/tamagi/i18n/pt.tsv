@@ -100,8 +100,10 @@ Super+Space opens the menu · Super+K shows shortcuts · Super+A quick actions.	
 e.g. rust@latest, node@lts, python@3.13, go	ex.: rust@latest, node@lts, python@3.13, go
 error	erro
 This machine	Esta máquina
+recommended here	recomendado aqui
 no .gguf file found	não achei um arquivo .gguf
 Already installed	Já instalado
+the download is not a GGUF model file (a web page?)	o download não é um arquivo de modelo GGUF (uma página web?)
 Downloading	Baixando
 unknown preset	preset desconhecido
 No models installed. Run: tamagi ai setup	Nenhum modelo instalado. Rode: tamagi ai setup
@@ -505,7 +507,7 @@ only build the file (-o <file>), without installing	só gera o arquivo (-o <arqu
 mkfs.erofs missing (erofs-utils package)	falta o mkfs.erofs (pacote erofs-utils)
 nothing to do: all requested packages are already in the image	nada a fazer: tudo isso já está na imagem
 these base image packages would be upgraded by the layer:	estes pacotes da imagem seriam atualizados pela camada:
-update the system first (tamagi-update) or retry with --allow-upgrade	atualize o sistema primeiro (tamagi-update) ou repita com --allow-upgrade
+update the system first (tamagi update) or retry with --allow-upgrade	atualize o sistema primeiro (tamagi update) ou repita com --allow-upgrade
 packages install nothing into /usr	os pacotes não instalam nada em /usr
 specify at least one package	diga pelo menos um pacote
 invalid package	pacote inválido
@@ -866,6 +868,7 @@ Distrobox boxes	Caixas distrobox
 enter a project folder: the jail cannot be the whole home folder	entre na pasta de um projeto: a jaula não pode ser a pasta pessoal inteira
 Save point (git)	Ponto de retorno (git)
 Save point (files)	Ponto de retorno (arquivos)
+warning: database snapshot failed	aviso: falha no snapshot do banco de dados
 runs in the development box	roda na caixa de desenvolvimento
 Jail	Jaula
 on the host, without compilers	no host, sem compiladores

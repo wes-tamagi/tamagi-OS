@@ -11,6 +11,18 @@ case "${1:-}" in
         echo
         echo "Done: the machine now matches the file."
         ;;
+    sys)
+        shift
+        case "${1:-}" in
+            setup) shift; exec "$(dirname "$0")/tamagi-setup" "$@" ;;
+            desktop)
+                shift
+                case "${1:-}" in
+                    theme) shift; exec "$(dirname "$0")/tamagi-theme" "$@" ;;
+                esac
+                ;;
+        esac
+        ;;
     pkg)
         shift
         case "${1:-}" in

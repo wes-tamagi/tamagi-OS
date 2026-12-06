@@ -80,6 +80,7 @@ if [[ $EDITION == skl || $EDITION == skl-os ]]; then
     rpm -q cosmic-session cosmic-comp cosmic-files >/dev/null || { echo "removing cosmic-store took part of COSMIC with it" >&2; exit 1; }
     rm -rf /usr/bin/llama-* /usr/lib64/ggml /usr/lib64/libllama* /usr/lib64/libggml* \
            /usr/share/licenses/llama.cpp /usr/bin/claude /usr/bin/opencode \
+           /usr/bin/qwen /usr/bin/qwen-code /usr/bin/hermes \
            /usr/lib/systemd/user/llama-server.service
     echo "$EDITION: cosmic-store, llama.cpp and AI extras removed from the image"
 else
