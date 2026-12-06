@@ -55,7 +55,7 @@ Fedora 45 stable `updates` = **bootc 1.17.1-1.fc45**; `updates-testing` = **1.17
 | [`docs/validation.md`](./docs/validation.md) | Required validation chain (`just lint` → `just test-iso`) and reporting rules |
 | [`docs/tamagi-1.7.4-ideas.md`](./docs/tamagi-1.7.4-ideas.md) | Detailed proposals for Tamagi `1.7.4` |
 | [`docs/tamagi-1.7.5-plan.md`](./docs/tamagi-1.7.5-plan.md) | 1.7.5 plan: RAM reduction + AMD CPU/GPU improvements (proposal) |
-| [`docs/tamagi-radical-architecture-rfc.md`](./docs/tamagi-radical-architecture-rfc.md) | Base/kernel/desktop/encryption/launcher RFC, owner gates 1–6, and the BUG-01…29 audit with fix status |
+| [`docs/tamagi-radical-architecture-rfc.md`](./docs/tamagi-radical-architecture-rfc.md) | Base/kernel/desktop/encryption/launcher RFC, owner gates 1–6, and the BUG-01…33 audit with fix status |
 | [`docs/local-llm-work-ornith-gemma4.md`](./docs/local-llm-work-ornith-gemma4.md) | Open task queues for the local models: Ornith-1.5-9B (code) and the Gemma 4 family (vision, translations, MTP, catalog) |
 | [`docs/ai-models-comparison.md`](./docs/ai-models-comparison.md) | 2026 comparison of Qwen, Mistral, GLM-5.3, DeepSeek, Kimi, MiniMax, Gemini, Codex |
 | [`docs/arquitetura-recomendacoes.md`](./docs/arquitetura-recomendacoes.md) | Architecture audit and pending cleanups (`updates-testing`, Phase 2 applet) |

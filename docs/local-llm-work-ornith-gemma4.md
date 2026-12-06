@@ -75,12 +75,12 @@ tamagi ai run --host --offline --shadow --shadow-id ornith-sprint opencode
   The recipe body is inside single quotes (`bash -c '…'`), so the pattern uses double quotes and no quote characters inside. `$` before `)` is literal to bash there.
   - Paths like `/usr/libexec/tamagi/tamagi-…` must stay allowed: the `[^/…]` guard does that.
   - Do **not** write `(^|[^/…])`: GNU grep then matches libexec paths too (verified).
-  - Expected: 0 hits on the current tree, 3 hits on `git show HEAD:system_files/usr/share/tamagi/actions.toml` (the BUG-10 lines).
+  - Expected: 0 hits on the current tree, 3 hits on the pre-audit `c9bf015^` (the BUG-10 lines, fixed in `c9bf015`).
 - **Verify:**
   ```bash
   R='^command = .*[^/[:alnum:]_-]tamagi-(try|devbox|db|doctor|update|perf|boot-report|snap|setup)([^[:alnum:]_-]|$)'
   grep -nE "$R" system_files/usr/share/tamagi/actions.toml; echo "exit=$? (1 = clean)"
-  git show HEAD:system_files/usr/share/tamagi/actions.toml | grep -cE "$R"   # 3
+  git show c9bf015^:system_files/usr/share/tamagi/actions.toml | grep -cE "$R"   # 3
   ```
 
 ## Task O2 — `egress-guard --self-test` (BUG-08, remaining part)

@@ -113,6 +113,7 @@ lint:
             system_files/usr/libexec/tamagi/tamagi_i18n.py system_files/usr/libexec/tamagi/gum-multi \
             system_files/usr/libexec/tamagi/update-changes \
         && ! grep -rnE "tamagi (agents|devbox|db) " system_files/usr/bin/ system_files/usr/libexec/tamagi/ \
+        && ! grep -nE "^command = .*[^/[:alnum:]_-]tamagi-(try|devbox|db|doctor|update|perf|boot-report|snap|setup)([^[:alnum:]_-]|$)" system_files/usr/share/tamagi/actions.toml \
         && python3 tests/i18n-strings.py system_files --check \
         && echo "lint ok"'
 

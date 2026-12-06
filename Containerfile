@@ -14,13 +14,17 @@ ARG TAMAGI_DEFAULT_LANG=en
 
 # ── Stage 1: build llama.cpp (CPU + Vulkan) ──────────────────────────
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS llama
-ARG LLAMA_CPP_REF=v1.0.0
+# v1.1.1 adds the Qwen4 models (qwen4 pre-tokenizer, ggml-org/llama.cpp#33626).
+# The tag is pinned to its commit: a moved tag fails the build.
+ARG LLAMA_CPP_REF=v1.1.1
+ARG LLAMA_CPP_COMMIT=1579b02545274244eb159d204218d8dfab37baf0
 RUN dnf -y install --setopt=install_weak_deps=False \
         git-core cmake ninja-build clang llvm lld \
         vulkan-headers vulkan-loader-devel spirv-headers-devel glslc \
         openssl-devel && dnf clean all
 RUN git clone --filter=blob:none --branch "${LLAMA_CPP_REF}" \
-        https://github.com/ggml-org/llama.cpp /src
+        https://github.com/ggml-org/llama.cpp /src \
+    && test "$(git -C /src rev-parse HEAD)" = "${LLAMA_CPP_COMMIT}"
 WORKDIR /src
 RUN cmake -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
