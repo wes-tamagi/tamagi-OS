@@ -203,7 +203,8 @@ rpm -q google-noto-sans-fonts >/dev/null 2>&1 && { echo "google-noto-sans-fonts 
 fc-cache -f >/dev/null
 [[ $(fc-match -f '%{family}' sans-serif) == "Roboto Flex" ]] || { echo "sans-serif is not Roboto Flex" >&2; exit 1; }
 [[ $(fc-list 'Roboto Flex' family | sort -u) == "Roboto Flex" ]] || { echo "Roboto Flex missing or duplicated" >&2; exit 1; }
-[[ $(fc-match -f '%{family}' 'sans-serif:lang=ja') != "Roboto Flex" ]] || { echo "no fallback font for Japanese" >&2; exit 1; }
+# No CJK fallback check: the image ships en/pt/es/fr only and 90-finalize.sh removes
+# google-noto-sans-cjk-fonts on purpose (owner decision; install CJK fonts on demand).
 
 # ── Panel and Start Menu ──
 if [[ $EDITION == skl || $EDITION == skl-os ]]; then
