@@ -1,0 +1,87 @@
+#!/usr/bin/bash
+# plasma-pin — pins apps to the Plasma task manager (the panel's launchers).
+#
+#   plasma-pin add <desktop-id>            pin (no .desktop suffix)
+#   plasma-pin remove <desktop-id>         unpin
+#   plasma-pin replace <old-id> <new-id>   swap one pin for another, in place
+#   plasma-pin list                        pinned ids, one per line
+#   plasma-pin wait [seconds]              wait for the session's panel (default 90 s)
+#
+# In a running session the change goes through plasmashell's scripting API
+# (D-Bus), so the panel updates at once and plasmashell does not overwrite it
+# later. Without a session (first boot, tests) the launchers= lines of the
+# user's layout file are edited directly; before the first login there is no
+# layout yet, and the image's default layout already pins the right apps.
+set -euo pipefail
+
+APPLETSRC="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
+valid() { [[ $1 =~ ^[A-Za-z0-9._-]+$ ]] || { echo "invalid desktop id: $1" >&2; exit 2; }; }
+
+live() { # live <op> <a> [b]: true when plasmashell applied it to at least one task manager
+    local js out
+    js=$(cat <<JS
+var op = "$1", a = "applications:$2.desktop", b = "applications:${3:-}.desktop", n = 0;
+panels().forEach(function (panel) {
+    panel.widgets().forEach(function (w) {
+        if (w.type !== "org.kde.plasma.icontasks" && w.type !== "org.kde.plasma.taskmanager") return;
+        n++;
+        if (op === "none") return;
+        w.currentConfigGroup = ["General"];
+        var l = w.readConfig("launchers");
+        if (typeof l === "string") l = l ? l.split(",") : [];
+        if (op === "add" && l.indexOf(a) < 0) l.push(a);
+        if (op === "remove") l = l.filter(function (x) { return x !== a; });
+        if (op === "replace") l = l.map(function (x) { return x === a ? b : x; });
+        w.writeConfig("launchers", l);
+        w.reloadConfig();
+    });
+});
+print("tasks=" + n);
+JS
+)
+    # A shell still loading its layout (first login) has no task manager yet:
+    # that is not "applied", so the caller can wait or fall back.
+    out=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$js" 2>/dev/null) || return 1
+    [[ $out =~ tasks=[1-9] ]]
+}
+
+offline() { # offline <op> <a> [b]: edit the launchers= lines of the layout file
+    [[ -f $APPLETSRC ]] || return 0
+    python3 - "$APPLETSRC" "$1" "applications:$2.desktop" "applications:${3:-}.desktop" <<'PY'
+import sys
+path, op, a, b = sys.argv[1:5]
+out = []
+for line in open(path, encoding="utf-8").read().splitlines():
+    if line.startswith("launchers="):
+        items = [x for x in line[len("launchers="):].split(",") if x]
+        if op == "add" and a not in items:
+            items.append(a)
+        elif op == "remove":
+            items = [x for x in items if x != a]
+        elif op == "replace":
+            items = [b if x == a else x for x in items]
+        line = "launchers=" + ",".join(items)
+    out.append(line)
+open(path, "w", encoding="utf-8").write("\n".join(out) + "\n")
+PY
+}
+
+case "${1:-}" in
+    add|remove)
+        [[ -n ${2:-} ]] || { echo "usage: plasma-pin $1 <desktop-id>" >&2; exit 2; }
+        valid "$2"; live "$1" "$2" || offline "$1" "$2" ;;
+    replace)
+        [[ -n ${2:-} && -n ${3:-} ]] || { echo "usage: plasma-pin replace <old-id> <new-id>" >&2; exit 2; }
+        valid "$2"; valid "$3"; live replace "$2" "$3" || offline replace "$2" "$3" ;;
+    wait)
+        [[ ${2:-90} =~ ^[0-9]+$ ]] || { echo "usage: plasma-pin wait [seconds]" >&2; exit 2; }
+        end=$((SECONDS + ${2:-90}))
+        until live none probe; do
+            (( SECONDS < end )) || exit 1
+            sleep 2
+        done ;;
+    list)
+        [[ -f $APPLETSRC ]] || exit 0
+        sed -n 's/^launchers=//p' "$APPLETSRC" | tr ',' '\n' | sed -n 's/^applications:\(.*\)\.desktop$/\1/p' | awk '!seen[$0]++' ;;
+    *) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 2 ;;
+esac

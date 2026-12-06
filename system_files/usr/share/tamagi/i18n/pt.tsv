@@ -715,7 +715,7 @@ Installing what you chose	Instalando o que você escolheu
 You can keep using the computer: this window tells you when it is done.	Pode continuar usando o computador: esta janela avisa quando terminar.
 What you chose at first login has been installed.	O que você escolheu no primeiro login foi instalado.
 Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts.	Super+Espaço abre o menu · Super+A a paleta de comandos · Super+K os atalhos.
-Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper).	Temas e papéis de parede: Configurações do COSMIC (Aparência e Papel de parede).
+Themes and wallpapers: System Settings (Colors & Themes, Wallpaper).	Temas e papéis de parede: Configurações do sistema (Cores e temas, Papel de parede).
 Every command of the system: tamagi	Todos os comandos do sistema: tamagi
 Native games	Jogos nativos
 Could not install	Não deu para instalar
@@ -1303,7 +1303,7 @@ GPU & drivers	GPU e drivers
 GPU & hardware drivers	GPU e drivers de hardware
 Graphics hardware: standard Mesa & Vulkan drivers are active. Tick extra GPU compute or codec layers below only if your workload needs them.	Placa de vídeo: os drivers padrão Mesa e Vulkan já estão ativos. Marque camadas extras de computação GPU ou codecs abaixo apenas se precisar.
 Keep in /run/media (on demand)	Manter em /run/media (sob demanda)
-Leave secondary disks untouched; mount them when clicked in COSMIC Files.	Deixa os discos secundários intactos; são montados ao clicar no COSMIC Arquivos.
+Leave secondary disks untouched; mount them when clicked in Dolphin.	Deixa os discos secundários intactos; são montados ao clicar no Dolphin.
 /mnt/… (mounted automatically, files kept)	/mnt/… (montado automaticamente, arquivos preservados)
 Mount permanently in /mnt/…	Montar permanentemente em /mnt/…
 No matching apps in this list. Search the full catalog anytime with: tamagi pkg	Nenhum app correspondente nesta lista. Busque no catálogo completo a qualquer hora com: tamagi pkg
@@ -1390,3 +1390,18 @@ Security & malware blocking with DNS-over-TLS	Segurança e bloqueio de malware c
 Cisco OpenDNS reliable resolver with DNS-over-TLS	Resolvedor confiável Cisco OpenDNS com DNS-over-TLS
 Use network-assigned DNS (best for captive portals)	Usar o DNS da rede/roteador (melhor para portais cativos)
 code	código
+Chronos — Pomodoro timer (Rust)	Chronos — timer Pomodoro (Rust)
+gamescope asks for HDR; enable HDR for the display in System Settings (Display)	o gamescope pede HDR; ative o HDR da tela em Configurações do sistema (Tela)
+Inside Plasma	Dentro do Plasma
+KCalc — calculator	KCalc — calculadora
+Loupe — images (GNOME)	Loupe — imagens (GNOME)
+Marknote — Markdown notes	Marknote — notas em Markdown
+Pinned to the panel	Fixado no painel
+Plasma edits its own panel: right click on the panel › Show Panel Configuration	O Plasma edita o próprio painel: clique direito no painel › Mostrar configuração do painel
+Plasma has no automatic tiling: Meta+T opens the tile editor, and windows snap to the tiles with Shift held.	O Plasma não tem lado a lado automático: Meta+T abre o editor de blocos, e as janelas encaixam nos blocos segurando Shift.
+Plasma theme, font, tiling, keys, and capture	tema, fonte, lado a lado, atalhos e captura do Plasma
+Terminals following the Plasma colours	Terminais seguindo as cores do Plasma
+Unpinned from the panel	Desafixado do painel
+HP printers and scanners — HPLIP drivers for models that need more than driverless printing, native (asks for the password)	Impressoras e scanners HP — drivers HPLIP para modelos que precisam de mais que a impressão sem driver, nativo (pede a senha)
+Orca — screen reader with speech for blind and low-vision users, native (asks for the password)	Orca — leitor de tela com voz para pessoas cegas ou com baixa visão, nativo (pede a senha)
+Printer drivers for older printers — Gutenprint and Foomatic, native (asks for the password)	Drivers para impressoras antigas — Gutenprint e Foomatic, nativo (pede a senha)

@@ -388,7 +388,9 @@ enroll_luks_fresh() {
     MAPPER="luks-$LUKS_UUID"
     cryptsetup open --key-file "${A[LUKS_KEYFILE]}" "$target_part" "$MAPPER"
     ROOTDEV=/dev/mapper/$MAPPER
-    LUKS_OPTS=discard
+    # Bypass dm-crypt's work queues: measured on the owner's NVMe (RFC §4),
+    # +12-15 % random-read and +38-46 % random-write IOPS, sequential equal.
+    LUKS_OPTS=$LUKS_FAST_OPTS
     enroll_tpm "$target_part"
     # Force early fbcon takeover when LUKS is active so systemd-ask-password-console
     # is never hidden behind the frozen UEFI BGRT logo (Fedora deferred takeover).
@@ -396,6 +398,7 @@ enroll_luks_fresh() {
 }
 
 KARGS=(--karg "rootflags=subvol=root,compress=zstd:1,noatime")
+LUKS_FAST_OPTS=discard,no-read-workqueue,no-write-workqueue
 HOME_FSTAB_LINE=""
 
 if [[ $PRESERVE_HOME == 1 ]]; then
@@ -452,7 +455,7 @@ if [[ $PRESERVE_HOME == 1 ]]; then
             MAPPER="luks-$LUKS_UUID"
             cryptsetup open --key-file "${A[LUKS_KEYFILE]}" "$HOME_PART" "$MAPPER"
             ROOTDEV=/dev/mapper/$MAPPER
-            LUKS_OPTS=discard
+            LUKS_OPTS=$LUKS_FAST_OPTS
             enroll_tpm "$HOME_PART"
             KARGS+=(--karg "rd.luks.uuid=$LUKS_UUID" --karg "rd.luks.options=$LUKS_OPTS" --karg "fbcon=nodefer" --karg "console=tty0")
         fi

@@ -277,7 +277,6 @@ fn flathub_remote() {
     if !run_quiet("flatpak", &["remote-add", "--user", "--if-not-exists", "flathub", "/etc/flatpak/remotes.d/flathub.flatpakrepo"]) {
         let _ = run_quiet("flatpak", &["remote-add", "--user", "--if-not-exists", "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"]);
     }
-    let _ = run_quiet("flatpak", &["remote-add", "--user", "--if-not-exists", "cosmic", "/etc/flatpak/remotes.d/cosmic.flatpakrepo"]);
 }
 
 fn runtime_of(remote: &str, app: &str) -> String {

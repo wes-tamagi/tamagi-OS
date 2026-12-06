@@ -14,7 +14,7 @@
   tamagi snap clean-backup           deletes the safety copy of the conversion
 
 Snapshots live in ~/.snapshots/<N>/snapshot (read-only; you can open them in
-COSMIC Files, showing hidden files). ~/.cache and the containers stay out.
+Dolphin, showing hidden files). ~/.cache and the containers stay out.
 Kept: 24 hourly, 7 daily and 4 weekly.
 """
 import datetime

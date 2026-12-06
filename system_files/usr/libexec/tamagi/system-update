@@ -97,13 +97,15 @@ remote_digest() {
     skopeo inspect --no-tags --format '{{.Digest}}' "docker://$ref" 2>/dev/null
 }
 
+# A bounded notify-send: with no notification server on that bus (a console-only
+# session), D-Bus activation can hang it, and a root updater must never wait on it.
 notify_users() { # notify_users <urgency> <icon> <title> <body>
     local uid user
     for uid in $(loginctl list-users --no-legend 2>/dev/null | awk '{print $1}'); do
         user=$(id -nu "$uid" 2>/dev/null) || continue
         [[ -S /run/user/$uid/bus ]] || continue
         runuser -u "$user" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-            notify-send -a Tamagi -u "$1" -i "$2" "$3" "$4" 2>/dev/null || true
+            timeout 10 notify-send -a Tamagi -u "$1" -i "$2" "$3" "$4" 2>/dev/null || true
     done
 }
 

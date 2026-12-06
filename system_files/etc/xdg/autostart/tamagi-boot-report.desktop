@@ -2,5 +2,5 @@
 Type=Application
 Name=Tamagi Boot Report
 Exec=/usr/libexec/tamagi/tamagi-boot-report notify
-OnlyShowIn=COSMIC;
+OnlyShowIn=KDE;
 NoDisplay=true

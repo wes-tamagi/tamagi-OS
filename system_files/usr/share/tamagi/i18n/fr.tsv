@@ -715,7 +715,7 @@ Installing what you chose	Installation de vos choix
 You can keep using the computer: this window tells you when it is done.	Vous pouvez continuer à utiliser l'ordinateur : cette fenêtre vous prévient à la fin.
 What you chose at first login has been installed.	Ce que vous avez choisi à la première connexion a été installé.
 Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts.	Super+Espace ouvre le menu · Super+A la palette de commandes · Super+K les raccourcis.
-Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper).	Thèmes et fonds d'écran : Paramètres de COSMIC (Apparence et Fond d'écran).
+Themes and wallpapers: System Settings (Colors & Themes, Wallpaper).	Thèmes et fonds d'écran : Configuration du système (Couleurs et thèmes, Fond d'écran).
 Every command of the system: tamagi	Toutes les commandes du système : tamagi
 Native games	Jeux natifs
 Could not install	Impossible d'installer
@@ -1303,7 +1303,7 @@ GPU & drivers	GPU et pilotes
 GPU & hardware drivers	GPU et pilotes matériels
 Graphics hardware: standard Mesa & Vulkan drivers are active. Tick extra GPU compute or codec layers below only if your workload needs them.	Matériel graphique : les pilotes Mesa et Vulkan standards sont actifs. Cochez ci-dessous des couches de calcul GPU ou des codecs supplémentaires uniquement si nécessaire.
 Keep in /run/media (on demand)	Garder dans /run/media (à la demande)
-Leave secondary disks untouched; mount them when clicked in COSMIC Files.	Laisse les disques secondaires intacts ; ils sont montés d'un clic dans COSMIC Fichiers.
+Leave secondary disks untouched; mount them when clicked in Dolphin.	Laisse les disques secondaires intacts ; ils sont montés d'un clic dans Dolphin.
 /mnt/… (mounted automatically, files kept)	/mnt/… (monté automatiquement, fichiers conservés)
 Mount permanently in /mnt/…	Monter de façon permanente dans /mnt/…
 No matching apps in this list. Search the full catalog anytime with: tamagi pkg	Aucune application correspondante dans cette liste. Cherchez dans tout le catalogue à tout moment avec : tamagi pkg
@@ -1390,3 +1390,18 @@ Security & malware blocking with DNS-over-TLS	Sécurité et blocage des malwares
 Cisco OpenDNS reliable resolver with DNS-over-TLS	Résolveur fiable Cisco OpenDNS avec DNS-over-TLS
 Use network-assigned DNS (best for captive portals)	Utiliser le DNS du réseau/routeur (idéal pour les portails captifs)
 code	code
+Chronos — Pomodoro timer (Rust)	Chronos — minuteur Pomodoro (Rust)
+gamescope asks for HDR; enable HDR for the display in System Settings (Display)	gamescope demande le HDR ; activez le HDR de l'écran dans Configuration du système (Affichage)
+Inside Plasma	Dans Plasma
+KCalc — calculator	KCalc — calculatrice
+Loupe — images (GNOME)	Loupe — images (GNOME)
+Marknote — Markdown notes	Marknote — notes en Markdown
+Pinned to the panel	Épinglé au panneau
+Plasma edits its own panel: right click on the panel › Show Panel Configuration	Plasma modifie son propre panneau : clic droit sur le panneau › Afficher la configuration du panneau
+Plasma has no automatic tiling: Meta+T opens the tile editor, and windows snap to the tiles with Shift held.	Plasma n'a pas de pavage automatique : Meta+T ouvre l'éditeur de tuiles, et les fenêtres s'y placent en maintenant Maj.
+Plasma theme, font, tiling, keys, and capture	thème, police, pavage, raccourcis et capture de Plasma
+Terminals following the Plasma colours	Terminaux suivant les couleurs de Plasma
+Unpinned from the panel	Désépinglé du panneau
+HP printers and scanners — HPLIP drivers for models that need more than driverless printing, native (asks for the password)	Imprimantes et scanners HP — pilotes HPLIP pour les modèles qui demandent plus que l'impression sans pilote, natif (demande le mot de passe)
+Orca — screen reader with speech for blind and low-vision users, native (asks for the password)	Orca — lecteur d'écran vocal pour les personnes aveugles ou malvoyantes, natif (demande le mot de passe)
+Printer drivers for older printers — Gutenprint and Foomatic, native (asks for the password)	Pilotes pour imprimantes anciennes — Gutenprint et Foomatic, natif (demande le mot de passe)

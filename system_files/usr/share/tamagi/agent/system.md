@@ -42,10 +42,10 @@ Answer directly and briefly.
 - Local AI: `tamagi ai status|list|pull|presets|setup` (25 presets from ≤ 2B to 64B+: Gemma 4, Qwen 3.8/3.6/3.5/3, Ministral 3, Devstral Small 2, Mistral Small 3.2/4, DeepSeek-R1, Phi-4, GPT-OSS, Llama 3.3). llama.cpp server at
   http://127.0.0.1:9931 (OpenAI-compatible API).
 - Automatic updates and rollback with quarantine: `tamagi update status|quarantine|unquarantine` and `tamagi sys boot-report status`.
-- Appearance: themes and wallpapers are chosen in COSMIC Settings
-  (Appearance and Wallpaper); the terminals follow on their own (`tamagi sys desktop theme
+- Appearance: themes and wallpapers are chosen in System Settings
+  (Colors & Themes, Wallpaper); the terminals follow on their own (`tamagi sys desktop theme
   sync`). `tamagi sys desktop theme list` and `tamagi sys desktop theme set <tema>` apply a Tamagi
-  theme to COSMIC and the terminals.
+  theme to Plasma and the terminals.
 - Native Chromium already ships in the image: other browsers via `tamagi pkg browser install
   chrome|firefox|vivaldi|chromium|opera-gx` with `--flatpak` (default), `--native` (RPM
   in a layer) or `--box` (Fedora box). `tamagi pkg browser list` shows the

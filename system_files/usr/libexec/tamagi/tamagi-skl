@@ -7,12 +7,17 @@
 #   sudo tamagi-skl open <url>             opens a page directly on the student's screen
 #   sudo tamagi-skl lock | unlock          locks or unlocks the student session
 #   sudo tamagi-skl reset-session          destroys cookies/active session and reopens Chromium clean
-#   sudo tamagi-skl panel-lock | panel-unlock  locks or unlocks the student's COSMIC panel
+#   sudo tamagi-skl panel-lock | panel-unlock  locks or unlocks the student's Plasma panel (KDE Kiosk; re-applied at every login)
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 
 POLICY=/etc/chromium/policies/managed/tamagi-skl.json
 SKL_CONF=/etc/tamagi/skl.conf
+# KDE Kiosk for the student only: an environment.d file (root-owned, immutable)
+# puts this directory first in XDG_CONFIG_DIRS, so its [$i] keys bind the
+# student's session and nobody else's.
+KIOSK_DIR=/usr/share/tamagi/skl-kiosk
+KIOSK_ENV=.config/environment.d/10-tamagi-skl-kiosk.conf
 
 die() { echo "$(t "error"): $*" >&2; exit 1; }
 need_root() { [[ $(id -u) == 0 ]] || die "$(t "run with sudo")"; }
@@ -39,8 +44,8 @@ cmd_status() {
     u=$(student_user)
     home=$(student_home)
     url=$(jq -r '.HomepageLocation // "-"' "$POLICY" 2>/dev/null || echo "-")
-    if [[ -n $home && -e $home/.config/cosmic/com.system76.CosmicPanel/v1/entries ]]; then
-        lsattr -d "$home/.config/cosmic/com.system76.CosmicPanel/v1/entries" 2>/dev/null | grep -q 'i' && locked="yes"
+    if [[ -n $home && -e $home/$KIOSK_ENV && -e $(kiosk_dropin) ]]; then
+        lsattr "$home/$KIOSK_ENV" 2>/dev/null | grep -q 'i' && locked="yes"
     fi
     echo "Edition       : SKL"
     echo "Student user  : $u (auto-login, no sudo)"
@@ -116,40 +121,69 @@ cmd_lock() {
     done
 }
 
-cmd_panel_lock() {
+# Re-applied as root at every student login (before the user manager reads
+# environment.d), so renaming or replacing ~/.config only lasts until the next
+# login. Removed by panel-unlock.
+KIOSK_DROPIN_NAME=50-tamagi-skl-kiosk.conf
+
+kiosk_dropin() { echo "/etc/systemd/system/user@$(id -u "$(student_user)").service.d/$KIOSK_DROPIN_NAME"; }
+
+# Root works inside the student's home: a symlink or a non-directory where a
+# directory belongs is moved aside, never followed (it could point at /etc).
+real_dir() { # real_dir <path> <owner>
+    local path=$1 owner=$2
+    if [[ -L $path || ( -e $path && ! -d $path ) ]]; then
+        chattr -i "$path" 2>/dev/null || true
+        mv -f -- "$path" "$path.moved-by-tamagi.$(date +%s)"
+    fi
+    if [[ $owner == root ]]; then
+        [[ -d $path ]] || mkdir -- "$path"
+        chown root:root -- "$path"; chmod 755 -- "$path"
+    else
+        [[ -d $path ]] || install -d -o "$owner" -g "$(id -gn "$owner")" -- "$path"
+    fi
+}
+
+cmd_panel_lock() { # cmd_panel_lock lock|unlock|repair
     need_root
-    local mode=$1 u home dir
-    u=$(student_user)
+    local mode=$1 home dir env file dropin
     home=$(student_home)
-    [[ -n $home && -d $home ]] || die "student home not found"
-    local dirs=(
-        "$home/.config/cosmic/com.system76.CosmicPanel"
-        "$home/.config/cosmic/com.system76.CosmicPanel.Panel"
-        "$home/.config/cosmic/com.system76.CosmicAppList"
-    )
+    [[ -n $home && -d $home && ! -L $home ]] || die "student home not found"
+    dir="$home/.config/environment.d"
+    env="$home/$KIOSK_ENV"
+    dropin=$(kiosk_dropin)
+    # The directory is immutable too: the student owns ~/.config and could
+    # otherwise rename environment.d away (a rename needs no write access to
+    # the file itself).
+    [[ -d $dir && ! -L $dir ]] && chattr -i "$dir" 2>/dev/null || true
+    [[ -f $env && ! -L $env ]] && chattr -i "$env" 2>/dev/null || true
     if [[ $mode == unlock ]]; then
-        for dir in "${dirs[@]}"; do
-            [[ -e $dir ]] && chattr -R -i "$dir" 2>/dev/null || true
-        done
+        rm -f -- "$env" "$dropin"
+        [[ -d /run/systemd/system ]] && systemctl daemon-reload 2>/dev/null || true
         echo "$(t "Student panel unlocked.")"
         return 0
     fi
-    for dir in "${dirs[@]}"; do
-        [[ -e $dir ]] && chattr -R -i "$dir" 2>/dev/null || true
+    [[ -r $KIOSK_DIR/kdeglobals ]] || die "missing $KIOSK_DIR/kdeglobals"
+    real_dir "$home/.config" "$(student_user)"
+    real_dir "$dir" root
+    # Only the Tamagi file: anything else there could set XDG_CONFIG_DIRS again.
+    for file in "$dir"/* "$dir"/.[!.]*; do
+        [[ -e $file || -L $file ]] || continue
+        [[ $file == "$env" && -f $file && ! -L $file ]] && continue
+        chattr -i "$file" 2>/dev/null || true
+        rm -rf -- "$file"
     done
-    install -d -m 755 "$home/.config/cosmic"
-    for name in com.system76.CosmicPanel com.system76.CosmicPanel.Panel com.system76.CosmicAppList; do
-        rm -rf "${home:?}/.config/cosmic/${name:?}"
-        if [[ -d /usr/share/cosmic/$name ]]; then
-            cp -a "/usr/share/cosmic/$name" "$home/.config/cosmic/$name"
-        fi
-        chown -R root:root "$home/.config/cosmic/$name"
-        find "$home/.config/cosmic/$name" -type d -exec chmod 755 {} +
-        find "$home/.config/cosmic/$name" -type f -exec chmod 644 {} +
-        chattr -R +i "$home/.config/cosmic/$name" 2>/dev/null || true
-    done
-    command -v restorecon >/dev/null && restorecon -R "$home/.config/cosmic" 2>/dev/null || true
-    echo "$(t "Student panel locked.")"
+    printf 'XDG_CONFIG_DIRS=%s:/etc/xdg\n' "$KIOSK_DIR" > "$env"
+    chown root:root "$env"; chmod 644 "$env"
+    command -v restorecon >/dev/null && restorecon -R "$dir" 2>/dev/null || true
+    chattr +i "$env" 2>/dev/null || true
+    chattr +i "$dir" 2>/dev/null || true
+    if [[ $mode == lock ]]; then
+        mkdir -p "${dropin%/*}"
+        printf '# Tamagi SKL: re-lock the student panel before every login (tamagi-skl panel-unlock removes it).\n[Service]\nExecStartPre=-+/usr/libexec/tamagi/tamagi-skl panel-repair\n' > "$dropin"
+        [[ -d /run/systemd/system ]] && systemctl daemon-reload 2>/dev/null || true
+        echo "$(t "Student panel locked.")"
+    fi
 }
 
 cmd_reset_session() {
@@ -179,6 +213,7 @@ case "${1:-status}" in
     reset-session) cmd_reset_session ;;
     panel-lock)    cmd_panel_lock lock ;;
     panel-unlock)  cmd_panel_lock unlock ;;
+    panel-repair)  cmd_panel_lock repair ;;
     -h|--help|help) usage ;;
     *)             usage >&2; exit 2 ;;
 esac

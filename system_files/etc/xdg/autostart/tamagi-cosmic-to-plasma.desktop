@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tamagi: carry COSMIC choices over to Plasma
+Exec=/usr/libexec/tamagi/cosmic-to-plasma
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

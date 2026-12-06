@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # gamescope-session — the "Tamagi Gaming" session of the login screen.
 #
-# gamescope runs straight on the display (DRM backend), outside COSMIC, the
+# gamescope runs straight on the display (DRM backend), outside Plasma, the
 # way Bazzite and the Steam Deck do: that is what lets it output HDR today,
 # with no dependency on HDR support in the desktop compositor. It opens Steam
 # in Big Picture; leaving Steam returns to the login screen.

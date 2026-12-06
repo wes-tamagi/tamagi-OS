@@ -6,7 +6,7 @@
 #   tamagi-lang set <pt|en|es|fr>
 #
 # Changes the language of the Tamagi tools immediately (~/.config/tamagi/lang)
-# and of the whole system (COSMIC desktop and apps) on the next login.
+# and of the whole system (Plasma desktop and apps) on the next login.
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 

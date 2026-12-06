@@ -143,7 +143,7 @@ pub enum TpmMode {
 /// Where secondary HDDs/SSDs detected during installation are mounted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ExtraDisksMount {
-    /// Keep secondary disks on demand in `/run/media` (mounted when clicked in COSMIC Files).
+    /// Keep secondary disks on demand in `/run/media` (mounted when clicked in Dolphin).
     #[default]
     RunMedia,
     /// Mount existing partitions automatically at boot in `/mnt/<label-or-disk>` (`/etc/fstab` with `nofail`).

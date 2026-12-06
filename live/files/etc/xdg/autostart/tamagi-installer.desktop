@@ -2,5 +2,5 @@
 Type=Application
 Name=Install Tamagi
 Exec=/usr/libexec/tamagi-installer-launch --autostart
-OnlyShowIn=COSMIC;
+OnlyShowIn=KDE;
 NoDisplay=true

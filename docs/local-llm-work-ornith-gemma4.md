@@ -132,16 +132,6 @@ tamagi ai run --host --offline --shadow --shadow-id ornith-sprint opencode
   2. Update the regex and the count `29 → 30` in `tests/image.sh` L366, plus the description string.
 - **Verify:** `awk -F'\t' 'NF != 8 && !/^#/' system_files/usr/share/tamagi/ai/presets.tsv` prints nothing.
 
-## Task O6 — Read-only review of the approval allowlist
-
-- **Read only:** `system_files/usr/libexec/tamagi/agent-local` lines `81–127` (`TAMAGI_READ_ONLY`) and `370–405` (`is_read_only`).
-- **Deliverable:** a written list, not a patch, of any tuple whose command can write, delete, start services or reach the network. Check each against the owning script's `case` block: `rust/tamagi/src/main.rs` `route_ai`/`route_dev`/`route_sys` give the helper names.
-  - Known safe-by-design: bare `tamagi sys export` prints; with a file argument it is refused.
-  - Report false positives too.
-- **Verify:** none. The owner or host agent reviews the list.
-
----
-
 ## Track G — Gemma 4 family
 
 ### G0. Provisioning (verified values)

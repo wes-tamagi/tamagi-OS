@@ -1,6 +1,6 @@
 #!/usr/bin/bash
-# tamagi-font — changes the monospace font everywhere at once: Ptyxis,
-# COSMIC (terminal, editor and the mono font of the interface) and GTK apps.
+# tamagi-font — changes the monospace font everywhere at once: Ptyxis, foot,
+# Plasma (the fixed-width font of every KDE app) and GTK apps.
 #
 #   tamagi font                 choose from a list (installed mono fonts)
 #   tamagi font set "<family>"  e.g.: tamagi font set "CaskaydiaCove Nerd Font"
@@ -21,12 +21,11 @@ list() { fc-list :spacing=mono family | cut -d, -f1 | sort -u; }
 current() { head -1 "$STATE" 2>/dev/null || echo "$DEFAULT"; }
 
 apply() {
-    local font=$1 tk="$CONFIG/cosmic/com.system76.CosmicTk/v1"
+    local font=$1
     list | grep -qxF "$font" || { echo "$(t "monospace font not found"): $font (tamagi-font list)" >&2; exit 1; }
-    mkdir -p "$CONFIG/tamagi" "$tk" "$CONFIG/cosmic/com.system76.CosmicEdit/v1"
+    mkdir -p "$CONFIG/tamagi"
     if [[ $font == "$DEFAULT" ]]; then rm -f "$STATE"; else echo "$font" > "$STATE"; fi
-    echo "(family: \"$font\", weight: Normal, stretch: Normal, style: Normal)" > "$tk/monospace_font"
-    echo "\"$font\"" > "$CONFIG/cosmic/com.system76.CosmicEdit/v1/font_name"
+    kwriteconfig6 --file kdeglobals --group General --key fixed "$font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
     gsettings set org.gnome.desktop.interface monospace-font-name "$font 11" 2>/dev/null || true
     /usr/libexec/tamagi/tamagi-theme apps >/dev/null
     echo "$(t "Font"): $font  ($(t "new terminals already use it"))"

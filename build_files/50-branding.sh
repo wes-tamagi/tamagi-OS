@@ -69,7 +69,7 @@ cat > /usr/share/tamagi/image-info.json <<JSON
   "image-ref": "${IMAGE_REF}",
   "image-tag": "latest",
   "base-image-name": "fedora-bootc",
-  "desktop": "cosmic",
+  "desktop": "plasma",
   "version": "${TAMAGI_VERSION}",
   "codename": "${TAMAGI_CODENAME}",
   "fedora-version": "${FEDORA_VERSION}",
@@ -84,21 +84,30 @@ grep -q "^LOGO=${LOGO_NAME}\$" "$OS_RELEASE" && [[ -f /usr/share/icons/hicolor/s
 grep -qi 'fedoraproject' <(grep -E '^(HOME|DOCUMENTATION|SUPPORT)_URL=' "$OS_RELEASE") \
     && { echo "os-release still points to Fedora" >&2; exit 1; } || true
 
-# ── Lean initramfs (no Plymouth for faster boot and a deterministic LUKS prompt) ──
-dnf -y remove plymouth 'plymouth-*' 2>/dev/null || true
-rm -rf /usr/share/plymouth
+# ── Minimal Plymouth: the firmware logo (bgrt), a spinner and a graphical ──
+# ── password box for the encrypted disk; no animation frames of our own ──
+# (1.7.1 removed Plymouth for speed; the bare text prompt on a black screen
+# was the worse trade for a non-technical user, owner decision 2026-12-06.)
+dnf5 -y install --setopt=install_weak_deps=False plymouth plymouth-theme-spinner
+plymouth-set-default-theme bgrt
+[[ $(plymouth-set-default-theme) == bgrt ]] || { echo "Plymouth theme is not bgrt" >&2; exit 1; }
 
 kver=$(ls /usr/lib/modules)
 img="/usr/lib/modules/$kver/initramfs.img"
-before=$(lsinitrd -m "$img" 2>/dev/null | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=|plymouth$)' | sort)
+# drm only rides along with Plymouth (a base with a splash, e.g. fedora-kinoite).
+before=$(lsinitrd -m "$img" 2>/dev/null | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=|plymouth$|drm$)' | sort)
 [[ $(wc -l <<<"$before") -gt 20 ]] || { echo "could not read the base initramfs modules" >&2; exit 1; }
-dracut --force --no-hostonly --reproducible --zstd --add ostree --omit plymouth --kver "$kver" "$img"
+dracut --force --no-hostonly --reproducible --zstd --add "ostree plymouth" --kver "$kver" "$img"
 chmod 0600 "$img"
 after=$(lsinitrd -m "$img" | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=)' | sort)
 missing=$(comm -23 <(echo "$before") <(echo "$after"))
 [[ -z $missing ]] || { echo "new initramfs lost modules: $missing" >&2; exit 1; }
-grep -qx plymouth <<<"$after" && { echo "plymouth still made it into the initramfs" >&2; exit 1; } || true
-echo "Initramfs: no Plymouth ($(wc -l <<<"$after") dracut modules)"
+grep -qx plymouth <<<"$after" || { echo "Plymouth is missing from the initramfs" >&2; exit 1; }
+# Read the whole listing first: grep -q would close the pipe early and, with
+# pipefail, the SIGPIPE of lsinitrd would look like a missing file.
+contents=$(lsinitrd "$img")
+grep -q 'plymouth/themes/bgrt/bgrt.plymouth' <<<"$contents" || { echo "the bgrt theme is missing from the initramfs" >&2; exit 1; }
+echo "Initramfs: minimal Plymouth (bgrt) ($(wc -l <<<"$after") dracut modules)"
 
 # ── Only signed Tamagi images ──
 POLICY=/etc/containers/policy.json

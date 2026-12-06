@@ -27,8 +27,8 @@ Companion task queue for the local model: [`local-llm-work-ornith-gemma4.md`](./
 | 3 | Desktop | **KDE Plasma from 1.7.5** (owner decision, 2026-12-06, replaces "keep COSMIC"). Base for 1.7.5: `fedora-bootc` + curated Plasma (§3.5); KDE Linux stays the long-term "Dakota for KDE" track (§3.4); GNOME and XFCE: no | Gate 3b ✔ |
 | 4 | Encryption | **Encrypt everything** (single LUKS2 under `/efi`, as today) + `no-read/write-workqueue` (measured: +12–46 % random IOPS, §4) | Gate 5 ✔ |
 | 5 | UX/UI | M3 polish in `welcome/` (Oklab mixing, selected-shape morph, shorter installer) | — |
-| 6 | Launcher | **`tamagi-launcher` is only a launcher:** a standalone, publishable launcher plugin (COSMIC today, a KRunner D-Bus runner from 1.7.5) with prefix-free verbs and an "ask the local AI" option. The bar and classic menu stay. Cancel the panel applet | Gate 4 ✔ |
-| 7 | Bugs | 18 audit findings + 13 found while verifying them (3 surfaced by the `bash -ec` test fix); details in §7 | Gate 6 |
+| 6 | Launcher | **`tamagi-launcher` is only a launcher:** a standalone, publishable launcher plugin (pop-launcher protocol; a KRunner D-Bus runner in the 1.7.5 Plasma image) with prefix-free verbs and an "ask the local AI" option. The bar and classic menu stay. Cancel the panel applet | Gate 4 ✔ |
+| 7 | Bugs | 45 findings (BUG-01–45): 18 from the audit, the rest found while verifying them and during the Plasma port; details in §7 | Gate 6 |
 | 8 | Local LLM | Two task queues with verified sampling, context and memory math: Ornith-1.5-9B (code) and the Gemma 4 family (vision, translations, MTP drafts, catalog) | — |
 
 ---
@@ -176,6 +176,19 @@ Keep them.
 **Hardware-aware recommendation:** on AMD APUs with ≥ 32 GB unified memory, `recommend()` should prefer sparse MoE presets (`gemma26` 26B-A4B, `grande` 35B-A3B) over dense ~27B ones. Decode on APUs is memory-bandwidth-bound, and MoE moves only the active experts.
 
 ---
+
+### 2.3 NVIDIA for AI: `tamagi nvidia` (open, owner choice pending)
+
+The current `nvidia-setup` layers only the userspace driver (from RPM Fusion nonfree), with no kernel module. RPM Fusion for Fedora 45 carries `akmod-nvidia` 620.73.04 (Turing and newer, open kernel module) and `580xx` (Pascal), plus `cuda-libs`. Terra adds nothing here.
+
+| | A: CI-built `tamagi-nvidia` image (recommended) | B: local build on each machine |
+|---|---|---|
+| Kernel module | built and signed in CI with a Tamagi MOK | built per machine with a per-machine MOK, on every image update |
+| User steps | `tamagi nvidia`: detect GPU, enroll the MOK once, `bootc switch` | `tamagi nvidia`: enroll the MOK once; a compiler container runs at each update |
+| Failure mode | a broken build fails in CI, not on the machine | a failed rebuild means no driver (black screen) after an update |
+| Cost | one more image in CI; private key as a CI secret the owner sets | minutes of compiling per update; fragile `depmod` overlay |
+
+Out of scope until a new source is approved: CUDA `llama.cpp` and `nvidia-container-toolkit` (NVIDIA's repository; neither is in Fedora or RPM Fusion).
 
 ## 3. Desktop: GNOME OS model vs COSMIC vs KDE vs XFCE
 
@@ -413,9 +426,26 @@ Candidates named by the owner, checked on 2026-12-06:
 
 **Verdict:** `fedora-bootc` + curated Plasma. Kinoite stays a checklist.
 
+**Confirmed with two full Tamagi builds (2026-12-06):** the same `Containerfile`, once `FROM fedora-bootc:45` and once `FROM fedora-kinoite:45` (`just build --build-arg BASE_IMAGE=quay.io/fedora/fedora-kinoite`, with Kinoite's rpm-ostree Discover backend, notifier and Konsole removed):
+
+| Tamagi built on | Packages | Installed | zstd `/usr`+`/etc` | Image | Idle session RAM¹ | `just test` |
+|---|---|---|---|---|---|---|
+| `fedora-bootc:45` | 1740 | 5859 MiB | 2587 MiB | 6.8 GB | 975 MiB | 437/437 |
+| `fedora-kinoite:45` | 2223 (+483) | 7466 MiB (+1.6 GiB) | 3255 MiB (**+26 %**) | 8.5 GB | 1692 MiB on first login (`plasma-welcome` 601 MiB), ~1090 MiB after (`kdeconnectd` and friends) | 436/437 (Plasma's own welcome wizard competes with Tamagi's) |
+
+¹ Headless KWin + plasmashell with software rendering in a container: absolute numbers are inflated, the difference is what counts.
+
+**Updates are the same process on both:** Tamagi rebuilds from the base, rechunks and signs; `tamagi-update` → `bootc upgrade` stages it and the next boot switches atomically, with automatic rollback. Both bases are built from the same Fedora 45 RPMs and carry the same Plasma (6.8.4); the only difference is the package set, so Kinoite means about a quarter more to download on install and on every update that touches its extra packages.
+
+**Worth taking from Kinoite into the curated set:** accessibility for schools (Orca, speech-dispatcher), printer drivers (hplip, gutenprint) as catalog entries, and the `ibus` input methods only if the languages are widened (BUG-18).
+
+**Aurora (`ublue-os/aurora`) as an alternative base: no.** It starts from the unofficial `quay.io/fedora-ostree-desktops/kinoite`, swaps in Universal Blue's kernel and pre-signed akmods (NVIDIA open), ships Homebrew and `ujust`. That solves NVIDIA, but it breaks three Tamagi rules at once (official Fedora kernel, no Universal Blue akmods, mise instead of Homebrew, `tamagi` as the only command) and makes Tamagi a derivative of a derivative. NVIDIA comes from Terra instead.
+
+
 **Image set (P1):**
 - Shell: `plasma-workspace plasma-desktop kwin plasma-login-manager plasma-nm plasma-pa powerdevil bluedevil kscreen plasma-systemsettings xdg-desktop-portal-kde xdg-desktop-portal-gtk krunner kde-gtk-config breeze-gtk polkit-kde`.
-- **Two app exceptions, Dolphin and Konsole (+10 MiB):** on an atomic OS the terminal must run on the host (`tamagi`, `podman`, `distrobox`), and the file manager needs host mounts, `kio-admin` and the terminal panel. Their Flathub builds are sandboxed.
+- **Two app exceptions, Dolphin and Spectacle:** the file manager needs host mounts and `kio-admin` (its Flathub build is sandboxed), and Spectacle is not on Flathub at all while the Print key and KWin's screenshot interface need it. The terminal stays **Ptyxis** (already in the image, container-aware, theme-synced), so Konsole is not added.
+- **Fonts:** `kde-settings-plasma` and `plasma-integration` require the *static* `google-noto-sans-fonts`, while the langpacks require the variable one; both stay installed and a fontconfig rule (`09-tamagi-one-noto-sans.conf`) hides the static files, so only one Noto Sans family is visible (two copies made text vanish).
 - From the Kinoite checklist, cheap (2–12 packages each): `kdegraphics-thumbnailers kde-settings-plasmalogin kde-settings-pulseaudio kinfocenter plasma-disks plasma-nm-openvpn plasma-print-manager plasma-thunderbolt plasma-vault ksshaskpass kdenetwork-filesharing kdialog pipewire-gstreamer`.
 - `kdeplasma-addons` and `plasma-nm-openconnect` pull **QtWebEngine** (276 MiB installed): add them only if Discover is in (it pulls QtWebEngine too, so the cost is shared).
 - Everything else (Okular, Gwenview, Ark, Kate, Spectacle, KCalc, Elisa…) as Flathub entries in `flatpaks.list`; check that the Flathub Spectacle still answers the Print key and the screenshot portal before dropping the RPM.
@@ -445,6 +475,8 @@ The owner asked seven AI systems the same neutral question (base for a Plasma Ta
 | NVIDIA via Universal Blue pre-signed akmods | **Reject:** `AGENTS.md` forbids Universal Blue akmods. NVIDIA stays best effort through RPM Fusion, documented |
 | TPM-LUKS: "Fedora sealed images are tests, use a password now" | **Partly.** Sealed UKI images are still a test in Fedora, but Tamagi's TPM unlock (`tpm-seal`/`tpm-unlock`, systemd-cryptenroll) does not depend on them; it is only meaningful with Secure Boot on (§0.3) |
 | "Universal Blue `kinoite-nvidia` retired on 2026-11-07"; "KDE Linux is not on the EAC v2 key list" | **Unverified;** not used for decisions |
+
+**Second cross-check (GLM 5.4 through the Qwen Code API, 2026-12-06):** same plan (1.7.5 on `fedora-bootc` + curated Plasma with the Kinoite manifest as a checklist; 2.0 on Fedora 46 with Fedora's signed shim + kernel, UKI and TPM PCR 7). It also advised "switch to Kinoite once a Kinoite bootc image exists": that image already exists (`quay.io/fedora/fedora-kinoite:45`, `containers.bootc=1`) and was measured above, so the condition is met and the answer stays `fedora-bootc` on size (+2.4 GiB installed for Kinoite).
 
 ---
 
@@ -489,7 +521,9 @@ Improvements:
 
 ## 5–6. UX/UI and "Tamagi launcher: only a launcher, never a bar"
 
-Today Tamagi exposes overlapping launch surfaces:
+**From 1.7.5 (Plasma):** the bar is Plasma's bottom panel (Kickoff with the Tamagi icon, pinned apps, tray, clock), built by the `org.tamagi.desktop` look-and-feel `layout.js`. The launcher is `tamagi-launcher-plugin` behind a KRunner D-Bus runner (`/usr/libexec/tamagi/krunner-tamagi`, `org.tamagi.launcher`), opened with `Meta+A` / `Alt+Space`. `tamagi panel` is retired, and `tamagi menu` opens KRunner. The plugin's pop-launcher protocol and its `plugin.ron` stay in the crate, so the published launcher still works on COSMIC. The text below records the 1.7.4 (COSMIC) analysis that led to the rule.
+
+In 1.7.4 Tamagi exposed overlapping launch surfaces:
 - the COSMIC panel/dock;
 - the `cosmic-ext-classic-menu` Start button (unofficial clone, pinned `CLASSIC_MENU_REF=1.1.0`);
 - `cosmic-launcher` with Tamagi actions behind a hidden `t ` prefix (`plugin.ron`: `regex: "^(t|tamagi)\\s+.*"`);
@@ -566,6 +600,23 @@ Status legend:
 | BUG-31 | 1 | `agent-manager` `start_egress_daemon` | The guard was started inside `$( … )`. The backgrounded daemon kept the command substitution's pipe open, so `tamagi ai run --shadow` / `--egress-guard` hung before starting, and `EGRESS_PID` never reached the cleanup trap (leaked daemon) | **Fixed:** called directly (sets `EGRESS_SOCK`), daemon output detached; guard runs wait for the jail so the EXIT trap stops the daemon (0 leftovers in the test) |
 | BUG-32 | 2 | `ai` `cmd_pull` / `resolve_hf` | Split GGUFs (`*-00001-of-0000N.gguf`) were not understood: `pull` fetched only the named part, `resolve_hf` skipped models that exist only split, and the router listed every part as a separate model, so a half-downloaded set looked installed and failed at load time (`failed to load GGUF split`) | **Fixed:** naming any part fetches the whole set into `~/.local/share/tamagi/model-parts` (outside `--models-dir`), checks free space, merges with `llama-gguf-split --merge` into one `<stem>.gguf` and deletes the parts; `resolve_hf` prefers single files and accepts part 1 of a split. Tested end to end with a 3-part GGUF over local HTTP (pull by part 2 → one merged model, 3 tensors; second pull idempotent) |
 | BUG-33 | 1 | `Containerfile` llama stage | The pinned llama.cpp `v1.0.0` cannot load Qwen4 (`unknown pre-tokenizer type: 'qwen4'`); support landed in ggml-org/llama.cpp#33626, release `v1.1.1` | **Fixed (`bb339e3`):** `LLAMA_CPP_REF=v1.1.1`, verified against commit `1579b025` at build time; stage built and Qwen4-35B-A3B UD-Q4_K_M served from it (4k prompt 124 tok/s, generation 16.8 tok/s, 31 GB RAM + 8 GB VRAM) |
+| BUG-34 | 1 | `system-update`, `secureboot-guard`, `tamagi-boot-report` | `notify-send` blocks on D-Bus activation when no notification daemon answers (seen under Plasma in the upgrade VM). `system-update --now` never returned, so the automatic update service could hang | **Fixed:** every notification is wrapped in `timeout 10`. `test-upgrade` and the COSMIC 1.7.4 → Plasma upgrade: `RESULT: ok` |
+| BUG-35 | 2 | `build_files/50-branding.sh` | `lsinitrd … \| grep -q` under `pipefail`: `grep -q` exits at the first match, `lsinitrd` gets SIGPIPE, and the check reports "missing" for a present file | **Fixed** (listing read into a variable first) |
+| BUG-36 | 2 | `build_files/packages-skl.txt` | `fd` came only as a dependency of `pop-launcher`; dropping COSMIC silently removed it from SKL (`test-skl` 403/1) | **Fixed** (`fd-find` listed explicitly; `test-skl` 405/0) |
+| BUG-37 | 3 | `tests/image.sh` | `$K` / `$LNF` were not exported, so quoted `bash -c` checks read them empty (same class as BUG-19) | **Fixed** (exported) |
+| BUG-38 | 3 | `tamagi-gaming` | the `›` separator in a user string matched `ú` in the C-locale accent check (false positive) | **Fixed** (string uses "(Display)") |
+| BUG-39 | 2 | `plasma-pin`, `cosmic-to-plasma` | On the first Plasma login after the COSMIC update, the migration runs from autostart while plasmashell may still be loading its layout (it waits for the activity manager). `plasma-pin` counted any successful `evaluateScript` as applied, even with no task manager yet, and the migration then set its once-only stamp, so the old dock's apps could be lost for good. No test exercised the dock step in a live session | **Fixed:** the script reports how many task managers it changed and 0 is a failure; new `plasma-pin wait`; the migration waits up to 90 s for the panel and, if it never appears, retries at the next login. New `tests/desktop.sh` check runs the dock migration in a live session (COSMIC ids mapped, unknown apps skipped, no duplicates). Full build: `test` 438/0, `test-desktop` ok with the new check |
+| BUG-40 | 2 | `firstboot` (SKL autologin) | The Plasma Login port set `Relogin=true`: every time the student logged out, Plasma logged the student straight back in. The admin never reached the login screen, and switching user is locked for the student by the Kiosk. COSMIC's greetd `initial_session` logged in once per boot | **Fixed:** `Relogin=false`; asserted in `tests/image.sh` (SKL firstboot) and `tests/vm_check.py`. Full build: `test-skl` 405/0, `test-iso-skl` ok |
+| BUG-41 | 3 | `tamagi-skl panel-lock` | The Kiosk file was immutable, but its directory `~/.config/environment.d` was not. The student owns `~/.config` and could rename the directory away (a rename needs no write access to the file), escaping the panel lock at the next login | **Fixed:**
+  - The directory is immutable too.
+  - `panel-lock` installs a `user@<student uid>.service` drop-in, `ExecStartPre=-+tamagi-skl panel-repair`. It re-applies the lock as root before every student login, before the user manager reads `environment.d`. Renaming or replacing `~/.config` therefore lasts only until the next login. It also removes any other file the student put in `environment.d`, and moves symlinks aside instead of following them. The `-` keeps a failed repair from blocking the login.
+  - `panel-unlock` removes the drop-in.
+  - Checked by `tests/image.sh` (SKL): symlink to another directory, stray override file, unlock and relock. Checked by `tests/vm_check.py`: rename `~/.config`, restart `user@`, file immutable again and `XDG_CONFIG_DIRS` in the user manager.
+  - **Accepted residual:** Kiosk is a deterrent, not a security boundary. A student with a terminal can still start `plasmashell --replace` with another `XDG_CONFIG_DIRS` for that session. That gains no privilege: there is no sudo, and the next login restores the lock. |
+| BUG-42 | 1 | `welcome/src/setup_system.rs` `apply_keyboard` | The installer still wrote the chosen keyboard to COSMIC's `xkb_config`. Under Plasma the live session kept the US layout, so a user who picked, say, `br` typed the disk and account passwords with the wrong layout and would type them differently at the first boot | **Fixed:** `kwriteconfig6 --notify` on `kxkbrc` (KWin 6 ignores the old `org.kde.keyboard.reloadConfig` signal and a hand-made KConfig notify; both tried in a live session). `tests/desktop.sh` switches br → us intl → back to us and reads KWin's layout over D-Bus; unit test for the fallback file |
+| BUG-43 | 3 | `welcome` (`write_clock`), `catalog.rs` test, strings | Leftovers of COSMIC: the 12/24 h choice went to the COSMIC clock applet (dead: Plasma's clock follows the region with `use24hFormat=1`); two user-facing hints named COSMIC Settings and COSMIC Files; a stale unit test still required Flatseal to be an essential | **Fixed:** writer removed; hints name System Settings and Dolphin (pt/es/fr); `flatpak-kcm` (Flatpak permissions in System Settings) listed explicitly in the DxAI packages and checked in `tests/image.sh`, so Flatseal stays optional |
+| BUG-44 | 3 | `welcome/tools/stubs` | The first-login screenshot harness has no `foot`, so the TPM step (`foot -- tamagi sys setup tpm-unlock pin`) failed there, and the "happy path" shot `8-done` showed "Finished, but not everything was installed" (since the TPM step moved into foot in 1.3). Not a product bug, but it hid the success page from review | **Fixed:** a `foot` stub runs the command after `--`; `test-firstrun-ui` now shows "Your apps are ready" |
+| BUG-45 | 2 | `agent-local` `is_read_only` | The allowlist matches by prefix, and `("sys", "diff")` accepts a source argument that may be a URL: `tamagi sys diff https://…` runs `curl` without asking. An agent could reach any HTTPS host (and put data in the URL) through a command classified as read-only. Found while preparing task O6 for Ornith; also, the retired `sys desktop panel` entries were still listed | **Fixed:** `sys diff` with any `://` argument needs approval (bare and local-file diffs stay read-only); the panel entries removed; 2 unsafe + 2 safe cases added to the classifier test. `tests/image.sh` with the file mounted: 438/0 |
 | BUG-28 | 3 | `ai` `cmd_presets` | the English-only sweep made the `pt` and English branches identical, so `← recommended here` showed in English in every language and skipped `t()` (lint could not see it) | **Fixed** (one branch, `t "recommended here"` + pt/es/fr) |
 | BUG-26 | 3 | `tests/image.sh` theme block | expected an OpenCode theme for a user without OpenCode config; `tamagi-theme` themes OpenCode only when `~/.config/opencode` exists (intended). Hidden by BUG-03 | **Fixed** (test creates the config directory first) |
 
@@ -589,6 +640,21 @@ The first round failed 2 checks on each edition. Those were the BUG-24/25/26 fai
 - Benign, pre-existing: `dracut-install: ERROR: installing '/root'` during the `50-branding.sh` initramfs rebuild (`/root` is a symlink to `/var/roothome` in bootc images); the initramfs is produced and the installed VM boots.
 - `test-upgrade` (update staged, atomic switch, automatic rollback of a bad image) and `test-preserve-home` on this ISO: `RESULT: ok`.
 
+**Full chain on the Plasma working tree (2026-12-06, after BUG-34–38; BUG-39 validated separately, see its row):**
+
+| Step | Result |
+|---|---|
+| `just lint` | ok |
+| `build` + `test` | 438 ok, 0 failure(s) |
+| `test-desktop` | KWin + plasmashell, Tamagi menu icon and pins |
+| `build-skl` + `test-skl` | 405 ok, 0 failure(s) |
+| `test-installer-ui`, `test-firstrun-ui` | ok |
+| `build-iso`; `test-iso --luks`, `test-iso-skl`, `test-preserve-home` | ok |
+| `test-upgrade` (Plasma → Plasma) | 35 checks ok |
+| Upgrade from the 1.7.4 COSMIC ISO to the Plasma image | 35 checks ok: Plasma Login active, `/var/home` preserved, bad image quarantined and rolled back |
+
+Not run: `just vm` (bcvk) has not booted an image yet.
+
 ---
 
 ## 8. Local LLM strategy (Ornith-1.5-9B + Gemma 4 family)
@@ -609,6 +675,18 @@ The earlier draft's `temp 0.2 / min_p 0.05` contradicted the model card and was 
 - G4: the catalog trim proposal.
 
 Track O adds O7: prefer the MoE preset on AMD APUs.
+
+**Runs on the owner's machine (2026-12-06).** Each ran on a second `llama-server` (CPU only, port 9941), so the shared server and the agents using it were left alone. A Ryzen 7 5700 manages about 2.5 tok/s for a 9B model.
+- **O6 (allowlist review), Ornith-1.5-9B Q4_K_M:**
+  - Without `--reasoning-budget`, all 6,000 tokens went to `<think>` and no answer came out. With `--reasoning-budget 2048` it answered in 28 min.
+  - It flagged `sys diff`, the right entry for the wrong reason: it said `apply` writes, but `diff` returns first. The real risk is the URL download, found by review as BUG-45.
+  - False positive: `update quarantine`, which only lists.
+  - It missed the retired `panel` entries and invented a `tamagi-theme panel` command for them.
+  - Verdict: useful triage, not a substitute for review. Keep the reasoning budget on agent runs.
+- **G2 (translation review, input 1: the strings changed on this branch), Gemma 4 12B UD-Q5_K_XL:**
+  - 18 min on CPU, 1,127 tokens, one finding. It was real: an older duplicate of the "Themes and wallpapers" hint ("Colours and Wallpaper", used by `tamagi-firstrun`) translated `fondos` instead of `fondos de pantalla`.
+  - Fixed by unifying both hints on Plasma 6's "Colors & Themes" name and removing the duplicate from the TSVs.
+  - No false positives. The 100-line slices of G2 remain in the queue.
 
 ---
 

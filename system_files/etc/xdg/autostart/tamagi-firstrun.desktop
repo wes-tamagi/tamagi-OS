@@ -2,5 +2,5 @@
 Type=Application
 Name=Tamagi First-Run Setup
 Exec=/usr/libexec/tamagi/firstrun-launch
-OnlyShowIn=COSMIC;
+OnlyShowIn=KDE;
 NoDisplay=true

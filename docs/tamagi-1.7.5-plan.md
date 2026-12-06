@@ -11,6 +11,19 @@ catalog, no new third-party sources without pinning + approval.
 
 ## P. KDE Plasma replaces COSMIC (owner decision, 2026-12-06)
 
+**Progress (2026-12-06):** P1–P7 and P10 are implemented on `feat/v1.7.5`:
+- **P1–P3:** package set, look-and-feel `org.tamagi.desktop` (panel layout, wallpaper package, `Tamagi*.colors`), `/etc/xdg` defaults, global shortcuts.
+- **P4:** KRunner bridge.
+- **P5:** student-only Kiosk.
+- **P6:** autostart, session and remotes.
+- **P7:** live ISO autologin.
+- **P10:** tests and docs.
+
+Still to do:
+- **P8:** a visual check of `welcome/` under KWin.
+- **P9:** the COSMIC → Plasma migration of an existing install.
+- The full validation chain.
+
 Base: `fedora-bootc:45` + curated Plasma 6.8.4 (RFC §3.5). Every step lands
 separately with its own narrow validation; the release needs the full chain,
 with `test-upgrade` and `test-preserve-home` from a COSMIC 1.7.4 install.

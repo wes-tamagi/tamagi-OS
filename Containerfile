@@ -1,4 +1,4 @@
-# Tamagi — bootc images on Fedora bootc (quay.io/fedora/fedora-bootc) with COSMIC and the Fedora kernel.
+# Tamagi — bootc images on Fedora bootc (quay.io/fedora/fedora-bootc) with KDE Plasma and the Fedora kernel.
 # Two editions from the same source (ARG TAMAGI_EDITION):
 #   dxai  Tamagi-DxAI — atomic workstation for AI agents, containers, VM and base gaming
 #   skl   SKL         — school edition (school + skills) with locked panel, managed Chromium and admin SSH
@@ -48,28 +48,39 @@ RUN cmake -B build -G Ninja \
     && rm -rf /out/usr/include /out/usr/lib64/cmake /out/usr/lib64/pkgconfig \
     && install -Dm644 LICENSE /out/usr/share/licenses/llama.cpp/LICENSE
 
-# ── Stage 1b: COSMIC Rust apps (classic-menu, welcome) ─────────────────
+# ── Stage 1b: first-login window and installer (welcome/, libcosmic) ──
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS rustdesk
-ARG CLASSIC_MENU_REF=1.1.0
 RUN dnf -y install --setopt=install_weak_deps=False \
         git-core cargo rust just gcc clang clang-libs pkgconf-pkg-config \
         libxkbcommon-devel wayland-devel fontconfig-devel freetype-devel \
         openssl-devel \
     && dnf clean all
 ENV CARGO_HOME=/cargo CARGO_TERM_COLOR=never CARGO_NET_GIT_FETCH_WITH_CLI=true
-# Start menu (1.1.0: focused_menu)
-RUN git clone --depth 1 --branch "${CLASSIC_MENU_REF}" \
-        https://github.com/championpeak87/cosmic-ext-classic-menu /src/menu \
-    && cd /src/menu && just build-release --locked \
-    && just rootdir=/out install \
-    && strip /out/usr/bin/cosmic-ext-classic-menu-* \
-    && install -Dm644 LICENSE /out/usr/share/licenses/cosmic-ext-classic-menu/LICENSE
 # First-login window and installer (welcome/)
 COPY welcome /src/welcome
 RUN cd /src/welcome && CARGO_TARGET_DIR=/target-welcome cargo test --release --locked \
     && CARGO_TARGET_DIR=/target-welcome cargo build --release --locked \
     && install -Dm755 /target-welcome/release/tamagi-welcome /out/usr/bin/tamagi-welcome \
     && strip /out/usr/bin/tamagi-welcome
+
+# ── Stage 1b2: the Tamagi colours for libcosmic apps (tamagi-welcome) ──
+# Plasma replaced COSMIC, but the first-login window and the installer are
+# libcosmic apps that read their theme from /usr/share/cosmic. Only the theme
+# files are made here (cosmic-settings imports the Tamagi themes); nothing of
+# the COSMIC desktop reaches the image.
+FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS cosmictheme
+RUN dnf -y install --setopt=install_weak_deps=False cosmic-settings python3 \
+    && dnf clean all
+COPY build_files/make-cosmic-themes.py build_files/templates /src/
+COPY system_files/usr/share/tamagi/themes /src/themes
+RUN python3 /src/make-cosmic-themes.py /src/themes /tmp/ron /src/nebula-dark.ron /src/comet-light.ron \
+    && for t in ipe-light ipe; do \
+         XDG_CONFIG_HOME=/tmp/cfg HOME=/tmp/cfg timeout 60 cosmic-settings appearance import /tmp/ron/tamagi-$t.ron >/dev/null 2>&1; \
+       done \
+    && ls -d /tmp/cfg/cosmic/com.system76.CosmicTheme.Dark.Builder/v*/ /tmp/cfg/cosmic/com.system76.CosmicTheme.Light.Builder/v*/ \
+    && grep -rqi "16211C" /tmp/cfg/cosmic/com.system76.CosmicTheme.Dark.Builder \
+    && mkdir -p /out/usr/share/cosmic \
+    && cp -a /tmp/cfg/cosmic/com.system76.CosmicTheme.* /out/usr/share/cosmic/
 
 # ── Stage 1c: Tamagi CLI tools in static Rust (rust/) ─────────
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS tamagitools
@@ -85,8 +96,7 @@ RUN cargo test --release --locked \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-layer /out/usr/bin/tamagi-layer \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-doctor /out/usr/libexec/tamagi/tamagi-doctor \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-why /out/usr/libexec/tamagi/tamagi-why \
-    && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-launcher-plugin /out/usr/lib/pop-launcher/plugins/tamagi/tamagi-launcher-plugin \
-    && install -Dm644 /src/tamagi-launcher/plugin.ron /out/usr/lib/pop-launcher/plugins/tamagi/plugin.ron \
+    && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-launcher-plugin /out/usr/libexec/tamagi/tamagi-launcher-plugin \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-boot /out/usr/libexec/tamagi/tamagi-boot \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/once-per-image \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/loader-conf
@@ -117,6 +127,7 @@ ARG TAMAGI_DEFAULT_LANG=en
 
 COPY --from=llama /out/usr /usr
 COPY --from=rustdesk /out/usr /usr
+COPY --from=cosmictheme /out/usr /usr
 COPY --from=ctx /system_files /
 COPY --from=tamagitools /out/usr /usr
 

@@ -16,10 +16,14 @@ this machine and the model set in `~/.config/tamagi/ai.env`.
 
 `?` is not used because pop-launcher already uses it for its plugin help list.
 
-## On Tamagi OS
+## On Tamagi OS (KDE Plasma)
 
-Installed by default in `/usr/lib/pop-launcher/plugins/tamagi/`. Actions come
-from `/usr/share/tamagi/actions.toml` in English, Portuguese, Spanish and French.
+Tamagi runs the same binary behind KRunner (`Super+A`): the D-Bus runner
+`/usr/libexec/tamagi/krunner-tamagi` (registered in
+`/usr/share/krunner/dbusplugins/org.tamagi.launcher.desktop`, started on demand
+by D-Bus) speaks this plugin's protocol and shows its rows in KRunner. The
+binary is in `/usr/libexec/tamagi/tamagi-launcher-plugin`. Actions come from
+`/usr/share/tamagi/actions.toml` in English, Portuguese, Spanish and French.
 
 ## Elsewhere (any COSMIC system)
 

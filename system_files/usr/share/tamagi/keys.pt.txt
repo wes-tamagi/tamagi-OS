@@ -1,37 +1,33 @@
  JANELAS
    Super + W                 fechar janela
-   Super + F / M             tela cheia / maximizar
-   Super + T                 alternar janela flutuante
-   Super + Y                 ligar/desligar o tiling
-   Super + O                 alternar divisão horizontal/vertical
-   Super + Setas             mover o foco
-   Super + Shift + Setas     mover a janela
-   Super + X                 trocar janelas de lugar
-   Super + S                 empilhar janelas (abas)
+   Super + F                 tela cheia
+   Super + Cima / Baixo      maximizar / restaurar
+   Super + Esquerda / Direita encaixar na metade da tela
+   Super + T                 editor de blocos (depois Shift ao arrastar)
+   Super + Tab               visão geral (janelas e áreas de trabalho)
 
- WORKSPACES
-   Super + 1…9               ir para o workspace
-   Super + Shift + 1…9       mandar a janela para o workspace
+ ÁREAS DE TRABALHO
+   Ctrl + F1…F4              ir para a área de trabalho
+   Super + 1…9               abrir o app fixado naquela posição do painel
 
  APLICATIVOS
-   Super                     lançador
-   Super + Alt + Espaço      lançador de aplicativos
+   Super                     menu iniciar
+   Super + A                 busca e comandos do Tamagi (KRunner)
+   Super + Alt + Espaço      busca e comandos do Tamagi (KRunner)
    Super + Enter             terminal
    Super + B / E             navegador / arquivos
-   Super + Shift + N / T     neovim (caixa dev) / btop
+   Super + Shift + N / T     neovim (caixa dev) / btm
    Super + Shift + G / D     lazygit / bancos de dados (tamagi-db)
    Super + Shift + O / M     OnlyOffice / Mission Center
-   Super + Shift + W         Windows 11 (contêiner)
 
  Tamagi
    Super + Espaço            menu iniciar (o botão do Tamagi)
-   Super + A                 paleta de comandos do Tamagi
    Super + Shift + A         agente de IA local
    Super + K                 esta lista
 
  SISTEMA
-   Super + Esc               bloquear a tela
-   Print                     captura de tela
+   Super + L                 bloquear a tela
+   Print                     captura de tela (Spectacle)
    Shift + Print             copiar o texto de uma área (OCR)
    Alt + Print               gravar a tela / parar
    Super + Ctrl + P          modo privacidade (liga/desliga)

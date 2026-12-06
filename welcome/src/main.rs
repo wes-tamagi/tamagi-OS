@@ -1,4 +1,4 @@
-//! tamagi-welcome — the first-login choices of TamagiOS, as a native COSMIC
+//! tamagi-welcome — the first-login choices of TamagiOS, as a native libcosmic
 //! window: a short list of basics to tick and a browser, like the first boot
 //! of openSUSE Aeon. Every item says how it is installed; the rest of the
 //! catalog is `tamagi pkg`.
@@ -83,9 +83,9 @@ fn main() -> std::process::ExitCode {
             // starts downloading now, while the choices are made. If nothing
             // ends up using it, it is removed at the end.
             system::spawn_quiet(&["tamagi", "pkg", "prefetch"]);
-            // Clock: 24 hours, except in English, which uses AM/PM.
-            system::write_clock(i18n::lang());
-            // The terminal apps start in step with the COSMIC theme.
+            // The panel clock follows the region (12 h in English, 24 h
+            // otherwise) on its own: nothing to write here.
+            // The terminal apps start in step with the Plasma colour scheme.
             system::spawn_quiet(&["tamagi", "sys", "desktop", "theme", "sync"]);
             let result = app::run();
             system::remove_sudo_shim();

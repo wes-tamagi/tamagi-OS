@@ -1,0 +1,136 @@
+#!/usr/bin/python3
+"""krunner-tamagi — Tamagi Launcher in KRunner (Plasma's search: Super+A).
+
+A D-Bus runner (org.kde.krunner1) in front of the Tamagi Launcher plugin,
+which keeps all the matching logic: prefix-free system actions from
+actions.toml, `t <search>` for all of them and `ia <question>` for the local
+AI. The plugin speaks the line-based JSON protocol of pop-launcher (Search ->
+Append... Finished; Activate -> Close) and runs the chosen action itself;
+this bridge only translates. Started on demand by D-Bus activation
+(org.tamagi.Launcher), registered in /usr/share/krunner/dbusplugins.
+"""
+import json
+import subprocess
+import sys
+
+from gi.repository import Gio, GLib
+
+PLUGIN = "/usr/libexec/tamagi/tamagi-launcher-plugin"
+BUS_NAME = "org.tamagi.Launcher"
+OBJECT_PATH = "/krunner"
+XML = """
+<node>
+  <interface name="org.kde.krunner1">
+    <method name="Actions"><arg name="matches" type="a(sss)" direction="out"/></method>
+    <method name="Run">
+      <arg name="matchId" type="s" direction="in"/>
+      <arg name="actionId" type="s" direction="in"/>
+    </method>
+    <method name="Match">
+      <arg name="query" type="s" direction="in"/>
+      <arg name="matches" type="a(sssida{sv})" direction="out"/>
+    </method>
+    <method name="Teardown"/>
+  </interface>
+</node>
+"""
+EXACT, POSSIBLE = 100, 30  # KRunner match types
+
+
+class Plugin:
+    """The plugin process, kept alive between Match and Run (ids refer to the last search)."""
+
+    def __init__(self):
+        self.proc = None
+
+    def _ensure(self):
+        if self.proc is None or self.proc.poll() is not None:
+            self.proc = subprocess.Popen([PLUGIN], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                         text=True, bufsize=1)
+
+    def _send(self, request):
+        self._ensure()
+        self.proc.stdin.write(json.dumps(request) + "\n")
+        self.proc.stdin.flush()
+
+    def _replies(self, until):
+        while True:
+            line = self.proc.stdout.readline()
+            if not line:
+                self.proc = None
+                return
+            reply = json.loads(line)
+            if reply == until or (isinstance(reply, dict) and until in reply):
+                return
+            yield reply
+
+    def search(self, query):
+        self._send({"Search": query})
+        rows = []
+        for reply in self._replies("Finished"):
+            if isinstance(reply, dict) and "Append" in reply:
+                rows.append(reply["Append"])
+        return rows
+
+    def activate(self, match_id):
+        self._send({"Activate": int(match_id)})
+        for _ in self._replies("Close"):
+            pass
+
+    def stop(self):
+        if self.proc is not None and self.proc.poll() is None:
+            try:
+                self.proc.stdin.write('"Exit"\n')
+                self.proc.stdin.flush()
+                self.proc.wait(timeout=2)
+            except (OSError, subprocess.TimeoutExpired):
+                self.proc.kill()
+        self.proc = None
+
+
+def to_krunner(rows):
+    out = []
+    for rank, row in enumerate(rows):
+        icon = (row.get("icon") or {}).get("Name", "tamagi-agent")
+        relevance = max(0.1, 1.0 - rank * 0.05)
+        props = {"subtext": GLib.Variant("s", row.get("description", ""))}
+        out.append((str(row["id"]), row.get("name", ""), icon, EXACT if rank == 0 else POSSIBLE, relevance, props))
+    return out
+
+
+def main():
+    plugin = Plugin()
+    loop = GLib.MainLoop()
+    node = Gio.DBusNodeInfo.new_for_xml(XML)
+
+    def on_call(_conn, _sender, _path, _iface, method, params, invocation):
+        try:
+            if method == "Match":
+                (query,) = params.unpack()
+                rows = plugin.search(query) if len(query.strip()) >= 2 else []
+                invocation.return_value(GLib.Variant("(a(sssida{sv}))", (to_krunner(rows),)))
+            elif method == "Run":
+                match_id, _action = params.unpack()
+                plugin.activate(match_id)
+                invocation.return_value(None)
+            elif method == "Actions":
+                invocation.return_value(GLib.Variant("(a(sss))", ([],)))
+            elif method == "Teardown":
+                plugin.stop()
+                invocation.return_value(None)
+        except (OSError, ValueError, json.JSONDecodeError) as err:
+            plugin.stop()
+            invocation.return_dbus_error("org.tamagi.Launcher.Error", str(err))
+
+    def on_bus(conn, _name):
+        conn.register_object(OBJECT_PATH, node.interfaces[0], on_call, None, None)
+
+    Gio.bus_own_name(Gio.BusType.SESSION, BUS_NAME, Gio.BusNameOwnerFlags.NONE,
+                     on_bus, None, lambda *_: loop.quit())
+    loop.run()
+    plugin.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

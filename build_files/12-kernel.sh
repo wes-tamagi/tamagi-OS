@@ -35,7 +35,12 @@ dnf5 -q repoquery "kernel-devel-$kver" | grep -q . || {
 }
 dnf5 -y install --setopt=install_weak_deps=False \
     --enablerepo=rpmfusion-free,rpmfusion-free-updates \
-    "kernel-devel-$kver" "kernel-devel-matched-$kver" akmods akmod-v4l2loopback v4l2loopback
+    "kernel-devel-$kver" "kernel-devel-matched-$kver" akmods
+# The module packages without their scriptlets: on a base that ships rpm-ostree
+# (fedora-kinoite) the akmod's %post calls akmods-ostree-post, which builds as
+# root and fails since Fedora 44. The explicit akmods run below builds it.
+dnf5 -y install --setopt=install_weak_deps=False --setopt=tsflags=noscripts \
+    --enablerepo=rpmfusion-free,rpmfusion-free-updates akmod-v4l2loopback v4l2loopback
 [[ $(ls /usr/lib/modules) == "$kver" ]] \
     || { echo "the kernel changed during the build: $(ls /usr/lib/modules | tr '\n' ' ')" >&2; exit 1; }
 

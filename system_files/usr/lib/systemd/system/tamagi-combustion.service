@@ -3,7 +3,7 @@ Description=Tamagi: provisionamento no primeiro boot (mídia com rótulo "combus
 Documentation=file:///usr/share/doc/tamagi/README.md
 ConditionPathExists=/etc/tamagi/first-boot
 After=local-fs.target systemd-tmpfiles-setup.service tamagi-firstboot.service NetworkManager.service
-Before=systemd-user-sessions.service display-manager.service cosmic-greeter.service
+Before=systemd-user-sessions.service display-manager.service plasmalogin.service
 
 [Service]
 Type=oneshot

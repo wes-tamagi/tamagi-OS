@@ -120,8 +120,6 @@ TAMAGI_READ_ONLY = {
     ("sys", "shield", "tailscale", "status"),
     ("sys", "desktop", "theme", "list"),
     ("sys", "desktop", "theme", "current"),
-    ("sys", "desktop", "panel", "list"),
-    ("sys", "desktop", "panel", "current"),
     ("sys", "desktop", "tiling", "status"),
 }
 
@@ -389,6 +387,10 @@ def is_read_only(command):
                 continue
             # `tamagi sys export <file>` writes the file: only the bare form prints.
             if plain[:2] == ("sys", "export") and (len(plain) > 2 or len(rest) > 2):
+                return False
+            # `tamagi sys diff <URL>` downloads the file (curl): a network
+            # request the user did not approve. Local files and the default stay.
+            if plain[:2] == ("sys", "diff") and any("://" in a for a in rest):
                 return False
             if any(plain[:len(ro)] == ro for ro in TAMAGI_READ_ONLY):
                 continue

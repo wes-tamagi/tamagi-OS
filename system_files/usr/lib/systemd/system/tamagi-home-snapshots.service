@@ -3,7 +3,7 @@ Description=Tamagi: liga os snapshots da pasta pessoal agendados (antes do login
 Documentation=file:///usr/share/doc/tamagi/README.md
 ConditionPathExists=/var/lib/tamagi/home-snapshots.pending
 After=local-fs.target tamagi-firstboot.service
-Before=systemd-user-sessions.service display-manager.service cosmic-greeter.service
+Before=systemd-user-sessions.service display-manager.service plasmalogin.service
 
 [Service]
 Type=oneshot

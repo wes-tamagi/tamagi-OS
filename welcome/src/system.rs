@@ -24,23 +24,6 @@ pub fn write_stamp() {
     }
 }
 
-/// The clock: 24 hours, except in English, which uses AM/PM.
-pub fn military_time(lang: &str) -> &'static str {
-    if lang == "en" {
-        "false"
-    } else {
-        "true"
-    }
-}
-
-/// Writes the 12/24 h choice where the COSMIC clock applet reads it.
-pub fn write_clock(lang: &str) {
-    let dir = PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".config/cosmic/com.system76.CosmicAppletTime/v1");
-    if std::fs::create_dir_all(&dir).is_ok() {
-        let _ = std::fs::write(dir.join("military_time"), format!("{}\n", military_time(lang)));
-    }
-}
-
 /// A command of its own session, with no terminal: `sudo` then asks for the
 /// password through SUDO_ASKPASS (this same program) instead of a tty.
 fn detached(argv: &[String]) -> Option<Command> {
@@ -303,13 +286,6 @@ pub fn finish() {
 mod tests {
     use super::*;
     use std::sync::Mutex;
-
-    #[test]
-    fn clock() {
-        assert_eq!(military_time("en"), "false");
-        assert_eq!(military_time("pt"), "true");
-        assert_eq!(military_time("fr"), "true");
-    }
 
     #[test]
     fn gpu_vendors() {

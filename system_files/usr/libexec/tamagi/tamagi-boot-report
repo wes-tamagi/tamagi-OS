@@ -81,7 +81,7 @@ case "${1:-show}" in
         fi
         [[ -n $(pending) ]] || exit 0
         sleep 6
-        notify-send -a Tamagi -i dialog-warning "$(t "An update failed and was rolled back")" \
+        timeout 10 notify-send -a Tamagi -i dialog-warning "$(t "An update failed and was rolled back")" \
             "$(t "The system rolled back to the previous version. See what happened.")" 2>/dev/null || true
         exec /usr/libexec/tamagi/popup /usr/libexec/tamagi/tamagi-boot-report show ;;
     *) echo "usage: tamagi-boot-report [show|list|status]" >&2; exit 2 ;;

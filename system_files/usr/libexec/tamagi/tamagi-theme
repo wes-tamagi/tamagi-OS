@@ -1,20 +1,20 @@
 #!/usr/bin/bash
-# tamagi-theme — the colours of the terminal apps follow the COSMIC theme.
+# tamagi-theme — the Tamagi themes in Plasma, and the terminal apps in step.
 #
-# Themes and wallpapers are chosen the normal way, in COSMIC Settings
-# (Appearance and Wallpaper): the Tamagi themes are there to import
-# (/usr/share/cosmic-themes) and the wallpapers are in the system list.
-# What COSMIC does not reach — Ptyxis and Neovim — is kept in step by
-# `tamagi sys desktop theme sync`, which a user unit runs whenever the COSMIC
-# theme changes. Also keeps Papirus-Dark / Papirus-Light icon theme in sync.
+# Every Tamagi theme is a Plasma colour scheme (Tamagi<Name>, made at build
+# time by make-plasma-themes.py), so it can also be chosen the normal way, in
+# System Settings › Colours. What Plasma does not reach — Ptyxis, foot,
+# OpenCode and Neovim — is kept in step by `tamagi sys desktop theme sync`,
+# which a user unit runs whenever kdeglobals changes. The icon theme follows
+# light/dark (Papirus-Dark / Papirus-Light).
 #
 #   tamagi theme                 current theme
 #   tamagi theme list            Tamagi themes
-#   tamagi theme set <theme>     applies it to COSMIC and to the terminal apps
+#   tamagi theme set <theme>     applies it to Plasma and to the terminal apps
 #   tamagi theme next | pick     next one / choose from a list
-#   tamagi theme sync            re-reads the COSMIC theme (automatic)
-#   tamagi theme settings        opens COSMIC Settings › Appearance
-#   tamagi theme wallpaper       opens COSMIC Settings › Wallpaper
+#   tamagi theme sync            re-reads the Plasma colour scheme (automatic)
+#   tamagi theme settings        opens System Settings › Colours
+#   tamagi theme wallpaper       opens System Settings › Wallpaper
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 
@@ -22,8 +22,10 @@ THEMES=${TAMAGI_THEMES:-/usr/share/tamagi/themes}
 WALLS=/usr/share/backgrounds/tamagi
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE="$CONFIG/tamagi/theme"
-USER_THEMES="$CONFIG/tamagi/themes"      # "cosmic.conf": made from a COSMIC theme that is not a Tamagi one
-COSMIC_SYS=${TAMAGI_COSMIC_DEFAULTS:-/usr/share/cosmic}
+USER_THEMES="$CONFIG/tamagi/themes"      # "plasma.conf": made from a colour scheme that is not a Tamagi one
+KDEGLOBALS_SYS=${TAMAGI_KDEGLOBALS_DEFAULTS:-/etc/xdg/kdeglobals}
+SCHEMES_SYS=${TAMAGI_COLOR_SCHEMES:-/usr/share/color-schemes}
+APPLETSRC="$CONFIG/plasma-org.kde.plasma.desktop-appletsrc"
 
 list() { find "$THEMES" -name '*.conf' -printf '%f\n' | sed 's/\.conf$//' | sort; }
 # The default themes: Ipê (dark) and Ipê Claro (light). A saved theme that
@@ -34,36 +36,21 @@ current() {
     if [[ -n $name && ( -f $THEMES/$name.conf || -f $USER_THEMES/$name.conf ) ]]; then echo "$name"; else echo "$DEFAULT_DARK"; fi
 }
 
-# The wallpaper belongs to COSMIC. When the one in use is a Tamagi wallpaper
-# (one style drawn in the colours of each theme), changing theme keeps the
-# style and brings the new colours; any other wallpaper is left alone.
+# Plasma colour scheme id of a theme: ipe-light -> TamagiIpeLight.
+scheme_id() { local out=Tamagi part parts; IFS=- read -ra parts <<<"$1"; for part in "${parts[@]}"; do out+=${part^}; done; echo "$out"; }
+
+# The wallpaper belongs to Plasma. When the one in use is a Tamagi wallpaper
+# (one style drawn in the colours of each theme, or the default Tamagi
+# package), changing theme keeps the style and brings the new colours; any
+# other wallpaper is left alone.
 wall_file() { # wall_file <theme>: path to swap to, or nothing
-    local mode_dir="com.system76.CosmicBackground.Dark"
-    [[ $SCHEME == light ]] && mode_dir="com.system76.CosmicBackground.Light"
-    local bg="" cur style f
-    for f in \
-        "$CONFIG/cosmic/com.system76.CosmicBackground/v1/all" \
-        "$CONFIG/cosmic/$mode_dir/v1/all" \
-        "$CONFIG/cosmic/com.system76.CosmicBackground.Dark/v1/all" \
-        "$CONFIG/cosmic/com.system76.CosmicBackground.Light/v1/all"
-    do
-        [[ -f $f ]] || continue
-        if [[ -z $bg || $f -nt $bg ]]; then
-            bg=$f
-        fi
-    done
-    if [[ -z $bg ]]; then
-        for f in \
-            "$COSMIC_SYS/$mode_dir/v1/all" \
-            "$COSMIC_SYS/com.system76.CosmicBackground/v1/all"
-        do
-            [[ -f $f ]] && { bg=$f; break; }
-        done
-    fi
-    [[ -n $bg ]] || return 0
-    cur=$(sed -n 's/.*source: Path("\(.*\)").*/\1/p' "$bg" 2>/dev/null | head -1)
-    [[ $cur == "$WALLS"/* ]] || return 0
-    style=$(basename "$cur" .png); style=${style##*-}
+    local cur style
+    cur=$(sed -n 's|^Image=\(file://\)\{0,1\}||p' "$APPLETSRC" 2>/dev/null | tail -1)
+    case $cur in
+        ""|/usr/share/wallpapers/Tamagi*) style=mon ;;
+        "$WALLS"/*) style=$(basename "$cur" .png); style=${style##*-} ;;
+        *) return 0 ;;
+    esac
     [[ -f $WALLS/$1-$style.png ]] && echo "$WALLS/$1-$style.png"
     return 0
 }
@@ -201,46 +188,26 @@ apply_nvim() { # only if you use LazyVim (tamagi setup lazyvim) and have not cus
     fi
 }
 
-apply_cosmic() { # COSMIC keeps its configuration in files, one per key
-    local name=$1 cfg="$CONFIG/cosmic" wall bg_dir mode_dir="com.system76.CosmicBackground.Dark"
-    [[ $SCHEME == light ]] && mode_dir="com.system76.CosmicBackground.Light"
-    mkdir -p "$cfg/com.system76.CosmicTheme.Mode/v1"
-    [[ $SCHEME == dark ]] && echo true > "$cfg/com.system76.CosmicTheme.Mode/v1/is_dark" \
-                          || echo false > "$cfg/com.system76.CosmicTheme.Mode/v1/is_dark"
-    wall=$(wall_file "$name")
-    if [[ -n $wall ]]; then
-        for bg_dir in "$mode_dir" "com.system76.CosmicBackground"; do
-            mkdir -p "$cfg/$bg_dir/v1"
-            cat > "$cfg/$bg_dir/v1/all" <<RON
-(
-    output: "all",
-    source: Path("$wall"),
-    filter_by_theme: false,
-    rotation_frequency: 3600,
-    transition_duration: 500,
-    filter_method: Lanczos,
-    scaling_mode: Zoom,
-    sampling_method: Alphanumeric,
-)
-RON
-            echo true > "$cfg/$bg_dir/v1/same-on-all"
-        done
-    fi
-    # The colours of COSMIC itself: every Tamagi theme has a COSMIC theme made
-    # at build time (make-cosmic-themes.py), the same file that Settings ›
-    # Appearance › Import reads.
-    local ron="${TAMAGI_COSMIC_THEMES:-/usr/share/cosmic-themes}/tamagi-$name.ron"
-    if [[ -r $ron ]] && command -v cosmic-settings >/dev/null 2>&1; then
-        timeout 20 cosmic-settings appearance import "$ron" >/dev/null 2>&1 || true
-    fi
-    # GTK apps, icon theme (Papirus SVG) and the browser follow light/dark.
-    local icons
+apply_plasma() { # colour scheme, icon theme, GTK light/dark and the wallpaper
+    local name=$1 id icons wall session=0
+    [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]] && session=1
+    id=$(scheme_id "$name")
     icons=$([[ $SCHEME == dark ]] && echo Papirus-Dark || echo Papirus-Light)
-    mkdir -p "$cfg/com.system76.CosmicTk/v1"
-    printf '"%s"\n' "$icons" > "$cfg/com.system76.CosmicTk/v1/icon_theme"
+    if [[ -r $SCHEMES_SYS/$id.colors ]]; then
+        # plasma-apply-colorscheme also tells running apps; without a session
+        # (tests, the first boot) the key alone is enough.
+        { (( session )) && timeout 20 plasma-apply-colorscheme "$id" >/dev/null 2>&1; } \
+            || kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$id"
+    fi
+    { (( session )) && timeout 20 /usr/libexec/plasma-changeicons "$icons" >/dev/null 2>&1; } \
+        || kwriteconfig6 --file kdeglobals --group Icons --key Theme "$icons"
     gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
     gsettings set org.gnome.desktop.interface color-scheme \
         "$([[ $SCHEME == dark ]] && echo prefer-dark || echo default)" 2>/dev/null || true
+    wall=$(wall_file "$name")
+    if [[ -n $wall ]] && (( session )); then
+        timeout 20 plasma-apply-wallpaperimage "$wall" >/dev/null 2>&1 || true
+    fi
 }
 
 apply_terminal() { # Ptyxis, foot, OpenCode and Neovim
@@ -258,33 +225,46 @@ apply_terminal() { # Ptyxis, foot, OpenCode and Neovim
 apply() {
     local name=$1
     load "$name"
-    apply_cosmic "$name"
+    apply_plasma "$name"
     apply_terminal "$name"
     echo "$(t "Theme applied"): $NAME"
 }
 
-# What COSMIC is showing now: "<dark|light> <background #rrggbb or -> <accent or ->".
-cosmic_now() {
-    python3 - "$CONFIG/cosmic" "$COSMIC_SYS" <<'PY'
-import pathlib, re, sys
-roots = [pathlib.Path(p) for p in sys.argv[1:3]]
-def read(rel):
-    for root in roots:
-        try:
-            return (root / rel).read_text()
-        except OSError:
-            continue
+# What Plasma is showing now: "<scheme id> <dark|light> <background> <accent>".
+plasma_now() {
+    python3 - "$CONFIG/kdeglobals" "$KDEGLOBALS_SYS" "$SCHEMES_SYS" "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes" <<'PY'
+import configparser, pathlib, sys
+user, system, schemes_sys, schemes_user = sys.argv[1:5]
+def ini(path):
+    c = configparser.ConfigParser(interpolation=None, strict=False)
+    c.optionxform = str
+    try:
+        c.read(path, encoding="utf-8")
+    except configparser.Error:
+        pass
+    return c
+def get(cfgs, group, key):
+    for c in cfgs:
+        if c.has_option(group, key):
+            return c.get(group, key)
     return ""
-dark = read("com.system76.CosmicTheme.Mode/v1/is_dark").strip() != "false"
-builder = "com.system76.CosmicTheme.%s.Builder/" % ("Dark" if dark else "Light")
-def colour(key):
-    text = read(builder + "v2/" + key) or read(builder + "v1/" + key)   # v2 since COSMIC 1.1x
-    m = re.search(r'"#([0-9A-Fa-f]{6})', text)                          # v2: Some("#16211CFF")
-    if m:
-        return "#" + m.group(1).lower()
-    m = re.search(r"red:\s*([0-9.]+).*?green:\s*([0-9.]+).*?blue:\s*([0-9.]+)", text, re.S)
-    return "#%02x%02x%02x" % tuple(round(float(v) * 255) for v in m.groups()) if m else "-"
-print("dark" if dark else "light", colour("bg_color"), colour("accent"))
+glob = [ini(user), ini(system)]
+scheme = get(glob, "General", "ColorScheme") or "BreezeLight"
+src = [ini(user)]
+for d in (schemes_user, schemes_sys):
+    f = pathlib.Path(d) / f"{scheme}.colors"
+    if f.is_file():
+        src.append(ini(f)); break
+def colour(group):
+    v = get(src, group, "BackgroundNormal")
+    try:
+        r, g, b = (int(x) for x in v.split(",")[:3])
+    except ValueError:
+        return "-", 0.0
+    return "#%02x%02x%02x" % (r, g, b), (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+bg, lum = colour("Colors:Window")
+accent, _ = colour("Colors:Selection")
+print(scheme, "dark" if bg != "-" and lum < 0.5 else "light", bg, accent)
 PY
 }
 
@@ -297,40 +277,37 @@ close_to() { # close_to #rrggbb #rrggbb: equal within the rounding of the theme 
     done
 }
 
-sync() { # the terminal apps follow whatever theme COSMIC has now
-    local mode bg accent name target="" cur
-    read -r mode bg accent <<<"$(cosmic_now)"
+sync() { # the terminal apps follow whatever colour scheme Plasma has now
+    local scheme mode bg accent name target="" cur
+    read -r scheme mode bg accent <<<"$(plasma_now)"
     cur=$(current)
     for name in $(list); do
-        if ( load "$name"; [[ $SCHEME == "$mode" ]] && close_to "$BG" "$bg" && close_to "${WALL[2]}" "$accent" ); then
-            target=$name; break
-        fi
+        [[ $(scheme_id "$name") == "$scheme" ]] && { target=$name; break; }
     done
     if [[ -z $target && $bg != - ]]; then
-        # A COSMIC theme that is not a Tamagi one: its background and accent
+        # A colour scheme that is not a Tamagi one: its background and accent
         # over the terminal palette of the default theme of that mode.
-        local base=$DEFAULT_DARK new="$USER_THEMES/cosmic.conf.new"
+        local base=$DEFAULT_DARK new="$USER_THEMES/plasma.conf.new"
         [[ $mode == light ]] && base=$DEFAULT_LIGHT
         [[ $accent == - ]] && accent=$(load "$base"; echo "${WALL[2]}")
         mkdir -p "$USER_THEMES"
-        sed -e 's/^NAME=.*/NAME="COSMIC"/' -e "s/^BG=.*/BG=\"$bg\"/" \
+        sed -e 's/^NAME=.*/NAME="Plasma"/' -e "s/^BG=.*/BG=\"$bg\"/" \
             -e "s/^WALL=(\"\([^\"]*\)\" \"\([^\"]*\)\" \"[^\"]*\"/WALL=(\"\1\" \"\2\" \"$accent\"/" \
             "$THEMES/$base.conf" > "$new"
-        if cmp -s "$new" "$USER_THEMES/cosmic.conf" 2>/dev/null; then
-            : > "$new"
+        if cmp -s "$new" "$USER_THEMES/plasma.conf" 2>/dev/null; then
+            rm -f "$new"
         else
-            cp "$new" "$USER_THEMES/cosmic.conf"; : > "$new"; cur=""
+            mv "$new" "$USER_THEMES/plasma.conf"; cur=""
         fi
-        target=cosmic
+        target=plasma
     fi
     if [[ -z $target ]]; then
-        # COSMIC's own default theme: only light/dark has to agree.
         [[ $(load "$cur" 2>/dev/null; echo "${SCHEME:-}") == "$mode" ]] && return 0
         target=$DEFAULT_DARK; [[ $mode == light ]] && target=$DEFAULT_LIGHT
     fi
     [[ $target == "$cur" ]] && return 0
     apply_terminal "$target"
-    echo "$(t "Terminals following the COSMIC theme"): $target"
+    echo "$(t "Terminals following the Plasma colours"): $target"
 }
 
 case "${1:-}" in
@@ -344,8 +321,8 @@ case "${1:-}" in
              apply "${all[$(( (i + 1) % ${#all[@]} ))]}" ;;
     pick)    choice=$(list | gum choose --height 14 --header "$(t "Theme")" --selected "$(current)") && apply "$choice" ;;
     sync)    sync ;;
-    settings)  setsid -f cosmic-settings appearance >/dev/null 2>&1 ;;
-    wallpaper) setsid -f cosmic-settings wallpaper >/dev/null 2>&1 ;;
+    settings)  setsid -f systemsettings kcm_colors >/dev/null 2>&1 ;;
+    wallpaper) setsid -f systemsettings kcm_wallpaper >/dev/null 2>&1 ;;
     apps)    # re-applies the current theme to the terminal apps only
              apply_terminal "$(current)" ;;
     nvim)    load "${2:-$DEFAULT_DARK}"; nvim_spec "${2:-$DEFAULT_DARK}" ;;

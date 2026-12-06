@@ -1,14 +1,14 @@
 #!/usr/bin/bash
-# COSMIC desktop: login screen, lean wallpapers and per-edition defaults
-# (Tamagi-DxAI or SKL).
+# KDE Plasma desktop: login screen, lean wallpapers and per-edition defaults
+# (Tamagi-DxAI or SKL). System-wide defaults live in /etc/xdg (the user's
+# ~/.config always wins) and in the org.tamagi.desktop look-and-feel package
+# (colours, icons, wallpaper and the panel layout of a new user).
 
-C=/usr/share/cosmic
 EDITION=${TAMAGI_EDITION:-dxai}
+LNF=/usr/share/plasma/look-and-feel/org.tamagi.desktop
 
-systemctl enable cosmic-greeter.service
+systemctl enable plasmalogin.service
 systemctl set-default graphical.target
-
-rm -f /etc/xdg/autostart/com.system76.CosmicInitialSetup.desktop
 
 # ── Lean wallpapers (v1.5 diet) ──
 # Instead of 40 4K PNGs (8 styles x 5 themes), we render at 2560px only:
@@ -28,74 +28,35 @@ for w in ipe ipe-mon ipe-seigaiha ipe-light ipe-light-mon ipe-light-seigaiha gru
     render_wall "$w"
 done
 # On SKL, remove the extra illustrated wallpapers to slim down further.
-# On Tamagi-DxAI, import the unbranded Pop!_OS/COSMIC space wallpapers
-# (NASA/ESA) from the cosmic-wallpapers package and remove any variants with a logo.
-if [[ $EDITION == skl ]]; then
-    rm -rf /usr/share/backgrounds/tamagi/art /usr/share/backgrounds/cosmic
-else
-    if [[ -d /usr/share/backgrounds/cosmic ]]; then
-        find /usr/share/backgrounds/cosmic -maxdepth 2 -type f \
-            \( -iname '*logo*' -o -iname '*pop*' -o -iname '*system76*' -o -iname '*cosmic*' \) \
-            -delete 2>/dev/null || true
-        while IFS= read -r wp; do
-            [[ -f $wp ]] || continue
-            ln -sf "$wp" "/usr/share/backgrounds/tamagi/$(basename "$wp")"
-        done < <(find /usr/share/backgrounds/cosmic -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) | sort)
-    fi
-fi
+[[ $EDITION == skl ]] && rm -rf /usr/share/backgrounds/tamagi/art
 
-for bg_dir in com.system76.CosmicBackground com.system76.CosmicBackground.Dark com.system76.CosmicBackground.Light; do
-    bg_wall="/usr/share/backgrounds/tamagi/ipe-mon.png"
-    [[ $bg_dir == *.Light ]] && bg_wall="/usr/share/backgrounds/tamagi/ipe-light-mon.png"
-    mkdir -p "$C/$bg_dir/v1"
-    cat > "$C/$bg_dir/v1/all" <<RON
-(
-    output: "all",
-    source: Path("$bg_wall"),
-    filter_by_theme: false,
-    rotation_frequency: 3600,
-    transition_duration: 500,
-    filter_method: Lanczos,
-    scaling_mode: Zoom,
-    sampling_method: Alphanumeric,
-)
-RON
-    echo true > "$C/$bg_dir/v1/same-on-all"
-done
+# Plasma wallpaper package: Ipê crest, with the light variant for light
+# colour schemes (Plasma picks images_dark/ when the scheme is dark).
+WP=/usr/share/wallpapers/Tamagi
+install -d "$WP/contents/images" "$WP/contents/images_dark"
+size=$(python3 -c 'import struct,sys; d=open(sys.argv[1],"rb").read(24); print("%dx%d" % struct.unpack(">II", d[16:24]))' /usr/share/backgrounds/tamagi/ipe-light-mon.png)
+ln -sf /usr/share/backgrounds/tamagi/ipe-light-mon.png "$WP/contents/images/$size.png"
+ln -sf /usr/share/backgrounds/tamagi/ipe-mon.png "$WP/contents/images_dark/$size.png"
+cat > "$WP/metadata.json" <<'JSON'
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Tamagi OS" } ],
+        "Id": "Tamagi",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Tamagi Ipê"
+    }
+}
+JSON
 
-# ── COSMIC themes (.ron + thumbnails) ──
-python3 /ctx/build_files/make-cosmic-themes.py /usr/share/tamagi/themes /usr/share/cosmic-themes
+# ── Colour schemes (one per Tamagi theme, from Breeze) ──
+python3 /ctx/build_files/make-plasma-themes.py /usr/share/tamagi/themes /usr/share/color-schemes
 n_conf=$(find /usr/share/tamagi/themes -name '*.conf' | wc -l)
-[[ $(find /usr/share/cosmic-themes -name 'tamagi-*.ron' | wc -l) -eq $n_conf ]] \
-    || { echo "failed to generate a COSMIC theme for some Tamagi theme" >&2; exit 1; }
-for conf in /usr/share/tamagi/themes/*.conf; do
-    name=$(basename "$conf" .conf)
-    rsvg-convert -w 768 -h 432 "$WALL_SVG/$name-mon.svg" -o "/usr/share/cosmic-themes/tamagi-$name.png"
-done
-
-THEME_TMP=$(mktemp -d)
-for theme in ipe-light ipe; do
-    XDG_CONFIG_HOME="$THEME_TMP" HOME="$THEME_TMP" timeout 60 \
-        cosmic-settings appearance import "/usr/share/cosmic-themes/tamagi-$theme.ron" >/dev/null 2>&1 \
-        || { echo "cosmic-settings did not import tamagi-$theme.ron" >&2; exit 1; }
-done
-compgen -G "$THEME_TMP/cosmic/com.system76.CosmicTheme.Dark.Builder/v*/bg_color" >/dev/null \
-    && compgen -G "$THEME_TMP/cosmic/com.system76.CosmicTheme.Light.Builder/v*/bg_color" >/dev/null \
-    || { echo "the theme import did not write the light and dark modes" >&2; exit 1; }
-for d in "$THEME_TMP"/cosmic/com.system76.CosmicTheme.*; do
-    [[ -n $(find "$d" -type f -print -quit) ]] || continue
-    mkdir -p "$C/$(basename "$d")"
-    cp -a "$d/." "$C/$(basename "$d")/"
-done
-echo "COSMIC default theme: Tamagi Ipê (dark) and Ipê Claro"
+[[ $(find /usr/share/color-schemes -name 'Tamagi*.colors' | wc -l) -eq $n_conf ]] \
+    || { echo "failed to generate a Plasma colour scheme for some Tamagi theme" >&2; exit 1; }
+grep -q '^BackgroundNormal=22,33,28$' /usr/share/color-schemes/TamagiIpe.colors \
+    || { echo "TamagiIpe.colors does not carry the Ipê background" >&2; exit 1; }
 
 # ── Windows & Keyboard ──
-if [[ $EDITION == skl ]]; then
-    echo false > "$C/com.system76.CosmicComp/v1/autotile"
-else
-    echo true > "$C/com.system76.CosmicComp/v1/autotile"
-    echo Global > "$C/com.system76.CosmicComp/v1/autotile_behavior"
-fi
 
 case "${TAMAGI_DEFAULT_LANG:-en}" in
     en) XKB_DEFAULT=us ;;
@@ -110,52 +71,17 @@ else
     echo 'LANG=en_US.UTF-8' > /etc/locale.conf
     echo 'KEYMAP=us' > /etc/vconsole.conf
 fi
-cat > "$C/com.system76.CosmicComp/v1/xkb_config" <<RON
-(
-    rules: "",
-    model: "",
-    layout: "${XKB_DEFAULT}",
-    variant: "",
-    options: None,
-    repeat_delay: 600,
-    repeat_rate: 25,
-)
-RON
+install -Dm644 /dev/stdin /etc/xdg/kxkbrc <<INI
+[Layout]
+LayoutList=${XKB_DEFAULT}
+Use=true
+INI
+# KWin floats every window already (no automatic tiling in Plasma), so the
+# COSMIC tiling exceptions for Tamagi's popups need no replacement.
 
-rules="$C/com.system76.CosmicSettings.WindowRules/v1/tiling_exception_defaults"
-python3 - "$rules" <<'PY'
-import sys
-path = sys.argv[1]
-text = open(path, encoding="utf-8").read().rstrip()
-assert text.endswith("]"), "tiling_exception_defaults changed format"
-text = text[:-1].rstrip() + '\n\t// Tamagi\n\t(appid: "tamagi-popup", titles: [".*"]),\n\t(appid: "org.tamagi.Dns", titles: [".*"]),\n\t(appid: "org.tamagi.Welcome", titles: [".*"]),\n\t(appid: "zenity", titles: [".*"]),\n]\n'
-open(path, "w", encoding="utf-8").write(text)
-PY
-
-sed -i 's|^\(\s*Terminal: \)"cosmic-term",|\1"/usr/libexec/tamagi/term",|' "$C/com.system76.CosmicSettings.Shortcuts/v1/system_actions"
-grep -q 'Terminal: "/usr/libexec/tamagi/term"' "$C/com.system76.CosmicSettings.Shortcuts/v1/system_actions" \
-    || { echo "COSMIC system_actions changed format" >&2; exit 1; }
-
-# ── Files (COSMIC Files): grid, folders first ──
-F="$C/com.system76.CosmicFiles/v1"
-mkdir -p "$F"
-rm -f "$F/tab"
-cat > "$F/tab" <<'RON'
-(
-    folders_first: true,
-    icon_sizes: (
-        list: 100,
-        grid: 100,
-    ),
-    show_hidden: false,
-    single_click: false,
-    view: Grid,
-)
-RON
-
-# ── Fonts and Vector Icons (Papirus SVG + Cosmic/Adwaita fallback + Roboto Flex + JetBrains Mono) ──
-# Ensure Papirus, Papirus-Dark and Papirus-Light exist and inherit Cosmic, Pop, Adwaita and hicolor
-# (fixes missing icons / exclamation triangle in the panel, settings and palette).
+# ── Fonts and Vector Icons (Papirus SVG + Breeze/Adwaita fallback + Roboto Flex + JetBrains Mono) ──
+# Ensure Papirus, Papirus-Dark and Papirus-Light exist and inherit Breeze, Adwaita and hicolor
+# (KDE-only icon names fall back to Breeze instead of a missing-icon triangle).
 for ptheme in Papirus Papirus-Dark Papirus-Light; do
     tidx="/usr/share/icons/$ptheme/index.theme"
     if [[ ! -f $tidx && -d /usr/share/icons/Papirus ]]; then
@@ -164,27 +90,38 @@ for ptheme in Papirus Papirus-Dark Papirus-Light; do
 [Icon Theme]
 Name=$ptheme
 Comment=$ptheme icon theme
-Inherits=Papirus,Cosmic,Pop,Adwaita,hicolor
+Inherits=Papirus,breeze,Adwaita,hicolor
 Directories=
 EOF
     elif [[ -f $tidx ]]; then
         if [[ $ptheme == Papirus ]]; then
-            sed -i 's|^Inherits=.*|Inherits=Cosmic,Pop,Adwaita,hicolor|' "$tidx"
+            sed -i 's|^Inherits=.*|Inherits=breeze,Adwaita,hicolor|' "$tidx"
         else
-            sed -i 's|^Inherits=.*|Inherits=Papirus,Cosmic,Pop,Adwaita,hicolor|' "$tidx"
+            sed -i 's|^Inherits=.*|Inherits=Papirus,breeze,Adwaita,hicolor|' "$tidx"
         fi
     fi
 done
 
-install -d "$C/com.system76.CosmicTk/v1"
-rm -f "$C/com.system76.CosmicTk/v1/interface_font" "$C/com.system76.CosmicTk/v1/monospace_font" "$C/com.system76.CosmicTk/v1/icon_theme"
-echo '(family: "Roboto Flex", weight: Normal, stretch: Normal, style: Normal)' > "$C/com.system76.CosmicTk/v1/interface_font"
-echo '(family: "JetBrains Mono", weight: Normal, stretch: Normal, style: Normal)' > "$C/com.system76.CosmicTk/v1/monospace_font"
-echo '"Papirus-Dark"' > "$C/com.system76.CosmicTk/v1/icon_theme"
-install -d "$C/com.system76.CosmicEdit/v1"
-rm -f "$C/com.system76.CosmicEdit/v1/font_name"
-echo '"JetBrains Mono"' > "$C/com.system76.CosmicEdit/v1/font_name"
-grep -aq interface_font /usr/bin/cosmic-settings || { echo "this version's libcosmic no longer reads CosmicTk/interface_font" >&2; exit 1; }
+# System-wide Plasma defaults: look-and-feel, colours, icons and fonts.
+install -Dm644 /dev/stdin /etc/xdg/kdeglobals <<'INI'
+[KDE]
+LookAndFeelPackage=org.tamagi.desktop
+widgetStyle=Breeze
+
+[General]
+ColorScheme=TamagiIpe
+font=Roboto Flex,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Roboto Flex,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Roboto Flex,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Roboto Flex,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[WM]
+activeFont=Roboto Flex,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1
+
+[Icons]
+Theme=Papirus-Dark
+INI
 install -Dm644 /dev/stdin /etc/dconf/db/local.d/10-tamagi-fonts <<'DCONF'
 [org/gnome/desktop/interface]
 font-name='Roboto Flex 11'
@@ -199,21 +136,34 @@ use-system-font=true
 DCONF
 [[ -e /etc/dconf/profile/user ]] || printf 'user-db:user\nsystem-db:local\n' | install -Dm644 /dev/stdin /etc/dconf/profile/user
 dconf update
-rpm -q google-noto-sans-fonts >/dev/null 2>&1 && { echo "google-noto-sans-fonts (static) would duplicate the variable Noto Sans" >&2; exit 1; }
+# Plasma requires the static Noto Sans (kde-settings-plasma, plasma-integration)
+# and the langpacks the variable one; two copies of one family made text vanish,
+# so fontconfig hides the static files and only the variable family is used.
+install -Dm644 /dev/stdin /etc/fonts/conf.d/09-tamagi-one-noto-sans.conf <<'XML'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <description>Tamagi: one Noto Sans (the variable one); hide the static copy Plasma pulls in</description>
+  <selectfont>
+    <rejectfont>
+      <glob>/usr/share/fonts/google-noto/NotoSans-*</glob>
+    </rejectfont>
+  </selectfont>
+</fontconfig>
+XML
 fc-cache -f >/dev/null
 [[ $(fc-match -f '%{family}' sans-serif) == "Roboto Flex" ]] || { echo "sans-serif is not Roboto Flex" >&2; exit 1; }
 [[ $(fc-list 'Roboto Flex' family | sort -u) == "Roboto Flex" ]] || { echo "Roboto Flex missing or duplicated" >&2; exit 1; }
 # No CJK fallback check: the image ships en/pt/es/fr only and 90-finalize.sh removes
 # google-noto-sans-cjk-fonts on purpose (owner decision; install CJK fonts on demand).
 
-# ── Panel and Start Menu ──
+# ── Login screen, lock screen and power (per edition) ──
 if [[ $EDITION == skl ]]; then
-    /usr/libexec/tamagi/tamagi-panel defaults-skl "$C"
     # Passwordless student account (nopasswdlogin group): allows login/unlock without
-    # asking for a password in cosmic-greeter; the admin account (wheel) still requires a password.
+    # asking for a password in Plasma Login; the admin account (wheel) still requires a password.
     printf 'g nopasswdlogin -\n' | install -Dm644 /dev/stdin /usr/lib/sysusers.d/tamagi-skl.conf
     getent group nopasswdlogin >/dev/null 2>&1 || groupadd -r nopasswdlogin
-    for pamname in cosmic-greeter greetd; do
+    for pamname in plasmalogin kde; do
         src="/etc/pam.d/$pamname"
         [[ -f $src ]] || src="/usr/lib/pam.d/$pamname"
         if [[ -f $src ]]; then
@@ -224,38 +174,41 @@ if [[ $EDITION == skl ]]; then
         fi
     done
     # Chromebook experience: the screen dims without trapping the student at a password screen.
-    install -d "$C/com.system76.CosmicIdle/v1"
-    echo 'Some(600000)' > "$C/com.system76.CosmicIdle/v1/screen_off_time"
-    echo 'None' > "$C/com.system76.CosmicIdle/v1/suspend_on_ac_time"
-    echo 'Some(1800000)' > "$C/com.system76.CosmicIdle/v1/suspend_on_battery_time"
-else
-    /usr/libexec/tamagi/tamagi-panel defaults "$C"
-fi
-dock_changed=$(rpm -V cosmic-panel 2>/dev/null | grep 'CosmicPanel\.Dock/' | grep -c '^..5' || true)
-[[ $dock_changed -eq 0 ]] || { echo "tamagi-panel changed the Dock defaults (hardlink)" >&2; exit 1; }
+    install -Dm644 /dev/stdin /etc/xdg/powerdevilrc <<'INI'
+[AC][Display]
+TurnOffDisplayIdleTimeoutSec=600
 
-command -v cosmic-ext-classic-menu-applet >/dev/null || { echo "start menu applet not installed" >&2; exit 1; }
-[[ -f /usr/share/applications/com.championpeak87.cosmic-ext-classic-menu.desktop ]] \
-    || { echo "the menu applet changed its identifier" >&2; exit 1; }
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[Battery][Display]
+TurnOffDisplayIdleTimeoutSec=600
+
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=1
+AutoSuspendIdleTimeoutSec=1800
+INI
+    install -Dm644 /dev/stdin /etc/xdg/kscreenlockerrc <<'INI'
+[Daemon]
+Autolock=false
+LockOnResume=false
+INI
+    # KDE Kiosk for the student session only (tamagi-skl panel-lock points the
+    # student's XDG_CONFIG_DIRS here): the panel and desktop cannot be unlocked
+    # for editing, and settings that would escape the school setup are hidden.
+    install -Dm644 /dev/stdin /usr/share/tamagi/skl-kiosk/kdeglobals <<'INI'
+[KDE Action Restrictions][$i]
+plasma/plasmashell/unlockedDesktop=false
+plasma/allow_configure_when_locked=false
+action/switch_user=false
+INI
+fi
+
 MENU_ICON=/usr/share/tamagi/menu/tamagi-start-symbolic.svg
 [[ -f $MENU_ICON ]] || { echo "missing menu icon: $MENU_ICON" >&2; exit 1; }
 rsvg-convert "$MENU_ICON" -o /tmp/menu-icon-check.png && [[ -s /tmp/menu-icon-check.png ]] && rm -f /tmp/menu-icon-check.png
-M="$C/com.championpeak87.cosmic-ext-classic-menu/v1"
-mkdir -p "$M"
-echo Retro > "$M/menu_layout"
-echo Places > "$M/side_panel"
-echo Bottom > "$M/search_field_position"
-echo Favorites > "$M/featured_applications"
-echo IconOnly > "$M/applet_button_style"
-echo "\"$MENU_ICON\"" > "$M/button_icon"
-echo true > "$M/focused_menu"
-grep -aq focused_menu /usr/bin/cosmic-ext-classic-menu-applet \
-    || { echo "the menu applet does not know focused_menu" >&2; exit 1; }
 
-mkdir -p "$C/com.system76.CosmicAppletTime/v1"
-echo true > "$C/com.system76.CosmicAppletTime/v1/military_time"
-
-# ── System WebApps and per-edition favorites ──
+# ── System WebApps and per-edition favorites (written into the panel layout below) ──
 if [[ $EDITION == skl ]]; then
     # SKL (Chromebook experience): WebApp shortcuts (Google Classroom,
     # Drive, Docs, Sheets, Slides and Gemini) with --password-store=basic
@@ -401,33 +354,11 @@ DESKTOP
 }
 JSON
 
-    cat > "$M/favorite_applications" <<'RON'
-[
-    "tamagi-browser",
-    "tamagi-skl-classroom",
-    "tamagi-skl-drive",
-    "tamagi-skl-docs",
-    "tamagi-skl-sheets",
-    "tamagi-skl-slides",
-    "tamagi-skl-gemini",
-    "org.onlyoffice.desktopeditors",
-    "org.turbowarp.TurboWarp",
-    "org.kde.okular",
-    "com.system76.CosmicFiles",
-]
-RON
-    cat > "$C/com.system76.CosmicAppList/v1/favorites" <<'RON'
-[
-    "tamagi-browser",
-    "tamagi-skl-classroom",
-    "tamagi-skl-docs",
-    "tamagi-skl-sheets",
-    "tamagi-skl-slides",
-    "tamagi-skl-gemini",
-    "com.system76.CosmicFiles",
-    "org.onlyoffice.desktopeditors",
-]
-RON
+    MENU_FAVORITES=(tamagi-browser tamagi-skl-classroom tamagi-skl-drive tamagi-skl-docs tamagi-skl-sheets
+                    tamagi-skl-slides tamagi-skl-gemini org.onlyoffice.desktopeditors org.turbowarp.TurboWarp
+                    org.kde.okular org.kde.dolphin)
+    PANEL_LAUNCHERS=(tamagi-browser tamagi-skl-classroom tamagi-skl-docs tamagi-skl-sheets tamagi-skl-slides
+                     tamagi-skl-gemini org.kde.dolphin org.onlyoffice.desktopeditors)
 else
     # Tamagi-DxAI: pre-configured Lark Suite WebApp (100% compatible with public
     # GHCR; the on-demand native installer is also at `tamagi pkg lark`).
@@ -443,25 +374,8 @@ Categories=Office;Network;InstantMessaging;
 StartupWMClass=tamagi-lark
 SingleMainWindow=true
 DESKTOP
-    cat > "$M/favorite_applications" <<'RON'
-[
-    "tamagi-browser",
-    "com.system76.CosmicFiles",
-    "org.gnome.Ptyxis",
-    "tamagi-agent",
-    "com.system76.CosmicSettings",
-]
-RON
-    cat > "$C/com.system76.CosmicAppList/v1/favorites" <<'RON'
-[
-    "tamagi-browser",
-    "com.system76.CosmicFiles",
-    "org.gnome.Ptyxis",
-    "tamagi-agent",
-    "com.system76.CosmicEdit",
-    "com.system76.CosmicSettings",
-]
-RON
+    MENU_FAVORITES=(tamagi-browser org.kde.dolphin org.gnome.Ptyxis tamagi-agent systemsettings)
+    PANEL_LAUNCHERS=(tamagi-browser org.kde.dolphin org.gnome.Ptyxis tamagi-agent org.kde.kate systemsettings)
     # Tamagi-DxAI ships native Steam and gamescope: register the Tamagi Gaming (HDR) session at login.
     if [[ -f /usr/share/tamagi/layer-overlays/gaming/usr/share/wayland-sessions/tamagi-gaming.desktop ]]; then
         install -Dm644 /usr/share/tamagi/layer-overlays/gaming/usr/share/wayland-sessions/tamagi-gaming.desktop \
@@ -469,55 +383,159 @@ RON
     fi
 fi
 
-# ── Tamagi shortcuts on top of the COSMIC defaults ──
-python3 - "$C/com.system76.CosmicSettings.Shortcuts/v1/defaults" <<'PY'
-import re
-import sys
+# ── Look-and-feel package: defaults + panel layout of a new user ──
+# Built from Breeze (shipped with Plasma); only the defaults and the layout are ours.
+rm -rf "$LNF"
+cp -a /usr/share/plasma/look-and-feel/org.kde.breeze.desktop "$LNF"
+rm -rf "$LNF/contents/layouts" "$LNF/contents/previews"
+install -d "$LNF/contents/layouts"
+cat > "$LNF/metadata.json" <<'JSON'
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "Tamagi OS" } ],
+        "Description": "Tamagi Ipê: Breeze with Tamagi colours, Papirus icons and the Tamagi panel",
+        "Id": "org.tamagi.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "Tamagi"
+    }
+}
+JSON
+cat > "$LNF/contents/defaults" <<'INI'
+[kdeglobals][KDE]
+widgetStyle=Breeze
 
-path = sys.argv[1]
-popup = "/usr/libexec/tamagi/popup"
-ours = [
-    ("[Super]", "Return", "System(Terminal)"),
-    ("[Super]", "w", "Close"),
-    ("[Super]", "space", 'Spawn("/usr/libexec/tamagi/start-menu")'),
-    ("[Super, Ctrl]", "space", "System(InputSourceSwitch)"),
-    ("[Super]", "b", "System(WebBrowser)"),
-    ("[Super]", "e", "System(HomeFolder)"),
-    ("[Super]", "f", "Fullscreen"),
-    ("[Super]", "t", "ToggleWindowFloating"),
-    ("[Super]", "a", "System(Launcher)"),
-    ("[Super, Alt]", "space", "System(Launcher)"),
-    ("[Super, Shift]", "a", f'Spawn("{popup} tamagi ai ask")'),
-    ("[Super]", "k", f'Spawn("{popup} tamagi sys desktop keys")'),
-    ("[Super, Shift]", "t", f'Spawn("{popup} btm")'),
-    ("[Super, Shift]", "n", f'Spawn("{popup} --tile /usr/libexec/tamagi/dev-tool nvim")'),
-    ("[Shift]", "Print", 'Spawn("tamagi sys desktop capture text")'),
-    ("[Alt]", "Print", 'Spawn("tamagi sys desktop capture record")'),
-    ("[Super, Shift]", "g", f'Spawn("{popup} --tile /usr/libexec/tamagi/dev-tool lazygit")'),
-    ("[Super, Shift]", "d", f'Spawn("{popup} tamagi dev db")'),
-    ("[Super, Shift]", "o", 'Spawn("/usr/libexec/tamagi/open-or-install org.onlyoffice.desktopeditors")'),
-    ("[Super, Shift]", "m", 'Spawn("/usr/libexec/tamagi/open-or-install io.missioncenter.MissionCenter")'),
-    ("[Super, Ctrl]", "p", 'Spawn("tamagi sys shield privacy")'),
-]
+[kdeglobals][General]
+ColorScheme=TamagiIpe
 
-def norm(mods):
-    return ",".join(sorted(m.strip() for m in mods.strip("[]").split(",") if m.strip()))
+[kdeglobals][Icons]
+Theme=Papirus-Dark
 
-taken = {(norm(m), k) for m, k, _ in ours}
-entry = re.compile(r'^\s*\(modifiers:\s*(\[[^\]]*\])(?:,\s*key:\s*"([^"]+)")?\):')
-kept = []
-for line in open(path, encoding="utf-8").read().splitlines():
-    m = entry.match(line)
-    if m and (norm(m.group(1)), m.group(2)) in taken:
-        continue
-    kept.append(line)
+[plasmarc][Theme]
+name=default
 
-end = max(i for i, line in enumerate(kept) if line.strip() == "}")
-new = ["", "    // Tamagi"] + [f'    (modifiers: {m}, key: "{k}"): {a},' for m, k, a in ours]
-kept[end:end] = new
-open(path, "w", encoding="utf-8").write("\n".join(kept) + "\n")
-print(f"COSMIC shortcuts: {len(ours)} from Tamagi applied")
-PY
+[Wallpaper]
+Image=Tamagi
+
+[kcminputrc][Mouse]
+cursorTheme=breeze_cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+
+[ksplashrc][KSplash]
+Theme=org.kde.breeze.desktop
+INI
+json_list() { local first=1; printf '['; for x in "$@"; do (( first )) || printf ', '; first=0; printf '"%s"' "$x"; done; printf ']'; }
+PAGER=true
+[[ $EDITION == skl ]] && PAGER=false
+cat > "$LNF/contents/layouts/org.kde.plasma.desktop-layout.js" <<JS
+// Tamagi panel: one panel at the bottom; start menu with Tamagi's icon,
+// pinned apps, tray, clock in the locale format. Generated by build_files/40-desktop.sh.
+var tamagi = {
+    icon: "$MENU_ICON",
+    favorites: $(json_list "${MENU_FAVORITES[@]}"),
+    launchers: $(json_list "${PANEL_LAUNCHERS[@]}"),
+    pager: $PAGER
+};
+
+var desktopsArray = desktopsForActivity(currentActivity());
+for (var j = 0; j < desktopsArray.length; j++) {
+    desktopsArray[j].wallpaperPlugin = "org.kde.image";
+}
+
+var panel = new Panel;
+panel.location = "bottom";
+panel.height = 2 * Math.ceil(gridUnit * 2.5 / 2);
+
+var menu = panel.addWidget("org.kde.plasma.kickoff");
+menu.currentConfigGroup = ["General"];
+menu.writeConfig("icon", tamagi.icon);
+menu.writeConfig("favoritesPortedToKAstats", false);
+menu.writeConfig("favorites", tamagi.favorites.map(function (id) { return id + ".desktop"; }));
+
+if (tamagi.pager) {
+    panel.addWidget("org.kde.plasma.pager");
+}
+var tasks = panel.addWidget("org.kde.plasma.icontasks");
+tasks.currentConfigGroup = ["General"];
+tasks.writeConfig("launchers", tamagi.launchers.map(function (id) { return "applications:" + id + ".desktop"; }));
+
+panel.addWidget("org.kde.plasma.marginsseparator");
+panel.addWidget("org.kde.plasma.systemtray");
+var clock = panel.addWidget("org.kde.plasma.digitalclock");
+clock.currentConfigGroup = ["Appearance"];
+// 1 = follow the locale: AM/PM in English (US), 24 hours otherwise.
+clock.writeConfig("use24hFormat", 1);
+if (tamagi.pager) {
+    panel.addWidget("org.kde.plasma.showdesktop");
+}
+JS
+for id in "${MENU_FAVORITES[@]}" "${PANEL_LAUNCHERS[@]}"; do
+    [[ -f /usr/share/applications/$id.desktop ]] && continue
+    grep -qE "^flathub +$id " /usr/share/tamagi/flatpaks.list && continue
+    echo "pinned app $id is neither in the image nor in flatpaks.list" >&2; exit 1
+done
+
+# ── Tamagi shortcuts on top of the Plasma defaults ──
+# Each Tamagi command is a hidden .desktop file (KGlobalAccel launches
+# services by desktop id); the keys go to /etc/xdg/kglobalshortcutsrc, the
+# system layer of the file KGlobalAccel reads, so a user's own change wins.
+POPUP=/usr/libexec/tamagi/popup
+TAMAGI_KEYS=(
+    "terminal|Terminal|Meta+Return|/usr/libexec/tamagi/term"
+    "start-menu|Start menu|Meta+Space|/usr/libexec/tamagi/start-menu"
+    "ai|Local AI agent|Meta+Shift+A|$POPUP tamagi ai ask"
+    "keys|Keyboard shortcuts|Meta+K|$POPUP tamagi sys desktop keys"
+    "monitor-tui|System monitor (btm)|Meta+Shift+T|$POPUP btm"
+    "nvim|Neovim (dev box)|Meta+Shift+N|$POPUP --tile /usr/libexec/tamagi/dev-tool nvim"
+    "lazygit|Lazygit (dev box)|Meta+Shift+G|$POPUP --tile /usr/libexec/tamagi/dev-tool lazygit"
+    "db|Databases|Meta+Shift+D|$POPUP tamagi dev db"
+    "ocr|Copy text from an area (OCR)|Shift+Print|tamagi sys desktop capture text"
+    "record|Record the screen / stop|Alt+Print|tamagi sys desktop capture record"
+    "office|OnlyOffice|Meta+Shift+O|/usr/libexec/tamagi/open-or-install org.onlyoffice.desktopeditors"
+    "monitor|Mission Center|Meta+Shift+M|/usr/libexec/tamagi/open-or-install io.missioncenter.MissionCenter"
+    "privacy|Privacy mode (on/off)|Meta+Ctrl+P|tamagi sys shield privacy"
+)
+{
+    echo "# Tamagi defaults (build_files/40-desktop.sh); System Settings › Shortcuts changes them per user."
+    for k in "${TAMAGI_KEYS[@]}"; do
+        IFS='|' read -r id name key cmd <<<"$k"
+        cat > "/usr/share/applications/tamagi-key-$id.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Tamagi: $name
+Exec=$cmd
+Icon=input-keyboard
+NoDisplay=true
+X-KDE-Shortcuts=$key
+DESKTOP
+        printf '\n[services][tamagi-key-%s.desktop]\n_launch=%s\n' "$id" "$key"
+    done
+    cat <<'INI'
+
+[services][tamagi-browser.desktop]
+_launch=Meta+B
+
+[services][org.kde.krunner.desktop]
+_launch=Meta+A	Meta+Alt+Space	Alt+Space	Alt+F2	Search
+
+[services][org.kde.spectacle.desktop]
+FullScreenScreenShot=none
+
+[kwin]
+Window Close=Meta+W	Alt+F4,Alt+F4,Close Window
+Overview=Meta+Tab,Meta+W,Toggle Overview
+Window Fullscreen=Meta+F,,Make Window Fullscreen
+
+[KDE Keyboard Layout Switcher]
+Switch to Next Keyboard Layout=Meta+Ctrl+Space,Meta+Alt+K,Switch to Next Keyboard Layout
+INI
+} > /etc/xdg/kglobalshortcutsrc
+dups=$(grep -oP '^(_launch|[^=]+)=\K[^,]+' /etc/xdg/kglobalshortcutsrc | tr '\t' '\n' | grep -v '^none$' | sort | uniq -d)
+[[ -z $dups ]] || { echo "the same key is bound twice: $dups" >&2; exit 1; }
+echo "Plasma shortcuts: ${#TAMAGI_KEYS[@]} from Tamagi applied"
 
 install -Dm644 /dev/stdin /etc/xdg/xdg-terminals.list <<'LIST'
 org.gnome.Ptyxis.desktop

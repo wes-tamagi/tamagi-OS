@@ -82,7 +82,6 @@ pt() {
     shot pt-2c-drivers
     next
     shot pt-3-browser
-    cat "$HOME/.config/cosmic/com.system76.CosmicAppletTime/v1/military_time"
     session_end
 }
 

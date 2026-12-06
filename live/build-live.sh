@@ -3,7 +3,7 @@
 # Runs inside the build (live/Containerfile). The live environment is the
 # system itself, with: the installer (tamagi-welcome --install, the same
 # libcosmic window as the first login), an initramfs that knows how to boot
-# from an ISO, and a passwordless "live" user that logs straight into COSMIC.
+# from an ISO, and a passwordless "live" user that logs straight into Plasma.
 set -euo pipefail
 
 CTX=/ctx/live
@@ -27,18 +27,17 @@ CONF
 echo 'f /run/tamagi-live 0644 root root -' > /usr/lib/tmpfiles.d/tamagi-live.conf
 systemctl enable tamagi-autoinstall.service
 
-# ── Live user: no password, logs straight into COSMIC ───────────────────
+# ── Live user: no password, logs straight into Plasma ───────────────────
 useradd --create-home --comment "Tamagi Live" --groups wheel live
 passwd -d live >/dev/null
 echo 'live ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/tamagi-live
 chmod 440 /etc/sudoers.d/tamagi-live
-cat >> /etc/greetd/cosmic-greeter.toml <<'TOML'
-
+install -Dm644 /dev/stdin /etc/plasmalogin.conf.d/10-tamagi-live.conf <<'INI'
 # Install media: logs straight into the live user session.
-[initial_session]
-command = "start-cosmic"
-user = "live"
-TOML
+[Autologin]
+User=live
+Session=plasma
+INI
 # The live session (panel, installer window) in English with a US keyboard,
 # Tamagi's default language; the installer asks for the language right at the
 # start and the installed system gets whatever is chosen.
@@ -88,11 +87,26 @@ systemctl mask \
     lvm2-monitor.service lvm-devices-import.service lvm-devices-import.path \
     raid-check.timer 2>/dev/null || true
 # The screen does not turn off and the computer does not suspend mid-install.
-idle=/usr/share/cosmic/com.system76.CosmicIdle/v1
-install -d "$idle"
-echo 'None' > "$idle/screen_off_time"
-echo 'None' > "$idle/suspend_on_ac_time"
-echo 'None' > "$idle/suspend_on_battery_time"
+install -Dm644 /dev/stdin /etc/xdg/powerdevilrc <<'INI'
+[AC][Display]
+TurnOffDisplayWhenIdle=false
+DimDisplayWhenIdle=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[Battery][Display]
+TurnOffDisplayWhenIdle=false
+DimDisplayWhenIdle=false
+
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=0
+INI
+install -Dm644 /dev/stdin /etc/xdg/kscreenlockerrc <<'INI'
+[Daemon]
+Autolock=false
+LockOnResume=false
+INI
 
 # ── Live initramfs: lean (without the installed-system modules that balloon to
 #    270+ MB and slow down dracut-initqueue on USB 2.0 sticks) and with explicit

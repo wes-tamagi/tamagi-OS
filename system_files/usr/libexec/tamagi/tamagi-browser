@@ -98,15 +98,12 @@ default_browser() {
     return 1
 }
 
-# The image pins a generic "Web Browser" on the dock and in the start menu;
-# the first browser installed takes its place.
+# The image pins a generic "Web Browser" on the panel; the first browser
+# installed takes its place.
 promote_favorite() {
-    local id=${1%.desktop} sys user f
-    for f in com.system76.CosmicAppList/v1/favorites com.championpeak87.cosmic-ext-classic-menu/v1/favorite_applications; do
-        sys="/usr/share/cosmic/$f"; user="${XDG_CONFIG_HOME:-$HOME/.config}/cosmic/$f"
-        [[ -f $user ]] || { [[ -f $sys ]] || continue; mkdir -p "$(dirname "$user")"; cp "$sys" "$user"; }
-        grep -q '"tamagi-browser"' "$user" && sed -i "s/\"tamagi-browser\"/\"$id\"/" "$user"
-    done
+    local id=${1%.desktop}
+    /usr/libexec/tamagi/plasma-pin list 2>/dev/null | grep -qx tamagi-browser || return 0
+    /usr/libexec/tamagi/plasma-pin replace tamagi-browser "$id" 2>/dev/null || true
     return 0
 }
 

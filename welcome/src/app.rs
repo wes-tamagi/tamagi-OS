@@ -835,7 +835,7 @@ impl Welcome {
         let mut tips = widget::settings::section().title(tr("Good to know"));
         for tip in [
             "Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts.",
-            "Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper).",
+            "Themes and wallpapers: System Settings (Colors & Themes, Wallpaper).",
             "More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub).",
             "Ready-made sets (AI, development, games, office): tamagi sys profiles",
             "Every command of the system: tamagi",

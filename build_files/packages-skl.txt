@@ -1,7 +1,7 @@
 # RPM packages added to the quay.io/fedora/fedora-bootc base for SKL (School).
 # Ultra-lean edition: 100% official Fedora + RPM Fusion Free (codecs at build) +
 # 100% Flathub (no fedora-flatpak), native Chromium only (no chromedriver/OAuth2),
-# locked minimal COSMIC (no cosmic-store), SSH + Cockpit (admin only) and Tailscale.
+# locked minimal KDE Plasma (no Discover), SSH + Cockpit (admin only) and Tailscale.
 
 # ── Desktop base, audio, containers, Flatpak, boot and power ──
 pipewire
@@ -62,11 +62,33 @@ generic-logos
 # ── Native browser (full codecs via RPM Fusion Free in 10-packages.sh) ──
 chromium
 
-# ── Lean COSMIC desktop (cosmic-store and cosmic-player are removed in 10-packages.sh) ──
-@cosmic-desktop
-cosmic-greeter
-xdg-desktop-portal-cosmic
-cosmic-osd
+# ── Lean KDE Plasma (minimal shell, no Discover: apps only via the curated catalog) ──
+plasma-workspace
+plasma-desktop
+kwin
+plasma-login-manager
+plasma-nm
+plasma-pa
+powerdevil
+bluedevil
+kscreen
+plasma-systemsettings
+xdg-desktop-portal-kde
+krunner
+kde-gtk-config
+breeze-gtk
+polkit-kde
+dolphin
+fd-find
+# Spectacle: screenshots are a shell function (Print key, KWin screenshot
+# interface) and it is not on Flathub
+spectacle
+kdegraphics-thumbnailers
+kde-settings-plasmalogin
+kde-settings-pulseaudio
+plasma-print-manager
+kdialog
+pipewire-gstreamer
 xdg-desktop-portal-gtk
 gtk4
 libadwaita

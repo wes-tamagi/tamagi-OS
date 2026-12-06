@@ -884,7 +884,7 @@ impl Setup {
                 m3::list_item(
                     self.extra_disks_mount == ExtraDisksMount::RunMedia,
                     tr("Keep in /run/media (on demand)"),
-                    Some(tr("Leave secondary disks untouched; mount them when clicked in COSMIC Files.")),
+                    Some(tr("Leave secondary disks untouched; mount them when clicked in Dolphin.")),
                     Some("/run/media".into()),
                     Message::ExtraDisksMount(ExtraDisksMount::RunMedia),
                 ),

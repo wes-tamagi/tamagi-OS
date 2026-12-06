@@ -1,0 +1,61 @@
+#!/usr/bin/bash
+# cosmic-to-plasma — once per user, on the first Plasma login after an update
+# from a COSMIC Tamagi (1.7.4 or older): carries over what the user chose there.
+#
+#   keyboard   ~/.config/cosmic/…/CosmicComp/v1/xkb_config  ->  ~/.config/kxkbrc
+#   theme      ~/.config/tamagi/theme                       ->  tamagi theme set (colours, icons, wallpaper)
+#   dock       ~/.config/cosmic/…/CosmicAppList/v1/favorites ->  Plasma panel pins
+#
+# COSMIC's own files are left untouched (a rollback to 1.7.4 finds them as they
+# were). A new user, or one already migrated, has nothing to do here.
+set -uo pipefail
+
+CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
+COSMIC=$CONFIG/cosmic
+STAMP=${XDG_STATE_HOME:-$HOME/.local/state}/tamagi/plasma-migrated
+[[ -e $STAMP ]] && exit 0
+mkdir -p "$(dirname "$STAMP")"
+if [[ ! -d $COSMIC ]]; then : > "$STAMP"; exit 0; fi
+
+ron_value() { # ron_value <file> <key>: the quoted value of a RON key
+    sed -n "s/^[[:space:]]*$2:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" "$1" 2>/dev/null | head -1
+}
+
+xkb=$COSMIC/com.system76.CosmicComp/v1/xkb_config
+if [[ -f $xkb && ! -e $CONFIG/kxkbrc ]]; then
+    layout=$(ron_value "$xkb" layout) variant=$(ron_value "$xkb" variant)
+    if [[ $layout =~ ^[a-z0-9_,-]+$ ]]; then
+        [[ $variant =~ ^[a-zA-Z0-9_,-]*$ ]] || variant=""
+        printf '[Layout]\nLayoutList=%s\nVariantList=%s\nUse=true\n' "$layout" "$variant" > "$CONFIG/kxkbrc"
+    fi
+fi
+
+if [[ -s $CONFIG/tamagi/theme ]]; then
+    /usr/libexec/tamagi/tamagi-theme set "$(cat "$CONFIG/tamagi/theme")" >/dev/null 2>&1 || true
+fi
+
+favs=$COSMIC/com.system76.CosmicAppList/v1/favorites
+if [[ -f $favs ]]; then
+    # On the first login plasmashell may still be building its panel when the
+    # autostart runs; pins sent before that would be lost. If the panel never
+    # shows up, leave the stamp unset and try again at the next login.
+    if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+        /usr/libexec/tamagi/plasma-pin wait 90 || exit 0
+    fi
+    pinned=$(/usr/libexec/tamagi/plasma-pin list 2>/dev/null || true)
+    while read -r id; do
+        case $id in
+            com.system76.CosmicFiles) id=org.kde.dolphin ;;
+            com.system76.CosmicSettings) id=systemsettings ;;
+            com.system76.CosmicEdit) id=org.kde.kate ;;
+            com.system76.*) continue ;;
+        esac
+        grep -qx "$id" <<<"$pinned" && continue
+        [[ -f /usr/share/applications/$id.desktop || -f $HOME/.local/share/applications/$id.desktop \
+           || -f $HOME/.local/share/flatpak/exports/share/applications/$id.desktop \
+           || -f /var/lib/flatpak/exports/share/applications/$id.desktop ]] || continue
+        /usr/libexec/tamagi/plasma-pin add "$id" >/dev/null 2>&1 || true
+    done < <(grep -oE '"[^"]+"' "$favs" | tr -d '"')
+fi
+
+: > "$STAMP"

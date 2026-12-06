@@ -715,7 +715,7 @@ Installing what you chose	Instalando lo que elegiste
 You can keep using the computer: this window tells you when it is done.	Puedes seguir usando el ordenador: esta ventana avisa cuando termine.
 What you chose at first login has been installed.	Lo que elegiste en el primer inicio de sesión se ha instalado.
 Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts.	Super+Espacio abre el menú · Super+A la paleta de comandos · Super+K los atajos.
-Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper).	Temas y fondos de pantalla: Configuración de COSMIC (Apariencia y Fondo de pantalla).
+Themes and wallpapers: System Settings (Colors & Themes, Wallpaper).	Temas y fondos de pantalla: Preferencias del sistema (Colores y temas, Fondo de pantalla).
 Every command of the system: tamagi	Todos los comandos del sistema: tamagi
 Native games	Juegos nativos
 Could not install	No se pudo instalar
@@ -1303,7 +1303,7 @@ GPU & drivers	GPU y controladores
 GPU & hardware drivers	GPU y controladores de hardware
 Graphics hardware: standard Mesa & Vulkan drivers are active. Tick extra GPU compute or codec layers below only if your workload needs them.	Hardware gráfico: los controladores estándar Mesa y Vulkan ya están activos. Marca capas adicionales de cómputo GPU o códecs abajo solo si las necesitas.
 Keep in /run/media (on demand)	Mantener en /run/media (bajo demanda)
-Leave secondary disks untouched; mount them when clicked in COSMIC Files.	Deja los discos secundarios intactos; se montan al hacer clic en COSMIC Archivos.
+Leave secondary disks untouched; mount them when clicked in Dolphin.	Deja los discos secundarios intactos; se montan al hacer clic en Dolphin.
 /mnt/… (mounted automatically, files kept)	/mnt/… (montado automáticamente, archivos conservados)
 Mount permanently in /mnt/…	Montar permanentemente en /mnt/…
 No matching apps in this list. Search the full catalog anytime with: tamagi pkg	No hay aplicaciones que coincidan en esta lista. Busca en todo el catálogo en cualquier momento con: tamagi pkg
@@ -1390,3 +1390,18 @@ Security & malware blocking with DNS-over-TLS	Seguridad y bloqueo de malware con
 Cisco OpenDNS reliable resolver with DNS-over-TLS	Resolvedor confiable Cisco OpenDNS con DNS-over-TLS
 Use network-assigned DNS (best for captive portals)	Usar el DNS de la red/router (mejor para portales cautivos)
 code	código
+Chronos — Pomodoro timer (Rust)	Chronos — temporizador Pomodoro (Rust)
+gamescope asks for HDR; enable HDR for the display in System Settings (Display)	gamescope pide HDR; activa el HDR de la pantalla en Preferencias del sistema (Pantalla)
+Inside Plasma	Dentro de Plasma
+KCalc — calculator	KCalc — calculadora
+Loupe — images (GNOME)	Loupe — imágenes (GNOME)
+Marknote — Markdown notes	Marknote — notas en Markdown
+Pinned to the panel	Fijado en el panel
+Plasma edits its own panel: right click on the panel › Show Panel Configuration	Plasma edita su propio panel: clic derecho en el panel › Mostrar la configuración del panel
+Plasma has no automatic tiling: Meta+T opens the tile editor, and windows snap to the tiles with Shift held.	Plasma no tiene mosaico automático: Meta+T abre el editor de mosaicos, y las ventanas encajan en los mosaicos manteniendo Shift.
+Plasma theme, font, tiling, keys, and capture	tema, fuente, mosaico, atajos y captura de Plasma
+Terminals following the Plasma colours	Terminales siguiendo los colores de Plasma
+Unpinned from the panel	Desfijado del panel
+HP printers and scanners — HPLIP drivers for models that need more than driverless printing, native (asks for the password)	Impresoras y escáneres HP — controladores HPLIP para modelos que necesitan más que la impresión sin controlador, nativo (pide la contraseña)
+Orca — screen reader with speech for blind and low-vision users, native (asks for the password)	Orca — lector de pantalla con voz para personas ciegas o con baja visión, nativo (pide la contraseña)
+Printer drivers for older printers — Gutenprint and Foomatic, native (asks for the password)	Controladores para impresoras antiguas — Gutenprint y Foomatic, nativo (pide la contraseña)

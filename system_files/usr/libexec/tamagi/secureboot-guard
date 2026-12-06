@@ -45,7 +45,7 @@ notify_users() {
         user=$(id -nu "$uid" 2>/dev/null) || continue
         [[ -S /run/user/$uid/bus ]] || continue
         runuser -u "$user" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-            notify-send -a Tamagi -u critical -i dialog-warning "$1" "$2" 2>/dev/null || true
+            timeout 10 notify-send -a Tamagi -u critical -i dialog-warning "$1" "$2" 2>/dev/null || true
     done
 }
 

@@ -14,7 +14,6 @@ STAMP=$STATE_DIR/flatpaks.done
 
 flatpak remote-add --user --if-not-exists flathub /etc/flatpak/remotes.d/flathub.flatpakrepo 2>/dev/null \
     || flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists cosmic /etc/flatpak/remotes.d/cosmic.flatpakrepo 2>/dev/null || true
 
 # The assistant has the turn (up to 30 min; then this goes on anyway).
 DONE=${XDG_CONFIG_HOME:-$HOME/.config}/tamagi/firstrun-done

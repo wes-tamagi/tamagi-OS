@@ -86,6 +86,7 @@ fn cmd_tiling(args: &[String]) {
         }
     }
     println!("tiling: {}", if new { t("running") } else { t("off") });
+    println!("{}", t("Plasma has no automatic tiling: Meta+T opens the tile editor, and windows snap to the tiles with Shift held."));
 }
 
 fn cmd_profiles() {
@@ -224,13 +225,13 @@ fn route_shield(args: &[String]) -> ! {
 fn route_desktop(args: &[String]) -> ! {
     match args.first().map(String::as_str) {
         None | Some("-h" | "--help" | "help") => {
-            println!("tamagi sys desktop — {}", t("COSMIC theme, bar, font, tiling, keys, and capture"));
+            println!("tamagi sys desktop — {}", t("Plasma theme, font, tiling, keys, and capture"));
             println!();
-            println!("  tamagi sys desktop theme|panel|font|tiling|keys|capture|menu [...]");
+            println!("  tamagi sys desktop theme|font|tiling|keys|capture|menu [...]");
             exit(0);
         }
         Some("theme") => exec_helper("tamagi-theme", &args[1..]),
-        Some("panel") => exec_helper("tamagi-panel", &args[1..]),
+        Some("panel") => die(&t("Plasma edits its own panel: right click on the panel › Show Panel Configuration")),
         Some("font") => exec_helper("tamagi-font", &args[1..]),
         Some("tiling") => {
             cmd_tiling(&args[1..]);
@@ -241,14 +242,14 @@ fn route_desktop(args: &[String]) -> ! {
         Some("menu") => {
             let sub = args.get(1).map(String::as_str).unwrap_or("");
             if matches!(sub, "--list" | "--json" | "-h" | "--help") {
-                let plugin = PathBuf::from("/usr/lib/pop-launcher/plugins/tamagi/tamagi-launcher-plugin");
+                let plugin = PathBuf::from("/usr/libexec/tamagi/tamagi-launcher-plugin");
                 if !plugin.is_file() {
                     die(&format!("tamagi: {}: {}", t("missing helper"), plugin.display()));
                 }
                 let err = Command::new(&plugin).args(&args[1..]).exec();
                 die(&format!("tamagi: {}: {}", plugin.display(), strerror(&err)));
             }
-            exec_helper("cosmic-launcher", &args[1..])
+            exec_helper("krunner", &args[1..])
         }
         Some(other) => die(&format!("tamagi sys desktop: {}: {other}", t("unknown command"))),
     }

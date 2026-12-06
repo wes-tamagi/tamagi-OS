@@ -2,14 +2,14 @@
 """tamagi-capture — screenshot, OCR and screen recording.
 
   tamagi capture                 menu
-  tamagi capture screenshot      screenshot (COSMIC's own)
+  tamagi capture screenshot      screenshot (Spectacle, Plasma's own)
   tamagi capture text            select an area and copy its TEXT (OCR)
   tamagi capture record          starts recording the screen; again, stops
   tamagi capture stop            stops the recording
 
 Shortcuts: Print takes a screenshot, Shift+Print copies text, Alt+Print
 records/stops. OCR uses Tesseract (Portuguese, English, Spanish and French)
-and COSMIC's own area selection (screenshot portal). Recording uses GPU Screen
+and Plasma's own area selection (screenshot portal). Recording uses GPU Screen
 Recorder (Flatpak, installed on first use) through the screen-sharing portal:
 it encodes on the GPU and saves to the Videos folder.
 """
@@ -63,7 +63,7 @@ def notify(title, body=""):
 
 
 def portal_screenshot():
-    """Capture through the portal (COSMIC's area selection). Returns the path or None."""
+    """Capture through the portal (Plasma's area selection). Returns the path or None."""
     import gi
     gi.require_version("Gio", "2.0")
     from gi.repository import Gio, GLib
@@ -214,7 +214,7 @@ def menu():
 
 def run(cmd):
     if cmd in ("screenshot",):
-        return subprocess.run(["cosmic-screenshot"], check=False).returncode
+        return subprocess.run(["spectacle", "--region"], check=False).returncode
     if cmd in ("text", "ocr"):
         return text()
     if cmd in ("record",):

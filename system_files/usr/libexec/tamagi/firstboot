@@ -2,7 +2,7 @@
 # tamagi-firstboot — completes, on first boot, what was answered in the
 # installer (/etc/tamagi/install.conf). Supports Tamagi-DxAI (1 admin account)
 # and SKL (2 accounts: admin with sudo + student without sudo with
-# automatic login, locked COSMIC panel and managed Chromium homepage).
+# automatic login, locked Plasma panel and managed Chromium homepage).
 set -euo pipefail
 export HOME="${HOME:-/root}"
 
@@ -83,7 +83,7 @@ if [[ $EDITION == skl ]]; then
     [[ $student == "$user" ]] && student=aluno
     create_account "$student" "Aluno" "" 0
     # Student account truly without a password (never locked with '!' in /etc/shadow)
-    # and in the nopasswdlogin group for prompt-free login/unlock in cosmic-greeter.
+    # and in the nopasswdlogin group for prompt-free login/unlock in Plasma Login.
     passwd -d "$student" >/dev/null 2>&1 || true
     chage -M -1 "$student" >/dev/null 2>&1 || true
     getent group nopasswdlogin >/dev/null 2>&1 || groupadd -r nopasswdlogin
@@ -95,29 +95,26 @@ if [[ $EDITION == skl ]]; then
         touch "$shome/.config/tamagi/firstrun-done"
         chown "$student:$(id -gn "$student")" "$shome/.config/tamagi/firstrun-done"
     fi
-    # Passwordless automatic login on the student account via cosmic-greeter (greetd)
-    mkdir -p /etc/tamagi
+    # Passwordless automatic login on the student account via Plasma Login
+    mkdir -p /etc/tamagi /etc/plasmalogin.conf.d
     printf 'ADMIN_USER=%s\nSTUDENT_USER=%s\n' "$user" "$student" > /etc/tamagi/skl.conf
     chmod 644 /etc/tamagi/skl.conf
-    if [[ -f /etc/greetd/cosmic-greeter.toml ]]; then
-        if grep -q '^\[initial_session\]' /etc/greetd/cosmic-greeter.toml; then
-            sed -i '/^\[initial_session\]/,$d' /etc/greetd/cosmic-greeter.toml
-        fi
-        cat >> /etc/greetd/cosmic-greeter.toml <<TOML
-
-# SKL: automatic login on the student account (no sudo, no password).
-[initial_session]
-command = "start-cosmic"
-user = "${student}"
-TOML
-        command -v restorecon >/dev/null && restorecon /etc/greetd/cosmic-greeter.toml 2>/dev/null || true
-    fi
+    cat > /etc/plasmalogin.conf.d/20-tamagi-skl.conf <<INI
+# SKL: automatic login on the student account (no sudo, no password), once
+# per boot. Relogin stays off: after the student logs out the login screen
+# shows, so the admin can sign in (switching user is locked for the student).
+[Autologin]
+User=${student}
+Session=plasma
+Relogin=false
+INI
+    command -v restorecon >/dev/null && restorecon -R /etc/plasmalogin.conf.d 2>/dev/null || true
     # Applies the homepage typed in the installer to Chromium's managed policy.
     skl_url=${C[SKL_HOMEPAGE]:-}
     if [[ $skl_url =~ ^https?://[^[:space:]]+$ && -x /usr/libexec/tamagi/tamagi-skl ]]; then
         /usr/libexec/tamagi/tamagi-skl homepage "$skl_url" || true
     fi
-    # Locks the student account's COSMIC panel (root:root + chattr +i).
+    # Locks the student account's Plasma panel (KDE Kiosk, student only).
     if [[ -x /usr/libexec/tamagi/tamagi-skl ]]; then
         /usr/libexec/tamagi/tamagi-skl panel-lock || true
     fi
@@ -128,25 +125,15 @@ layout=${C[XKB_LAYOUT]:-}
 if [[ -n $layout && $layout =~ ^[a-z0-9_,-]+$ ]]; then
     variant=${C[XKB_VARIANT]:-}
     [[ $variant =~ ^[a-zA-Z0-9_,-]*$ ]] || variant=""
-    for account in "$user" "$student" cosmic-greeter; do
+    # The login screen reads the system keymap (systemd-localed).
+    localectl set-x11-keymap "$layout" "" "$variant" 2>/dev/null || true
+    for account in "$user" "$student"; do
         [[ -n $account ]] || continue
         home=$(getent passwd "$account" | cut -d: -f6)
         [[ -n $home && -d $home ]] || continue
-        dir="$home/.config/cosmic/com.system76.CosmicComp/v1"
-        install -d -o "$account" -g "$(id -gn "$account")" "$home/.config" "$home/.config/cosmic" \
-            "$home/.config/cosmic/com.system76.CosmicComp" "$dir"
-        cat > "$dir/xkb_config" <<RON
-(
-    rules: "",
-    model: "",
-    layout: "$layout",
-    variant: "$variant",
-    options: None,
-    repeat_delay: 600,
-    repeat_rate: 25,
-)
-RON
-        chown "$account:$(id -gn "$account")" "$dir/xkb_config"
+        install -d -o "$account" -g "$(id -gn "$account")" "$home/.config"
+        printf '[Layout]\nLayoutList=%s\nVariantList=%s\nUse=true\n' "$layout" "$variant" > "$home/.config/kxkbrc"
+        chown "$account:$(id -gn "$account")" "$home/.config/kxkbrc"
         command -v restorecon >/dev/null && restorecon -R "$home/.config" 2>/dev/null || true
     done
 fi

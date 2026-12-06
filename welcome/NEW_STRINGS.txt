@@ -134,7 +134,7 @@ GPU & drivers
 GPU & hardware drivers
 Graphics hardware: standard Mesa & Vulkan drivers are active. Tick extra GPU compute or codec layers below only if your workload needs them.
 Keep in /run/media (on demand)
-Leave secondary disks untouched; mount them when clicked in COSMIC Files.
+Leave secondary disks untouched; mount them when clicked in Dolphin.
 /mnt/… (mounted automatically, files kept)
 Mount permanently in /mnt/…
 No matching apps in this list. Search the full catalog anytime with: tamagi pkg

@@ -26,6 +26,6 @@ wait_active dbus.service 30 || fail "the system bus (dbus) did not come up"
 wait_active systemd-logind.service 30 || fail "the session manager (logind) did not come up"
 wait_active NetworkManager.service 60 || fail "NetworkManager did not come up"
 if [[ $(systemctl get-default) == graphical.target ]]; then
-    wait_active display-manager.service 120 || fail "the login screen (cosmic-greeter) did not come up"
+    wait_active display-manager.service 120 || fail "the login screen (Plasma Login) did not come up"
 fi
 echo "ok: Tamagi essentials are up"

@@ -57,7 +57,11 @@ test-agent:
 # Start a COSMIC session on a virtual X server, check the components and save output/desktop.png
 test-desktop:
     mkdir -p output
-    podman run --rm -v ./tests:/tests:ro,Z -v ./output:/out:Z {{ image }}:{{ tag }} bash /tests/desktop.sh
+    podman run --rm --cap-add SYS_NICE -v ./tests:/tests:ro,Z -v ./output:/out:Z {{ image }}:{{ tag }} bash /tests/desktop.sh
+
+# Boot the built image as a throwaway VM and open a shell in it (bcvk; nothing is installed or kept)
+vm *ARGS:
+    bcvk ephemeral run-ssh {{ ARGS }} {{ image }}:{{ tag }}
 
 # Walk through the installer headlessly (dark and light theme)
 test-installer-ui:
@@ -115,7 +119,7 @@ lint:
             system_files/usr/libexec/tamagi/egress-guard system_files/usr/libexec/tamagi/sandbox system_files/usr/libexec/tamagi/hdr-displays \
             system_files/usr/libexec/tamagi/mcp-tamagi-os \
             system_files/usr/libexec/tamagi/tamagi_i18n.py system_files/usr/libexec/tamagi/gum-multi \
-            system_files/usr/libexec/tamagi/update-changes \
+            system_files/usr/libexec/tamagi/update-changes system_files/usr/libexec/tamagi/krunner-tamagi \
         && ! grep -rnE "tamagi (agents|devbox|db) " system_files/usr/bin/ system_files/usr/libexec/tamagi/ \
         && ! grep -nE "^command = .*[^/[:alnum:]_-]tamagi-(try|devbox|db|doctor|update|perf|boot-report|snap|setup)([^[:alnum:]_-]|$)" system_files/usr/share/tamagi/actions.toml \
         && python3 tests/i18n-strings.py system_files --check \

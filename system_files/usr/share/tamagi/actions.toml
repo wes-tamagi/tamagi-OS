@@ -1,6 +1,6 @@
 # Tamagi — single declarative registry of system actions.
-# Feeds both Tamagi Launcher (`rust/tamagi-launcher`, a pop-launcher plugin in
-# cosmic-launcher: strong matches without a prefix, `t ` for all) and `tamagi ai ask`
+# Feeds both Tamagi Launcher (`rust/tamagi-launcher`: strong matches without a
+# prefix, `t ` for all) and `tamagi ai ask`
 # (structured tool `tamagi_action`).
 
 [categories.all]
@@ -613,17 +613,17 @@ terminal = true
 confirm = false
 agent = false
 command = "tamagi sys desktop theme pick"
-keywords = "theme tema colors cores cosmic ipe ipê claro light tokyo gruvbox nord"
+keywords = "theme tema colors cores plasma ipe ipê claro light tokyo gruvbox nord"
 [action.title]
 pt = "Escolher tema do desktop"
 en = "Choose desktop theme"
 es = "Elegir tema del escritorio"
 fr = "Choisir le thème du bureau"
 [action.subtitle]
-pt = "Aplica ao COSMIC e aos terminais; também em Configurações › Aparência"
-en = "Applies to COSMIC and the terminals; also in Settings › Appearance"
-es = "Se aplica a COSMIC y a los terminales; también en Configuración › Apariencia"
-fr = "S'applique à COSMIC et aux terminaux ; aussi dans Paramètres › Apparence"
+pt = "Aplica ao Plasma e aos terminais; também em Configurações do sistema › Cores"
+en = "Applies to Plasma and the terminals; also in System Settings › Colours"
+es = "Se aplica a Plasma y a los terminales; también en Preferencias del sistema › Colores"
+fr = "S'applique à Plasma et aux terminaux ; aussi dans Configuration du système › Couleurs"
 
 [[action]]
 id = "appearance.wallpaper"
@@ -633,7 +633,7 @@ risk = "user"
 terminal = false
 confirm = false
 agent = false
-command = "cosmic-settings wallpaper"
+command = "systemsettings kcm_wallpaper"
 keywords = "wallpaper papel parede fondo fond background"
 [action.title]
 pt = "Papel de parede"
@@ -641,31 +641,10 @@ en = "Wallpaper"
 es = "Fondo de pantalla"
 fr = "Fond d'écran"
 [action.subtitle]
-pt = "Abre as Configurações do COSMIC; os papéis do Tamagi estão na lista"
-en = "Opens COSMIC Settings; the Tamagi wallpapers are in the list"
-es = "Abre la Configuración de COSMIC; los fondos de Tamagi están en la lista"
-fr = "Ouvre les Paramètres de COSMIC ; les fonds de Tamagi sont dans la liste"
-
-[[action]]
-id = "appearance.panel"
-category = "appearance"
-icon = "view-bottom-pane-symbolic"
-risk = "user"
-terminal = true
-confirm = false
-agent = false
-command = "tamagi sys desktop panel pick"
-keywords = "panel barra dock centro classico cosmic taskbar"
-[action.title]
-pt = "Estilo da barra (COSMIC)"
-en = "Panel style (COSMIC)"
-es = "Estilo de la barra (COSMIC)"
-fr = "Style de la barre (COSMIC)"
-[action.subtitle]
-pt = "Alterna entre centro, clássico e layout COSMIC original"
-en = "Switch between centered, classic, and stock COSMIC layout"
-es = "Alterna entre centrado, clásico y diseño COSMIC original"
-fr = "Bascule entre centré, classique et disposition COSMIC"
+pt = "Abre as Configurações do sistema; os papéis do Tamagi estão na lista"
+en = "Opens System Settings; the Tamagi wallpapers are in the list"
+es = "Abre las Preferencias del sistema; los fondos de Tamagi están en la lista"
+fr = "Ouvre la Configuration du système ; les fonds de Tamagi sont dans la liste"
 
 [[action]]
 id = "appearance.lang"
@@ -1189,10 +1168,10 @@ en = "Keyboard shortcuts"
 es = "Atajos de teclado"
 fr = "Raccourcis clavier"
 [action.subtitle]
-pt = "Lista completa de atalhos do COSMIC e do Tamagi"
-en = "Full list of COSMIC and Tamagi keyboard shortcuts"
-es = "Lista completa de atajos de COSMIC y Tamagi"
-fr = "Liste complète des raccourcis COSMIC et Tamagi"
+pt = "Lista completa de atalhos do Plasma e do Tamagi"
+en = "Full list of Plasma and Tamagi keyboard shortcuts"
+es = "Lista completa de atajos de Plasma y Tamagi"
+fr = "Liste complète des raccourcis Plasma et Tamagi"
 
 [[action]]
 id = "system.info"

@@ -297,17 +297,14 @@ fn layers() -> Vec<(String, Vec<String>)> {
     found
 }
 
+/// KWin has no automatic tiling: the preference is kept so a tamagi.toml
+/// written under COSMIC still round-trips, and Meta+T opens KWin's tile editor.
 pub fn tiling_file() -> PathBuf {
-    config_dir().join("cosmic/com.system76.CosmicComp/v1/autotile")
+    config_dir().join("tamagi/tiling")
 }
 
 pub fn tiling() -> bool {
-    for path in [tiling_file(), PathBuf::from("/usr/share/cosmic/com.system76.CosmicComp/v1/autotile")] {
-        if let Ok(text) = fs::read_to_string(path) {
-            return text.trim() == "true";
-        }
-    }
-    true
+    fs::read_to_string(tiling_file()).map(|text| text.trim() == "true").unwrap_or(false)
 }
 
 fn perf_profile() -> String {
@@ -354,7 +351,7 @@ pub fn to_toml(state: &State) -> String {
     let sections: Vec<(&str, &str, Vec<(String, String)>)> = vec![
         (
             "appearance",
-            "theme: tamagi theme list · the wallpaper is chosen in COSMIC Settings",
+            "theme: tamagi theme list · the wallpaper is chosen in System Settings",
             vec![("theme".into(), quoted(&state.theme)), ("tiling".into(), flag(state.tiling))],
         ),
         (
@@ -362,7 +359,7 @@ pub fn to_toml(state: &State) -> String {
             "chrome, firefox, vivaldi or chromium; method after the colon: flatpak (default), native or box",
             vec![("install".into(), quoted_list(&state.browsers)), ("default".into(), quoted(&state.default_browser))],
         ),
-        ("flatpak", "Flathub or COSMIC repository IDs", one("apps", quoted_list(&state.flatpak))),
+        ("flatpak", "Flathub app IDs", one("apps", quoted_list(&state.flatpak))),
         (
             "mise",
             "languages and tools in the development box, as in `mise use -g`",

@@ -1,8 +1,8 @@
 [Unit]
-Description=Tamagi: apply the COSMIC theme to foot, btop, Neovim and the Tamagi windows
+Description=Tamagi: apply the Plasma colour scheme to Ptyxis, foot, OpenCode and Neovim
 
 [Service]
 Type=oneshot
-# COSMIC writes a theme as a burst of files: wait for it to finish.
+# kdeglobals is rewritten in several steps when a scheme is applied: wait for it.
 ExecStartPre=/usr/bin/sleep 1
 ExecStart=/usr/libexec/tamagi/tamagi-theme sync

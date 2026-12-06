@@ -29,6 +29,9 @@ codecs-extra	Drivers	120MB	run:tamagi-layer add codecs-extra --rpmfusion --allow
 lact	Hardware	35MB	run:tamagi-layer add lact --copr ilyaz/LACT --unit lactd.service lact	LACT (Rust) — GPU fan curves, power limits and undervolting for AMD/NVIDIA/Intel, native (asks for the password)
 openrgb	Hardware	40MB	run:tamagi-layer add openrgb openrgb	OpenRGB — motherboard and peripheral RGB control, native (asks for the password)
 solaar	Hardware	25MB	run:tamagi-layer add solaar solaar	Solaar — Logitech Unifying and Bolt receiver manager, native (asks for the password)
+printer-hp	Hardware	30MB	run:tamagi-layer add printer-hp hplip	HP printers and scanners — HPLIP drivers for models that need more than driverless printing, native (asks for the password)
+printer-drivers	Hardware	40MB	run:tamagi-layer add printer-drivers gutenprint-cups foomatic-db-ppds	Printer drivers for older printers — Gutenprint and Foomatic, native (asks for the password)
+orca	Hardware	60MB	run:tamagi-layer add orca orca speech-dispatcher espeak-ng	Orca — screen reader with speech for blind and low-vision users, native (asks for the password)
 disk-tools	Hardware	15MB	run:tamagi-layer add disk-tools nvme-cli smartmontools	Disk diagnostics — NVMe CLI and SMART health tools, native (asks for the password)
 sniffnet	Networks	35MB	run:/usr/libexec/tamagi/sniffnet-setup	Sniffnet (Rust/Iced) — real-time network traffic monitor with packet capture, native (asks for the password)
 wireshark	Networks	180MB	run:tamagi-layer add wireshark wireshark	Wireshark — deep network packet analyzer, native (asks for the password)
@@ -53,7 +56,6 @@ openclaw	AI agents	300MB	agent:openclaw	OpenClaw — open-source personal assist
 hermes	AI agents	250MB	agent:hermes	Hermes Agent — Nous Research self-improving AI agent
 local-ai	AI agents	2-9GB	agent:local	Local AI — the Tamagi agent with a model on your computer (llama.cpp)
 llm-scripts	AI agents	1MB	run:/usr/libexec/tamagi/llm-scripts-setup	llm-scripts — works out the best launch profile of a local model for your GPU
-cosmic-player	Creative	30MB	run:tamagi-layer add cosmic-player cosmic-player	COSMIC Player — the COSMIC video player, native (asks for the password)
 ocr	System	80MB	run:tamagi-layer add ocr tesseract tesseract-langpack-eng tesseract-langpack-por tesseract-langpack-spa tesseract-langpack-fra	Screen OCR — Tesseract text recognition for Shift+Print, native (asks for the password)
 android-tools	Development	25MB	run:tamagi-layer add android-tools android-tools	Android tools — adb and fastboot, native (asks for the password)
 net-tools	Networks	10MB	run:tamagi-layer add net-tools iperf3 nmap-ncat wol	Network diagnostics — iperf3, ncat and Wake-on-LAN, native (asks for the password)
