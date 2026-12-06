@@ -63,6 +63,10 @@ test-desktop:
 test-installer-ui:
     bash welcome/tools/test-installer-ui.sh {{ image }}:{{ tag }}
 
+# First-login window (tamagi-welcome), every page in dark + light (output/firstrun-shots)
+test-firstrun-ui:
+    bash welcome/tools/test-installer-ui.sh {{ image }}:{{ tag }} firstrun
+
 # Test the browser box locally
 test-browser:
     bash tests/browser.sh

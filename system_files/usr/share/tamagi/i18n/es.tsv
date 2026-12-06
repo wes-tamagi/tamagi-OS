@@ -104,6 +104,9 @@ recommended here	recomendado aquí
 no .gguf file found	no se encontró un archivo .gguf
 Already installed	Ya instalado
 the download is not a GGUF model file (a web page?)	la descarga no es un archivo de modelo GGUF (¿una página web?)
+Merging the model parts	Uniendo las partes del modelo
+could not merge the model parts	no se pudieron unir las partes del modelo
+not enough free space to merge the model parts	no hay espacio libre suficiente para unir las partes del modelo
 Downloading	Descargando
 unknown preset	preajuste desconocido
 No models installed. Run: tamagi ai setup	Ningún modelo instalado. Ejecute: tamagi ai setup
@@ -562,6 +565,7 @@ Web app removed	Aplicación web eliminada
 Performance profile	Perfil de rendimiento
 Kernel	Kernel
 CPU (driver/gov/EPP)	CPU (driver/gov/EPP)
+AMD P-State (mode/prefcore)	AMD P-State (modo/prefcore)
 sched_ext scheduler	Planificador sched_ext
 NPU (AI accelerator)	NPU (acelerador de IA)
 AI autopilot	Piloto automático de IA

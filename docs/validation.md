@@ -19,6 +19,7 @@ Run from the repository root, in this order. Each step depends on the previous o
 | 3 | `just test` | Files, services, commands, and logic inside `Tamagi-DxAI` (`tests/image.sh`) | A real boot (`systemd` is not running) |
 | 4 | `just test-desktop` | COSMIC session starts under Xvfb and `cosmic-bg` renders the wallpaper | Real GPU/DRM drivers |
 | 5 | `just test-installer-ui` | `tamagi-welcome --install` renders all pages in dark + light themes and produces valid answers | Real disk partitioning |
+| 5b | `just test-firstrun-ui` | The first-login window (`tamagi-welcome`) renders its 10 pages in dark + light themes with the stub back ends (`output/firstrun-shots`) | Real installs |
 | 6 | `just build-skl` / `just test-skl` | `SKL` (the school edition) builds and passes `tests/image.sh` | Classroom hardware |
 | 7 | `just build-iso` | Multi-edition live ISO (`output/imagens_iso/tamagi_nova.iso`) is assembled from the built images | That it installs |
 | 8 | `just test-iso` | Unattended VM install + boot of `Tamagi-DxAI` ISO passes `tests/vm_check.py` | Real hardware, Secure Boot keys, GPUs |

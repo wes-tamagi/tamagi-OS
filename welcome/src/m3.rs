@@ -26,8 +26,79 @@ pub const BODY: f32 = 16.0;
 /// M3 label-large.
 pub const LABEL: f32 = 14.0;
 
+/// WCAG 2.x minimum contrast for body text (AA).
+pub const TEXT_CONTRAST: f32 = 4.5;
+/// WCAG 2.x minimum contrast for icons and other non-text UI (1.4.11).
+pub const UI_CONTRAST: f32 = 3.0;
+
+fn to_linear(c: f32) -> f32 {
+    if c <= 0.040_45 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+}
+
+fn to_srgb(c: f32) -> f32 {
+    let c = c.clamp(0.0, 1.0);
+    if c <= 0.003_130_8 { c * 12.92 } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 }
+}
+
+/// sRGB → Oklab (Björn Ottosson's matrices).
+fn oklab(c: Color) -> [f32; 3] {
+    let (r, g, b) = (to_linear(c.r), to_linear(c.g), to_linear(c.b));
+    let l = (0.412_221_47 * r + 0.536_332_55 * g + 0.051_445_99 * b).cbrt();
+    let m = (0.211_903_5 * r + 0.680_699_5 * g + 0.107_396_96 * b).cbrt();
+    let s = (0.088_302_46 * r + 0.281_718_85 * g + 0.629_978_7 * b).cbrt();
+    [
+        0.210_454_26 * l + 0.793_617_8 * m - 0.004_072_047 * s,
+        1.977_998_5 * l - 2.428_592_2 * m + 0.450_593_7 * s,
+        0.025_904_037 * l + 0.782_771_77 * m - 0.808_675_77 * s,
+    ]
+}
+
+fn from_oklab([l_, a_, b_]: [f32; 3]) -> Color {
+    let l = (l_ + 0.396_337_78 * a_ + 0.215_803_76 * b_).powi(3);
+    let m = (l_ - 0.105_561_346 * a_ - 0.063_854_17 * b_).powi(3);
+    let s = (l_ - 0.089_484_18 * a_ - 1.291_485_5 * b_).powi(3);
+    Color {
+        r: to_srgb(4.076_741_7 * l - 3.307_711_6 * m + 0.230_969_94 * s),
+        g: to_srgb(-1.268_438 * l + 2.609_757_4 * m - 0.341_319_38 * s),
+        b: to_srgb(-0.004_196_086_3 * l - 0.703_418_6 * m + 1.707_614_7 * s),
+        a: 1.0,
+    }
+}
+
+/// Mixes two colours in Oklab, so tints stay perceptually even (an sRGB mix
+/// darkens and greys out the midpoints).
 pub fn mix(a: Color, b: Color, t: f32) -> Color {
-    Color { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t, a: 1.0 }
+    let (x, y) = (oklab(a), oklab(b));
+    from_oklab([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t])
+}
+
+/// WCAG relative luminance.
+fn luminance(c: Color) -> f32 {
+    0.2126 * to_linear(c.r) + 0.7152 * to_linear(c.g) + 0.0722 * to_linear(c.b)
+}
+
+/// WCAG contrast ratio, 1 … 21.
+pub fn contrast(a: Color, b: Color) -> f32 {
+    let (x, y) = (luminance(a), luminance(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+/// `fg` as is when it already reaches `min` contrast on `bg`; otherwise the
+/// nearest Oklab lightness (same hue and chroma) that does, moving away from
+/// the background. Keeps the theme's accent readable in light and dark mode.
+pub fn readable(fg: Color, bg: Color, min: f32) -> Color {
+    if contrast(fg, bg) >= min {
+        return Color { a: 1.0, ..fg };
+    }
+    let lab = oklab(fg);
+    let target = if luminance(bg) > 0.18 { 0.0 } else { 1.0 };
+    let (mut near, mut far) = (lab[0], target);
+    for _ in 0..24 {
+        let mid = (near + far) / 2.0;
+        if contrast(from_oklab([mid, lab[1], lab[2]]), bg) >= min { far = mid } else { near = mid }
+    }
+    let out = from_oklab([far, lab[1], lab[2]]);
+    if contrast(out, bg) >= min { out } else if target == 0.0 { Color::BLACK } else { Color::WHITE }
 }
 
 pub fn primary(t: &cosmic::Theme) -> Color {
@@ -71,11 +142,12 @@ fn variant_text(t: &cosmic::Theme) -> cosmic::iced::widget::text::Style {
 }
 
 fn primary_text(t: &cosmic::Theme) -> cosmic::iced::widget::text::Style {
-    cosmic::iced::widget::text::Style { color: Some(primary(t)), ..Default::default() }
+    cosmic::iced::widget::text::Style { color: Some(readable(primary(t), surface(t), TEXT_CONTRAST)), ..Default::default() }
 }
 
 fn error_text(t: &cosmic::Theme) -> cosmic::iced::widget::text::Style {
-    cosmic::iced::widget::text::Style { color: Some(t.cosmic().destructive_color().into()), ..Default::default() }
+    let error: Color = t.cosmic().destructive_color().into();
+    cosmic::iced::widget::text::Style { color: Some(readable(error, surface(t), TEXT_CONTRAST)), ..Default::default() }
 }
 
 /// Body text in onSurfaceVariant: supporting text.
@@ -131,7 +203,7 @@ pub fn notice_card<'a, M: 'a>(icon: &'static str, content: impl Into<String>) ->
         .class(theme::Container::custom(|t| widget::container::Style {
             background: Some(Background::Color(secondary_container(t))),
             text_color: Some(on_surface(t)),
-            icon_color: Some(primary(t)),
+            icon_color: Some(readable(primary(t), secondary_container(t), UI_CONTRAST)),
             border: Border { radius: RADIUS.into(), ..Default::default() },
             ..Default::default()
         }))
@@ -148,7 +220,7 @@ pub fn hero<'a, M: 'a>(icon: &'static str, title: String, text: String) -> Eleme
         .align_y(Alignment::Center)
         .class(theme::Container::custom(|t| widget::container::Style {
             background: Some(Background::Color(primary_container(t))),
-            icon_color: Some(primary(t)),
+            icon_color: Some(readable(primary(t), primary_container(t), UI_CONTRAST)),
             border: Border { radius: (HERO_SIZE / 2.0).into(), ..Default::default() },
             ..Default::default()
         }));
@@ -312,5 +384,58 @@ mod tests {
         assert_eq!(corners(0, 3), [RADIUS, RADIUS, INNER, INNER]);
         assert_eq!(corners(1, 3), [INNER; 4]);
         assert_eq!(corners(2, 3), [INNER, INNER, RADIUS, RADIUS]);
+    }
+
+    fn rgb(r: u8, g: u8, b: u8) -> Color {
+        Color::from_rgb8(r, g, b)
+    }
+
+    fn close(a: Color, b: Color) -> bool {
+        (a.r - b.r).abs() < 0.004 && (a.g - b.g).abs() < 0.004 && (a.b - b.b).abs() < 0.004
+    }
+
+    #[test]
+    fn oklab_round_trip_and_mix_endpoints() {
+        for c in [rgb(0, 0, 0), rgb(255, 255, 255), rgb(0xe8, 0x6a, 0x92), rgb(0x2e, 0x7d, 0x32), rgb(0xff, 0xd5, 0x4f)] {
+            assert!(close(from_oklab(oklab(c)), c), "round trip {c:?}");
+            assert!(close(mix(c, rgb(10, 20, 30), 0.0), c));
+            assert!(close(mix(rgb(10, 20, 30), c, 1.0), c));
+        }
+    }
+
+    #[test]
+    fn oklab_midpoint_is_perceptual() {
+        // The Oklab midpoint of black and white is L = 0.5 (≈ #636363); an sRGB
+        // mix would give #808080, which reads as too light against the extremes.
+        let mid = mix(rgb(0, 0, 0), rgb(255, 255, 255), 0.5);
+        assert!((oklab(mid)[0] - 0.5).abs() < 0.01);
+        assert!((mid.r * 255.0 - 99.0).abs() < 2.0, "{mid:?}");
+    }
+
+    #[test]
+    fn wcag_contrast_reference_values() {
+        assert!((contrast(rgb(0, 0, 0), rgb(255, 255, 255)) - 21.0).abs() < 0.01);
+        assert!((contrast(rgb(0x77, 0x77, 0x77), rgb(255, 255, 255)) - 4.48).abs() < 0.02);
+        assert!((contrast(rgb(5, 5, 5), rgb(5, 5, 5)) - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn readable_keeps_good_colours_and_fixes_bad_ones() {
+        let white = rgb(255, 255, 255);
+        let dark = rgb(0x1b, 0x1b, 0x1f);
+        let blue = rgb(0x15, 0x65, 0xc0);
+        assert!(close(readable(blue, white, TEXT_CONTRAST), blue), "already readable stays");
+        for accent in [rgb(0xff, 0xd5, 0x4f), rgb(0x80, 0xde, 0xea), rgb(0xa5, 0xd6, 0xa7)] {
+            let on_light = readable(accent, white, TEXT_CONTRAST);
+            assert!(contrast(on_light, white) >= TEXT_CONTRAST, "{accent:?} on light");
+            assert!(oklab(on_light)[0] < oklab(accent)[0], "darkened on a light surface");
+        }
+        let deep = rgb(0x1a, 0x23, 0x7e);
+        let on_dark = readable(deep, dark, TEXT_CONTRAST);
+        assert!(contrast(on_dark, dark) >= TEXT_CONTRAST);
+        assert!(oklab(on_dark)[0] > oklab(deep)[0], "lightened on a dark surface");
+        // Hue is preserved: the fixed yellow is still yellow-ish, not grey.
+        let y = oklab(readable(rgb(0xff, 0xd5, 0x4f), white, TEXT_CONTRAST));
+        assert!(y[2] > 0.05, "{y:?}");
     }
 }

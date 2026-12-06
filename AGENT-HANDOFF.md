@@ -1,10 +1,10 @@
-# AGENT-HANDOFF.md — Current State & Active Workboard (v1.7.3 → v1.7.4)
+# AGENT-HANDOFF.md — Current State & Active Workboard (v1.7.4 → v1.7.5)
 
 *Model-agnostic coordination document for Tamagi's active AI stack (**Local LLM (`llama.cpp`), Antigravity / Gemini, and Qwen**). Replaces the retired `claude-serve.md` (which was frozen at v1.3).*
 
 **Owner (final word):** Wes  
-**Active branch:** `feat/v1.7.4` (branched from `v1.7.3`, commit `fdc8942` / `f5bb504`)  
-**Last updated:** 2026-12-03
+**Active branch:** `feat/v1.7.5` (branched from `v1.7.4`, `d2df1f3`; plan in [`docs/tamagi-1.7.5-plan.md`](./docs/tamagi-1.7.5-plan.md)). §2 below is the finished `v1.7.4` record.  
+**Last updated:** 2026-12-06
 
 ---
 
@@ -84,9 +84,9 @@ in [`RETURN.md`](./RETURN.md)).
 
 Also green: `test-desktop`, `test-installer-ui`, `build-iso`, `test-iso`, `test-preserve-home`.
 
-**Blocked:** SKL fork build. Fedora shipped kernel 7.3.7, and the 7.3.6 headers are not on the mirrors yet (BUG-27, fix in `12-kernel.sh` awaiting a build). Re-run `build-skl-fork` → `test-skl-fork` → `build-iso` once the mirrors sync.
+**Full chain on `bb339e3` (2026-12-06, base kernel 7.3.7):** `lint → build → test` (445 ok) `→ build-skl → test-skl` (409 ok) `→ build-iso` (5.9 GiB, `6b3ed884…a089`) `→ test-iso → test-iso-skl`, all green. BUG-27, the single SKL image, the BUG-30/31 jail tunnel and llama.cpp `v1.1.1` are now validated in a real build.
 
-**Not run:** `test-upgrade`, `test-iso-skl*`.
+Also green on this ISO: `test-upgrade` (update staged, atomic switch on reboot, bad image rolls back) and `test-preserve-home`.
 
 Commit only with the owner's agreement. Open owner decisions: RFC §9 gates 1–6 + the CJK
 font question (BUG-18).

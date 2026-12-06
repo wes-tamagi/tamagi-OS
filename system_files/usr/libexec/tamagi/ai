@@ -17,6 +17,9 @@ MODELS_DIR="${TAMAGI_AI_MODELS:-${XDG_DATA_HOME:-$HOME/.local/share}/tamagi/mode
 # Multimodal projectors live OUTSIDE --models-dir: the llama.cpp router treats every
 # subdirectory there as a model, so a shared "mmproj/" folder would show up as a bogus one.
 MMPROJ_DIR="${TAMAGI_AI_MMPROJ_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/tamagi/mmproj}"
+# Parts of a split GGUF (name-00001-of-00003.gguf ...) are downloaded here, also outside
+# --models-dir, and merged into one model file; a half-downloaded set never looks installed.
+PARTS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/tamagi/model-parts"
 PRESETS_FILE="${TAMAGI_AI_PRESETS:-/usr/share/tamagi/ai/presets.tsv}"
 UNIT=llama-server.service
 
@@ -171,8 +174,10 @@ resolve_hf() { # resolve_hf user/repo[:QUANT] -> prints "repo<TAB>file"
     quant=""; [[ $spec == *:* ]] && quant=${spec#*:}
     file=$(curl -fsSL "https://huggingface.co/api/models/$repo" \
         | jq -r '.siblings[].rfilename | select(endswith(".gguf"))' \
-        | grep -viE '(^|/)(mmproj|mtp|dflash|eagle|dspark)|-of-[0-9]+\.gguf$' \
+        | grep -viE '(^|/)(mmproj|mtp|dflash|eagle|dspark)' \
+        | grep -vE -- '-0*([2-9]|[1-9][0-9]+)-of-[0-9]+\.gguf$' \
         | { if [[ -n $quant ]]; then grep -iF -- "$quant" || grep -iE 'UD-Q4_K_XL|Q4_K_M|Q4_0'; else grep -iE 'UD-Q4_K_XL|Q4_K_M|Q4_0' || cat; fi; } \
+        | awk '{print ($0 ~ /-of-[0-9]+\.gguf$/) "\t" $0}' | sort -s -t$'\t' -k1,1 | cut -f2 \
         | head -1) || true
     [[ -n $file ]] || die "$(t "no .gguf file found")${quant:+ ($quant)} — $repo"
     printf '%s\t%s\n' "$repo" "$file"
@@ -194,6 +199,31 @@ download() { # download URL destination-file
         die "$(t "the download is not a GGUF model file (a web page?)"): $url"
     fi
     mv "$dest.part" "$dest"
+}
+
+pull_split() { # pull_split URL-of-part-1 stem total — every part, then one merged model
+    local first_url=$1 stem=$2 total=$3 out="$MODELS_DIR/$2.gguf" i n part need avail
+    if [[ -f $out ]]; then
+        echo "$(t "Already installed"): $stem.gguf"
+        return 0
+    fi
+    command -v llama-gguf-split >/dev/null 2>&1 || die "llama-gguf-split: $(t "not found")"
+    mkdir -p "$PARTS_DIR" "$MODELS_DIR"
+    for ((i = 1; i <= 10#$total; i++)); do
+        printf -v n '%05d' "$i"
+        part="$stem-$n-of-$total.gguf"
+        download "${first_url/-00001-of-$total.gguf/-$n-of-$total.gguf}" "$PARTS_DIR/$part"
+    done
+    need=$(du -cb "$PARTS_DIR/$stem"-*-of-"$total".gguf | tail -1 | cut -f1)
+    avail=$(df --output=avail -B1 "$MODELS_DIR" | tail -1)
+    (( avail > need )) || die "$(t "not enough free space to merge the model parts") ($(( need >> 30 )) GiB): $PARTS_DIR"
+    info "$(t "Merging the model parts") ($total) → $stem.gguf"
+    if ! llama-gguf-split --merge "$PARTS_DIR/$stem-00001-of-$total.gguf" "$out.merging" >/dev/null; then
+        rm -f "${out:?}.merging"
+        die "$(t "could not merge the model parts"): $PARTS_DIR"
+    fi
+    mv "$out.merging" "$out"
+    rm -f "${PARTS_DIR:?}/$stem"-*-of-"$total".gguf
 }
 
 resolve_mmproj() { # resolve_mmproj user/repo -> prints rfilename if repo ships a multimodal projector
@@ -259,8 +289,15 @@ cmd_pull() { # prints the model id on the last line (file name without .gguf)
         die "'$spec' — $(t "unknown preset") ('tamagi ai presets')"
     fi
     base=$(basename "$file")
-    model_id="${base%.gguf}"
-    download "$url" "$MODELS_DIR/$base" >&2
+    url=${url%%\?*}
+    if [[ $base =~ ^(.+)-([0-9]{5})-of-([0-9]{5})\.gguf$ ]]; then
+        # A split model: whichever part was named, fetch the whole set and merge it.
+        model_id=${BASH_REMATCH[1]}
+        pull_split "${url%/*}/$model_id-00001-of-${BASH_REMATCH[3]}.gguf" "$model_id" "${BASH_REMATCH[3]}" >&2
+    else
+        model_id="${base%.gguf}"
+        download "$url" "$MODELS_DIR/$base" >&2
+    fi
     if [[ -n $repo ]]; then
         mmproj_file=$(resolve_mmproj "$repo")
         if [[ -n $mmproj_file ]]; then
