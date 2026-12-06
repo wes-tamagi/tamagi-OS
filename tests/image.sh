@@ -439,7 +439,23 @@ check "Super+A shortcut opens the COSMIC launcher (with Tamagi's pop-launcher ex
 check "no duplicate key combinations" bash -c "[[ -z \$(grep -oE '^\s*\(modifiers: \[[^]]*\](, key: \"[^\"]+\")?\)' $D | sed 's/ //g' | sort | uniq -d) ]]"
 check "shortcuts file ends well formed" bash -c "tail -1 $D | grep -qx '}'"
 check "Tamagi floating windows use lightweight foot (with Ptyxis fallback) and no resident GTK4 daemon" bash -c 'grep -q "exec foot --app-id=" /usr/libexec/tamagi/popup && grep -q "exec ptyxis --new-window" /usr/libexec/tamagi/popup && [[ ! -e /usr/share/applications/tamagi-popup.desktop && ! -e /etc/xdg/autostart/tamagi-menu-service.desktop && ! -e /usr/share/applications/org.tamagi.Menu.desktop ]]'
-check "pop-launcher extension (Rust + actions.toml) answers Search/Finished and --list/--json" bash -c 'P=/usr/lib/pop-launcher/plugins/tamagi/tamagi-launcher-plugin; test -x $P && test -f /usr/lib/pop-launcher/plugins/tamagi/plugin.ron && tamagi sys desktop menu --list | grep -q "^ai.setup " && TAMAGI_LANG=en tamagi sys desktop menu --json | jq -e "length > 20 and any(.[]; .id == \"ai.setup\" and (.title | contains(\"AI model\")))" && printf "%s\n%s\n" "{\"Search\":\"t dns\"}" "\"Exit\"" | TAMAGI_LANG=en "$P" | grep -q "\"Append\""'
+check "Tamagi Launcher (pop-launcher plugin): prefix-free strong matches, t <search>, ia <question> for the local AI, --list/--json" bash -ec '
+    P=/usr/lib/pop-launcher/plugins/tamagi/tamagi-launcher-plugin
+    R=/usr/lib/pop-launcher/plugins/tamagi/plugin.ron
+    test -x $P && test -f $R
+    ! grep -q "regex:" $R
+    grep -q "isolate_with: \"^(t|tamagi|ia|ai)\\\\\\\\s\"" $R
+    tamagi sys desktop menu --list | grep -q "^ai.setup "
+    TAMAGI_LANG=en tamagi sys desktop menu --json | jq -e "length > 20 and any(.[]; .id == \"ai.setup\" and (.title | contains(\"AI model\")))" >/dev/null
+    ask() { printf "%s\n" "{\"Search\":\"$1\"}" "\"Exit\"" | TAMAGI_LANG=${2:-en} "$P"; }
+    ask "dns" | grep -q "\"Append\""
+    [[ $(ask "firefox" | grep -c "\"Append\"") == 0 ]]
+    ask "t dns" | grep -q "\"Append\""
+    ask "ia how much RAM do I have" | grep -q "\"name\":\"Ask the local AI: how much RAM do I have\""
+    ask "ia quanto de RAM" pt | grep -q "Perguntar à IA local"
+    [[ $(TAMAGI_LAUNCHER_ASK=0 ask "ia hello" | grep -c "local AI") == 0 ]]
+    grep -q -- "--local" /usr/libexec/tamagi/agent-local
+'
 check "tamagi-agent loads tamagi_action from actions.toml" bash -c 'python3 -c "import importlib.machinery, importlib.util; l=importlib.machinery.SourceFileLoader(\"a\",\"/usr/libexec/tamagi/agent-local\"); s=importlib.util.spec_from_loader(\"a\",l); m=importlib.util.module_from_spec(s); l.exec_module(m); assert \"ai.status\" in m.AGENT_ACTIONS and any(t[\"function\"][\"name\"]==\"tamagi_action\" for t in m.TOOLS)"'
 check "window rules end well formed" bash -c "tail -1 $S/com.system76.CosmicSettings.WindowRules/v1/tiling_exception_defaults | grep -qx ']'"
 check "lean dock: generic browser, files, terminal" bash -c 'F=/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites; grep -q "\"tamagi-browser\"" $F && grep -q CosmicFiles $F && ! grep -q "google-chrome\|claude-code" $F'

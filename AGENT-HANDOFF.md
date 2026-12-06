@@ -91,6 +91,10 @@ Also green: `test-desktop`, `test-installer-ui`, `build-iso`, `test-iso`, `test-
 Commit only with the owner's agreement. Open owner decisions: RFC §9 gates 1–6 + the CJK
 font question (BUG-18).
 
+**Approved 2026-12-06 and implemented:** Tamagi Launcher.
+- Standalone crate `rust/tamagi-launcher/`, prefix-free matches, `ia <question>` → `tamagi ai ask --local`; see the [RFC §5–6](./docs/tamagi-radical-architecture-rfc.md).
+- **Publish destination still to be chosen by the owner** (`publish = false` until then).
+
 ## 5. Handoff Rules
 
 1. **Before editing code:** Read `AGENTS.md`, check this file for owner-approved scope, and inspect the actual executable files (`Containerfile`, `build_files/`, `Justfile`, `tests/`).

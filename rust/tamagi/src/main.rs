@@ -118,7 +118,7 @@ fn route_ai(args: &[String]) -> ! {
         None | Some("-h" | "--help" | "help") => {
             ui::phase(&format!("tamagi ai — {}", t("AI agents, Shadow CoW, flights, MCP Quadlets, and local llama.cpp")));
             println!();
-            println!("  tamagi ai ask [prompt]                    chat with local system agent");
+            println!("  tamagi ai ask [--local] [prompt]          chat with the system agent (--local: local llama.cpp only)");
             println!("  tamagi ai heal [--plan]                   offline AI diagnosis + confirmed recovery");
             println!("  tamagi ai code [args]                     launch OpenCode connected to Tamagi AI & MCP");
             println!("  tamagi ai agents [list|install|remove|update]");

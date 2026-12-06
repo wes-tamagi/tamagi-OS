@@ -1,6 +1,7 @@
 # Tamagi — single declarative registry of system actions.
-# Feeds both the pop-launcher extension (`tamagi-launcher-plugin`, prefix `t `
-# in cosmic-launcher) and `tamagi ai ask` (structured tool `tamagi_action`).
+# Feeds both Tamagi Launcher (`rust/tamagi-launcher`, a pop-launcher plugin in
+# cosmic-launcher: strong matches without a prefix, `t ` for all) and `tamagi ai ask`
+# (structured tool `tamagi_action`).
 
 [categories.all]
 order = 0
@@ -1041,10 +1042,10 @@ en = "Home folder history"
 es = "Historial de la carpeta personal"
 fr = "Historique du dossier personnel"
 [action.subtitle]
-pt = "Snapshots a cada hora; tamagi-snap restore <arquivo> recupera"
-en = "Hourly snapshots; tamagi-snap restore <file> brings a file back"
-es = "Snapshots cada hora; tamagi-snap restore <archivo> lo recupera"
-fr = "Instantanés horaires ; tamagi-snap restore <fichier> le récupère"
+pt = "Snapshots a cada hora; tamagi sys rewind snap restore <arquivo> recupera"
+en = "Hourly snapshots; tamagi sys rewind snap restore <file> brings a file back"
+es = "Snapshots cada hora; tamagi sys rewind snap restore <archivo> lo recupera"
+fr = "Instantanés horaires ; tamagi sys rewind snap restore <fichier> le récupère"
 
 [[action]]
 id = "system.snapshots_on"
@@ -1209,10 +1210,10 @@ en = "Machine information"
 es = "Información del equipo"
 fr = "Informations de la machine"
 [action.subtitle]
-pt = "Resumo de hardware, kernel, GPU/NPU e diagnóstico (tamagi-doctor)"
-en = "Hardware, kernel, GPU/NPU, and diagnostics summary (tamagi-doctor)"
-es = "Resumen de hardware, kernel, GPU/NPU y diagnóstico (tamagi-doctor)"
-fr = "Résumé du matériel, noyau, GPU/NPU et diagnostic (tamagi-doctor)"
+pt = "Resumo de hardware, kernel, GPU/NPU e diagnóstico (tamagi sys doctor)"
+en = "Hardware, kernel, GPU/NPU, and diagnostics summary (tamagi sys doctor)"
+es = "Resumen de hardware, kernel, GPU/NPU y diagnóstico (tamagi sys doctor)"
+fr = "Résumé du matériel, noyau, GPU/NPU et diagnostic (tamagi sys doctor)"
 
 [[action]]
 id = "system.clean"
@@ -1458,10 +1459,10 @@ agent = true
 command = "tamagi sys doctor"
 keywords = "doctor diagnostico saude health check integridade bootc btrfs kvm selinux"
 [action.title]
-pt = "Diagnóstico completo do sistema (tamagi-doctor)"
-en = "Full system diagnostics (tamagi-doctor)"
-es = "Diagnóstico completo del sistema (tamagi-doctor)"
-fr = "Diagnostic complet du système (tamagi-doctor)"
+pt = "Diagnóstico completo do sistema (tamagi sys doctor)"
+en = "Full system diagnostics (tamagi sys doctor)"
+es = "Diagnóstico completo del sistema (tamagi sys doctor)"
+fr = "Diagnostic complet du système (tamagi sys doctor)"
 [action.subtitle]
 pt = "Verifica 12 subsistemas (bootc, kernel, Btrfs, zram, KVM, segurança, menu e IA)"
 en = "Checks 12 subsystems (bootc, kernel, Btrfs, zram, KVM, security, menu, and AI)"

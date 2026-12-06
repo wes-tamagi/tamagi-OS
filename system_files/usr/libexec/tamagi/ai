@@ -49,7 +49,7 @@ usage() {
         cat <<'EOF'
 tamagi ai — local AI (llama.cpp), coding agents, Shadow CoW, and MCP
 
-  ask [prompt]       chat with the local system agent (llama.cpp)
+  ask [--local] [prompt]  chat with the system agent; --local: this machine's llama.cpp only
   code [args]        launch opencode using the local model and MCP
   agents [...]       manage coding agents (list, install, remove, update)
   run [opts] <agent> run coding agent jailed (--shadow, --egress-guard)
@@ -74,7 +74,7 @@ EOF
         cat <<'EOF'
 tamagi ai — local AI (llama.cpp), coding agents, Shadow CoW, and MCP
 
-  ask [prompt]       chat with the local system agent (llama.cpp)
+  ask [--local] [prompt]  chat with the system agent; --local: this machine's llama.cpp only
   code [args]        launch opencode using the local model and MCP
   agents [...]       manage coding agents (list, install, remove, update)
   run [opts] <agent> run coding agent jailed (--shadow, --egress-guard)

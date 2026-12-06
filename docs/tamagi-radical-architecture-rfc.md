@@ -281,7 +281,11 @@ The 1.7.4 idea #1 (`cosmic-ext-tamagi-applet`) would add a fifth.
    - return sub-items as results (`dns → Cloudflare / Quad9 / Google / DHCP`);
    - **add "ask the local AI" (owner request):** a query sent to the local llama.cpp server (127.0.0.1 only, never the cloud), shown as a short answer result with an option to continue in `tamagi ai ask`.
    - Check `plugin.ron` `isolate_with` semantics in the pop-launcher docs first.
-3. **Standalone and publishable [approved]:** split the plugin into its own crate with its own `plugin.ron`, README, license and install path.
+3. **Standalone and publishable [approved, implemented]:** the plugin is its own crate, `rust/tamagi-launcher/` (`tamagi-launcher` 1.1.0, with its own `plugin.ron`, README and BSD-3-Clause license); the image installs both files from it.
+   - Implemented: prefix-free strong matches (≥ 3 characters, every word matching a title/id/category, at most 3 rows); `t <search>` lists every action; `ia <question>` / `ai <question>` asks the local AI.
+   - `?` is not used, because pop-launcher's built-in help already claims it (checked against the running service).
+   - The question opens `tamagi ai ask --local`, a new agent flag that ignores the `ai.toml` cloud profile and uses only `127.0.0.1` and the `ai.env` model. The question is passed as one argument, never as shell text (tested with a hostile question).
+   - Checks: 7 unit tests; protocol runs of the built binary; image test with the static binary overlaid (445 ok).
    - It still reads Tamagi's `actions.toml` when present and degrades to the local-AI and app results elsewhere.
    - The publish destination (Tamagi GitHub release, COSMIC/pop-launcher plugin listing…) is the owner's call before anything is published.
 4. **Phase 2 (2.0):** status as launcher *results*, not a bar. The first rows on an empty query show "AI: medio (local) · DNS: Cloudflare · Perf: balanced · Update staged", each actionable.

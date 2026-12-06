@@ -693,22 +693,43 @@ def load_ai_toml(path):
     return out
 
 
+def local_only_env(env):
+    """--local: the llama.cpp server on this machine only. Ignores the ai.toml
+    profile (cloud URL, model and API key); the model comes from ai.env."""
+    for var in ("TAMAGI_AI_URL", "TAMAGI_AI_MODEL", "TAMAGI_AI_API_KEY", "TAMAGI_AI_API_KEY_ENV"):
+        os.environ.pop(var, None)
+    port = env.get("TAMAGI_AI_PORT", "9931")
+    if not re.fullmatch(r"[0-9]{2,5}", port):
+        port = "9931"
+    return f"http://127.0.0.1:{port}/v1", env.get("TAMAGI_AI_MODEL") or None
+
+
 def main():
+    local = "--local" in sys.argv[1:]
+    if local:
+        sys.argv = [a for a in sys.argv if a != "--local"]
     env = load_env_file(CONFIG_ENV)
-    env.update(load_ai_toml(CONFIG_TOML))
-    if env.get("TAMAGI_AI_API_KEY_ENV") and not os.environ.get("TAMAGI_AI_API_KEY_ENV"):
-        os.environ["TAMAGI_AI_API_KEY_ENV"] = env["TAMAGI_AI_API_KEY_ENV"]
+    if local:
+        local_url, local_model = local_only_env(env)
+    else:
+        env.update(load_ai_toml(CONFIG_TOML))
+        if env.get("TAMAGI_AI_API_KEY_ENV") and not os.environ.get("TAMAGI_AI_API_KEY_ENV"):
+            os.environ["TAMAGI_AI_API_KEY_ENV"] = env["TAMAGI_AI_API_KEY_ENV"]
     parser = argparse.ArgumentParser(
         prog="tamagi ai ask", description="Tamagi local AI agent (llama.cpp).")
     parser.add_argument("prompt", nargs="*", help="prompt; omit for interactive chat")
     parser.add_argument("-y", "--yes", action="store_true",
                         help="auto-confirm non-root commands (sudo/system always asks)")
     parser.add_argument("-m", "--model",
-                        default=os.environ.get("TAMAGI_AI_MODEL") or env.get("TAMAGI_AI_MODEL"))
+                        default=local_model if local else
+                        (os.environ.get("TAMAGI_AI_MODEL") or env.get("TAMAGI_AI_MODEL")))
     parser.add_argument("-u", "--url",
-                        default=os.environ.get("TAMAGI_AI_URL") or env.get("TAMAGI_AI_URL")
-                        or DEFAULT_URL)
+                        default=local_url if local else
+                        (os.environ.get("TAMAGI_AI_URL") or env.get("TAMAGI_AI_URL") or DEFAULT_URL))
     opts = parser.parse_args()
+    if local:
+        # --local wins over a --url given on the same command line.
+        opts.url = local_url
     base = opts.url.rstrip("/")
 
     ensure_server(base)

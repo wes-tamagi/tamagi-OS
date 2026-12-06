@@ -82,6 +82,7 @@ RUN cargo test --release --locked \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-doctor /out/usr/libexec/tamagi/tamagi-doctor \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-why /out/usr/libexec/tamagi/tamagi-why \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-launcher-plugin /out/usr/lib/pop-launcher/plugins/tamagi/tamagi-launcher-plugin \
+    && install -Dm644 /src/tamagi-launcher/plugin.ron /out/usr/lib/pop-launcher/plugins/tamagi/plugin.ron \
     && install -Dm755 /target/x86_64-unknown-linux-gnu/release/tamagi-boot /out/usr/libexec/tamagi/tamagi-boot \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/once-per-image \
     && ln -sf tamagi-boot /out/usr/libexec/tamagi/loader-conf

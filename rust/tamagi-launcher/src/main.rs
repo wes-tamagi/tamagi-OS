@@ -1,11 +1,18 @@
-//! tamagi-launcher-plugin — native Rust pop-launcher extension for Tamagi OS.
+//! tamagi-launcher-plugin — Tamagi Launcher, a pop-launcher plugin for COSMIC.
 //!
-//! Replaces the resident Python/GTK4 `tamagi-menu --service` daemon (~50–70 MB
-//! idle RAM) with a zero-idle-RAM `pop-launcher` plugin speaking JSON-lines
-//! over stdin/stdout with `cosmic-launcher`.
+//! Only a launcher: one plugin among COSMIC's launcher options, no panel or bar
+//! code. It speaks pop-launcher's JSON-lines protocol on stdin/stdout and keeps
+//! no resident process of its own.
 //!
-//! Reads `/usr/share/tamagi/actions.toml` (the single source of truth shared
-//! with `tamagi ai ask`) and respects `pt`, `en`, `es`, `fr` translations.
+//! Queries:
+//!   <words>            strong matches among Tamagi actions, without any prefix (max 3)
+//!   t <words>          every matching Tamagi action (also `tamagi <words>`)
+//!   ia <question>      ask the local AI (llama.cpp on 127.0.0.1, never the cloud)
+//!                      through `tamagi ai ask --local`; also `ai <question>`
+//!
+//! Actions come from `/usr/share/tamagi/actions.toml` (shared with `tamagi ai ask`),
+//! in `pt`, `en`, `es` and `fr`. Without that file (outside Tamagi) the plugin
+//! offers only the local-AI entry, and only when the `tamagi` command exists.
 //!
 //! CLI inspection flags (compatible with `tamagi sys desktop menu`):
 //!   tamagi-launcher-plugin --list   list available actions
@@ -205,18 +212,37 @@ fn parse_request(line: &str) -> Request {
     Request::Ignore
 }
 
+/// What the user typed, as the plugin reads it.
+#[derive(Debug, PartialEq, Eq)]
+enum Query<'a> {
+    /// `t …` / `tamagi …`: every matching action.
+    All(&'a str),
+    /// `ia …` / `ai …`: a question for the local AI (the rest also searches actions).
+    Ask(&'a str),
+    /// No prefix: only strong action matches, so app results are not crowded out.
+    Free(&'a str),
+}
+
+fn parse_query(raw: &str) -> Query<'_> {
+    let q = raw.trim_start();
+    for (prefix, ask) in [("tamagi ", false), ("t ", false), ("ia ", true), ("ai ", true)] {
+        if let Some(rest) = q.strip_prefix(prefix) {
+            let rest = rest.trim();
+            return if ask { Query::Ask(rest) } else { Query::All(rest) };
+        }
+    }
+    match q.trim() {
+        "t" | "tamagi" => Query::All(""),
+        "ia" | "ai" => Query::Ask(""),
+        other => Query::Free(other),
+    }
+}
+
+#[cfg(test)]
 fn strip_prefix_query(raw: &str) -> &str {
-    let q = raw.trim();
-    if let Some(rest) = q.strip_prefix("tamagi ") {
-        return rest.trim();
+    match parse_query(raw) {
+        Query::All(q) | Query::Ask(q) | Query::Free(q) => q,
     }
-    if let Some(rest) = q.strip_prefix("t ") {
-        return rest.trim();
-    }
-    if q == "t" || q == "tamagi" {
-        return "";
-    }
-    q
 }
 
 fn score_action(a: &Action, query: &str) -> Option<u32> {
@@ -250,8 +276,13 @@ fn score_action(a: &Action, query: &str) -> Option<u32> {
     Some(total)
 }
 
+#[cfg(test)]
 fn search_matches(actions: &[Action], raw_query: &str, limit: usize) -> Vec<usize> {
-    let q = strip_prefix_query(raw_query);
+    rank(actions, strip_prefix_query(raw_query), limit)
+}
+
+/// Ranks actions for an already-stripped query (no prefix handling here).
+fn rank(actions: &[Action], q: &str, limit: usize) -> Vec<usize> {
     let mut hits: Vec<(u32, usize)> = actions
         .iter()
         .enumerate()
@@ -259,6 +290,92 @@ fn search_matches(actions: &[Action], raw_query: &str, limit: usize) -> Vec<usiz
         .collect();
     hits.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
     hits.into_iter().take(limit).map(|(_, i)| i).collect()
+}
+
+/// Without a prefix the plugin answers every search next to the app results,
+/// so it only returns strong matches: at least 3 characters, and every word
+/// matching a title, id or category (score >= 55 per word), at most 3 results.
+fn free_matches(actions: &[Action], q: &str) -> Vec<usize> {
+    let words = q.split_whitespace().count() as u32;
+    if q.chars().count() < 3 || words == 0 {
+        return Vec::new();
+    }
+    let mut hits: Vec<(u32, usize)> = actions
+        .iter()
+        .enumerate()
+        .filter_map(|(i, a)| score_action(a, q).filter(|s| *s >= 55 * words).map(|s| (s, i)))
+        .collect();
+    hits.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+    hits.into_iter().take(3).map(|(_, i)| i).collect()
+}
+
+/// One row of the launcher's answer.
+#[derive(Debug, PartialEq, Eq)]
+enum Item {
+    Action(usize),
+    Ask(String),
+}
+
+fn results(actions: &[Action], raw_query: &str, can_ask: bool) -> Vec<Item> {
+    match parse_query(raw_query) {
+        Query::All(q) => rank(actions, q, 12).into_iter().map(Item::Action).collect(),
+        Query::Free(q) => free_matches(actions, q).into_iter().map(Item::Action).collect(),
+        Query::Ask(q) => {
+            let mut out = Vec::new();
+            if can_ask && !q.is_empty() {
+                out.push(Item::Ask(q.to_string()));
+            }
+            // "ia setup" still finds the AI actions under the question.
+            let words = if q.is_empty() { "ai".to_string() } else { format!("ai {q}") };
+            out.extend(rank(actions, &words, 5).into_iter().map(Item::Action));
+            out
+        }
+    }
+}
+
+/// Text of the local-AI row, in the plugin's languages.
+fn ask_texts(lang: &str) -> (&'static str, &'static str) {
+    match lang {
+        "pt" => ("Perguntar à IA local", "roda neste computador (llama.cpp); nada sai da máquina"),
+        "es" => ("Preguntar a la IA local", "se ejecuta en este equipo (llama.cpp); nada sale de la máquina"),
+        "fr" => ("Demander à l'IA locale", "s'exécute sur cet ordinateur (llama.cpp) ; rien ne quitte la machine"),
+        _ => ("Ask the local AI", "runs on this computer (llama.cpp); nothing leaves the machine"),
+    }
+}
+
+fn format_ask(id: u32, question: &str, lang: &str) -> String {
+    let (title, note) = ask_texts(lang);
+    format!(
+        "{{\"Append\":{{\"id\":{id},\"name\":{},\"description\":{},\"keywords\":[],\"icon\":{{\"Name\":\"tamagi-agent\"}}}}}}",
+        json_escape(&format!("{title}: {question}")),
+        json_escape(note),
+    )
+}
+
+/// The question goes to the terminal as an argument ("$1"), never pasted into
+/// the shell text, so quotes or `$(…)` in it are just words.
+const ASK_SCRIPT: &str = r#"tamagi ai ask --local -- "$1"
+echo
+msg="press any key to close"
+if [ -r /usr/libexec/tamagi/i18n ]; then . /usr/libexec/tamagi/i18n && msg=$(t "press any key to close"); fi
+read -rsn1 -p "  ($msg)""#;
+
+fn ask_local_ai(question: &str) {
+    let mut cmd = if is_executable(Path::new("/usr/libexec/tamagi/popup")) {
+        let mut c = Command::new("/usr/libexec/tamagi/popup");
+        c.args(["--title", "Tamagi AI"]);
+        c
+    } else {
+        let mut c = Command::new("foot");
+        c.args(["--title", "Tamagi AI", "--"]);
+        c
+    };
+    let _ = cmd
+        .args(["bash", "-lc", ASK_SCRIPT, "bash", question])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn();
 }
 
 fn format_append(id: u32, a: &Action) -> String {
@@ -345,14 +462,20 @@ fn main() {
             return;
         }
         Some("-h" | "--help") => {
-            println!("tamagi-launcher-plugin — native pop-launcher plugin for Tamagi actions.toml");
+            println!("tamagi-launcher-plugin — Tamagi Launcher, a pop-launcher plugin for COSMIC");
             println!("  (no args)   run pop-launcher JSON-lines protocol on stdin/stdout");
             println!("  --list      list available actions");
             println!("  --json      export available actions as JSON");
+            println!("queries: <words> (strong matches) · t <words> (all actions) · ia <question> (local AI)");
             return;
         }
         _ => {}
     }
+
+    // The local-AI row needs Tamagi's agent; TAMAGI_LAUNCHER_ASK=0 turns it off.
+    let can_ask = env::var("TAMAGI_LAUNCHER_ASK").map(|v| v != "0").unwrap_or(true) && has_exec("tamagi");
+    let ask_id = actions.len() as u32;
+    let mut last_question = String::new();
 
     let stdin = io::stdin();
     let mut stdout = io::stdout().lock();
@@ -360,14 +483,24 @@ fn main() {
         let Ok(line) = line else { break };
         match parse_request(&line) {
             Request::Search(query) => {
-                for idx in search_matches(&actions, &query, 12) {
-                    let _ = writeln!(stdout, "{}", format_append(idx as u32, &actions[idx]));
+                for item in results(&actions, &query, can_ask) {
+                    let row = match item {
+                        Item::Action(idx) => format_append(idx as u32, &actions[idx]),
+                        Item::Ask(question) => {
+                            let row = format_ask(ask_id, &question, lang);
+                            last_question = question;
+                            row
+                        }
+                    };
+                    let _ = writeln!(stdout, "{row}");
                 }
                 let _ = writeln!(stdout, "\"Finished\"");
                 let _ = stdout.flush();
             }
             Request::Activate(idx) => {
-                if let Some(action) = actions.get(idx as usize) {
+                if idx == ask_id && !last_question.is_empty() {
+                    ask_local_ai(&last_question);
+                } else if let Some(action) = actions.get(idx as usize) {
                     activate_action(action);
                 }
                 let _ = writeln!(stdout, "\"Close\"");
@@ -427,6 +560,53 @@ mod tests {
         assert_eq!(search_matches(&actions, "t dns", 10), vec![1]);
         assert_eq!(search_matches(&actions, "t llama", 10), vec![0]);
         assert_eq!(search_matches(&actions, "t ", 10), vec![0, 1]);
+    }
+
+    #[test]
+    fn reads_prefixes() {
+        assert_eq!(parse_query("t dns"), Query::All("dns"));
+        assert_eq!(parse_query("tamagi"), Query::All(""));
+        assert_eq!(parse_query("ia quanto de RAM eu tenho?"), Query::Ask("quanto de RAM eu tenho?"));
+        assert_eq!(parse_query("ai why is wifi slow"), Query::Ask("why is wifi slow"));
+        assert_eq!(parse_query("ia"), Query::Ask(""));
+        assert_eq!(parse_query("dns"), Query::Free("dns"));
+        // "terminal" and "aide" are words, not prefixes.
+        assert_eq!(parse_query("terminal"), Query::Free("terminal"));
+        assert_eq!(parse_query("aide"), Query::Free("aide"));
+    }
+
+    #[test]
+    fn free_search_is_strict() {
+        let actions = sample_actions();
+        // A strong title/id match comes back without the prefix...
+        assert_eq!(results(&actions, "dns", true), vec![Item::Action(1)]);
+        // ...but weak keyword-only matches and very short queries do not.
+        assert!(results(&actions, "quad9", true).is_empty());
+        assert!(results(&actions, "dn", true).is_empty());
+        // With the prefix, the keyword match is shown.
+        assert_eq!(results(&actions, "t quad9", true), vec![Item::Action(1)]);
+        // A prefix word after "t " is a search word, not a second prefix.
+        assert_eq!(results(&actions, "t ia", true), vec![Item::Action(0)]);
+    }
+
+    #[test]
+    fn ask_row_comes_first_and_only_when_allowed() {
+        let actions = sample_actions();
+        let r = results(&actions, "ia how much RAM do I have", true);
+        assert_eq!(r, vec![Item::Ask("how much RAM do I have".into())]);
+        assert!(results(&actions, "ia how much RAM do I have", false).is_empty());
+        // "ia setup" asks and also finds the AI action.
+        assert_eq!(results(&actions, "ia setup", true), vec![Item::Ask("setup".into()), Item::Action(0)]);
+        // An empty question lists the AI actions only.
+        assert_eq!(results(&actions, "ia ", true), vec![Item::Action(0)]);
+        let row = format_ask(9, "quanto de \"RAM\"?", "pt");
+        assert!(row.starts_with(r#"{"Append":{"id":9,"name":"Perguntar à IA local: quanto de \"RAM\"?""#));
+    }
+
+    #[test]
+    fn ask_script_passes_the_question_as_an_argument() {
+        assert!(ASK_SCRIPT.contains(r#"tamagi ai ask --local -- "$1""#));
+        assert!(!ASK_SCRIPT.contains("{}"));
     }
 
     #[test]

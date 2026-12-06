@@ -2,7 +2,7 @@
 # commands; what lives here is what gains from types and unit tests.
 [workspace]
 resolver = "2"
-members = ["agent-jail", "tamagi", "tamagi-layer"]
+members = ["agent-jail", "tamagi", "tamagi-launcher", "tamagi-layer"]
 
 [workspace.package]
 edition = "2021"
