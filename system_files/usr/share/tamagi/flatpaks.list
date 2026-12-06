@@ -6,7 +6,6 @@ flathub org.kde.kate                             essencial   Office          60M
 flathub org.kde.ark                              essencial   System          40MB   Ark — archives (zip, tar, 7z)
 flathub org.kde.gwenview                         essencial   System          40MB   Gwenview — images
 flathub com.github.tchx84.Flatseal               opcional    System          2MB    Flatseal — Flatpak app permissions
-flathub org.gnome.Loupe                          opcional    System          15MB   Loupe — images (GNOME)
 flathub io.github.flattool.Warehouse             opcional    System          2MB    Warehouse — manage Flatpak apps
 flathub org.turbowarp.TurboWarp                  opcional    Education       120MB  TurboWarp — visual block programming (Scratch)
 flathub org.kde.okular                           opcional    Office          90MB   Okular — universal PDF and document viewer
@@ -14,10 +13,9 @@ flathub org.kde.marknote                         opcional    Office          30M
 flathub com.francescogaglione.chronos            opcional    Office          20MB   Chronos — Pomodoro timer (Rust)
 flathub com.github.flxzt.rnote                   opcional    Creative        65MB   Rnote — vector sketching and handwritten notes (Rust)
 flathub app.drey.KeyRack                         opcional    System          15MB   Key Rack — view and manage system secrets and keys (Rust)
-flathub org.gnome.Snapshot                       opcional    Creative        20MB   Snapshot — camera app for photos and video (Rust)
+flathub org.kde.kamoso                           opcional    Creative        40MB   Kamoso — camera for photos and video
 flathub app.drey.Warp                            opcional    Networks        15MB   Warp — encrypted peer-to-peer file transfer (Rust)
-flathub io.gitlab.adhami3310.Impression          opcional    System          15MB   Impression — write ISO images to USB drives (Rust)
-flathub io.github.seadve.Kooha                   opcional    Creative        20MB   Kooha — minimalist Wayland screen recorder (Rust)
+flathub org.kde.isoimagewriter                   opcional    System          15MB   ISO Image Writer — write ISO images to USB drives
 flathub com.belmoussaoui.Authenticator           opcional    System          20MB   Authenticator — two-factor authentication (2FA) codes (Rust)
 flathub io.missioncenter.MissionCenter           opcional    System          35MB   Mission Center — system monitor (Rust)
 flathub io.github.flattool.Ignition              opcional    System          5MB    Ignition — apps and scripts that start with the session

@@ -15,9 +15,8 @@ off hermes
 off sniffnet
 off app.drey.KeyRack
 off com.github.flxzt.rnote
-off org.gnome.Snapshot
+off org.kde.kamoso
 off app.drey.Warp
-off io.github.seadve.Kooha
 off com.belmoussaoui.Authenticator
 off io.github.flattool.Ignition
 off io.missioncenter.MissionCenter

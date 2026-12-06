@@ -927,10 +927,7 @@ Target	Objetivo
 Okular — universal PDF and document viewer	Okular — visor universal de PDF y documentos
 Rnote — vector sketching and handwritten notes (Rust)	Rnote — notas vectoriales y dibujo a mano alzada (Rust)
 Key Rack — view and manage system secrets and keys (Rust)	Key Rack — ver y gestionar secretos y claves del sistema (Rust)
-Snapshot — camera app for photos and video (Rust)	Snapshot — aplicación de cámara para fotos y vídeo (Rust)
 Warp — encrypted peer-to-peer file transfer (Rust)	Warp — transferencia cifrada de archivos P2P (Rust)
-Impression — write ISO images to USB drives (Rust)	Impression — grabar imágenes ISO en unidades USB (Rust)
-Kooha — minimalist Wayland screen recorder (Rust)	Kooha — grabador de pantalla Wayland minimalista (Rust)
 Authenticator — two-factor authentication (2FA) codes (Rust)	Authenticator — códigos de autenticación en dos factores 2FA (Rust)
 Mission Center — system monitor (Rust)	Mission Center — monitor del sistema (Rust)
 Pika Backup — backups to a disk or server (Rust)	Pika Backup — copias de seguridad en disco o servidor (Rust)
@@ -1092,7 +1089,6 @@ Chronos — Pomodoro timer (Rust)	Chronos — temporizador Pomodoro (Rust)
 gamescope asks for HDR; enable HDR for the display in System Settings (Display)	gamescope pide HDR; activa el HDR de la pantalla en Preferencias del sistema (Pantalla)
 Inside Plasma	Dentro de Plasma
 KCalc — calculator	KCalc — calculadora
-Loupe — images (GNOME)	Loupe — imágenes (GNOME)
 Marknote — Markdown notes	Marknote — notas en Markdown
 Pinned to the panel	Fijado en el panel
 Plasma edits its own panel: right click on the panel › Show Panel Configuration	Plasma edita su propio panel: clic derecho en el panel › Mostrar la configuración del panel
@@ -1103,3 +1099,5 @@ Unpinned from the panel	Desfijado del panel
 HP printers and scanners — HPLIP drivers for models that need more than driverless printing, native (asks for the password)	Impresoras y escáneres HP — controladores HPLIP para modelos que necesitan más que la impresión sin controlador, nativo (pide la contraseña)
 Orca — screen reader with speech for blind and low-vision users, native (asks for the password)	Orca — lector de pantalla con voz para personas ciegas o con baja visión, nativo (pide la contraseña)
 Printer drivers for older printers — Gutenprint and Foomatic, native (asks for the password)	Controladores para impresoras antiguas — Gutenprint y Foomatic, nativo (pide la contraseña)
+Kamoso — camera for photos and video	Kamoso — cámara para fotos y vídeo
+ISO Image Writer — write ISO images to USB drives	ISO Image Writer — graba imágenes ISO en pendrives
