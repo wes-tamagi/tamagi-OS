@@ -5,8 +5,8 @@
 EDITION=${TAMAGI_EDITION:-dxai}
 case "$EDITION" in
     dxai)       PKG_FILE=/ctx/build_files/packages.txt ;;
-    skl|skl-os) PKG_FILE=/ctx/build_files/packages-skl.txt ;;
-    *)          echo "invalid TAMAGI_EDITION: $EDITION (use dxai, skl or skl-os)" >&2; exit 1 ;;
+    skl)        PKG_FILE=/ctx/build_files/packages-skl.txt ;;
+    *)          echo "invalid TAMAGI_EDITION: $EDITION (use dxai or skl)" >&2; exit 1 ;;
 esac
 
 mapfile -t PACKAGES < <(sed -e 's/#.*//' -e 's/[[:space:]]//g' "$PKG_FILE" | grep -v '^$')
@@ -63,25 +63,26 @@ fi
 
 # The default browser is native Chromium; Firefox leaves the image.
 dnf5 -y remove firefox firefox-langpacks 2>/dev/null || true
-# The COSMIC video player is optional (`tamagi pkg cosmic-player`);
-# system terminals are Ptyxis + lightweight foot (no cosmic-term; uses rpm -e --nodeps
-# because cosmic-session declares Requires: cosmic-term even with Terminal swapped).
-dnf5 -y remove --no-autoremove cosmic-player 2>/dev/null || true
-rpm -e --nodeps cosmic-term 2>/dev/null || true
-rpm -q cosmic-session cosmic-comp cosmic-files >/dev/null || { echo "removing cosmic-player/cosmic-term took part of COSMIC with it" >&2; exit 1; }
-if command -v cosmic-term >/dev/null 2>&1; then echo "cosmic-term is still in the image" >&2; exit 1; fi
+# Minimal Plasma shell (RFC §3.5): KDE apps come from Flathub, never from RPMs.
+rpm -q plasma-workspace kwin plasma-login-manager dolphin >/dev/null || { echo "the Plasma shell is incomplete" >&2; exit 1; }
+# Discover: Flatpak backend only, no notifier (system updates are tamagi-update's).
+# A base that ships them (fedora-kinoite) loses them here; Ptyxis is the terminal.
+dnf5 -y remove --no-autoremove plasma-discover-rpm-ostree plasma-discover-packagekit plasma-discover-notifier konsole 2>/dev/null || true
+for p in plasma-discover-rpm-ostree plasma-discover-packagekit plasma-discover-notifier konsole; do
+    if rpm -q "$p" >/dev/null 2>&1; then echo "$p must not be in the image" >&2; exit 1; fi
+done
 # A single command: `tamagi` (no ujust).
 if command -v ujust >/dev/null 2>&1; then echo "ujust is still in the image" >&2; exit 1; fi
 
-# Tamagi-SKL / SKL edition (School): no graphical store (Flatpaks only via terminal),
+# SKL edition (School): no graphical store (Flatpaks only via terminal),
 # no llama.cpp, no chromedriver, no heavy AI/dev tools.
-if [[ $EDITION == skl || $EDITION == skl-os ]]; then
-    dnf5 -y remove --no-autoremove cosmic-store 2>/dev/null || true
-    rpm -q cosmic-session cosmic-comp cosmic-files >/dev/null || { echo "removing cosmic-store took part of COSMIC with it" >&2; exit 1; }
+if [[ $EDITION == skl ]]; then
+    if rpm -q plasma-discover >/dev/null 2>&1; then echo "SKL ships no graphical store" >&2; exit 1; fi
     rm -rf /usr/bin/llama-* /usr/lib64/ggml /usr/lib64/libllama* /usr/lib64/libggml* \
            /usr/share/licenses/llama.cpp /usr/bin/claude /usr/bin/opencode \
+           /usr/bin/qwen /usr/bin/qwen-code /usr/bin/hermes \
            /usr/lib/systemd/user/llama-server.service
-    echo "$EDITION: cosmic-store, llama.cpp and AI extras removed from the image"
+    echo "$EDITION: llama.cpp and AI extras removed from the image"
 else
     command -v gnome-disks >/dev/null || { echo "gnome-disk-utility missing in Tamagi-DxAI" >&2; exit 1; }
     command -v rclone >/dev/null || { echo "rclone missing in Tamagi-DxAI" >&2; exit 1; }
@@ -106,7 +107,7 @@ install -Dm755 btm /usr/bin/btm
 
 # mise (Tamagi-DxAI only): runtime manager in ~/.local/share/mise
 # (no root and without touching /usr) for Node/Python agents, MCPs and projects.
-if [[ $EDITION != skl && $EDITION != skl-os ]]; then
+if [[ $EDITION != skl ]]; then
     curl -fsSLO "https://github.com/jdx/mise/releases/download/${MISE_VERSION}/mise-${MISE_VERSION}-linux-x64"
     curl -fsSLO "https://github.com/jdx/mise/releases/download/${MISE_VERSION}/SHASUMS256.txt"
     grep -E " (\./)?mise-${MISE_VERSION}-linux-x64\$" SHASUMS256.txt | sha256sum -c -

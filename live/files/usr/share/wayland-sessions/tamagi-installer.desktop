@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Tamagi Installer
+Comment=Install Tamagi (closing the installer opens Plasma to try Tamagi)
+Exec=/usr/libexec/tamagi-installer-session
+DesktopNames=KDE

@@ -28,7 +28,8 @@ Last updated: 2026-12-03 (base tag `v1.7.3`, commit `fdc8942` / `f5bb504`; activ
 - **Local multi-edition ISO (`:dxai` + `:skl` + `:skl-os` deduplicated in `tamagi-oci/`):**
   - `output/imagens_iso/tamagi_nova.iso` (`6,554,587,136 bytes`, SHA-256 `738200e7e32175e8b9269e4f7c157585ea2c65ddb43cf9ef238cc7529445f308`)
 - **OCI images built locally for `1.7.4`:** `localhost/tamagi:latest` (`Tamagi-DxAI 1.7.4`, `6.43 GB`), `localhost/tamagi-skl:latest` (`Tamagi-SKL 1.7.4`, `4.71 GB`), `localhost/skl:latest` (`SKL` fork `0.1`, `4.71 GB`), `localhost/tamagi-live:latest` (`6.63 GB`)
-  - Registry targets: `ghcr.io/wes-tamagi/tamagi:latest` (`Tamagi-DxAI 1.7.2`), `ghcr.io/wes-tamagi/tamagi-skl:latest` (`Tamagi-SKL 1.7.2`), and `ghcr.io/wes-tamagi/skl:latest` (`SKL` standalone fork in [`skl/`](./skl/README.md))
+  - Registry targets: `ghcr.io/wes-tamagi/tamagi:latest` (`Tamagi-DxAI 1.7.4`), `ghcr.io/wes-tamagi/tamagi-skl:latest` (`Tamagi-SKL 1.7.4`), and `ghcr.io/wes-tamagi/skl:latest` (`SKL` standalone fork in [`skl/`](./skl/README.md))
+- **CI (GitHub Actions `build.yml`, run `47295588185`, push of `d2df1f3`, 2026-12-04):** **success** — both jobs `Build, test and publish (dxai)` and `(skl)` green (981 steps), images cosign-signed and published. Local `main` == `origin/main` at `d2df1f3`.
 - **PDF Guide, Infographics & Promotional Video:**
   - Official `1.7.1` PDF Guide (EN): [`docs/tamagi-v1.7.1-guide.pdf`](./docs/tamagi-v1.7.1-guide.pdf)
   - Technical & `1.7.1` release infographic: [`docs/infografico-tamagi-1.7.1.svg`](./docs/infografico-tamagi-1.7.1.svg), [`docs/infografico-tamagi-1.7.1.png`](./docs/infografico-tamagi-1.7.1.png)

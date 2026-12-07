@@ -1,37 +1,87 @@
 #!/usr/bin/bash
-# Desktop test, INSIDE the image container: starts the COSMIC session on a
-# virtual X server, checks the components and saves /out/desktop.png.
+# Desktop test, INSIDE the image container: starts KWin (virtual backend, no
+# GPU) with plasmashell for a brand-new user, checks that the session
+# components come up and that Plasma applied Tamagi's look-and-feel layout
+# (start menu icon, pinned apps), and saves /out/desktop.png.
 #   just test-desktop
-# Without logind or a GPU COSMIC shows the lock screen; the test proves that
-# the compositor and the session components come up with Tamagi defaults.
 set -uo pipefail
 
-dnf5 -y -q install xorg-x11-server-Xvfb dbus-daemon ImageMagick libxkbcommon-x11 >/dev/null 2>&1 \
+dnf5 -y -q install dbus-daemon >/dev/null 2>&1 \
     || { echo "could not install the test dependencies"; exit 1; }
 useradd -m tester 2>/dev/null || true
-mkdir -p /out /run/dbus && chmod 777 /out
+mkdir -p /out /run/dbus && chmod 777 /out && rm -f /out/desktop.png
 [[ -e /var/run ]] || ln -s ../run /var/run
 dbus-daemon --system --fork
 
 cat > /tmp/session.sh <<'SESSION'
-export XDG_RUNTIME_DIR=/tmp/xdg-tester DISPLAY=:9 XDG_CURRENT_DESKTOP=COSMIC \
-       XDG_SESSION_TYPE=wayland LIBGL_ALWAYS_SOFTWARE=1
+export XDG_RUNTIME_DIR=/tmp/xdg-tester XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland \
+       KDE_FULL_SESSION=true LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=wayland-tamagi
 mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
-Xvfb :9 -screen 0 1920x1080x24 >/dev/null 2>&1 &
-sleep 2
-cosmic-session >/tmp/cosmic.log 2>&1 &
+# As startplasma does: D-Bus-activated services (kactivitymanagerd, kded) need
+# the session's display, or they abort and plasmashell never builds the panel.
+dbus-update-activation-environment XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP XDG_SESSION_TYPE \
+    KDE_FULL_SESSION LIBGL_ALWAYS_SOFTWARE QT_QPA_PLATFORM WAYLAND_DISPLAY
+kwin_wayland --virtual --width 1920 --height 1080 --socket wayland-tamagi >/tmp/kwin.log 2>&1 &
+sleep 8
+plasmashell >/tmp/plasmashell.log 2>&1 &
 sleep 30
 fail=0
-for proc in cosmic-comp cosmic-panel cosmic-bg cosmic-launcher cosmic-settings-daemon cosmic-notifications; do
-    # -f, not -x: the kernel truncates the process name to 15 characters
+for proc in kwin_wayland plasmashell; do
     if pgrep -f "(^|/)$proc( |$)" >/dev/null; then echo "  $proc: running"; else echo "  $proc: did NOT start"; fail=1; fi
 done
-import -window root /out/desktop.png 2>/dev/null && echo "  screenshot: /out/desktop.png"
-sed 's/\x1b\[[0-9;]*m//g' /tmp/cosmic.log | grep -iE 'panic|shortcuts.*(error|invalid)' | head -5
+A=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc
+if grep -q "^icon=/usr/share/tamagi/menu/tamagi-start-symbolic.svg" "$A" 2>/dev/null; then
+    echo "  start menu: Tamagi icon"
+else
+    echo "  start menu: Tamagi layout NOT applied"; fail=1
+fi
+if grep -q "^launchers=applications:tamagi-browser.desktop,applications:org.kde.dolphin.desktop" "$A" 2>/dev/null; then
+    echo "  panel: Tamagi apps pinned"
+else
+    echo "  panel: pinned apps missing"; fail=1
+fi
+# Update from COSMIC, in the live session: the old dock's apps join the panel
+# (COSMIC ids mapped, unknown apps skipped) and the migration runs only once.
+F=$HOME/.config/cosmic/com.system76.CosmicAppList/v1
+mkdir -p "$F" && printf '[\n    "com.system76.CosmicFiles",\n    "org.kde.spectacle",\n    "no.such.app",\n]\n' > "$F/favorites"
+rm -f "$HOME/.local/state/tamagi/plasma-migrated"
+/usr/libexec/tamagi/cosmic-to-plasma
+pins=""
+for _ in $(seq 15); do
+    pins=$(/usr/libexec/tamagi/plasma-pin list | tr '\n' ' ')
+    [[ $pins == *org.kde.spectacle* ]] && break
+    sleep 2
+done
+if [[ $pins == *org.kde.spectacle* && $pins != *no.such.app* && $(grep -o 'org.kde.dolphin' <<<"$pins" | wc -l) -eq 1 \
+      && -e $HOME/.local/state/tamagi/plasma-migrated ]]; then
+    echo "  update from COSMIC: dock apps pinned in the live panel"
+else
+    echo "  update from COSMIC: dock NOT carried over [$pins]"; fail=1
+fi
+# The installer's keyboard choice (welcome apply_keyboard): kwriteconfig6
+# --notify on kxkbrc must switch KWin's layout at once, also back to the
+# system default, so passwords are typed with the layout the installed
+# system will use.
+kb() {
+    kwriteconfig6 --notify --file kxkbrc --group Layout --key LayoutList "$1"
+    kwriteconfig6 --notify --file kxkbrc --group Layout --key VariantList "$2"
+    kwriteconfig6 --notify --file kxkbrc --group Layout --key Use true
+    sleep 3
+    busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList 2>&1
+}
+to_br=$(kb br "") to_intl=$(kb us intl) back=$(kb us "")
+if [[ $to_br == *'"br"'* && $to_intl == *intl* && $back == *'"English (US)"'* ]]; then
+    echo "  keyboard: installer choice applied live (br, us intl, back to us)"
+else
+    echo "  keyboard: installer choice NOT applied [$to_br | $to_intl | $back]"; fail=1
+fi
+timeout 20 spectacle --background --nonotify --fullscreen --output /out/desktop.png >/dev/null 2>&1 \
+    && echo "  screenshot: /out/desktop.png"
+grep -iE 'error.*(layout|look.?and.?feel)|ReferenceError|TypeError' /tmp/plasmashell.log | head -5
 exit $fail
 SESSION
 runuser -u tester -- dbus-run-session -- bash /tmp/session.sh 2>/dev/null
 rc=$?
 echo
-[[ $rc -eq 0 ]] && echo "RESULT: ok — the COSMIC session comes up with Tamagi defaults" || echo "RESULT: FAIL"
+[[ $rc -eq 0 ]] && echo "RESULT: ok — the Plasma session comes up with Tamagi defaults" || echo "RESULT: FAIL"
 exit $rc

@@ -44,8 +44,7 @@ fn which(name: &str) -> Option<PathBuf> {
 fn edition_label() -> String {
     let ed = fs::read_to_string("/usr/share/tamagi/edition").unwrap_or_else(|_| "dxai".into());
     match ed.trim() {
-        "skl" => "Tamagi-SKL".into(),
-        "skl-os" => "SKL".into(),
+        "skl" => "SKL".into(),
         _ => "Tamagi-DxAI".into(),
     }
 }

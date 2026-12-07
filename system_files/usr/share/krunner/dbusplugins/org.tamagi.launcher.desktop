@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=Tamagi
+Comment=Tamagi system actions and questions to the local AI
+Icon=tamagi-agent
+X-KDE-ServiceTypes=Plasma/Runner
+Type=Service
+X-KDE-PluginInfo-Author=Tamagi OS
+X-KDE-PluginInfo-Name=org.tamagi.launcher
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=DBus
+X-Plasma-API-Minimum-Version=2.0
+X-Plasma-DBusRunner-Service=org.tamagi.Launcher
+X-Plasma-DBusRunner-Path=/krunner
+X-Plasma-Runner-Min-Letter-Count=2
+X-Plasma-Request-Actions-Once=true

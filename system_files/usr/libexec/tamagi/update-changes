@@ -28,7 +28,7 @@ AI_URL = os.environ.get("TAMAGI_AI_URL", "http://127.0.0.1:%s/v1" % os.environ.g
 # Packages that tell the story of an update, in order of prominence.
 HIGHLIGHTS = [
     ("kernel-core", {"pt": "Kernel", "en": "Kernel", "es": "Kernel", "fr": "Noyau"}),
-    ("cosmic-comp", {"pt": "Desktop COSMIC", "en": "COSMIC desktop", "es": "Escritorio COSMIC", "fr": "Bureau COSMIC"}),
+    ("plasma-workspace", {"pt": "Desktop Plasma", "en": "Plasma desktop", "es": "Escritorio Plasma", "fr": "Bureau Plasma"}),
     ("mesa-dri-drivers", {"pt": "Drivers de vídeo (Mesa)", "en": "Graphics drivers (Mesa)", "es": "Drivers de vídeo (Mesa)", "fr": "Pilotes graphiques (Mesa)"}),
     ("systemd", {"pt": "systemd", "en": "systemd", "es": "systemd", "fr": "systemd"}),
     ("glibc", {"pt": "glibc", "en": "glibc", "es": "glibc", "fr": "glibc"}),

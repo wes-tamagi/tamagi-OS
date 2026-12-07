@@ -1,0 +1,12 @@
+(
+    name: "Tamagi Launcher",
+    description: "Tamagi actions as you type (\"t <search>\" lists them all) · ask the local AI: \"ia <question>\"",
+    query: (
+        help: "t ",
+        priority: Default,
+        isolate_with: "^(t|tamagi|ia|ai)\\s",
+    ),
+    bin: (path: "tamagi-launcher-plugin"),
+    icon: Name("tamagi-menu"),
+    history: false,
+)

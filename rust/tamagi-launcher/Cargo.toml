@@ -1,0 +1,19 @@
+[package]
+name = "tamagi-launcher"
+edition.workspace = true
+version = "1.1.0"
+license.workspace = true
+description = "A pop-launcher plugin for COSMIC: Tamagi system actions without a prefix, plus questions to the local llama.cpp AI"
+repository = "https://github.com/wes-tamagi/tamagi-OS"
+readme = "README.md"
+keywords = ["cosmic", "pop-launcher", "launcher", "llama-cpp", "tamagi"]
+categories = ["command-line-utilities"]
+# Published as GitHub releases (tag tamagi-launcher-v<version>), not on crates.io.
+publish = false
+
+[[bin]]
+name = "tamagi-launcher-plugin"
+path = "src/main.rs"
+
+[dependencies]
+toml = { version = "0.8", default-features = false, features = ["parse", "preserve_order"] }

@@ -44,11 +44,10 @@ pub fn uefi() -> bool {
     env("TAMAGI_SETUP_LSBLK").is_some() || std::path::Path::new("/sys/firmware/efi").is_dir()
 }
 
-/// Edition picked at ISO boot (`tamagi.edition=dxai|skl|skl-os`), overridable via env.
+/// Edition picked at ISO boot (`tamagi.edition=dxai|skl`), overridable via env.
 pub fn edition() -> String {
     if let Some(v) = env("TAMAGI_SETUP_EDITION") {
         return match v.as_str() {
-            "skl-os" => "skl-os".into(),
             "skl" => "skl".into(),
             _ => "dxai".into(),
         };
@@ -56,7 +55,7 @@ pub fn edition() -> String {
     if let Ok(cmdline) = std::fs::read_to_string("/proc/cmdline") {
         for tok in cmdline.split_whitespace() {
             if let Some(val) = tok.strip_prefix("tamagi.edition=") {
-                if val == "skl" || val == "skl-os" {
+                if val == "skl" {
                     return val.into();
                 }
             }
@@ -140,17 +139,32 @@ pub fn start_media_check(state: &std::path::Path) {
     let _ = Command::new("setsid").args(["/usr/libexec/tamagi-verify-media", &payload]).arg(state).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
 }
 
-/// The keyboard of the live session, so passwords are typed the way they will be later.
+/// The keyboard of the live session, so passwords are typed the way they will
+/// be later. `kwriteconfig6 --notify` writes Plasma's per-user `kxkbrc` and
+/// tells KWin, which switches the layout at once (KWin 6 ignores the old
+/// `org.kde.keyboard.reloadConfig` signal; checked in tests/desktop.sh).
+/// Without kwriteconfig6 the file alone is written.
 pub fn apply_keyboard(keyboard: &Keyboard) {
-    let dir = crate::i18n::config_dir().join("cosmic/com.system76.CosmicComp/v1");
-    if std::fs::create_dir_all(&dir).is_err() {
-        return;
+    let keys = [("LayoutList", keyboard.layout), ("VariantList", keyboard.variant), ("Use", "true")];
+    let notified = keys.iter().all(|(key, value)| {
+        Command::new("kwriteconfig6")
+            .args(["--notify", "--file", "kxkbrc", "--group", "Layout", "--key", key, value])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
+    });
+    if !notified {
+        let dir = crate::i18n::config_dir();
+        if std::fs::create_dir_all(&dir).is_ok() {
+            let _ = std::fs::write(dir.join("kxkbrc"), kxkbrc(keyboard));
+        }
     }
-    let ron = format!(
-        "(\n    rules: \"\",\n    model: \"\",\n    layout: \"{}\",\n    variant: \"{}\",\n    options: None,\n    repeat_delay: 600,\n    repeat_rate: 25,\n)\n",
-        keyboard.layout, keyboard.variant
-    );
-    let _ = std::fs::write(dir.join("xkb_config"), ron);
+}
+
+/// Plasma's keyboard file (`kxkbrc`) for one layout.
+fn kxkbrc(keyboard: &Keyboard) -> String {
+    format!("[Layout]\nLayoutList={}\nVariantList={}\nUse=true\n", keyboard.layout, keyboard.variant)
 }
 
 /// The program and the arguments that run `program` as root.
@@ -232,4 +246,15 @@ pub fn install(disk: &str, answers: &std::path::Path, log: &std::path::Path, sen
 
 pub fn reboot() {
     let _ = Command::new("systemctl").arg("reboot").spawn();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keyboard_file_for_plasma() {
+        let k = Keyboard { layout: "us", variant: "intl", keymap: "us-acentos", name: "English (US, intl)" };
+        assert_eq!(kxkbrc(&k), "[Layout]\nLayoutList=us\nVariantList=intl\nUse=true\n");
+    }
 }

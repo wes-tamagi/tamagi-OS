@@ -20,8 +20,8 @@ set -uo pipefail
 RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/tamagi-privacy"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 CONF="$CFG/tamagi/privacidade.conf"
-NOTIF="$CFG/cosmic/com.system76.CosmicNotifications/v1/do_not_disturb"
-IDLE="$CFG/cosmic/com.system76.CosmicIdle/v1/screen_off_time"
+NOTIF="$CFG/plasmanotifyrc"
+IDLE="$CFG/powerdevilrc"
 HELPER=${TAMAGI_PRIVACY_HELPER:-/usr/libexec/tamagi/privacy-helper}
 
 conf() { [[ -r $CONF ]] && sed -n "s/^$1=//p" "$CONF" | tail -1; }
@@ -46,8 +46,12 @@ on() {
         wpctl set-mute "$id" 1
     done
     # Do not disturb and screen blanking after 1 minute.
-    save_file "$NOTIF" notif; mkdir -p "$(dirname "$NOTIF")"; echo true > "$NOTIF"
-    save_file "$IDLE" idle; mkdir -p "$(dirname "$IDLE")"; echo "Some(60000)" > "$IDLE"
+    save_file "$NOTIF" notif
+    kwriteconfig6 --notify --file plasmanotifyrc --group DoNotDisturb --key Until "$(date -d '+1 year' '+%Y,%-m,%-d,%-H,%-M,0')" 2>/dev/null || true
+    save_file "$IDLE" idle
+    for power in AC Battery LowBattery; do
+        kwriteconfig6 --notify --file powerdevilrc --group "$power" --group Display --key TurnOffDisplayIdleTimeoutSec 60 2>/dev/null || true
+    done
     # Camera, Bluetooth, firewall and mDNS (root).
     pkexec "$HELPER" on || echo "$(t "warning: the system part was not applied")" >&2
     # Wi-Fi with a random MAC.

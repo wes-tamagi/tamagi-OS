@@ -79,16 +79,15 @@ if [[ -n $live_src ]]; then
     [[ $DISK != "${live_disk:-$live_src}" && $DISK != "$live_src" ]] || die "$DISK is the installation media itself"
 fi
 
-# Chosen edition (dxai = Tamagi-DxAI | skl = Tamagi-SKL | skl-os = SKL): comes
+# Chosen edition (dxai = Tamagi-DxAI | skl = SKL, the school edition): comes
 # from the installer answers or the kernel command line (GRUB: tamagi.edition=...).
 EDITION=${A[EDITION]:-}
 if [[ -z $EDITION ]]; then
     EDITION=$(sed -nE 's/(^|.* )tamagi\.edition=([^ ]+).*/\2/p' /proc/cmdline 2>/dev/null || true)
 fi
 case "$EDITION" in
-    skl)    EDITION=skl ;;
-    skl-os) EDITION=skl-os ;;
-    *)      EDITION=dxai ;;
+    skl) EDITION=skl ;;
+    *)   EDITION=dxai ;;
 esac
 
 # Where the system comes from: the edition image embedded in the media; without it, the registry.
@@ -96,14 +95,9 @@ if [[ -d $PAYLOAD_DIR ]]; then
     if jq -e --arg tag "$EDITION" '.manifests[] | select(.annotations["org.opencontainers.image.ref.name"] == $tag)' \
             "$PAYLOAD_DIR/index.json" >/dev/null 2>&1; then
         SOURCE="oci:$PAYLOAD_DIR:$EDITION"
-    elif [[ $EDITION == skl-os ]] && jq -e '.manifests[] | select(.annotations["org.opencontainers.image.ref.name"] == "skl")' \
-            "$PAYLOAD_DIR/index.json" >/dev/null 2>&1; then
-        SOURCE="oci:$PAYLOAD_DIR:skl"
     else
         SOURCE="oci:$PAYLOAD_DIR"
     fi
-elif [[ $EDITION == skl-os && -n ${SKL_FORK_TARGET_IMGREF:-} ]]; then
-    SOURCE="docker://$SKL_FORK_TARGET_IMGREF"
 elif [[ $EDITION == skl && -n ${SKL_TARGET_IMGREF:-} ]]; then
     SOURCE="docker://$SKL_TARGET_IMGREF"
 elif [[ -n ${TARGET_IMGREF:-} ]]; then
@@ -394,7 +388,9 @@ enroll_luks_fresh() {
     MAPPER="luks-$LUKS_UUID"
     cryptsetup open --key-file "${A[LUKS_KEYFILE]}" "$target_part" "$MAPPER"
     ROOTDEV=/dev/mapper/$MAPPER
-    LUKS_OPTS=discard
+    # Bypass dm-crypt's work queues: measured on the owner's NVMe (RFC §4),
+    # +12-15 % random-read and +38-46 % random-write IOPS, sequential equal.
+    LUKS_OPTS=$LUKS_FAST_OPTS
     enroll_tpm "$target_part"
     # Force early fbcon takeover when LUKS is active so systemd-ask-password-console
     # is never hidden behind the frozen UEFI BGRT logo (Fedora deferred takeover).
@@ -402,6 +398,7 @@ enroll_luks_fresh() {
 }
 
 KARGS=(--karg "rootflags=subvol=root,compress=zstd:1,noatime")
+LUKS_FAST_OPTS=discard,no-read-workqueue,no-write-workqueue
 HOME_FSTAB_LINE=""
 
 if [[ $PRESERVE_HOME == 1 ]]; then
@@ -458,7 +455,7 @@ if [[ $PRESERVE_HOME == 1 ]]; then
             MAPPER="luks-$LUKS_UUID"
             cryptsetup open --key-file "${A[LUKS_KEYFILE]}" "$HOME_PART" "$MAPPER"
             ROOTDEV=/dev/mapper/$MAPPER
-            LUKS_OPTS=discard
+            LUKS_OPTS=$LUKS_FAST_OPTS
             enroll_tpm "$HOME_PART"
             KARGS+=(--karg "rd.luks.uuid=$LUKS_UUID" --karg "rd.luks.options=$LUKS_OPTS" --karg "fbcon=nodefer" --karg "console=tty0")
         fi
@@ -582,10 +579,8 @@ ESP_UUID=$(blkid -s UUID -o value "$ESP")
 progress 12 copy
 if [[ -n ${A[TARGET_IMGREF]:-} ]]; then
     TARGET_REF=${A[TARGET_IMGREF]}
-elif [[ $EDITION == skl-os ]]; then
-    TARGET_REF=${SKL_FORK_TARGET_IMGREF:-localhost/skl:latest}
 elif [[ $EDITION == skl ]]; then
-    TARGET_REF=${SKL_TARGET_IMGREF:-localhost/tamagi-skl:latest}
+    TARGET_REF=${SKL_TARGET_IMGREF:-localhost/skl:latest}
 else
     TARGET_REF=${TARGET_IMGREF:-localhost/tamagi:latest}
 fi
@@ -694,7 +689,7 @@ UUID=$BTRFS_UUID /var/log btrfs subvol=var-log,compress=zstd:1,noatime 0 0
 UUID=$BTRFS_UUID /var/lib/libvirt/images btrfs subvol=var-libvirt,noatime 0 0
 UUID=$ESP_UUID /efi vfat umask=0077,shortname=winnt,x-systemd.automount,x-systemd.idle-timeout=2min 0 2
 FSTAB
-grep -q ' /var/home btrfs ' "$DEPLOY/etc/fstab" || die "could not record the home subvolume in /etc/fstab"
+grep -qE '^UUID=[^[:space:]]+ /var/home (btrfs|ext4|xfs) ' "$DEPLOY/etc/fstab" || die "could not record /var/home in /etc/fstab"
 
 # ── Other internal disks (HDD/SSD/NVMe): /run/media (default) or /mnt/<disk> ──
 configure_extra_disks() {

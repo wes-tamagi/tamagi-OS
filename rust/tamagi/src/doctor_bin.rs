@@ -98,14 +98,14 @@ fn check_image() -> CheckItem {
     if let Ok(text) = fs::read_to_string("/var/lib/tamagi/quarantine.list") {
         let count = text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).count();
         if count > 0 {
-            return CheckItem { id: "image", status: "WARN", summary: format!("{}: {count}", t("Quarantined digest")), fix: "tamagi-update quarantine".into() };
+            return CheckItem { id: "image", status: "WARN", summary: format!("{}: {count}", t("Quarantined digest")), fix: "tamagi update quarantine".into() };
         }
     }
     let pending = fs::read_dir("/var/lib/tamagi/boot-failures")
         .map(|rd| rd.flatten().filter(|e| e.path().extension().and_then(|x| x.to_str()) == Some("txt")).count())
         .unwrap_or(0);
     if pending > 0 {
-        return CheckItem { id: "image", status: "WARN", summary: format!("{}: {pending}", t("Pending boot report")), fix: "tamagi-boot-report show".into() };
+        return CheckItem { id: "image", status: "WARN", summary: format!("{}: {pending}", t("Pending boot report")), fix: "tamagi sys boot-report show".into() };
     }
     let mut ver = String::from("Tamagi");
     if let Ok(text) = fs::read_to_string("/usr/lib/os-release") {
@@ -249,7 +249,7 @@ fn check_performance() -> CheckItem {
         issues.push("vm.dirty_bytes=0".into());
     }
     if !issues.is_empty() {
-        return CheckItem { id: "performance", status: "WARN", summary: issues.join(", "), fix: "tamagi-perf status".into() };
+        return CheckItem { id: "performance", status: "WARN", summary: issues.join(", "), fix: "tamagi sys perf status".into() };
     }
     let (_, mut cc) = run_out("sysctl", &["-n", "net.ipv4.tcp_congestion_control"]);
     if cc.is_empty() {
@@ -326,7 +326,7 @@ fn check_gpu() -> CheckItem {
 
 fn is_skl() -> bool {
     fs::read_to_string("/usr/share/tamagi/edition")
-        .map(|s| matches!(s.trim(), "skl" | "skl-os"))
+        .map(|s| s.trim() == "skl")
         .unwrap_or(false)
 }
 
@@ -386,7 +386,7 @@ fn check_composefs() -> CheckItem {
 
 fn check_kvm() -> CheckItem {
     if is_skl() {
-        return CheckItem { id: "virtualization", status: "OK", summary: "Tamagi-SKL".into(), fix: String::new() };
+        return CheckItem { id: "virtualization", status: "OK", summary: "SKL".into(), fix: String::new() };
     }
     match OpenOptions::new().read(true).write(true).open("/dev/kvm") {
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
@@ -447,7 +447,7 @@ fn check_desktop() -> CheckItem {
                 id: "desktop",
                 status: "WARN",
                 summary: t("agy is installed but missing from the menu"),
-                fix: "tamagi-doctor --fix".into(),
+                fix: "tamagi sys doctor --fix".into(),
             };
         }
     }
@@ -456,7 +456,7 @@ fn check_desktop() -> CheckItem {
 
 fn check_ai() -> CheckItem {
     if is_skl() {
-        return CheckItem { id: "ai", status: "OK", summary: "Tamagi-SKL".into(), fix: String::new() };
+        return CheckItem { id: "ai", status: "OK", summary: "SKL".into(), fix: String::new() };
     }
     if !Path::new("/usr/lib64/ggml/libggml-vulkan.so").is_file() {
         return CheckItem { id: "ai", status: "WARN", summary: t("llama.cpp Vulkan backend missing"), fix: String::new() };

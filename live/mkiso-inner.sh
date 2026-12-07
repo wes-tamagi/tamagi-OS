@@ -50,11 +50,7 @@ menuentry "Tamagi-DxAI — Install or Try (Regular / AI, Dev & Gaming)" {
     linux /boot/vmlinuz $BASE tamagi.edition=dxai quiet
     initrd /boot/initrd.img
 }
-menuentry "SKL — Install or Try (School / Institutional Fork)" {
-    linux /boot/vmlinuz $BASE tamagi.edition=skl-os quiet
-    initrd /boot/initrd.img
-}
-menuentry "Tamagi-SKL — Install or Try (School)" {
+menuentry "SKL — Install or Try (School)" {
     linux /boot/vmlinuz $BASE tamagi.edition=skl quiet
     initrd /boot/initrd.img
 }
@@ -63,7 +59,7 @@ menuentry "Tamagi-DxAI — Safe Graphics Mode (nomodeset)" {
     initrd /boot/initrd.img
 }
 menuentry "SKL — Safe Graphics Mode (nomodeset)" {
-    linux /boot/vmlinuz $BASE tamagi.edition=skl-os nomodeset
+    linux /boot/vmlinuz $BASE tamagi.edition=skl nomodeset
     initrd /boot/initrd.img
 }
 menuentry "Tamagi — Boot Diagnostics (verbose)" {

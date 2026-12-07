@@ -188,6 +188,20 @@ fn layer_installed(layer: &str) -> bool {
         || Path::new(&meta_dir).join(format!("{layer}.request")).is_file()
 }
 
+/// The image variant ("standard" or "nvidia") from image-info.json.
+fn image_variant() -> String {
+    let path = env_or("TAMAGI_IMAGE_INFO", "/usr/share/tamagi/image-info.json");
+    variant_of(&fs::read_to_string(path).unwrap_or_default())
+}
+
+fn variant_of(json: &str) -> String {
+    json.lines()
+        .find_map(|l| l.trim().strip_prefix("\"variant\":"))
+        .map(|v| v.trim().trim_end_matches(',').trim_matches('"').to_string())
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| "standard".into())
+}
+
 fn is_installed(it: &CatalogItem) -> bool {
     let a = it.action.as_str();
     if let Some(rest) = a.strip_prefix("flatpak:") {
@@ -255,11 +269,8 @@ fn is_installed(it: &CatalogItem) -> bool {
     if a.contains("lazydocker-setup") {
         return fs::metadata(user_home().join(".local/bin/lazydocker")).map(|m| (m.permissions().mode() & 0o111) != 0).unwrap_or(false);
     }
-    if a.contains("nvidia-setup cuda") {
-        return layer_installed("nvidia-cuda");
-    }
-    if a.contains("nvidia-setup") {
-        return layer_installed("video-nvidia");
+    if a.contains("tamagi-nvidia") {
+        return image_variant() == "nvidia";
     }
     if a.contains("lark-setup") {
         return layer_installed("lark");
@@ -277,7 +288,6 @@ fn flathub_remote() {
     if !run_quiet("flatpak", &["remote-add", "--user", "--if-not-exists", "flathub", "/etc/flatpak/remotes.d/flathub.flatpakrepo"]) {
         let _ = run_quiet("flatpak", &["remote-add", "--user", "--if-not-exists", "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"]);
     }
-    let _ = run_quiet("flatpak", &["remote-add", "--user", "--if-not-exists", "cosmic", "/etc/flatpak/remotes.d/cosmic.flatpakrepo"]);
 }
 
 fn runtime_of(remote: &str, app: &str) -> String {
@@ -642,9 +652,6 @@ fn remove_one(items: &[CatalogItem], target: &str) -> bool {
         if let Some(rest) = it.action.strip_prefix("run:tamagi-webapp install ") {
             let name = rest.split_whitespace().next().unwrap_or(target);
             return Command::new(crate::state::resolve_bin("tamagi-webapp")).args(["remove", name]).status().is_ok_and(|s| s.success());
-        }
-        if it.action == "run:/usr/libexec/tamagi/nvidia-setup cuda" {
-            return Command::new("/usr/libexec/tamagi/nvidia-setup").arg("remove-cuda").status().is_ok_and(|s| s.success());
         }
         if it.action.starts_with("run:tamagi-gaming ge-proton") {
             return Command::new(crate::state::resolve_bin("tamagi-gaming")).args(["ge-proton", "remove"]).status().is_ok_and(|s| s.success());
@@ -1038,6 +1045,7 @@ pub fn print_help() {
     println!("  tamagi pkg layer [add|remove|list|rebuild]  reversible systemd-sysext layers");
     println!("  tamagi pkg copr <user/repo> <pkg>…        install COPR package(s) as a reversible layer");
     println!("  tamagi pkg browser|webapp|gaming|windows […]");
+    println!("  tamagi pkg nvidia [install|remove|key]   NVIDIA driver + CUDA (switches to the NVIDIA image)");
 }
 
 pub fn run(args: &[String]) -> i32 {
@@ -1234,6 +1242,13 @@ mod tests {
         assert_eq!(resolve_layer_target("rocm", &dir, &dir), "rocm");
         assert_eq!(resolve_layer_target("missing", &dir, &dir), "missing");
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn image_variant_is_read_from_image_info() {
+        assert_eq!(variant_of("{\n  \"edition\": \"dxai\",\n  \"variant\": \"nvidia\",\n}"), "nvidia");
+        assert_eq!(variant_of("{\n  \"edition\": \"dxai\"\n}"), "standard");
+        assert_eq!(variant_of(""), "standard");
     }
 
     #[test]

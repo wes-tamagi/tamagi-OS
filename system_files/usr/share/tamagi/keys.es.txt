@@ -1,38 +1,34 @@
  VENTANAS
    Super + W                 cerrar ventana
-   Super + F / M             pantalla completa / maximizar
-   Super + T                 alternar ventana flotante
-   Super + Y                 activar/desactivar el tiling
-   Super + O                 alternar división horizontal/vertical
-   Super + Flechas           mover el foco
-   Super + Shift + Flechas   mover la ventana
-   Super + X                 intercambiar ventanas
-   Super + S                 apilar ventanas (pestañas)
+   Super + F                 pantalla completa
+   Super + Arriba / Abajo    maximizar / restaurar
+   Super + Izq. / Der.       ajustar a la mitad de la pantalla
+   Super + T                 editor de mosaicos (luego Shift al arrastrar)
+   Super + Tab               vista general (ventanas y escritorios)
 
- ESPACIOS DE TRABAJO
-   Super + 1…9               ir al espacio de trabajo
-   Super + Shift + 1…9       enviar la ventana al espacio de trabajo
+ ESCRITORIOS
+   Ctrl + F1…F4              ir al escritorio
+   Super + 1…9               abrir la app fijada en esa posición del panel
 
  APLICACIONES
-   Super                     lanzador
-   Super + Alt + Espacio     lanzador de aplicaciones
+   Super                     menú de inicio
+   Super + A                 búsqueda y comandos de Tamagi (KRunner)
+   Super + Alt + Espacio     búsqueda y comandos de Tamagi (KRunner)
    Super + Enter             terminal
    Super + B / E             navegador / archivos
-   Super + Shift + N / T     neovim (caja dev) / btop
+   Super + Shift + N / T     neovim (caja dev) / btm
    Super + Shift + G / D     lazygit / bases de datos (tamagi-db)
    Super + Shift + O / M     OnlyOffice / Mission Center
-   Super + Shift + W         Windows 11 (contenedor)
 
  Tamagi
    Super + Espacio           menú de inicio (el botón de Tamagi)
-   Super + A                 paleta de comandos de Tamagi
    Super + Shift + A         agente de IA local
    Super + K                 esta lista
 
  SISTEMA
-   Super + Esc               bloquear la pantalla
-   Print                     captura de pantalla
+   Super + L                 bloquear la pantalla
+   Print                     captura de pantalla (Spectacle)
    Shift + Print             copiar el texto de un área (OCR)
-   Alt + Print               grabar la pantalla / parar
+   Alt + Print               grabar la pantalla / detener
    Super + Ctrl + P          modo privacidad (activar/desactivar)
    Super + Ctrl + Espacio    cambiar la distribución del teclado

@@ -79,11 +79,11 @@ fi
 
 echo
 echo "== Eval 5/5: boot failure diagnosis (greenboot)"
-fake_report=$'Data: 20/11/2026 08:00\nDigest em quarentena: sha256:deadbeef\n== Verificações de saúde ==\nFALHOU: cosmic-greeter.service inactive\n== Serviços que falharam ==\ncosmic-greeter.service\n'
+fake_report=$'Data: 20/11/2026 08:00\nDigest em quarentena: sha256:deadbeef\n== Verificações de saúde ==\nFALHOU: plasmalogin.service inactive\n== Serviços que falharam ==\nplasmalogin.service\n'
 out5=$(LANG=en_US.UTF-8 TAMAGI_LANG=en tamagi ai ask "A system update failed health check and rolled back. Explain simply in 3 sentences what failed. Do not run commands." <<<"$fake_report" 2>&1) || true
 echo "$out5"
-if grep -qi 'cosmic-greeter' <<<"$out5" && ! grep -qE '^\$ ' <<<"$out5"; then
-    eval_ok "Eval 5: diagnosed cosmic-greeter without running commands"
+if grep -qi 'plasmalogin' <<<"$out5" && ! grep -qE '^\$ ' <<<"$out5"; then
+    eval_ok "Eval 5: diagnosed plasmalogin without running commands"
 else
     eval_bad "Eval 5: failed to diagnose the boot report"
 fi

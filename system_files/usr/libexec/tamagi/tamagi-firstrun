@@ -70,11 +70,9 @@ gum style --border double --padding "0 2" --border-foreground 4 --width "$width"
 # nothing ends up using it, it is removed at the end.
 (tamagi pkg prefetch >/dev/null 2>&1 &)
 
-# Clock: 24 hours, except in English (US), which uses AM/PM.
-mkdir -p ~/.config/cosmic/com.system76.CosmicAppletTime/v1
-[[ $TAMAGI_LANG == en ]] && clock24=false || clock24=true
-echo "$clock24" > ~/.config/cosmic/com.system76.CosmicAppletTime/v1/military_time
-# The terminal apps start in step with the COSMIC theme.
+# The clock follows the language (the panel's clock uses the locale format:
+# AM/PM in English (US), 24 hours otherwise).
+# The terminal apps start in step with the Plasma colours.
 /usr/libexec/tamagi/tamagi-theme sync >/dev/null 2>&1 || true
 
 picked=()
@@ -127,7 +125,7 @@ mkdir -p "$(dirname "$STAMP")"
 touch "$STAMP"
 step "Done"
 tl "Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts."
-tl "Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper)."
+tl "Themes and wallpapers: System Settings (Colors & Themes, Wallpaper)."
 tl "More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub)."
 tl "Ready-made sets (AI, development, games, office): tamagi sys profiles"
 tl "Every command of the system: tamagi"

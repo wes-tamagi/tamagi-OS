@@ -5,12 +5,10 @@
 [[ -e /run/tamagi-live ]] && exit 0
 # In school editions (SKL), the student account goes straight to the desktop (Chromebook style).
 _ed=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
-if [[ $_ed == skl || $_ed == skl-os ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
+if [[ $_ed == skl ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
     exit 0
 fi
 sleep 4
-# If the COSMIC assistant is open (someone re-enabled it), it has the turn.
-while pgrep -x cosmic-initial- >/dev/null 2>&1 || pgrep -f '(^|/)cosmic-initial-setup( |$)' >/dev/null 2>&1; do sleep 2; done
 # The native window (tamagi-welcome, libcosmic). If it does not open (exits
 # with an error without finishing), the text assistant takes over, in a terminal window.
 if command -v tamagi-welcome >/dev/null 2>&1 && [[ ${TAMAGI_FIRSTRUN_TEXT:-} != 1 ]]; then

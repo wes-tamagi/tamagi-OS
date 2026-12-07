@@ -24,8 +24,6 @@ just build
 just test
 just build-skl
 just test-skl
-just build-skl-fork
-just test-skl-fork
 just test-desktop
 just test-installer-ui
 just build-iso

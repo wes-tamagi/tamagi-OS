@@ -82,7 +82,6 @@ pt() {
     shot pt-2c-drivers
     next
     shot pt-3-browser
-    cat "$HOME/.config/cosmic/com.system76.CosmicAppletTime/v1/military_time"
     session_end
 }
 
@@ -171,26 +170,26 @@ installer() {
     shot i01-welcome
     click 400 "${Y_LANG_PT:-366}"                 # Português
     shot i01b-welcome-pt
+    # Step 2: account and region side by side (left: keyboard + time zone).
     next; shot i02-region
-    click 835 "${Y_KEYBOARD:-238}"; sleep 0.5; shot i02c-keyboard-menu
-    click 835 "${Y_KEYBOARD:-238}"; sleep 0.5
-    click 400 "${Y_ZONE_SEARCH:-361}"; type_text "sao"; shot i02b-region-search
-    next; shot i03-account-empty
-    next; shot i03b-account-error
-    click 400 "${Y_FULLNAME:-291}"; type_text "Ana Lima"
-    click 400 "${Y_PASS1:-448}"; type_text "secret1"
-    click 400 "${Y_PASS2:-523}"; type_text "secret1"
+    click "${X_KEYBOARD:-340}" "${Y_KEYBOARD:-214}"; sleep 0.5; shot i02c-keyboard-menu
+    click "${X_KEYBOARD:-340}" "${Y_KEYBOARD:-214}"; sleep 0.5
+    click 230 "${Y_ZONE_SEARCH:-347}"; type_text "sao"; shot i02b-region-search
+    next; shot i03b-account-error                 # empty account: the error, still step 2
+    click 690 "${Y_FULLNAME:-264}"; type_text "Ana Lima"
+    click 690 "${Y_PASS1:-420}"; type_text "secret1"
+    click 690 "${Y_PASS2:-496}"; type_text "secret1"
     shot i03c-account-filled
+    # Step 3: disk (left) and encryption (right).
     next; shot i04-disk
-    click 400 "${Y_DISK_VDA:-348}"; sleep 1.5
+    click 230 "${Y_DISK_VDA:-292}"; sleep 1.5
     shot i04b-disk-keep
-    click 400 "${Y_DISK_NVME:-272}"; sleep 1.5
+    click 230 "${Y_DISK_NVME:-217}"; sleep 1.5
     shot i04c-disk-locked
-    click 300 "${Y_OLDPASS:-643}"; type_text "oldpassword"; key Return; sleep 1.5
-    shot i04d-disk-unlocked
-    next; shot i05-encryption                     # encrypted home kept: only how it opens
-    click 250 "${Y_PIN1:-549}"; type_text "246810"
-    click 700 "${Y_PIN2:-549}"; type_text "246810"
+    click 180 "${Y_OLDPASS:-615}"; type_text "oldpassword"; key Return; sleep 1.5
+    shot i04d-disk-unlocked                       # encrypted home kept: only how it opens
+    click 600 "${Y_PIN1:-636}"; type_text "246810"
+    click 790 "${Y_PIN2:-636}"; type_text "246810"
     shot i05b-encryption-pin
     next; shot i06-review
     key Return

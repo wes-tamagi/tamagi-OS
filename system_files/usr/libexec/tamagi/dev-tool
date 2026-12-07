@@ -12,7 +12,7 @@ echo "$tool: $(t "this tool lives in the development box, which this computer do
 echo
 if gum confirm "$(t "Create the development box now? (about 1.5 GB, a few minutes)")" \
         --affirmative "$(t "Yes")" --negative "$(t "No")"; then
-    tamagi-devbox create fedora || { read -rsn1 -p "  ($(t "press any key to close"))"; exit 1; }
+    /usr/libexec/tamagi/tamagi-devbox create fedora || { read -rsn1 -p "  ($(t "press any key to close"))"; exit 1; }
     hash -r
     if command -v "$tool" >/dev/null 2>&1; then exec "$tool" "$@"; fi
     echo "$tool: $(t "the box was created, but it did not bring this tool")"

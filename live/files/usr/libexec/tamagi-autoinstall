@@ -69,12 +69,11 @@ rm -f "$KEY"
 
 edition=$(karg tamagi.edition)
 case "$edition" in
-    skl|skl-os) ;;
+    skl) ;;
     *) edition=dxai ;;
 esac
 default_host=tamagi-dxai
-[[ $edition == skl ]] && default_host=tamagi-skl
-[[ $edition == skl-os ]] && default_host=skl
+[[ $edition == skl ]] && default_host=skl
 student=$(karg tamagi.autoinstall.student)
 homepage=$(karg tamagi.autoinstall.homepage)
 extra_disks=$(karg tamagi.autoinstall.extra_disks)
@@ -91,7 +90,7 @@ extra_disks=$(karg tamagi.autoinstall.extra_disks)
       echo "USER=$user"
       echo "FULLNAME=$user"
       echo "PASSWORD_HASH=$hash"
-      if [[ $edition == skl || $edition == skl-os ]]; then
+      if [[ $edition == skl ]]; then
           echo "STUDENT_USER=${student:-aluno}"
           echo "SKL_HOMEPAGE=${homepage:-https://classroom.google.com}"
       fi

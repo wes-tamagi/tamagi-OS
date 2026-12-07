@@ -143,7 +143,7 @@ pub enum TpmMode {
 /// Where secondary HDDs/SSDs detected during installation are mounted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ExtraDisksMount {
-    /// Keep secondary disks on demand in `/run/media` (mounted when clicked in COSMIC Files).
+    /// Keep secondary disks on demand in `/run/media` (mounted when clicked in Dolphin).
     #[default]
     RunMedia,
     /// Mount existing partitions automatically at boot in `/mnt/<label-or-disk>` (`/etc/fstab` with `nofail`).
@@ -249,6 +249,12 @@ impl Found {
         self.get("USERS")
     }
 
+    pub fn first_user(&self) -> Option<&str> {
+        self.users()
+            .split(|c: char| c == ',' || c.is_whitespace())
+            .find(|s| !s.is_empty())
+    }
+
     /// The lines added to the answers to keep it.
     fn answers(&self) -> Vec<(String, String)> {
         let mut out = vec![("PRESERVE_HOME".to_string(), "1".to_string()), ("PRESERVE_MODE".to_string(), self.get("PRESERVABLE").to_string())];
@@ -276,9 +282,9 @@ pub struct Answers {
     pub user: String,
     pub fullname: String,
     pub password_hash: String,
-    /// Tamagi-SKL student auto-login account (no sudo).
+    /// SKL student auto-login account (no sudo).
     pub student_user: Option<String>,
-    /// Tamagi-SKL managed Chromium homepage URL.
+    /// SKL managed Chromium homepage URL.
     pub skl_homepage: Option<String>,
     /// The file with the new disk password, when the disk is encrypted.
     pub luks_keyfile: Option<String>,
@@ -300,19 +306,11 @@ impl Answers {
     /// left out, so nothing can add a line of its own.
     pub fn to_text(&self) -> String {
         let keyboard = KEYBOARDS.get(self.keyboard).copied().unwrap_or(KEYBOARDS[0]);
-        let is_skl = matches!(self.edition.as_str(), "skl" | "skl-os");
-        let host = match self.edition.as_str() {
-            "skl-os" => "skl",
-            "skl" => "tamagi-skl",
-            _ => "tamagi",
-        };
+        let is_skl = self.edition == "skl";
+        let host = if is_skl { "skl" } else { "tamagi" };
         let mut lines: Vec<(String, String)> = Vec::new();
         if !self.edition.is_empty() {
-            let ed = match self.edition.as_str() {
-                "skl-os" => "skl-os",
-                "skl" => "skl",
-                _ => "dxai",
-            };
+            let ed = if is_skl { "skl" } else { "dxai" };
             lines.push(("EDITION".into(), ed.into()));
         }
         lines.extend([
@@ -527,14 +525,14 @@ mod tests {
     }
 
     #[test]
-    fn skl_fork_and_extra_disks() {
+    fn skl_and_extra_disks() {
         let mut a = base();
-        a.edition = "skl-os".into();
+        a.edition = "skl".into();
         a.student_user = Some("aluno".into());
         a.skl_homepage = Some("https://classroom.google.com".into());
         a.extra_disks_mount = ExtraDisksMount::Mnt;
         let text = a.to_text();
-        assert!(text.contains("EDITION=skl-os\n"));
+        assert!(text.contains("EDITION=skl\n"));
         assert!(text.contains("HOSTNAME=skl\n"));
         assert!(text.contains("STUDENT_USER=aluno\n"));
         assert!(text.contains("EXTRA_DISKS_MOUNT=mnt\n"));
@@ -547,5 +545,12 @@ mod tests {
         assert_eq!(parse_progress("PROGRESS 250 x"), Some((100, "x".into())));
         assert_eq!(parse_progress("PROGRESS x y"), None);
         assert_eq!(parse_progress("bootc: copying"), None);
+    }
+
+    #[test]
+    fn first_user_handles_comma_and_space_lists() {
+        assert_eq!(Found::parse("USERS=ana,bia\n").first_user(), Some("ana"));
+        assert_eq!(Found::parse("USERS=ana bia\n").first_user(), Some("ana"));
+        assert_eq!(Found::parse("USERS=\n").first_user(), None);
     }
 }

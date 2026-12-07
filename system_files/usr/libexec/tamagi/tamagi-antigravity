@@ -3,7 +3,7 @@
 #
 # Google software: it does not ship in the image. It is installed in the
 # browser box (Fedora, distrobox), next to the Chrome its agent uses to browse
-# and test pages, and shows up in the COSMIC menu like any app.
+# and test pages, and shows up in the Plasma menu like any app.
 #
 #   tamagi antigravity            opens (installs the first time, ~600 MB)
 #   tamagi antigravity install

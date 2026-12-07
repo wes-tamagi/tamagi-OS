@@ -1,6 +1,7 @@
 # Tamagi — single declarative registry of system actions.
-# Feeds both the pop-launcher extension (`tamagi-launcher-plugin`, prefix `t `
-# in cosmic-launcher) and `tamagi ai ask` (structured tool `tamagi_action`).
+# Feeds both Tamagi Launcher (`rust/tamagi-launcher`: strong matches without a
+# prefix, `t ` for all) and `tamagi ai ask`
+# (structured tool `tamagi_action`).
 
 [categories.all]
 order = 0
@@ -294,7 +295,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "bash -c '. /usr/libexec/tamagi/i18n; pkg=$(gum input --placeholder \"$(t \"Fedora package to try (e.g. htop)\")\") || exit 0; [[ -n $pkg ]] && tamagi-try $pkg'"
+command = "bash -c '. /usr/libexec/tamagi/i18n; pkg=$(gum input --placeholder \"$(t \"Fedora package to try (e.g. htop)\")\") || exit 0; [[ -n $pkg ]] && tamagi dev try \"$pkg\"'"
 keywords = "try experimentar testar descartavel disposable package pacote"
 [action.title]
 pt = "Experimentar um pacote sem instalar"
@@ -378,7 +379,7 @@ risk = "user"
 terminal = true
 confirm = false
 agent = false
-command = "bash -c '. /usr/libexec/tamagi/i18n; tool=$(gum input --placeholder \"$(t \"e.g. rust@latest, node@lts, python@3.13, go\")\") || exit 0; [[ -n $tool ]] && tamagi-devbox lang $tool'"
+command = "bash -c '. /usr/libexec/tamagi/i18n; tool=$(gum input --placeholder \"$(t \"e.g. rust@latest, node@lts, python@3.13, go\")\") || exit 0; [[ -n $tool ]] && tamagi dev box lang \"$tool\"'"
 keywords = "mise rust node python go java bun deno runtime dev"
 [action.title]
 pt = "Instalar linguagem ou runtime (mise, na caixa dev)"
@@ -612,17 +613,17 @@ terminal = true
 confirm = false
 agent = false
 command = "tamagi sys desktop theme pick"
-keywords = "theme tema colors cores cosmic ipe ipê claro light tokyo gruvbox nord"
+keywords = "theme tema colors cores plasma ipe ipê claro light tokyo gruvbox nord"
 [action.title]
 pt = "Escolher tema do desktop"
 en = "Choose desktop theme"
 es = "Elegir tema del escritorio"
 fr = "Choisir le thème du bureau"
 [action.subtitle]
-pt = "Aplica ao COSMIC e aos terminais; também em Configurações › Aparência"
-en = "Applies to COSMIC and the terminals; also in Settings › Appearance"
-es = "Se aplica a COSMIC y a los terminales; también en Configuración › Apariencia"
-fr = "S'applique à COSMIC et aux terminaux ; aussi dans Paramètres › Apparence"
+pt = "Aplica ao Plasma e aos terminais; também em Configurações do sistema › Cores"
+en = "Applies to Plasma and the terminals; also in System Settings › Colours"
+es = "Se aplica a Plasma y a los terminales; también en Preferencias del sistema › Colores"
+fr = "S'applique à Plasma et aux terminaux ; aussi dans Configuration du système › Couleurs"
 
 [[action]]
 id = "appearance.wallpaper"
@@ -632,7 +633,7 @@ risk = "user"
 terminal = false
 confirm = false
 agent = false
-command = "cosmic-settings wallpaper"
+command = "systemsettings kcm_wallpaper"
 keywords = "wallpaper papel parede fondo fond background"
 [action.title]
 pt = "Papel de parede"
@@ -640,31 +641,10 @@ en = "Wallpaper"
 es = "Fondo de pantalla"
 fr = "Fond d'écran"
 [action.subtitle]
-pt = "Abre as Configurações do COSMIC; os papéis do Tamagi estão na lista"
-en = "Opens COSMIC Settings; the Tamagi wallpapers are in the list"
-es = "Abre la Configuración de COSMIC; los fondos de Tamagi están en la lista"
-fr = "Ouvre les Paramètres de COSMIC ; les fonds de Tamagi sont dans la liste"
-
-[[action]]
-id = "appearance.panel"
-category = "appearance"
-icon = "view-bottom-pane-symbolic"
-risk = "user"
-terminal = true
-confirm = false
-agent = false
-command = "tamagi sys desktop panel pick"
-keywords = "panel barra dock centro classico cosmic taskbar"
-[action.title]
-pt = "Estilo da barra (COSMIC)"
-en = "Panel style (COSMIC)"
-es = "Estilo de la barra (COSMIC)"
-fr = "Style de la barre (COSMIC)"
-[action.subtitle]
-pt = "Alterna entre centro, clássico e layout COSMIC original"
-en = "Switch between centered, classic, and stock COSMIC layout"
-es = "Alterna entre centrado, clásico y diseño COSMIC original"
-fr = "Bascule entre centré, classique et disposition COSMIC"
+pt = "Abre as Configurações do sistema; os papéis do Tamagi estão na lista"
+en = "Opens System Settings; the Tamagi wallpapers are in the list"
+es = "Abre las Preferencias del sistema; los fondos de Tamagi están en la lista"
+fr = "Ouvre la Configuration du système ; les fonds de Tamagi sont dans la liste"
 
 [[action]]
 id = "appearance.lang"
@@ -1041,10 +1021,10 @@ en = "Home folder history"
 es = "Historial de la carpeta personal"
 fr = "Historique du dossier personnel"
 [action.subtitle]
-pt = "Snapshots a cada hora; tamagi-snap restore <arquivo> recupera"
-en = "Hourly snapshots; tamagi-snap restore <file> brings a file back"
-es = "Snapshots cada hora; tamagi-snap restore <archivo> lo recupera"
-fr = "Instantanés horaires ; tamagi-snap restore <fichier> le récupère"
+pt = "Snapshots a cada hora; tamagi sys rewind snap restore <arquivo> recupera"
+en = "Hourly snapshots; tamagi sys rewind snap restore <file> brings a file back"
+es = "Snapshots cada hora; tamagi sys rewind snap restore <archivo> lo recupera"
+fr = "Instantanés horaires ; tamagi sys rewind snap restore <fichier> le récupère"
 
 [[action]]
 id = "system.snapshots_on"
@@ -1188,10 +1168,10 @@ en = "Keyboard shortcuts"
 es = "Atajos de teclado"
 fr = "Raccourcis clavier"
 [action.subtitle]
-pt = "Lista completa de atalhos do COSMIC e do Tamagi"
-en = "Full list of COSMIC and Tamagi keyboard shortcuts"
-es = "Lista completa de atajos de COSMIC y Tamagi"
-fr = "Liste complète des raccourcis COSMIC et Tamagi"
+pt = "Lista completa de atalhos do Plasma e do Tamagi"
+en = "Full list of Plasma and Tamagi keyboard shortcuts"
+es = "Lista completa de atajos de Plasma y Tamagi"
+fr = "Liste complète des raccourcis Plasma et Tamagi"
 
 [[action]]
 id = "system.info"
@@ -1201,7 +1181,7 @@ risk = "read"
 terminal = true
 confirm = false
 agent = true
-command = "hostnamectl && echo && tamagi-doctor --report"
+command = "hostnamectl && echo && tamagi sys doctor --report"
 keywords = "info hardware specs cpu gpu ram npu kernel edition"
 [action.title]
 pt = "Informações da máquina"
@@ -1209,10 +1189,10 @@ en = "Machine information"
 es = "Información del equipo"
 fr = "Informations de la machine"
 [action.subtitle]
-pt = "Resumo de hardware, kernel, GPU/NPU e diagnóstico (tamagi-doctor)"
-en = "Hardware, kernel, GPU/NPU, and diagnostics summary (tamagi-doctor)"
-es = "Resumen de hardware, kernel, GPU/NPU y diagnóstico (tamagi-doctor)"
-fr = "Résumé du matériel, noyau, GPU/NPU et diagnostic (tamagi-doctor)"
+pt = "Resumo de hardware, kernel, GPU/NPU e diagnóstico (tamagi sys doctor)"
+en = "Hardware, kernel, GPU/NPU, and diagnostics summary (tamagi sys doctor)"
+es = "Resumen de hardware, kernel, GPU/NPU y diagnóstico (tamagi sys doctor)"
+fr = "Résumé du matériel, noyau, GPU/NPU et diagnostic (tamagi sys doctor)"
 
 [[action]]
 id = "system.clean"
@@ -1458,10 +1438,10 @@ agent = true
 command = "tamagi sys doctor"
 keywords = "doctor diagnostico saude health check integridade bootc btrfs kvm selinux"
 [action.title]
-pt = "Diagnóstico completo do sistema (tamagi-doctor)"
-en = "Full system diagnostics (tamagi-doctor)"
-es = "Diagnóstico completo del sistema (tamagi-doctor)"
-fr = "Diagnostic complet du système (tamagi-doctor)"
+pt = "Diagnóstico completo do sistema (tamagi sys doctor)"
+en = "Full system diagnostics (tamagi sys doctor)"
+es = "Diagnóstico completo del sistema (tamagi sys doctor)"
+fr = "Diagnostic complet du système (tamagi sys doctor)"
 [action.subtitle]
 pt = "Verifica 12 subsistemas (bootc, kernel, Btrfs, zram, KVM, segurança, menu e IA)"
 en = "Checks 12 subsystems (bootc, kernel, Btrfs, zram, KVM, security, menu, and AI)"

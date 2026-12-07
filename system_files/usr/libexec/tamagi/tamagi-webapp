@@ -1,15 +1,14 @@
 #!/usr/bin/bash
 # tamagi-webapp — ChromeOS-inspired Web Apps (PWAs) on native Chromium/Chromium browsers.
 # Supports Web App Manifest/icon discovery, shared Google-signed-in profile or
-# isolated profiles, COSMIC dock pinning, and curated presets.
+# isolated profiles, Plasma panel pinning, and curated presets.
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/tamagi-webapps"
 WEBAPP_PROFILES="${XDG_DATA_HOME:-$HOME/.local/share}/tamagi/webapp-profiles"
-COSMIC_FAV_USER="${XDG_CONFIG_HOME:-$HOME/.config}/cosmic/com.system76.CosmicAppList/v1/favorites"
-COSMIC_FAV_SYS="/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites"
+PIN=/usr/libexec/tamagi/plasma-pin
 
 # Curated presets: id<TAB>Name<TAB>URL<TAB>Categories
 PRESETS=(
@@ -196,35 +195,12 @@ PY
 
 pin_toggle() { # pin_toggle add|remove <desktop-id-no-ext> [quiet]
     local op=$1 app_id=$2 quiet=${3:-0}
-    if [[ ! -f $COSMIC_FAV_USER ]]; then
-        [[ $op == remove ]] && return 0
-        mkdir -p "$(dirname "$COSMIC_FAV_USER")"
-        if [[ -f $COSMIC_FAV_SYS ]]; then
-            cp "$COSMIC_FAV_SYS" "$COSMIC_FAV_USER"
-        else
-            printf '[\n]\n' > "$COSMIC_FAV_USER"
-        fi
-    fi
-    python3 - "$COSMIC_FAV_USER" "$op" "$app_id" <<'PY'
-import re
-import sys
-
-path, op, app_id = sys.argv[1:4]
-text = open(path, encoding="utf-8").read()
-items = re.findall(r'"([^"]+)"', text)
-if op == "add":
-    if app_id not in items:
-        items.append(app_id)
-else:
-    items = [x for x in items if x != app_id]
-out = "[\n" + "".join(f'    "{x}",\n' for x in items) + "]\n"
-open(path, "w", encoding="utf-8").write(out)
-PY
+    "$PIN" "$op" "$app_id"
     if (( ! quiet )); then
         if [[ $op == add ]]; then
-            echo "$(t "Pinned to COSMIC dock"): $app_id"
+            echo "$(t "Pinned to the panel"): $app_id"
         else
-            echo "$(t "Unpinned from COSMIC dock"): $app_id"
+            echo "$(t "Unpinned from the panel"): $app_id"
         fi
     fi
 }
@@ -353,17 +329,14 @@ DESKTOP
 
 list_apps() {
     if [[ ${1:-} == --json ]]; then
-        python3 - "$APPS" "$COSMIC_FAV_USER" <<'PY'
+        python3 - "$APPS" "$("$PIN" list | tr '\n' ' ')" <<'PY'
 import glob
 import json
 import os
-import re
 import sys
 
-apps_dir, fav_path = sys.argv[1:3]
-pinned = set()
-if os.path.isfile(fav_path):
-    pinned = set(re.findall(r'"([^"]+)"', open(fav_path, encoding="utf-8").read()))
+apps_dir, pinned_ids = sys.argv[1:3]
+pinned = set(pinned_ids.split())
 
 out = []
 for f in sorted(glob.glob(os.path.join(apps_dir, "webapp-*.desktop"))):

@@ -105,7 +105,7 @@ to_subvol() {
 
 # Creates each intermediate folder inside $home owned by $user:$group
 # (avoids `install -d -o user a/b` leaving the parent `a` owned by root:root,
-# which broke ~/.local/state for mise, cosmic and apps on first login).
+# which broke ~/.local/state for mise, Plasma and apps on first login).
 ensure_user_dir() {
     local home=$1 user=$2 group=$3 rel=$4 cur="$1" part
     IFS='/' read -r -a parts <<<"$rel"

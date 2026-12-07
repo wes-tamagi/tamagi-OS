@@ -85,8 +85,8 @@ def main():
     ap.add_argument("--lang", default="en")
     ap.add_argument("--screenshot")
     ap.add_argument("--preserved-file", help="expected file coming from a preserved /var/home")
-    ap.add_argument("--skl", action="store_true", help="validate the Tamagi-SKL / SKL (school) edition")
-    ap.add_argument("--skl-name", default="Tamagi-SKL", help="expected name in os-release for SKL")
+    ap.add_argument("--skl", action="store_true", help="validate the SKL (school) edition")
+    ap.add_argument("--skl-name", default="SKL", help="expected name in os-release for SKL")
     ap.add_argument("--extra-mount", help="expected file on a secondary disk mounted at /mnt/...")
     args = ap.parse_args()
 
@@ -140,11 +140,11 @@ def main():
 
     # The greeter and the first-boot services take a few extra seconds.
     for _ in range(40):
-        out, _ = run("systemctl is-active cosmic-greeter.service")
+        out, _ = run("systemctl is-active plasmalogin.service")
         if out == "active":
             break
         time.sleep(3)
-    check("graphical login screen (cosmic-greeter) active", out == "active", out)
+    check("graphical login screen (Plasma Login) active", out == "active", out)
 
     out, _ = run("grep PRETTY_NAME /etc/os-release")
     if args.skl:
@@ -190,6 +190,9 @@ def main():
     out, _ = run("lsblk -rno TYPE,FSTYPE | sort -u | tr '\\n' ' '")
     if args.luks or args.tpm or args.tpm_pin:
         check("encrypted disk (LUKS)", "crypt btrfs" in out and "crypto_LUKS" in out, out)
+        tbl, _ = sudo("dmsetup table --target crypt")
+        check("dm-crypt bypasses its work queues (no_read/no_write_workqueue)",
+              "no_read_workqueue" in tbl and "no_write_workqueue" in tbl, tbl[-300:])
     else:
         check("disk without encryption (as requested)", "crypt" not in out, out)
     cmdline, _ = run("cat /proc/cmdline")
@@ -254,7 +257,7 @@ def main():
     zone = want[2]
     check(f"timezone {zone}", out == zone, out)
     out, _ = run("hostnamectl hostname")
-    want_host = ("skl" if args.skl_name == "SKL" else "tamagi-skl") if args.skl else "tamagi-dxai"
+    want_host = "skl" if args.skl else "tamagi-dxai"
     check("computer name", out in (want_host, "tamagi"), out)
     if args.extra_mount:
         out, _ = sudo(f"sh -c 'cat {args.extra_mount!r}; grep -E \" /(var/)?mnt/\" /etc/fstab'")
@@ -286,7 +289,7 @@ def main():
     out, _ = sudo("ausearch -m avc -ts boot 2>/dev/null | grep -c unlabeled_t")
     check("no SELinux denial for an unlabeled file", out.splitlines()[-1:] == ["0"], out)
     if args.skl:
-        out, _ = run("id -nG aluno; test -f /etc/greetd/cosmic-greeter.toml && grep -q 'user = \"aluno\"' /etc/greetd/cosmic-greeter.toml && echo autologin-ok")
+        out, _ = run("id -nG aluno; grep -qx 'User=aluno' /etc/plasmalogin.conf.d/20-tamagi-skl.conf && grep -qx 'Relogin=false' /etc/plasmalogin.conf.d/20-tamagi-skl.conf && echo autologin-ok")
         check("SKL: student account created without sudo, in the nopasswdlogin group and with automatic login", "wheel" not in out and "nopasswdlogin" in out and "autologin-ok" in out, out)
         out, _ = sudo("sh -c 'awk -F: \"\\$1 == \\\"aluno\\\" {print \\$2}\" /etc/shadow'")
         check("SKL: student account truly without a password (not locked with !)", out.strip() == "", repr(out))
@@ -294,10 +297,17 @@ def main():
         check("SKL: remote access for teacher/principal (SSH + Cockpit)", out.strip() == "enabled enabled", out)
         out, _ = run("jq -r '[.PasswordManagerEnabled, .BookmarkBarEnabled, .BrowsingDataLifetime[0].time_to_live_in_hours, .HomepageLocation] | join(\"|\")' /etc/chromium/policies/managed/tamagi-skl.json")
         check("SKL: Chromebook Chromium policy (no passwords, favorites bar, 15d=360h history, homepage)", out.strip() == "false|true|360|https://escola.tamagi.test", out)
-        out, _ = run("command -v cosmic-store chromedriver llama-server virsh | wc -l")
-        check("SKL: no cosmic-store, chromedriver, llama-server or libvirt", out.strip() == "0", out)
-        out, _ = sudo("sh -c 'tamagi sys skl status; lsattr -d /var/home/aluno/.config/cosmic/com.system76.CosmicPanel.Panel/v1/anchor 2>&1'")
-        check("SKL: student's minimalist panel locked (chattr +i)", "Panel locked  : yes" in out and "----i" in out, out)
+        out, _ = run("command -v plasma-discover chromedriver llama-server virsh | wc -l")
+        check("SKL: no Discover, chromedriver, llama-server or libvirt", out.strip() == "0", out)
+        out, _ = sudo("sh -c 'tamagi sys skl status; lsattr /var/home/aluno/.config/environment.d/10-tamagi-skl-kiosk.conf 2>&1; lsattr -d /var/home/aluno/.config/environment.d 2>&1; cat /var/home/aluno/.config/environment.d/10-tamagi-skl-kiosk.conf'")
+        check("SKL: student's panel locked (KDE Kiosk, chattr +i)", "Panel locked  : yes" in out and out.count("----i") >= 2 and "XDG_CONFIG_DIRS=/usr/share/tamagi/skl-kiosk:" in out, out)
+        # The student renames ~/.config away (allowed: the student owns it) and
+        # logs in again (user@ restarts): the lock must be back before Plasma starts.
+        out, _ = sudo("sh -c 'u=$(id -u aluno); runuser -u aluno -- mv /var/home/aluno/.config /var/home/aluno/.config-escape; "
+                      "systemctl stop user@$u.service; systemctl start user@$u.service; sleep 2; "
+                      "lsattr /var/home/aluno/.config/environment.d/10-tamagi-skl-kiosk.conf 2>&1; "
+                      "runuser -u aluno -- env XDG_RUNTIME_DIR=/run/user/$u systemctl --user show-environment | grep ^XDG_CONFIG_DIRS'")
+        check("SKL: renaming ~/.config does not survive the next login (lock re-applied by user@)", "----i" in out and "XDG_CONFIG_DIRS=/usr/share/tamagi/skl-kiosk:" in out, out)
     else:
         out, _ = run("command -v virsh qemu-kvm cockpit-bridge gnome-disks rclone btm gamescope >/dev/null && systemctl is-enabled cockpit.socket virtqemud.socket tamagi-layer-units.service | tr '\\n' ' '")
         check("native DxAI (Cockpit/libvirt/QEMU, gnome-disks, rclone, btm, gamescope) and layers enabled", out.strip() == "enabled enabled enabled", out)
@@ -317,8 +327,8 @@ def main():
         check("automatic update: all three timers on", out.split() == ["enabled"] * 3, out)
         out, _ = run("systemctl --user list-timers --all --no-legend 2>/dev/null | grep -c tamagi-autoupdate")
         check("user update timer scheduled", out == "1", out)
-    out, _ = run("grep -hc 'ipe-mon.png' /usr/share/cosmic/com.system76.CosmicBackground/v1/all /usr/share/cosmic/com.system76.CosmicBackground.Dark/v1/all; grep -c 'ipe-light-mon.png' /usr/share/cosmic/com.system76.CosmicBackground.Light/v1/all")
-    check("default wallpaper is the crest", out.splitlines()[-3:] == ["1", "1", "1"], out)
+    out, _ = run("readlink -f /usr/share/wallpapers/Tamagi/contents/images_dark/*.png /usr/share/wallpapers/Tamagi/contents/images/*.png")
+    check("default wallpaper is the crest", out.split() == ["/usr/share/backgrounds/tamagi/ipe-mon.png", "/usr/share/backgrounds/tamagi/ipe-light-mon.png"], out)
     out, _ = run("tamagi sys shield harden status | head -1")
     check("tamagi-harden: balanced mode", "equilibrado" in out or "balanced" in out, out)
     if args.skl:

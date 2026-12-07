@@ -86,6 +86,7 @@ fn cmd_tiling(args: &[String]) {
         }
     }
     println!("tiling: {}", if new { t("running") } else { t("off") });
+    println!("{}", t("Plasma has no automatic tiling: Meta+T opens the tile editor, and windows snap to the tiles with Shift held."));
 }
 
 fn cmd_profiles() {
@@ -99,8 +100,7 @@ fn cmd_list() {
     let width = COMMANDS.iter().map(|(name, _)| name.len()).max().unwrap_or(0);
     let edition = fs::read_to_string("/usr/share/tamagi/edition").unwrap_or_else(|_| "dxai".into());
     let label = match edition.trim() {
-        "skl" => "Tamagi-SKL",
-        "skl-os" => "SKL",
+        "skl" => "SKL",
         _ => "Tamagi-DxAI",
     };
     ui::phase(&format!("tamagi ({label}) — {}", t("one command for the whole system")));
@@ -118,7 +118,8 @@ fn route_ai(args: &[String]) -> ! {
         None | Some("-h" | "--help" | "help") => {
             ui::phase(&format!("tamagi ai — {}", t("AI agents, Shadow CoW, flights, MCP Quadlets, and local llama.cpp")));
             println!();
-            println!("  tamagi ai ask [prompt]                    chat with local system agent");
+            println!("  tamagi ai ask [--local] [prompt]          chat with the system agent (--local: local llama.cpp only)");
+            println!("  tamagi ai heal [--plan]                   offline AI diagnosis + confirmed recovery");
             println!("  tamagi ai code [args]                     launch OpenCode connected to Tamagi AI & MCP");
             println!("  tamagi ai agents [list|install|remove|update]");
             println!("  tamagi ai run [opts] <agent>              run coding agent jailed (--shadow, --egress-guard)");
@@ -191,6 +192,7 @@ fn route_pkg(args: &[String]) -> ! {
         Some("webapp") => exec_helper("tamagi-webapp", &args[1..]),
         Some("gaming") => exec_helper("tamagi-gaming", &args[1..]),
         Some("windows") => exec_helper("tamagi-windows", &args[1..]),
+        Some("nvidia") => exec_libexec("tamagi-nvidia", &args[1..]),
         _ => exit(pkg::run(args)),
     }
 }
@@ -224,13 +226,13 @@ fn route_shield(args: &[String]) -> ! {
 fn route_desktop(args: &[String]) -> ! {
     match args.first().map(String::as_str) {
         None | Some("-h" | "--help" | "help") => {
-            println!("tamagi sys desktop — {}", t("COSMIC theme, bar, font, tiling, keys, and capture"));
+            println!("tamagi sys desktop — {}", t("Plasma theme, font, tiling, keys, and capture"));
             println!();
-            println!("  tamagi sys desktop theme|panel|font|tiling|keys|capture|menu [...]");
+            println!("  tamagi sys desktop theme|font|tiling|keys|capture|menu [...]");
             exit(0);
         }
         Some("theme") => exec_helper("tamagi-theme", &args[1..]),
-        Some("panel") => exec_helper("tamagi-panel", &args[1..]),
+        Some("panel") => die(&t("Plasma edits its own panel: right click on the panel › Show Panel Configuration")),
         Some("font") => exec_helper("tamagi-font", &args[1..]),
         Some("tiling") => {
             cmd_tiling(&args[1..]);
@@ -241,14 +243,14 @@ fn route_desktop(args: &[String]) -> ! {
         Some("menu") => {
             let sub = args.get(1).map(String::as_str).unwrap_or("");
             if matches!(sub, "--list" | "--json" | "-h" | "--help") {
-                let plugin = PathBuf::from("/usr/lib/pop-launcher/plugins/tamagi/tamagi-launcher-plugin");
+                let plugin = PathBuf::from("/usr/libexec/tamagi/tamagi-launcher-plugin");
                 if !plugin.is_file() {
                     die(&format!("tamagi: {}: {}", t("missing helper"), plugin.display()));
                 }
                 let err = Command::new(&plugin).args(&args[1..]).exec();
                 die(&format!("tamagi: {}: {}", plugin.display(), strerror(&err)));
             }
-            exec_helper("cosmic-launcher", &args[1..])
+            exec_helper("krunner", &args[1..])
         }
         Some(other) => die(&format!("tamagi sys desktop: {}: {other}", t("unknown command"))),
     }
@@ -560,6 +562,8 @@ fn main() {
         "ai" => route_ai(rest),
         "dev" => route_dev(rest),
         "sys" => route_sys(rest),
+        // Short form of `tamagi pkg nvidia` (not one of the five commands).
+        "nvidia" => exec_libexec("tamagi-nvidia", rest),
         _ => die(&format!("tamagi: {}: {first}  ({}: tamagi)", t("unknown command"), t("see"))),
     }
 }

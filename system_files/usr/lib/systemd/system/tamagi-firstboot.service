@@ -3,7 +3,7 @@ Description=Tamagi: finishes the installation (user and keyboard chosen in the i
 Documentation=file:///usr/share/doc/tamagi/README.md
 ConditionPathExists=/etc/tamagi/install.conf
 After=local-fs.target systemd-sysusers.service systemd-tmpfiles-setup.service
-Before=systemd-user-sessions.service display-manager.service cosmic-greeter.service
+Before=systemd-user-sessions.service display-manager.service plasmalogin.service
 
 [Service]
 Type=oneshot

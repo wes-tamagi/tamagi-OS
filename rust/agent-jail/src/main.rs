@@ -40,6 +40,8 @@ const HOME_TOOLS: &[&str] = &[
 ];
 
 const INNER_GUARD_PATH: &str = "/tmp/.tamagi-egress-guard";
+/// The local llama.cpp server (`tamagi ai serve`), tunnelled into airgapped jails.
+const LOCAL_MODEL_PORT: u16 = 9931;
 
 #[derive(Debug, PartialEq)]
 struct Options {
@@ -231,11 +233,13 @@ fn build(o: &Options, place: &Place, root: &Path, cwd: &Path, shadow: Option<&Pa
         a.push("--unshare-net".into());
     }
     if let Some(sock) = &o.egress_sock {
+        // The guard socket is bound in --offline too: there it carries only the
+        // tunnel to the local model (the daemon runs with --local-only).
+        push(&mut a, &[&"--bind", sock, sock]);
+        if let Some(gb) = guard_bin {
+            push(&mut a, &[&"--ro-bind", &gb, &INNER_GUARD_PATH]);
+        }
         if !o.offline {
-            push(&mut a, &[&"--bind", sock, sock]);
-            if let Some(gb) = guard_bin {
-                push(&mut a, &[&"--ro-bind", &gb, &INNER_GUARD_PATH]);
-            }
             let proxy = format!("http://127.0.0.1:{}", o.egress_port);
             for k in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"] {
                 push(&mut a, &[&"--setenv", &k, &proxy]);
@@ -267,6 +271,22 @@ fn build(o: &Options, place: &Place, root: &Path, cwd: &Path, shadow: Option<&Pa
     a
 }
 
+/// The command that runs inside bwrap before the agent: the egress-guard bridge
+/// (proxy port, or 0 in --offline) plus the tunnel to the local model.
+fn bridge_prefix(o: &Options) -> Vec<String> {
+    let Some(sock) = &o.egress_sock else { return Vec::new() };
+    let port = if o.offline { 0 } else { o.egress_port };
+    vec![
+        INNER_GUARD_PATH.to_string(),
+        "--bridge".to_string(),
+        sock.clone(),
+        port.to_string(),
+        "--local-port".to_string(),
+        LOCAL_MODEL_PORT.to_string(),
+        "--".to_string(),
+    ]
+}
+
 fn main() {
     let argv: Vec<String> = env::args().skip(1).collect();
     let o = parse(&argv).unwrap_or_else(|e| fail(&e));
@@ -286,7 +306,7 @@ fn main() {
         }
         p
     });
-    let guard_bin = if o.egress_sock.is_some() && !o.offline {
+    let guard_bin = if o.egress_sock.is_some() {
         let gb = find_egress_guard();
         if gb.is_none() && !o.print {
             fail("egress-guard helper is missing (/usr/libexec/tamagi/egress-guard)");
@@ -321,18 +341,7 @@ fn main() {
         }
         return;
     }
-    let mut final_cmd: Vec<String> = Vec::new();
-    if let Some(sock) = &o.egress_sock {
-        if !o.offline {
-            final_cmd.extend([
-                INNER_GUARD_PATH.to_string(),
-                "--bridge".to_string(),
-                sock.clone(),
-                o.egress_port.to_string(),
-                "--".to_string(),
-            ]);
-        }
-    }
+    let mut final_cmd = bridge_prefix(&o);
     final_cmd.extend(o.command);
 
     let err = Command::new("bwrap").args(&args).arg("--").args(&final_cmd).exec();
@@ -445,6 +454,24 @@ mod tests {
         assert!(has_pair(&a, "TAMAGI_AGENT_JAIL", "1"));
         let n = a.len();
         assert_eq!(a[n - 3..].to_vec(), vec![OsString::from("--setenv"), "A".into(), "1".into()]);
+    }
+
+    #[test]
+    fn the_local_model_is_tunnelled_in_both_airgapped_modes() {
+        let guard = Some(Path::new("/usr/libexec/tamagi/egress-guard"));
+        // Egress-guard mode: proxy port + local-model tunnel.
+        let o = parse(&strs(&["--root", "/proj", "--egress-sock", "/tmp/eg.sock", "--", "opencode"])).unwrap();
+        assert_eq!(bridge_prefix(&o), strs(&[INNER_GUARD_PATH, "--bridge", "/tmp/eg.sock", "18080", "--local-port", "9931", "--"]));
+        // --offline with a (local-only) guard socket: no proxy, no proxy variables, but the tunnel.
+        let o = parse(&strs(&["--offline", "--root", "/proj", "--egress-sock", "/tmp/eg.sock", "--", "opencode"])).unwrap();
+        assert_eq!(bridge_prefix(&o), strs(&[INNER_GUARD_PATH, "--bridge", "/tmp/eg.sock", "0", "--local-port", "9931", "--"]));
+        let a = build(&o, &place("/h"), Path::new("/proj"), Path::new("/proj"), None, guard);
+        assert!(a.iter().any(|x| x == "--unshare-net"));
+        assert!(has_triple(&a, "--bind", "/tmp/eg.sock", "/tmp/eg.sock"));
+        assert!(!a.iter().any(|x| x == "HTTPS_PROXY" || x == "TAMAGI_EGRESS_GUARD"));
+        // Without a socket nothing runs before the agent.
+        let o = parse(&strs(&["--offline", "--root", "/proj", "--", "opencode"])).unwrap();
+        assert!(bridge_prefix(&o).is_empty());
     }
 
     #[test]

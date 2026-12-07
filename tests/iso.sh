@@ -83,7 +83,7 @@ case "$MODE" in
         [[ -f $DISK ]] || { echo "no installed disk: run just test-iso first" >&2; exit 1; }
         qemu "${disk_args[@]}" "${window[@]}"
         exit ;;
-    auto|--skl|--skl-os|--extra-disks|--luks|--tpm|--tpm-pin|--upgrade|--preserve-home|--pt|--en|--es|--fr|--verify|--verify-skl|--verify-skl-os|--verify-luks|--verify-tpm|--rollback) ;;
+    auto|--skl|--extra-disks|--luks|--tpm|--tpm-pin|--upgrade|--preserve-home|--pt|--en|--es|--fr|--verify|--verify-skl|--verify-luks|--verify-tpm|--rollback) ;;
     *) echo "unknown mode: $MODE" >&2; exit 2 ;;
 esac
 
@@ -164,7 +164,6 @@ append+=" tamagi.autoinstall=/dev/vda tamagi.autoinstall.kargs=console=tty0,cons
 [[ $MODE == --tpm-pin ]] && append+=" tamagi.autoinstall.tpm=pin tamagi.autoinstall.tpmpin=$TPM_PIN"
 [[ $MODE == --preserve-home ]] && append+=" tamagi.autoinstall.preserve_home=1"
 [[ $MODE == --skl ]] && append+=" tamagi.edition=skl tamagi.autoinstall.student=aluno tamagi.autoinstall.homepage=https://escola.tamagi.test"
-[[ $MODE == --skl-os ]] && append+=" tamagi.edition=skl-os tamagi.autoinstall.student=aluno tamagi.autoinstall.homepage=https://escola.tamagi.test"
 [[ $MODE == --extra-disks ]] && append+=" tamagi.autoinstall.extra_disks=mnt"
 if [[ $MODE == --upgrade ]]; then
     # Local registry (no TLS) with the "v2": the Tamagi image + one file. From the VM,
@@ -256,7 +255,6 @@ luks=()
 [[ $MODE == --tpm-pin ]] && luks=(--tpm-pin "$TPM_PIN")
 [[ $MODE == --preserve-home ]] && luks+=(--preserved-file /var/home/tamagi/preserved-marker.txt)
 [[ $MODE == --skl || $MODE == --verify-skl ]] && luks+=(--skl)
-[[ $MODE == --skl-os || $MODE == --verify-skl-os ]] && luks+=(--skl --skl-name SKL)
 [[ $MODE == --extra-disks ]] && luks+=(--extra-mount /mnt/dados/extra-marker.txt)
 [[ $MODE == --en || $MODE == --pt || $MODE == --es || $MODE == --fr ]] && luks+=(--lang "${MODE#--}")
 # Without a language option, the ISO installs in the image's default language (en; pt in the :ptbr variant).

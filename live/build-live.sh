@@ -3,7 +3,7 @@
 # Runs inside the build (live/Containerfile). The live environment is the
 # system itself, with: the installer (tamagi-welcome --install, the same
 # libcosmic window as the first login), an initramfs that knows how to boot
-# from an ISO, and a passwordless "live" user that logs straight into COSMIC.
+# from an ISO, and a passwordless "live" user that logs straight into Plasma.
 set -euo pipefail
 
 CTX=/ctx/live
@@ -15,31 +15,32 @@ command -v tamagi-welcome >/dev/null || { echo "the installer window (tamagi-wel
 
 # ── Live session files ──────────────────────────────────────────────────
 cp -a "$CTX/files/." /
-chmod 755 /usr/libexec/tamagi-install /usr/libexec/tamagi-autoinstall /usr/libexec/tamagi-installer-launch /usr/libexec/tamagi-verify-media /usr/libexec/tamagi-detect-home
-desktop-file-validate /usr/share/applications/tamagi-installer.desktop /etc/xdg/autostart/tamagi-installer.desktop
+chmod 755 /usr/libexec/tamagi-install /usr/libexec/tamagi-autoinstall /usr/libexec/tamagi-installer-launch /usr/libexec/tamagi-installer-session /usr/libexec/tamagi-verify-media /usr/libexec/tamagi-detect-home
+desktop-file-validate /usr/share/applications/tamagi-installer.desktop
+# A session file (DesktopNames, like Plasma's own) is not an app entry: check its Exec only.
+grep -qx "Exec=/usr/libexec/tamagi-installer-session" /usr/share/wayland-sessions/tamagi-installer.desktop
 cat > /etc/tamagi-live.conf <<CONF
 # Where the installer takes the system from and where the installed system looks.
 PAYLOAD_DIR=/run/initramfs/live/tamagi-oci
 TARGET_IMGREF=${TARGET_IMGREF:-}
 SKL_TARGET_IMGREF=${SKL_TARGET_IMGREF:-}
-SKL_FORK_TARGET_IMGREF=${SKL_FORK_TARGET_IMGREF:-}
 CONF
 # "We are on the media" marker: the first-login assistant does not appear here.
 echo 'f /run/tamagi-live 0644 root root -' > /usr/lib/tmpfiles.d/tamagi-live.conf
 systemctl enable tamagi-autoinstall.service
 
-# ── Live user: no password, logs straight into COSMIC ───────────────────
+# ── Live user: no password, logs straight into the installer session ────
 useradd --create-home --comment "Tamagi Live" --groups wheel live
 passwd -d live >/dev/null
 echo 'live ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/tamagi-live
 chmod 440 /etc/sudoers.d/tamagi-live
-cat >> /etc/greetd/cosmic-greeter.toml <<'TOML'
-
-# Install media: logs straight into the live user session.
-[initial_session]
-command = "start-cosmic"
-user = "live"
-TOML
+install -Dm644 /dev/stdin /etc/plasmalogin.conf.d/10-tamagi-live.conf <<'INI'
+# Install media: the installer alone in KWin (tamagi-installer-session);
+# closing it opens Plasma.
+[Autologin]
+User=live
+Session=tamagi-installer
+INI
 # The live session (panel, installer window) in English with a US keyboard,
 # Tamagi's default language; the installer asks for the language right at the
 # start and the installed system gets whatever is chosen.
@@ -89,11 +90,26 @@ systemctl mask \
     lvm2-monitor.service lvm-devices-import.service lvm-devices-import.path \
     raid-check.timer 2>/dev/null || true
 # The screen does not turn off and the computer does not suspend mid-install.
-idle=/usr/share/cosmic/com.system76.CosmicIdle/v1
-install -d "$idle"
-echo 'None' > "$idle/screen_off_time"
-echo 'None' > "$idle/suspend_on_ac_time"
-echo 'None' > "$idle/suspend_on_battery_time"
+install -Dm644 /dev/stdin /etc/xdg/powerdevilrc <<'INI'
+[AC][Display]
+TurnOffDisplayWhenIdle=false
+DimDisplayWhenIdle=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[Battery][Display]
+TurnOffDisplayWhenIdle=false
+DimDisplayWhenIdle=false
+
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=0
+INI
+install -Dm644 /dev/stdin /etc/xdg/kscreenlockerrc <<'INI'
+[Daemon]
+Autolock=false
+LockOnResume=false
+INI
 
 # ── Live initramfs: lean (without the installed-system modules that balloon to
 #    270+ MB and slow down dracut-initqueue on USB 2.0 sticks) and with explicit

@@ -17,16 +17,16 @@ Run from the repository root, in this order. Each step depends on the previous o
 | 1 | `just lint` | ShellCheck, Python AST, anti-legacy CLI grep, and `pt/es/fr` i18n coverage | Anything at runtime |
 | 2 | `just build` | `Tamagi-DxAI` OCI image builds, `cargo test --release --locked` passes inside build, `bootc container lint` + `rechunk` pass | That it boots |
 | 3 | `just test` | Files, services, commands, and logic inside `Tamagi-DxAI` (`tests/image.sh`) | A real boot (`systemd` is not running) |
-| 4 | `just test-desktop` | COSMIC session starts under Xvfb and `cosmic-bg` renders the wallpaper | Real GPU/DRM drivers |
+| 4 | `just test-desktop` | KWin (virtual backend) + plasmashell start for a new user and apply the Tamagi layout (menu icon, pinned apps) | Real GPU/DRM drivers, the login screen |
 | 5 | `just test-installer-ui` | `tamagi-welcome --install` renders all pages in dark + light themes and produces valid answers | Real disk partitioning |
-| 6 | `just build-skl` / `just test-skl` | `Tamagi-SKL` builds and passes `tests/image.sh` | Classroom hardware |
-| 7 | `just build-skl-fork` / `just test-skl-fork` | Standalone `SKL` fork (`skl-os`) builds and passes `tests/image.sh` | Classroom hardware |
-| 8 | `just build-iso` | Multi-edition live ISO (`output/imagens_iso/tamagi_nova.iso`) is assembled from the built images | That it installs |
-| 9 | `just test-iso` | Unattended VM install + boot of `Tamagi-DxAI` ISO passes `tests/vm_check.py` | Real hardware, Secure Boot keys, GPUs |
+| 5b | `just test-firstrun-ui` | The first-login window (`tamagi-welcome`) renders its 10 pages in dark + light themes with the stub back ends (`output/firstrun-shots`) | Real installs |
+| 6 | `just build-skl` / `just test-skl` | `SKL` (the school edition) builds and passes `tests/image.sh` | Classroom hardware |
+| 7 | `just build-iso` | Multi-edition live ISO (`output/imagens_iso/tamagi_nova.iso`) is assembled from the built images | That it installs |
+| 8 | `just test-iso` | Unattended VM install + boot of `Tamagi-DxAI` ISO passes `tests/vm_check.py` | Real hardware, Secure Boot keys, GPUs |
 
 ### Optional / targeted VM checks
 
-- **SKL editions ISO:** `just test-iso-skl` and `just test-iso-skl-fork`
+- **SKL ISO:** `just test-iso-skl`
 - **Installer, disk layout, `/var/home`:** `just test-preserve-home`
 - **Update, rollback, boot-check, timers:** `just test-upgrade`
 - **Live boot, dracut, kernel cmdline:** inspect `output/imagens_iso/vm-install.log` for `dracut Warning` / `deprecated` after `just test-iso`

@@ -3,82 +3,31 @@
 Yes	Oui
 No	Non
 Welcome to Tamagi	Bienvenue dans Tamagi
-Atomic system: the host is read-only and updates itself.	Système atomique : l'hôte est en lecture seule et se met à jour tout seul.
-Apps via Flatpak, browsers and packages in distrobox boxes, local AI.	Applications par Flatpak, navigateurs et paquets dans des boîtes distrobox, IA locale.
 Appearance	Apparence
 Theme	Thème
 Bar	Barre
-centro — one bar at the bottom, apps in the center	centro — une barre en bas, applications au centre
-classico — one bar at the bottom, apps on the left	classico — une barre en bas, applications à gauche
-cosmic — panel on top and dock at the bottom	cosmic — panneau en haut et dock en bas
 Windows	Fenêtres
-Arrange windows side by side automatically (tiling)?	Disposer automatiquement les fenêtres côte à côte (tiling) ?
 Floating	Flottantes
-Super+Y switches between the two modes at any time.	Super+Y bascule entre les deux modes à tout moment.
 Browser	Navigateur
-Browsers live in an Fedora box (distrobox), with the computer's	Les navigateurs vivent dans une boîte Fedora (distrobox), avec la carte graphique
-graphics card and without touching the host. Chrome is set up on first use	de l'ordinateur et sans toucher à l'hôte. Chrome est préparé à la première utilisation
-(downloads about 600 MB).	(télécharge environ 600 Mo).
-That didn't work (no network?). It will be set up when you open the browser.	Impossible pour l'instant (pas de réseau ?). Il sera préparé à l'ouverture du navigateur.
-Later: open the browser, or run tamagi-browser setup	Plus tard : ouvrez le navigateur, ou lancez tamagi-browser setup
-Development box (distrobox)	Boîte de développement (distrobox)
-The host takes no packages: command-line tools live in a box.	L'hôte ne reçoit pas de paquets : les outils en ligne de commande vivent dans une boîte.
 not now	pas maintenant
-Which distro for the 'dev' box?	Créer la boîte « dev » avec quelle distribution ?
-Languages and tools (mise)	Langages et outils (mise)
-mise is the default manager for languages and development tools:	mise est le gestionnaire par défaut des langages et outils de développement :
-it installs into your user account, switches versions per project folder and updates itself.	il installe les outils dans votre compte, change de version par dossier de projet et se met à jour tout seul.
-Install now? (space selects, Enter confirms; may be left empty)	Installer maintenant ? (espace coche, Entrée confirme ; peut rester vide)
-That didn't work (no network?). Later: mise use -g node@lts	Impossible pour l'instant (pas de réseau ?). Plus tard : mise use -g node@lts
-Later: mise use -g node@lts python@latest   ·   mise ls	Plus tard : mise use -g node@lts python@latest   ·   mise ls
 Encrypted disk	Disque chiffré
-Local AI (llama.cpp)	IA locale (llama.cpp)
-Later: tamagi ai setup	Plus tard : tamagi ai setup
 Done	Terminé
-Super+K shows the shortcuts · Super+A quick actions · Super+Alt+Space opens the menu.	Super+K affiche les raccourcis · Super+A actions rapides · Super+Alt+Espace ouvre le menu.
 press any key to close	une touche pour fermer
-Set up Chrome now?	Préparer Chrome maintenant ?
-Unlock the disk with the TPM chip at boot, without typing the password?	Déverrouiller le disque avec la puce TPM au démarrage, sans saisir le mot de passe ?
-Download a model now? (the download may take a few minutes)	Télécharger un modèle maintenant ? (le téléchargement peut prendre quelques minutes)
-press any key to continue	une touche pour continuer
 Format	Format
-package name or file path	nom du paquet ou chemin du fichier
 app name (e.g. gimp, spotify, vscode)	nom de l'application (ex. : gimp, spotify, vscode)
 Choose the app	Choisissez l'application
-e.g. node@lts, python@3.13, go, rust	ex. : node@lts, python@3.13, go, rust
-Roll back to the previous image on the next boot?	Revenir à l'image précédente au prochain démarrage ?
-Log out?	Fermer la session ?
-Restart the computer?	Redémarrer l'ordinateur ?
-Shut down the computer?	Éteindre l'ordinateur ?
-Graphical app (Flatpak)	Application graphique (Flatpak)
-deb, rpm, Arch or Omarchy package (subsystem)	Paquet deb, rpm, Arch ou Omarchy (sous-système)
-Browser (Chrome, Firefox, Brave, Edge, Vivaldi)	Navigateur (Chrome, Firefox, Brave, Edge, Vivaldi)
-Web app (site as an application)	Application web (site utilisé comme une application)
-Games (Steam, Lutris, Heroic)	Jeux (Steam, Lutris, Heroic)
-Language or runtime (mise)	Langage ou runtime (mise)
 LazyVim on Neovim	LazyVim dans Neovim
-Another AI agent	Un autre agent d'IA
 Back	Retour
-Talk to the agent	Discuter avec l'agent
-Chat in the web interface	Chat dans l'interface web
 Code with opencode	Programmer avec opencode
 Claude Code	Claude Code
-Install or change model	Installer ou changer de modèle
 Status	État
 Wallpaper	Fond d'écran
-Bar style	Style de la barre
 System language	Langue du système
 Update everything	Tout mettre à jour
-Image status	État de l'image
-Go back to the previous version	Revenir à la version précédente
 Automatic updates	Mises à jour automatiques
 Virtual machines	Machines virtuelles
 Boot health	Santé du démarrage
-System in a file (tamagi diff)	Système dans un fichier (tamagi diff)
-Security (hardening)	Sécurité (durcissement)
-Free up space	Libérer de l'espace
 Machine information	Informations sur la machine
-Redo the initial setup	Refaire la configuration initiale
 Shut down	Éteindre
 Lock	Verrouiller
 Suspend	Mettre en veille
@@ -93,15 +42,17 @@ Quit	Quitter
 AI	IA
 Tamagi	Tamagi
 unknown language	langue inconnue
-takes effect at the next login (log out and back in).	prend effet à la prochaine connexion (fermez la session et reconnectez-vous).
 Theme applied	Thème appliqué
-↑↓ choose · Enter confirms · Esc goes back	↑↓ choisir · Entrée valide · Échap revient
-Super+Space opens the menu · Super+K shows shortcuts · Super+A quick actions.	Super+Espace ouvre le menu · Super+K affiche les raccourcis · Super+A actions rapides.
 e.g. rust@latest, node@lts, python@3.13, go	ex. : rust@latest, node@lts, python@3.13, go
 error	erreur
 This machine	Cette machine
+recommended here	recommandé ici
 no .gguf file found	aucun fichier .gguf trouvé
 Already installed	Déjà installé
+the download is not a GGUF model file (a web page?)	le téléchargement n'est pas un fichier de modèle GGUF (une page web ?)
+Merging the model parts	Fusion des parties du modèle
+could not merge the model parts	impossible de fusionner les parties du modèle
+not enough free space to merge the model parts	espace libre insuffisant pour fusionner les parties du modèle
 Downloading	Téléchargement
 unknown preset	profil inconnu
 No models installed. Run: tamagi ai setup	Aucun modèle installé. Lancez : tamagi ai setup
@@ -119,7 +70,6 @@ Context	Contexte
 Models	Modèles
 Memory	Mémoire
 Loaded	Chargés
-Quarantined digest detected; update cancelled	Digest en quarantaine détecté ; mise à jour annulée
 Update blocked by quarantine	Mise à jour bloquée par quarantaine
 The available image is the same one that failed the previous boot. Waiting for a newer build.	L'image disponible est celle qui a échoué au démarrage précédent. En attente d'une nouvelle version.
 System (atomic image)	Système (image atomique)
@@ -128,21 +78,18 @@ Could not update the image. If installed from a local build, publish it first	Im
 Image layers (tamagi-layer)	Couches sur l'image (tamagi-layer)
 On battery: deferring until next run.	Sur batterie : reporté à la prochaine exécution.
 Box	Boîte
-Runtimes (mise)	Runtimes (mise)
 System update ready	Mise à jour du système prête
 It will take effect the next time you reboot.	Elle prendra effet au prochain redémarrage.
 next	prochaine
 missing	absente
 System (image, applied on boot)	Système (image, appliquée au démarrage)
 User Flatpaks	Flatpaks de l'utilisateur
-Subsystems and mise	Sous-systèmes et mise
 Quarantined digests	Digests en quarantaine
 A new image is staged: reboot to apply.	Une nouvelle image est prête : redémarrez pour l'appliquer.
 This machine uses the previous disk layout (GRUB). Updates keep arriving, but the full system needs a clean install from the new ISO.	Cette machine utilise l'ancien schéma de disque (GRUB). Les mises à jour continuent d'arriver, mais le système complet exige une installation propre depuis la nouvelle ISO.
 No quarantined digests.	Aucun digest en quarantaine.
 Quarantine cleared.	Quarantaine vidée.
 Flatpaks	Flatpaks
-Subsystems and distrobox boxes (deb, rpm and others)	Sous-systèmes et boîtes distrobox (deb, rpm et autres)
 Finished with failures in	Terminé avec des erreurs dans
 Everything is up to date.	Tout est à jour.
 Health check	Contrôle de santé
@@ -205,58 +152,19 @@ Development database	Base de données de développement
 unknown database	base de données inconnue
 database not installed	base de données non installée
 Database removed	Base de données supprimée
-Reminder	Rappel
-Reminder in	Rappel dans
-Reminders cancelled	Rappels annulés
 No database installed	Aucune base de données installée
-Tea is ready	Le thé est prêt
-Done. Open a new terminal (or run: hash -r) and check with	Terminé. Ouvrez un nouveau terminal (ou lancez : hash -r) et vérifiez avec
-Development environments (space selects, Enter installs)	Environnements de développement (espace sélectionne, Entrée installe)
 monospace font not found	police à chasse fixe introuvable
 Font	Police
 new terminals already use it	les nouveaux terminaux l'utilisent déjà
 Monospace font	Police à chasse fixe
 invalid name	nom invalide
-there are VMs created from the current image; remove them first	des VM ont été créées à partir de l'image actuelle ; supprimez-les d'abord
 not enough memory	mémoire insuffisante
-could not reach the Pop!_OS API	impossible de joindre l'API de Pop!_OS
-unexpected answer from the Pop!_OS API	réponse inattendue de l'API de Pop!_OS
-Downloading Pop!_OS	Téléchargement de Pop!_OS
-the ISO does not match System76's SHA256	l'ISO ne correspond pas au SHA256 de System76
-No 3D acceleration; using plain virtio video	Pas d'accélération 3D ; vidéo virtio simple
-VM does not exist	La VM n'existe pas
-The VM already exists	La VM existe déjà
-a disk with that name already exists	un disque portant ce nom existe déjà
-The VM is open in virt-manager: install Pop!_OS as usual.	La VM est ouverte dans virt-manager : installez Pop!_OS normalement.
-When you finish and shut the VM down, build the compact image with	Une fois terminé et la VM éteinte, créez l'image compacte avec
-shut the VM down first	éteignez d'abord la VM
-could not find the VM's disk	disque de la VM introuvable
-this VM is already a clone of the image; compact the VM where Pop!_OS was installed	cette VM est déjà un clone de l'image ; compactez la VM où Pop!_OS a été installé
-Compacting (the original VM's disk is not changed)…	Compactage (le disque de la VM d'origine n'est pas modifié)…
-Pop!_OS VM image ready	Image Pop!_OS pour VM prête
-New VM from it	Nouvelle VM à partir d'elle
-there is no compact image yet	pas encore d'image compacte
-VM created	VM créée
-compact image	image compacte
-Delete the VM and its disk? The compact template is kept.	Supprimer la VM et son disque ? Le modèle compact est conservé.
-VM removed	VM supprimée
-not a qcow2 image	ce n'est pas une image qcow2
-ISO deleted	ISO supprimée
-What to install	Que installer
-The system comes lean: pick what you want now. Everything else stays one	Le système est léger : choisissez ce que vous voulez maintenant. Le reste reste à un
-click away later, in Super+Space (Install).	clic plus tard, dans Super+Espace (Installer).
-Chrome — browser, in a Fedora box	Chrome — navigateur, dans une boîte Fedora
 Claude Code — Anthropic's coding agent	Claude Code — agent de programmation d'Anthropic
-Antigravity — Google's agentic IDE, with Chrome	Antigravity — IDE agentique de Google, avec Chrome
 Space toggles · Enter installs · nothing selected: installs nothing	Espace coche/décoche · Entrée installe · rien de coché : rien n'est installé
-Not now. Later: claude	Pas maintenant. Plus tard : claude
-Not now. Later: tamagi-antigravity	Pas maintenant. Plus tard : tamagi-antigravity
-Not now (no network?). Later: Super+Space, Install.	Pas maintenant (pas de réseau ?). Plus tard : Super+Espace, Installer.
 OnlyOffice — documents, spreadsheets and presentations	OnlyOffice — documents, tableurs et présentations
 Bottles — Windows programs (Wine)	Bottles — programmes Windows (Wine)
 Mission Center — system monitor	Mission Center — moniteur système
 DistroShelf — distrobox boxes with a GUI	DistroShelf — boîtes distrobox en interface graphique
-COSMIC Tweaks — extra COSMIC settings	COSMIC Tweaks — réglages supplémentaires de COSMIC
 Examine — hardware information	Examine — informations sur le matériel
 Antigravity is Google software and is downloaded now, on your machine (Google's terms).	Antigravity est un logiciel Google, téléchargé maintenant sur votre machine (conditions de Google).
 Antigravity installed. It is already in the launcher.	Antigravity installé. Il apparaît déjà dans le lanceur.
@@ -272,31 +180,17 @@ system read-only	système en lecture seule
 WITH network	AVEC réseau
 The program finished	Le programme s'est terminé
 The jail was deleted.	La prison a été supprimée.
-The system comes lean: pick your apps now. They download in the background	Le système est léger : choisissez vos applications maintenant. Elles se téléchargent en arrière-plan
-while you carry on; everything else stays in Super+Space (Install).	pendant que vous continuez ; le reste reste dans Super+Espace (Installer).
 Browsers	Navigateurs
 Office	Bureautique
 Communication	Communication
 Creative	Création
 Games	Jeux
 Development	Développement
-Install the recommended set	Installer la sélection recommandée
-Pick app by app	Choisir appli par appli
 Apps	Applications
-Installing in the background: you can carry on. A notification tells you when it's done.	Installation en arrière-plan : vous pouvez continuer. Une notification vous préviendra à la fin.
-Could not start now. Later: Super+Space, Install.	Impossible de commencer maintenant. Plus tard : Super+Espace, Installer.
-Later: Super+Space, Install.	Plus tard : Super+Espace, Installer.
-Installing in the background	Installation en arrière-plan
-Nothing being installed	Rien en cours d'installation
-waiting for the internet connection	en attente de la connexion internet
 default browser	navigateur par défaut
 Your apps are ready	Vos applications sont prêtes
-Everything you picked at first login has been installed.	Tout ce que vous avez choisi à la première connexion est installé.
-Some apps were not installed	Certaines applications n'ont pas été installées
-try again from Super+Space (Install).	réessayez depuis Super+Espace (Installer).
 Pika Backup — backups to a disk or server	Pika Backup — sauvegardes vers un disque ou un serveur
 Firefox — Mozilla's browser	Firefox — navigateur de Mozilla
-Brave — browser with ad blocking	Brave — navigateur avec blocage des publicités
 LibreOffice — documents, spreadsheets and presentations	LibreOffice — documents, tableurs et présentations
 Thunderbird — email and calendar	Thunderbird — e-mail et agenda
 Bitwarden — password manager	Bitwarden — gestionnaire de mots de passe
@@ -308,17 +202,12 @@ GIMP — image editing	GIMP — retouche d'images
 Inkscape — vector drawing	Inkscape — dessin vectoriel
 VLC — videos and music	VLC — vidéos et musique
 Spotify — music	Spotify — musique
-Steam — game store and library	Steam — boutique et bibliothèque de jeux
 Heroic — Epic, GOG and Amazon games	Heroic — jeux Epic, GOG et Amazon
 Podman Desktop — containers with a GUI	Podman Desktop — conteneurs en interface graphique
 Zed — code editor	Zed — éditeur de code
 Flatseal — Flatpak app permissions	Flatseal — permissions des applications Flatpak
 Warehouse — manage Flatpak apps	Warehouse — gérer les applications Flatpak
 Loupe — images	Loupe — images
-CPU and memory monitor in the bar	Moniteur CPU et mémoire dans la barre
-Weather in the bar	Météo dans la barre
-Clipboard history	Historique du presse-papiers
-Papers — PDF and documents	Papers — PDF et documents
 Update cancelled by Secure Boot: the Universal Blue key is missing.	Mise à jour annulée par Secure Boot : la clé Universal Blue manque.
 password	mot de passe
 Privacy mode is already on	Le mode confidentialité est déjà activé
@@ -328,22 +217,7 @@ Camera and microphones off, Bluetooth and local network closed.	Caméra et micro
 Privacy mode is already off	Le mode confidentialité est déjà désactivé
 Privacy mode off	Mode confidentialité désactivé
 Everything is back as it was.	Tout est revenu comme avant.
-Guest session on: pick Convidado (Guest) on the login screen (no password).	Session invité activée : choisissez Convidado (Invité) à l'écran de connexion (sans mot de passe).
-Guest session off	Session invité désactivée
-Guest session on	Session invité activée
-theme: tamagi-theme list · wallpaper: mon, seigaiha, asanoha, byobu, shippo, hinode, uroko, ondas	thème : tamagi-theme list · fond : mon, seigaiha, asanoha, byobu, shippo, hinode, uroko, ondas
-in the Fedora box: chrome, firefox, brave, edge, vivaldi	dans la boîte Fedora : chrome, firefox, brave, edge, vivaldi
-Flathub or COSMIC repository IDs	IDs Flathub ou du dépôt COSMIC
-global languages and tools, as in `mise use -g`	langages et outils globaux, comme avec `mise use -g`
-tamagi-pkg subsystems (omarchy uses the Arch box)	sous-systèmes tamagi-pkg (omarchy utilise la boîte Arch)
-name = distro (fedora, arch, popos, ubuntu, alma, rocky, opensuse, debian, alpine)	nom = distro (fedora, arch, popos, ubuntu, alma, rocky, opensuse, debian, alpine)
-Fedora packages layered over the image (tamagi-layer): name = [packages]	paquets Fedora superposés à l'image (tamagi-layer) : nom = [paquets]
 name = URL	nom = URL
-seguranca: equilibrado or estrito · desempenho: eco, balanced, performance or latency	seguranca : equilibrado ou estrito · desempenho : eco, balanced, performance ou latency
-servicos.seguranca must be equilibrado or estrito	servicos.seguranca doit être equilibrado ou estrito
-servicos.desempenho must be eco, balanced, performance or latency	servicos.desempenho doit être eco, balanced, performance ou latency
-Your system described in a single file.	Votre système décrit dans un seul fichier.
-create the file from the current state	crée le fichier à partir de l'état actuel
 print or save the current state	affiche ou enregistre l'état actuel
 show what is missing	affiche ce qui manque
 apply what is missing	applique ce qui manque
@@ -388,25 +262,16 @@ needs password	mot de passe requis
 On this machine and outside the file	Sur cette machine et hors du fichier
 nothing is removed	rien n'est supprimé
 Apply?	Appliquer ?
-Run `tamagi diff` to see what is still missing.	Lancez `tamagi diff` pour voir ce qui reste.
-The default box is Fedora (with sqlite, rust/cargo, node/npm, python, and compilers).	La boîte par défaut est Fedora (avec sqlite, rust/cargo, node/npm, python et compilateurs).
-Create development box with which distro?	Créer la boîte de développement avec quelle distro ?
-Could not create it now (no network?). Later: tamagi-devbox	Création impossible maintenant (pas de réseau ?). Plus tard : tamagi-devbox
 Tamagi tools updated immediately; full desktop on next login.	outils Tamagi mis à jour immédiatement ; bureau complet à la prochaine connexion.
 usage	utilisation
-development boxes (Fedora default + multi-distro)	boîtes de développement (Fedora par défaut + multi-distro)
 choose a distro and create the box	choisit la distro et crée la boîte
 enter the box (default: dev)	entre dans la boîte (par défaut : dev)
-install sqlite, rust/cargo, node/npm, python, gcc	installe sqlite, rust/cargo, node/npm, python, gcc
-list supported distros	liste les distros prises en charge
-list created boxes	liste les boîtes créées
 update packages in box(es)	met à jour les paquets des boîtes
 remove the box (home files stay)	supprime la boîte (les fichiers personnels restent)
 Distros	Distros
 unexpected argument	argument inattendu
 Box already exists	La boîte existe déjà
 Creating development box	Création de la boîte de développement
-Installing development tools (sqlite, rust/cargo, node/npm, python, compilers)…	Installation des outils de développement (sqlite, rust/cargo, node/npm, python, compilateurs)…
 Box ready	Boîte prête
 Enter	Entrer
 Box does not exist	La boîte n'existe pas
@@ -416,32 +281,13 @@ Updating box	Mise à jour de la boîte
 Delete this box? Files in your home folder stay.	Supprimer cette boîte ? Les fichiers de votre dossier personnel restent.
 Box removed	Boîte supprimée
 Choose development box distro (default: fedora)	Choisissez la distro de la boîte de développement (par défaut : fedora)
-Fedora 45 (default — sqlite, rust/cargo, node/npm, python, gcc/cmake)	Fedora 45 (par défaut — sqlite, rust/cargo, node/npm, python, gcc/cmake)
-Arch Linux (rolling — pacman, base-devel, rust, node/npm, sqlite)	Arch Linux (rolling — pacman, base-devel, rust, node/npm, sqlite)
-Pop!_OS 24.04 (apt.pop-os.org + Ubuntu 24.04 — rust, node/npm, sqlite)	Pop!_OS 24.04 (apt.pop-os.org + Ubuntu 24.04 — rust, node/npm, sqlite)
-Ubuntu 26.04 LTS (apt — build-essential, rust, node/npm, sqlite)	Ubuntu 26.04 LTS (apt — build-essential, rust, node/npm, sqlite)
-AlmaLinux 9 (RHEL/Enterprise — dnf/EPEL, rust, node/npm, sqlite)	AlmaLinux 9 (RHEL/Enterprise — dnf/EPEL, rust, node/npm, sqlite)
-Rocky Linux 9 (RHEL/Enterprise — dnf/EPEL, rust, node/npm, sqlite)	Rocky Linux 9 (RHEL/Enterprise — dnf/EPEL, rust, node/npm, sqlite)
-openSUSE Tumbleweed (zypper — rust, node/npm, sqlite)	openSUSE Tumbleweed (zypper — rust, node/npm, sqlite)
-Debian 13 Trixie (apt — stable, rust, node/npm, sqlite)	Debian 13 Trixie (apt — stable, rust, node/npm, sqlite)
-Alpine Linux (musl, ultra-light — apk, rust, node/npm, sqlite)	Alpine Linux (musl, ultraléger — apk, rust, node/npm, sqlite)
-browsers in the Fedora box (distrobox)	navigateurs dans la boîte Fedora (distrobox)
 open the default browser	ouvre le navigateur par défaut
-open a specific browser (chrome, firefox, brave, edge, vivaldi)	ouvre un navigateur spécifique (chrome, firefox, brave, edge, vivaldi)
 open in an isolated profile (creates if missing)	ouvre dans un profil isolé (le crée si absent)
-create profile and menu shortcut	crée le profil et un raccourci dans le menu
-USB security key (FIDO2) diagnostics	diagnostic de clé de sécurité USB (FIDO2)
-create the box and install Chrome	crée la boîte et installe Chrome
 set the system default browser	définit le navigateur par défaut du système
-box, browsers, and hardware video acceleration	boîte, navigateurs et accélération vidéo
-update the box and browsers	met à jour la boîte et les navigateurs
-open a shell in the box	ouvre un shell dans la boîte
-delete the box (profiles and downloads stay)	supprime la boîte (profils et téléchargements restent)
 In menu	Dans le menu
 Installing	Installation de
 Creating browser box	Création de la boîte des navigateurs
 Setting up hardware video, fonts, and locale	Préparation de la vidéo matérielle, des polices et de la langue
-Browser ready. Acceleration status	Navigateur prêt. État de l'accélération
 is not installed	n'est pas installé
 invalid profile name	nom de profil invalide
 No profiles yet. Create one with	Aucun profil. Créez-en un avec
@@ -457,7 +303,6 @@ accessible to your user on host	accessible pour votre utilisateur sur l'hôte
 opens from inside box	s'ouvre depuis la boîte
 NO	NON
 none. Plug in the key and run again.	aucune. Branchez la clé et relancez.
-Box does not exist yet	La boîte n'existe pas encore
 Plug in the security key BEFORE opening the browser.	Branchez la clé AVANT d'ouvrir le navigateur.
 Default browser	Navigateur par défaut
 not created yet	pas encore créée
@@ -465,9 +310,6 @@ Default	Par défaut
 Options	Options
 default (hardware video acceleration on)	par défaut (accélération vidéo activée)
 Profiles	Profils
-Delete the box and its browsers? Profiles and downloads stay.	Supprimer la boîte et ses navigateurs ? Profils et téléchargements restent.
-Box deleted. To recreate	Boîte supprimée. Pour recréer
-Could not set up the browser (no network?). Press any key to close.	Impossible de préparer le navigateur (pas de réseau ?). Une touche pour fermer.
 system hardening	durcissement du système
 what is active right now	ce qui est actif maintenant
 enable strict mode (asks password; applies after reboot)	active le mode strict (mot de passe requis ; après redémarrage)
@@ -505,7 +347,7 @@ only build the file (-o <file>), without installing	génère seulement le fichie
 mkfs.erofs missing (erofs-utils package)	mkfs.erofs manquant (paquet erofs-utils)
 nothing to do: all requested packages are already in the image	rien à faire : tout est déjà dans l'image
 these base image packages would be upgraded by the layer:	ces paquets de l'image seraient mis à jour par la couche :
-update the system first (tamagi-update) or retry with --allow-upgrade	mettez d'abord le système à jour (tamagi-update) ou réessayez avec --allow-upgrade
+update the system first (tamagi update) or retry with --allow-upgrade	mettez d'abord le système à jour (tamagi update) ou réessayez avec --allow-upgrade
 packages install nothing into /usr	les paquets n'installent rien dans /usr
 specify at least one package	indiquez au moins un paquet
 invalid package	paquet invalide
@@ -526,31 +368,9 @@ Layers disabled. To re-enable	Couches désactivées. Pour réactiver
 No disabled layers.	Aucune couche désactivée.
 Layers re-enabled.	Couches réactivées.
 /usr is writable until the next reboot; all changes vanish on reboot.	/usr est inscriptible jusqu'au prochain redémarrage ; tout changement disparaît au redémarrage.
-deb, rpm, Arch, and Omarchy packages in subsystems (distrobox)	paquets deb, rpm, Arch et Omarchy en sous-systèmes (distrobox)
-install and export GUI apps to the menu	installe et ajoute les apps au menu
 remove	supprime
 search	recherche
-packages you installed	paquets que vous avez installés
-update subsystem(s)	met à jour les sous-systèmes
-run a command inside the subsystem	exécute une commande du sous-système
-export command to host (~/.local/bin)	exporte la commande sur l'hôte (~/.local/bin)
-open a shell in the subsystem	ouvre un shell dans le sous-système
-existing subsystems	sous-systèmes existants
-(re)configure the Omarchy repository	(re)configure le dépôt Omarchy
-Creating subsystem	Création du sous-système
-warning: could not configure the Omarchy repo (no network?). Later: tamagi-pkg omarchy	avertissement : dépôt Omarchy non configuré (pas de réseau ?). Plus tard : tamagi-pkg omarchy
-app in menu	app dans le menu
-cannot install file	impossible d'installer le fichier
-specify what to install	indiquez quoi installer
-Installed in	Installé dans
-Terminal commands	Commandes terminal
-specify what to remove	indiquez quoi supprimer
-subsystem does not exist	le sous-système n'existe pas
-specify what to search	indiquez quoi rechercher
-Updating subsystem	Mise à jour du sous-système
 created	créé
-(created on first use)	(créé à la première utilisation)
-specify the command	indiquez la commande
 App name (e.g. WhatsApp)	Nom de l'application (ex. : WhatsApp)
 URL (e.g. https://web.whatsapp.com)	URL (ex. : https://web.whatsapp.com)
 Web app created	Application web créée
@@ -560,6 +380,7 @@ Web app removed	Application web supprimée
 Performance profile	Profil de performance
 Kernel	Noyau
 CPU (driver/gov/EPP)	CPU (pilote/gov/EPP)
+AMD P-State (mode/prefcore)	AMD P-State (mode/prefcore)
 sched_ext scheduler	Ordonnanceur sched_ext
 NPU (AI accelerator)	NPU (accélérateur IA)
 AI autopilot	Pilote automatique IA
@@ -619,7 +440,6 @@ podman unavailable in this environment	podman indisponible dans cet environnemen
 no DRM render node found	aucun nœud DRM render trouvé
 /dev/kvm missing (virtualization disabled in BIOS?)	/dev/kvm absent (virtualisation désactivée dans le BIOS ?)
 no read/write permission on /dev/kvm	pas de permission lecture/écriture sur /dev/kvm
-popos VM has Secure Boot enabled (Pop!_OS will not boot with it)	la VM popos a Secure Boot activé (Pop!_OS ne démarre pas ainsi)
 agy is installed but missing from the menu	agy est installé mais absent du menu
 menu and .desktop entries are valid	menu et entrées .desktop valides
 llama.cpp Vulkan backend missing	backend Vulkan de llama.cpp absent
@@ -646,14 +466,8 @@ Applied fixes	Corrections appliquées
 Summary	Résumé
 Local AI analysis	Analyse de l'IA locale
 is owned by another user (root?)	appartient à un autre utilisateur (root ?)
-gaming on Tamagi (Bazzite-style: native or Flatpak)	jeux sur Tamagi (façon Bazzite : natif ou Flatpak)
-choose between native mode (Bazzite-style), Flatpak, or both	choisit entre le mode natif (Bazzite), Flatpak ou les deux
-install Steam, 32-bit drivers, Lutris, Wine, GOverlay, vkBasalt natively	installe Steam, pilotes 32-bit, Lutris, Wine, GOverlay et vkBasalt nativement
-install Steam, Lutris, Heroic, ProtonUp-Qt, and Bottles via Flatpak	installe Steam, Lutris, Heroic, ProtonUp-Qt et Bottles via Flatpak
 enable the low-latency profile (tuned + scx_rusty)	active le profil faible latence (tuned + scx_rusty)
 show installed gaming components	affiche les composants de jeu installés
-remove the native gaming layer	supprime la couche native de jeux
-Native Steam + 32-bit libraries (RPM Fusion)	Steam natif + bibliothèques 32-bit (RPM Fusion)
 Native Lutris (game manager)	Lutris natif (gestionnaire de jeux)
 Native Wine + Winetricks (Windows games)	Wine + Winetricks natifs (jeux Windows)
 GOverlay + vkBasalt (MangoHud UI and post-processing)	GOverlay + vkBasalt (interface MangoHud et post-traitement)
@@ -663,27 +477,19 @@ Nothing selected.	Rien de sélectionné.
 Building native gaming layer	Construction de la couche native de jeux
 Native gaming ready ('gaming' layer over /usr). To undo: tamagi-gaming remove	Jeux natifs prêts (couche 'gaming' sur /usr). Pour annuler : tamagi-gaming remove
 Steam tip (launch options)	Astuce Steam (options de lancement)
-Also enable the low-latency profile (tuned + scx_rusty)?	Activer aussi le profil faible latence (tuned + scx_rusty) ?
 Space/Tab toggles · Enter installs (Flatpak)	Espace/Tab coche · Entrée installe (Flatpak)
 Gaming Flatpak apps installed.	Applications Flatpak de jeux installées.
-Native base	Base native
 Native gaming layer	Couche native gaming
 not installed	non installée
 Native Steam	Steam natif
 Native Lutris / Wine	Lutris / Wine natif
 Gaming Flatpaks	Jeux Flatpak
-gamescope, MangoHud, GameMode, Xbox drivers, and OGC kernel are already in the image.	gamescope, MangoHud, GameMode, manettes Xbox et noyau OGC sont déjà dans l'image.
-Native (Bazzite-style) — Steam, 32-bit, Lutris, Wine, GOverlay, vkBasalt	Natif (façon Bazzite) — Steam, 32-bit, Lutris, Wine, GOverlay, vkBasalt
-Flatpak (sandbox) — Steam, Lutris, Heroic, ProtonUp-Qt, Bottles	Flatpak (sandbox) — Steam, Lutris, Heroic, ProtonUp-Qt, Bottles
 Low-latency profile — tuned + scx_rusty BPF scheduler	Profil faible latence — tuned + ordonnanceur BPF scx_rusty
-How would you like to install gaming tools?	Comment installer les outils de jeu ?
 Retry with --allow-upgrade to align 32-bit libraries with the current Fedora version?	Réessayer avec --allow-upgrade pour aligner les bibliothèques 32-bit sur la version actuelle de Fedora ?
 no zram0	sans zram0
-theme: tamagi theme list · the wallpaper is chosen in COSMIC Settings	theme: tamagi theme list · le fond d'écran se choisit dans les Paramètres de COSMIC
 chrome, firefox, vivaldi or chromium; method after the colon: flatpak (default), native or box	chrome, firefox, vivaldi ou chromium ; méthode après les deux-points : flatpak (par défaut), native ou box
 languages and tools in the development box, as in `mise use -g`	langages et outils dans la boîte de développement, comme avec `mise use -g`
 AI agents: claude, antigravity, codex, qwen, opencode, gemini, openclaw	agents d'IA : claude, antigravity, codex, qwen, opencode, gemini, openclaw
-tamagi pkg subsystems (omarchy uses the Arch box)	sous-systèmes de tamagi pkg (omarchy utilise la boîte Arch)
 name = distro (fedora, ubuntu, opensuse, arch)	nom = distro (fedora, ubuntu, opensuse, arch)
 Fedora packages on top of the image (tamagi layer): name = [packages]	paquets Fedora par-dessus l'image (tamagi layer) : nom = [paquets]
 security: balanced or strict · performance: eco, balanced, performance or latency	security : balanced ou strict · performance : eco, balanced, performance ou latency
@@ -693,12 +499,10 @@ unknown method	méthode inconnue
 unknown agent	agent inconnu
 agent	agent
 one command for the whole system	une commande pour tout le système
-The system in one file	Le système dans un fichier
 unknown command	commande inconnue
 see	voir
 Atomic, lean system: the host is read-only and updates itself.	Système atomique et léger : l'hôte est en lecture seule et se met à jour tout seul.
 Almost nothing comes installed: you choose what you want, now or later.	Presque rien n'est préinstallé : vous choisissez ce que vous voulez, maintenant ou plus tard.
-No browser ships in the image. Choose one (you can install others later).	Aucun navigateur n'est fourni dans l'image. Choisissez-en un (vous pourrez en installer d'autres ensuite).
 Which browser?	Quel navigateur ?
 Install how?	Installer comment ?
 Flatpak — Flathub app, sandboxed (recommended)	Flatpak — application Flathub, isolée (recommandé)
@@ -709,7 +513,7 @@ Installing what you chose	Installation de vos choix
 You can keep using the computer: this window tells you when it is done.	Vous pouvez continuer à utiliser l'ordinateur : cette fenêtre vous prévient à la fin.
 What you chose at first login has been installed.	Ce que vous avez choisi à la première connexion a été installé.
 Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts.	Super+Espace ouvre le menu · Super+A la palette de commandes · Super+K les raccourcis.
-Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper).	Thèmes et fonds d'écran : Paramètres de COSMIC (Apparence et Fond d'écran).
+Themes and wallpapers: System Settings (Colors & Themes, Wallpaper).	Thèmes et fonds d'écran : Configuration du système (Couleurs et thèmes, Fond d'écran).
 Every command of the system: tamagi	Toutes les commandes du système : tamagi
 Native games	Jeux natifs
 Could not install	Impossible d'installer
@@ -717,8 +521,6 @@ Try again with	Réessayez avec
 Everything installed.	Tout est installé.
 is not in the catalog	n'est pas dans le catalogue
 unknown theme	thème inconnu
-Terminals following the COSMIC theme	Terminaux alignés sur le thème de COSMIC
-Subsystems and boxes	Sous-systèmes et boîtes
 AI agents	Agents d'IA
 could not find the binary in the latest release	binaire introuvable dans la dernière version publiée
 the release does not carry the SHA-256 digest; nothing was installed	la version publiée ne fournit pas le condensé SHA-256 ; rien n'a été installé
@@ -739,9 +541,7 @@ Replace the current data of the database with the snapshot's?	Remplacer les donn
 run it in a terminal to confirm	lancez-le dans un terminal pour confirmer
 Snapshot restored	Instantané restauré
 No snapshots. Create one with	Aucun instantané. Créez-en un avec
-virt-manager is already installed.	virt-manager est déjà installé.
 warning: virtualization (VT-x/AMD-V) seems to be disabled in the firmware; VMs will be slow.	attention : la virtualisation (VT-x/AMD-V) semble désactivée dans le firmware ; les VM seront lentes.
-Installing virt-manager, libvirt and QEMU/KVM natively (layer 'virt')…	Installation native de virt-manager, libvirt et QEMU/KVM (couche 'virt')…
 Done. Open it with	Terminé. Ouvrez-le avec
 development boxes (Fedora, Ubuntu, openSUSE, Arch)	boîtes de développement (Fedora, Ubuntu, openSUSE, Arch)
 languages via mise, inside the box	langages via mise, dans la boîte
@@ -765,21 +565,14 @@ Installed	Installé
 Could not install the browser (no network?). Any key closes.	Impossible d'installer le navigateur (pas de réseau ?). Une touche pour fermer.
 extra RPM repository (e.g. Google Chrome's)	dépôt RPM supplémentaire (p. ex. celui de Google Chrome)
 systemd unit the layer starts at every boot	unité systemd que la couche démarre à chaque démarrage
-installs natively: Steam + steam-devices, gamescope, MangoHud, GameMode, Lutris, Wine	installe en natif : Steam + steam-devices, gamescope, MangoHud, GameMode, Lutris, Wine
-Native Steam + steam-devices + 32-bit libraries (RPM Fusion)	Steam natif + steam-devices + bibliothèques 32 bits (RPM Fusion)
 In the image	Dans l'image
-OGC kernel, Xbox controllers (xone/xpadneo), scx_rusty	noyau OGC, manettes Xbox (xone/xpadneo), scx_rusty
-The OGC kernel and the Xbox controller drivers ship in the image; the rest is optional.	Le noyau OGC et les manettes Xbox sont déjà dans l'image ; le reste est optionnel.
-Native (like Bazzite) — Steam, steam-devices, gamescope, MangoHud, Lutris, Wine	Natif (comme Bazzite) — Steam, steam-devices, gamescope, MangoHud, Lutris, Wine
 Firefox — Mozilla's browser (Flatpak)	Firefox — navigateur de Mozilla (Flatpak)
 Google Chrome (Flatpak)	Google Chrome (Flatpak)
 Vivaldi (Flatpak)	Vivaldi (Flatpak)
 Chromium (Flatpak)	Chromium (Flatpak)
 Virtualization	Virtualisation
-virt-manager — KVM virtual machines, native (asks for the password)	virt-manager — machines virtuelles KVM, natif (demande le mot de passe)
 Windows 11 in a container (dockur/windows)	Windows 11 dans un conteneur (dockur/windows)
 Steam + steam-devices, native like on Bazzite (asks for the password)	Steam + steam-devices, natif comme sur Bazzite (demande le mot de passe)
-gamescope, MangoHud and GameMode, native (asks for the password)	gamescope, MangoHud et GameMode, natifs (demande le mot de passe)
 Lutris — game manager, native (asks for the password)	Lutris — gestionnaire de jeux, natif (demande le mot de passe)
 Wine + Winetricks, native (asks for the password)	Wine + Winetricks, natifs (demande le mot de passe)
 GOverlay + vkBasalt, native (asks for the password)	GOverlay + vkBasalt, natifs (demande le mot de passe)
@@ -789,41 +582,17 @@ Ubuntu development box (distrobox)	Boîte de développement Ubuntu (distrobox)
 openSUSE Tumbleweed development box (distrobox)	Boîte de développement openSUSE Tumbleweed (distrobox)
 Arch development box (distrobox)	Boîte de développement Arch (distrobox)
 Codex CLI — OpenAI's coding agent	Codex CLI — agent de programmation d'OpenAI
-Qwen Code — Alibaba's coding agent (in the dev box)	Qwen Code — agent de programmation d'Alibaba (dans la boîte dev)
 opencode — open-source coding agent	opencode — agent de programmation open source
-Gemini CLI — Google's agent (in the dev box)	Gemini CLI — agent de Google (dans la boîte dev)
-OpenClaw — open-source personal assistant (in the dev box)	OpenClaw — assistant personnel open source (dans la boîte dev)
 Local AI — the Tamagi agent with a model on your computer (llama.cpp)	IA locale — l'agent de Tamagi avec un modèle sur votre ordinateur (llama.cpp)
-updates everything: image, Flatpaks, boxes	met tout à jour : image, Flatpaks, boîtes
-goes back in time: system, files and apps	remonte le temps : système, fichiers et applications
-health, integrity and performance check	diagnostic de santé, d'intégrité et de performance
-boot health check and rolled-back updates	vérification du démarrage et mises à jour annulées
-history of the home folder (snapshots)	historique du dossier personnel (instantanés)
 Fedora packages on top of the image	paquets Fedora par-dessus l'image
-performance profiles and sched_ext	profils de performance et sched_ext
-security: status, strict, balanced, usb, malloc	sécurité : status, strict, balanced, usb, malloc
 one-touch privacy mode	mode confidentialité en un geste
-disposable guest session	session invité jetable
 system language	langue du système
-everything optional, in one catalog	tout ce qui est optionnel, dans un seul catalogue
-AI agents: Claude Code, Codex, Qwen Code, opencode…	agents d'IA : Claude Code, Codex, Qwen Code, opencode…
-local AI (llama.cpp): models and server	IA locale (llama.cpp) : modèles et serveur
-chat with the local AI agent	discuter avec l'agent d'IA local
-native games (like on Bazzite) or Flatpak	jeux natifs (comme sur Bazzite) ou Flatpak
-deb, rpm and Arch packages in subsystems	paquets deb, rpm et Arch dans des sous-systèmes
-turns a website into an app	transforme un site en application
-tries a package in a disposable box	essaie un paquet dans une boîte jetable
 development databases	bases de données pour le développement
 declarative per-project environments	environnements déclaratifs par projet
-runs a program in a disposable jail	lance un programme dans une cage jetable
 Desktop	Bureau
-terminal theme (follows COSMIC)	thème des terminaux (suit COSMIC)
-bar style	style de la barre
 monospace font	police à chasse fixe
-automatic tiling: on, off or toggle	tiling automatique : on, off ou toggle
 keyboard shortcuts	raccourcis clavier
 screenshot, OCR and screen recording	capture, OCR et enregistrement de l'écran
-reminder after a while	rappel dans un moment
 command palette	palette de commandes
 Fedora 45 (default — dnf)	Fedora 45 (par défaut — dnf)
 Ubuntu LTS (apt)	Ubuntu LTS (apt)
@@ -832,18 +601,14 @@ Arch Linux (rolling — pacman)	Arch Linux (rolling — pacman)
 Fedora package to try (e.g. htop)	paquet Fedora à essayer (p. ex. htop)
 No Arch box. Create one with	Aucune boîte Arch. Créez-en une avec
 gamescope HDR (the Tamagi Gaming session of the login screen)	HDR de gamescope (la session Tamagi Gaming de l'écran de connexion)
-runs a game in gamescope (Steam launch option)	lance un jeu dans gamescope (option de lancement Steam)
 HDR: at the login screen, choose the Tamagi Gaming session (gamescope + Steam Big Picture).	HDR : sur l'écran de connexion, choisissez la session Tamagi Gaming (gamescope + Steam Big Picture).
 displays	écrans
 HDR displays	Écrans HDR
 none (the display does not announce HDR)	aucun (l'écran n'annonce pas le HDR)
 Gaming session	Session de jeu
 at the login screen, choose Tamagi Gaming (Steam Big Picture with HDR)	sur l'écran de connexion, choisissez Tamagi Gaming (Steam Big Picture avec HDR)
-Inside COSMIC	Dans COSMIC
-gamescope asks for HDR; it only comes out in HDR once COSMIC supports it	gamescope demande le HDR ; il ne sort en HDR que lorsque COSMIC le prendra en charge
 gamescope is not installed	gamescope n'est pas installé
 gamescope, MangoHud and GameMode, native, with the HDR gaming session (asks for the password)	gamescope, MangoHud et GameMode, natifs, avec la session de jeu HDR (demande le mot de passe)
-catalog items (tamagi pkg list): steam, gaming-tools, virt-manager, windows, tailscale…	éléments du catalogue (tamagi pkg list) : steam, gaming-tools, virt-manager, windows, tailscale…
 warning	attention
 no longer exists (use a box: tamagi devbox); ignored	n'existe plus (utilisez une boîte : tamagi devbox) ; ignoré
 catalog	catalogue
@@ -854,27 +619,22 @@ Downloaded from	Téléchargé depuis
 only https:// addresses are accepted	seules les adresses https:// sont acceptées
 Ready-made profiles	Profils prêts à l'emploi
 Profile	Profil
-A profile installs a ready-made set. You can apply others later: tamagi profiles	Un profil installe un ensemble prêt à l'emploi. Vous pourrez en appliquer d'autres ensuite : tamagi profiles
 AI and agents: Claude Code, Codex, opencode and the development box	IA et agents : Claude Code, Codex, opencode et la boîte de développement
 Development: Fedora box, Node and Python, Zed and opencode	Développement : boîte Fedora, Node et Python, Zed et opencode
 Games: native Steam, gamescope with HDR, MangoHud and Heroic	Jeux : Steam natif, gamescope avec HDR, MangoHud et Heroic
 Office: Firefox, OnlyOffice and Thunderbird	Bureautique : Firefox, OnlyOffice et Thunderbird
-choose item by item from the catalog	choisir élément par élément dans le catalogue
 Which profile?	Quel profil ?
-AI agents jailed in the project: tamagi agents run claude (inside the project folder).	Agents d'IA confinés au projet : tamagi agents run claude (dans le dossier du projet).
 Distrobox boxes	Boîtes distrobox
 enter a project folder: the jail cannot be the whole home folder	entrez dans le dossier d'un projet : la cage ne peut pas être tout le dossier personnel
 Save point (git)	Point de retour (git)
 Save point (files)	Point de retour (fichiers)
+warning: database snapshot failed	avertissement : échec de l'instantané de la base de données
 runs in the development box	s'exécute dans la boîte de développement
 Jail	Cage
 on the host, without compilers	sur l'hôte, sans compilateurs
-bubblewrap is missing in the box; run	bubblewrap manque dans la boîte ; lancez
 Networks	Réseaux
-Tailscale — mesh VPN between your devices, native (asks for the password)	Tailscale — VPN maillé entre vos appareils, natif (demande le mot de passe)
 Connecting this computer to your Tailscale network…	Connexion de cet ordinateur à votre réseau Tailscale…
 CLIO — coding agent in pure Perl, works with the local model (in the dev box)	CLIO — agent de programmation en Perl pur, fonctionne avec le modèle local (dans la boîte dev)
-needs Perl, which is missing here	nécessite Perl, absent ici
 the box has no complete Perl; run	la boîte n'a pas le Perl complet ; lancez
 llm-scripts — works out the best launch profile of a local model for your GPU	llm-scripts — calcule le meilleur profil de lancement d'un modèle local pour votre carte graphique
 stays	est conservé
@@ -892,13 +652,9 @@ Docker Engine with Compose and buildx, native (asks for the password)	Docker Eng
 lazydocker — containers, images and logs in the terminal (Docker or Podman)	lazydocker — conteneurs, images et journaux dans le terminal (Docker ou Podman)
 Docker installed. Log out and back in to use it without sudo.	Docker installé. Déconnectez-vous puis reconnectez-vous pour l'utiliser sans sudo.
 A terminal view of containers, images and logs	Une vue des conteneurs, images et journaux dans le terminal
-Continue?	Continuer ?
 none	aucun
 Tasks — to-do lists	Tasks — listes de tâches
-Forecast — weather	Forecast — météo
-Calculator — made for COSMIC	Calculator — conçue pour COSMIC
 COSMIC	COSMIC
-machine chores: Secure Boot key, TPM unlock, firmware, clean	tâches de la machine : clé Secure Boot, TPM, firmware, nettoyage
 key not found	clé introuvable
 The key is already enrolled.	La clé est déjà enregistrée.
 Restart. On the blue screen choose Enroll MOK, Continue, Yes and type the password: universalblue	Redémarrez. Sur l'écran bleu choisissez Enroll MOK, Continue, Yes et saisissez le mot de passe : universalblue
@@ -906,7 +662,6 @@ No firmware updates.	Aucune mise à jour de firmware.
 restarting into the firmware screen needs UEFI	redémarrer sur l'écran du firmware nécessite l'UEFI
 already exists; nothing was changed	existe déjà ; rien n'a été modifié
 LazyVim installed with the colours of the current theme. Open nvim: plugins download on first start.	LazyVim installé avec les couleurs du thème actuel. Ouvrez nvim : les plugins se téléchargent au premier lancement.
-Later: tamagi setup tpm-unlock on	Plus tard : tamagi setup tpm-unlock on
 Finishing the download of the shared Flatpak runtime (started while you were choosing)…	Fin du téléchargement du runtime partagé de Flatpak (commencé pendant votre choix)…
 Shared runtimes these apps use	Runtimes partagés utilisés par ces applications
 already here	déjà présent
@@ -918,7 +673,6 @@ Waiting for the Flatpaks still downloading…	En attente des Flatpaks encore en 
 Approximate download	Téléchargement approximatif
 asks for the password	demande le mot de passe
 Asks for the password	Demande le mot de passe
-Browser and items you chose	Navigateur et éléments choisis
 Cancel	Annuler
 Catalog	Catalogue
 Close	Fermer
@@ -936,25 +690,20 @@ Hide details	Masquer les détails
 home folder	dossier personnel
 inside a distrobox	dans une distrobox
 Installing native items changes the system: type your password to continue.	Installer des éléments natifs modifie le système : saisissez votre mot de passe pour continuer.
-Install nothing from a profile.	Ne rien installer d'un profil.
 in your home folder	dans votre dossier personnel
 In your user	Dans votre compte
 its own Podman container	son propre conteneur Podman
 Native	Natif
 Next	Suivant
-No browser now. Later: tamagi pkg	Pas de navigateur pour l'instant. Plus tard : tamagi pkg
 Nothing here asks for the password.	Rien ici ne demande le mot de passe.
-Nothing in the catalog matches the search.	Rien dans le catalogue ne correspond à la recherche.
 Nothing selected	Rien de sélectionné
 Nothing selected: nothing will be installed.	Rien de sélectionné : rien ne sera installé.
 Password	Mot de passe
 Password needed	Mot de passe requis
-Pick a profile and a browser, then review. Nothing is installed before you confirm.	Choisissez un profil et un navigateur, puis vérifiez. Rien n'est installé avant votre confirmation.
 Podman	Podman
 Review	Vérification
 runs a setup command	exécute une commande de configuration
 sandboxed app from Flathub	application isolée, de Flathub
-Search the catalog	Rechercher dans le catalogue
 selected	sélectionné(s)
 setup command	commande de configuration
 Show details	Afficher les détails
@@ -964,11 +713,8 @@ Step	Étape
 Suggested	Suggéré
 system layer, asks for the password	couche système, demande le mot de passe
 The password is asked for when this is set up.	Le mot de passe est demandé lors de cette configuration.
-Tick what you want, with sizes and install methods.	Cochez ce que vous voulez, avec les tailles et les modes d'installation.
 Unlock the disk with the TPM chip at boot	Déverrouiller le disque avec la puce TPM au démarrage
-Waiting for the shared Flatpak runtime	En attente du runtime partagé de Flatpak
 Welcome	Bienvenue
-Nothing on Flathub for	Rien sur Flathub pour
 ✓ = published by the app's own developer. Install with: tamagi pkg <app id>	✓ = publié par le développeur de l'application. Installez avec : tamagi pkg <id de l'application>
 Not in the catalog. On Flathub	Absent du catalogue. Sur Flathub
 Install one with	Installez-en une avec
@@ -992,8 +738,6 @@ Ready-made sets (AI, development, games, office): tamagi sys profiles	Ensembles 
 This browser exists for Linux only as a Flatpak.	Ce navigateur n'existe pour Linux qu'en Flatpak.
 Tick the basics and pick a browser, then review. Nothing is installed before you confirm.	Cochez l'essentiel et choisissez un navigateur, puis vérifiez. Rien n'est installé avant votre confirmation.
 Tick what you want now. Everything else is one command away: tamagi pkg	Cochez ce que vous voulez maintenant. Tout le reste est à une commande : tamagi pkg
-rclone — cloud storage in the terminal: sync and mount, native (asks for the password)	rclone — stockage en nuage dans le terminal : synchroniser et monter, natif (demande le mot de passe)
-COSMIC Player — the COSMIC video player, native (asks for the password)	COSMIC Player — le lecteur vidéo de COSMIC, natif (demande le mot de passe)
 On the host too, from this box	Sur le système aussi, depuis cette boîte
 this tool lives in the development box, which this computer does not have yet.	cet outil vit dans la boîte de développement, que cet ordinateur n'a pas encore.
 Create the development box now? (about 1.5 GB, a few minutes)	Créer la boîte de développement maintenant ? (environ 1,5 Go, quelques minutes)
@@ -1017,8 +761,6 @@ Chromium Google Account sign-in	Compte Google dans Chromium
 Google Account sign-in enabled in Chromium. Restart Chromium for changes to take effect.	Connexion au compte Google activée dans Chromium. Redémarrez Chromium pour appliquer.
 Google Account sign-in disabled in Chromium. Restart Chromium for changes to take effect.	Connexion au compte Google désactivée dans Chromium. Redémarrez Chromium pour appliquer.
 turn any website into a standalone app	transforme n'importe quel site en application dédiée
-Pinned to COSMIC dock	Épinglé au dock COSMIC
-Unpinned from COSMIC dock	Retiré du dock COSMIC
 unknown web app preset	préréglage d'application web inconnu
 choose either --isolated or --profile, not both	choisissez --isolated ou --profile, pas les deux
 Curated Web Apps	Applications web prêtes
@@ -1052,14 +794,6 @@ Running in the background now:	En arrière-plan en ce moment :
 Nothing is running in the background.	Rien ne tourne en arrière-plan.
 A new system image is ready; it takes effect on the next reboot	Une nouvelle image du système est prête ; elle s’applique au prochain redémarrage
 On lease:	Ouvert temporairement :
-what is running in the background right now	ce qui tourne en arrière-plan en ce moment
-opens something for a limited time; it closes by itself	ouvre quelque chose pour un temps limité ; se referme tout seul
-virtual machines (Cockpit Machines, QEMU/KVM)	machines virtuelles (Cockpit Machines, QEMU/KVM)
-your own commands, as recipes in a Markdown file	vos propres commandes, en recettes dans un fichier Markdown
-Your recipes	Vos recettes
-Tamagi recipes	Recettes de Tamagi
-Write your own with	Écrivez les vôtres avec
-no such recipe	recette introuvable
 Choose a disk.	Choisissez un disque.
 Choose the disk where Tamagi will be installed. Everything on it will be erased, unless you keep your files below.	Choisissez le disque où Tamagi sera installé. Tout ce qu’il contient sera effacé, sauf si vous conservez vos fichiers ci-dessous.
 Chosen	Choisi
@@ -1128,7 +862,6 @@ With encryption, nobody can read your files if the computer is lost or stolen.	A
 Without the disk password there is no way to recover the files.	Sans le mot de passe du disque, il est impossible de récupérer les fichiers.
 Your account	Votre compte
 Keyboard and time zone	Clavier et fuseau horaire
-Extra VPNs — L2TP, PPTP, SSTP, strongSwan, Libreswan and SSH in the network settings, native (asks for the password)	VPN supplémentaires — L2TP, PPTP, SSTP, strongSwan, Libreswan et SSH dans les paramètres réseau, natif (demande le mot de passe)
 Virtual machines — Cockpit Machines with KVM, UEFI, TPM and SPICE, built into the image (turns on its services)	Machines virtuelles — Cockpit Machines avec KVM, UEFI, TPM et SPICE, déjà dans l'image (active les services)
 The PIN needs at least 6 characters.	Le PIN doit comporter au moins 6 caractères.
 The two PINs are not the same.	Les deux PIN ne sont pas identiques.
@@ -1155,7 +888,6 @@ shadow already exists	l'espace d'ombre existe déjà
 Shadow workspace	Espace d'ombre
 changed files	fichiers modifiés
 no such shadow workspace	cet espace d'ombre n'existe pas
-No active shadow workspaces. Start one with: tamagi agents run --shadow <agent>	Aucun espace d'ombre actif. Lancez-en un avec : tamagi agents run --shadow <agent>
 original project folder is missing	le dossier d'origine du projet est introuvable
 Shadow workspace applied and cleaned up	Espace d'ombre appliqué et nettoyé
 All shadow workspaces removed.	Tous les espaces d'ombre ont été supprimés.
@@ -1167,19 +899,15 @@ enabled	activé
 No MCP servers enabled. Enable one with: tamagi mcp add <fetch|memory|git|postgres|playwright|filesystem>	Aucun serveur MCP activé. Activez-en un avec : tamagi mcp add <fetch|memory|git|postgres|playwright|filesystem>
 Sandboxed MCP servers in Podman Quadlets (0 RAM idle)	Serveurs MCP isolés dans Podman Quadlets (0 Mo de RAM au repos)
 OGC kernel, scx_rusty	noyau OGC, scx_rusty
-The OGC kernel and scx_rusty ship in the image; the rest is optional.	Le noyau OGC et scx_rusty sont inclus dans l'image ; le reste est optionnel.
 Secure Boot is enabled in UEFI firmware. Turn Secure Boot off before installing: the installed system uses unsigned systemd-boot and will not start while Secure Boot is on.	Le Secure Boot est activé dans le firmware UEFI. Désactivez le Secure Boot avant d'installer : le système installé utilise systemd-boot non signé et ne démarrera pas avec le Secure Boot activé.
 Turn Secure Boot off in the firmware (BIOS/UEFI) settings before installing Tamagi.	Désactivez le Secure Boot dans les paramètres du firmware (BIOS/UEFI) avant d'installer Tamagi.
 Screen OCR — Tesseract text recognition for Shift+Print, native (asks for the password)	OCR d'écran — reconnaissance de texte Tesseract pour Maj+Impr, natif (demande le mot de passe)
 Android tools — adb and fastboot, native (asks for the password)	Outils Android — adb et fastboot, natif (demande le mot de passe)
 Network diagnostics — iperf3, ncat and Wake-on-LAN, native (asks for the password)	Diagnostic réseau — iperf3, ncat et Wake-on-LAN, natif (demande le mot de passe)
-AI agents: Claude Code, Codex, Qwen Code, opencode, shadow…	agents d'IA : Claude Code, Codex, Qwen Code, opencode, shadow…
-sandboxed MCP servers in Podman Quadlets (0 RAM idle)	serveurs MCP isolés dans Podman Quadlets (0 Mo de RAM au repos)
 sandboxed MCP servers in Podman Quadlets: fetch, memory, git, postgres, playwright, filesystem	serveurs MCP isolés dans Podman Quadlets : fetch, memory, git, postgres, playwright, filesystem
 Clean web/docs HTTP reader (isolated container, no disk access)	Lecteur HTTP web/docs propre (conteneur isolé, aucun accès disque)
 Persistent local knowledge graph (isolated Podman volume)	Graphe de mémoire locale persistant (volume Podman isolé)
 Read-only Git repository inspector (current project :ro, offline)	Inspecteur Git en lecture seule (projet actuel :ro, hors ligne)
-Local PostgreSQL inspector (connects to tamagi db on 127.0.0.1:5432)	Inspecteur PostgreSQL local (connecté à tamagi db sur 127.0.0.1:5432)
 Headless browser automation (isolated from personal profiles)	Automatisation de navigateur headless (isolé de vos profils personnels)
 Scoped workspace-only file access (current project only, offline)	Accès aux fichiers limité au projet actuel (hors ligne)
 No agent flights recorded yet. Run: tamagi ai run --shadow <agent>	Aucun vol d'agent enregistré pour l'instant. Lancez : tamagi ai run --shadow <agent>
@@ -1191,41 +919,25 @@ Install Fedora package natively (sysext)…	Installer un paquet Fedora nativemen
 Fedora package name(s)…	Nom(s) du/des paquet(s) Fedora…
 missing helper	assistant manquant
 AI agents, Shadow CoW, flights, MCP Quadlets, and local llama.cpp	agents IA, Shadow CoW, flights, MCP Quadlets et llama.cpp local
-development boxes, databases, workspaces, try, and isolate	boîtes de développement, bases, workspaces, try et isolate
 security hardening, leases, privacy mode, and Tailscale	sécurité, baux temporaires (leases), mode privé et Tailscale
-COSMIC theme, bar, font, tiling, keys, and capture	thème COSMIC, barre, police, tiling, raccourcis et capture
 health, setup, performance, desktop, school admin, and declarative state	santé, setup, performances, bureau, gestion scolaire et état déclaratif
 Run `tamagi sys diff` to see what is still missing.	Lancez `tamagi sys diff` pour voir ce qui manque encore.
 explain where any file, command, port, or service came from	explique l'origine de tout fichier, commande, port ou service
 Target	Cible
-Papers — PDF and document viewer (Rust)	Papers — visionneuse PDF et documents (Rust)
 Okular — universal PDF and document viewer	Okular — visionneuse universelle de PDF et documents
-Cedilla — native Markdown notes for COSMIC (Rust)	Cedilla — notes Markdown natives pour COSMIC (Rust)
-Chronos — Pomodoro timer for COSMIC (Rust)	Chronos — minuteur Pomodoro pour COSMIC (Rust)
 Rnote — vector sketching and handwritten notes (Rust)	Rnote — notes vectorielles et dessin à main levée (Rust)
 Key Rack — view and manage system secrets and keys (Rust)	Key Rack — afficher et gérer les secrets et clés du système (Rust)
-Snapshot — camera app for photos and video (Rust)	Snapshot — application caméra pour photos et vidéos (Rust)
 Warp — encrypted peer-to-peer file transfer (Rust)	Warp — transfert chiffré de fichiers P2P (Rust)
-Impression — write ISO images to USB drives (Rust)	Impression — graver des images ISO sur clé USB (Rust)
-Kooha — minimalist Wayland screen recorder (Rust)	Kooha — enregistreur d'écran Wayland minimaliste (Rust)
 Authenticator — two-factor authentication (2FA) codes (Rust)	Authenticator — codes d'authentification à deux facteurs 2FA (Rust)
 Mission Center — system monitor (Rust)	Mission Center — moniteur système (Rust)
 Pika Backup — backups to a disk or server (Rust)	Pika Backup — sauvegardes sur disque ou serveur (Rust)
 DistroShelf — distrobox boxes with a GUI (Rust)	DistroShelf — gérer les boîtes distrobox en interface graphique (Rust)
 Zed — code editor (Rust)	Zed — éditeur de code (Rust)
-COSMIC Tweaks — extra COSMIC settings (Rust)	COSMIC Tweaks — réglages avancés de COSMIC (Rust)
-Examine — hardware information (Rust)	Examine — informations matérielles (Rust)
 Tasks — to-do lists (Rust)	Tasks — listes de tâches (Rust)
-Forecast — weather (Rust)	Forecast — météo (Rust)
-Calculator — made for COSMIC (Rust)	Calculatrice — conçue pour COSMIC (Rust)
 Lark Suite — native Linux RPM in a reversible layer (WebApp already pre-installed)	Lark Suite — RPM natif en couche réversible (WebApp déjà préinstallée)
-Steam (RPM Fusion), native like on Bazzite — gamescope, MangoHud, GameMode and 32-bit Mesa/Vulkan are already built in (asks for the password)	Steam (RPM Fusion), natif comme sur Bazzite — gamescope, MangoHud, GameMode et Mesa/Vulkan 32 bits déjà intégrés (demande le mot de passe)
 Gaming HDR session overlay — registers the Tamagi Gaming gamescope session (asks for the password)	Session Gaming HDR — enregistre la session gamescope Tamagi Gaming (demande le mot de passe)
 Drivers	Pilotes
 AMD ROCm compute stack — HIP, OpenCL and GPU compute for local AI and Blender, native (asks for the password)	AMD ROCm — HIP, OpenCL et calcul GPU pour l'IA locale et Blender, natif (demande le mot de passe)
-AMD video extras — VDPAU and VA-API diagnostics, native (asks for the password)	Extras vidéo AMD — VDPAU et diagnostic VA-API, natif (demande le mot de passe)
-Intel video drivers — VA-API media acceleration and GPU telemetry, native (asks for the password)	Pilotes vidéo Intel — accélération VA-API et télémétrie GPU, natif (demande le mot de passe)
-NVIDIA drivers & CUDA libraries — native RPM Fusion layer (asks for the password)	Pilotes NVIDIA et CUDA — couche native RPM Fusion (demande le mot de passe)
 Extra multimedia codecs — full RPM Fusion GStreamer codecs, native (asks for the password)	Codecs multimédias supplémentaires — plugins GStreamer RPM Fusion complets, natif (demande le mot de passe)
 Hardware	Matériel
 LACT (Rust) — GPU fan curves, power limits and undervolting for AMD/NVIDIA/Intel, native (asks for the password)	LACT (Rust) — ventilateurs GPU, limites de puissance et undervolt AMD/NVIDIA/Intel, natif (demande le mot de passe)
@@ -1234,7 +946,6 @@ Solaar — Logitech Unifying and Bolt receiver manager, native (asks for the pas
 Disk diagnostics — NVMe CLI and SMART health tools, native (asks for the password)	Diagnostic disque — NVMe CLI et santé SMART, natif (demande le mot de passe)
 Sniffnet (Rust/Iced) — real-time network traffic monitor with packet capture, native (asks for the password)	Sniffnet (Rust/Iced) — moniteur de trafic réseau en temps réel, natif (demande le mot de passe)
 Wireshark — deep network packet analyzer, native (asks for the password)	Wireshark — analyseur approfondi de paquets réseau, natif (demande le mot de passe)
-Extra VPNs — OpenVPN, OpenConnect, L2TP, PPTP, SSTP, IPsec and SSH plugins, native (asks for the password)	VPN supplémentaires — modules OpenVPN, OpenConnect, L2TP, PPTP, SSTP, IPsec et SSH, natif (demande le mot de passe)
 Remote filesystems — NFS and SSHFS mounts, native (asks for the password)	Systèmes de fichiers distants — montages NFS et SSHFS, natif (demande le mot de passe)
 Extra hardening — USBGuard and hardened_malloc, native (asks for the password)	Durcissement supplémentaire — USBGuard et hardened_malloc, natif (demande le mot de passe)
 Edition	Édition
@@ -1260,15 +971,8 @@ Student panel unlocked.	Panneau élève déverrouillé.
 Student panel locked.	Panneau élève verrouillé.
 Student browser session reset (login cleared, 15-day history kept).	Session du navigateur élève réinitialisée (connexion effacée, historique de 15 jours conservé).
 AI agents, Shadow CoW, Egress Guard, flights, MCP Quadlets, local llama.cpp	agents IA, Shadow CoW, Egress Guard, flights, MCP Quadlets et llama.cpp local
-development boxes, local databases, workspaces, disposable try and isolate	boîtes de dev, bases locales, workspaces, try et isolate jetables
-catalog + Flathub + native layers (drivers, ROCm, Bazzite), browsers, webapps	catalogue + Flathub + couches natives (pilotes, ROCm, Bazzite), navigateurs et webapps
 atomic updates: OS image, layers, Flatpaks, boxes, agents, rollback	mises à jour atomiques : image, couches, Flatpaks, boîtes, agents et rollback
-unified timeline: home snapshots (snap) and OS deployments	chronologie unifiée : instantanés home (snap) et déploiements système
-reversible systemd-sysext native Fedora packages over /usr	paquets Fedora natifs réversibles en couches systemd-sysext sur /usr
-security hardening, time-limited leases, privacy mode, Tailscale	sécurité, baux temporaires (leases), mode privé et Tailscale
-doctor, status, setup, perf, desktop, skl, and declarative state (init/diff/apply)	doctor, status, setup, perf, desktop, skl et état déclaratif (init/diff/apply)
 create tamagi.toml from the current state	crée tamagi.toml à partir de l'état actuel
-remove installed apps, browsers, native layers, or AI agents	supprime les applis installées, navigateurs, couches natives ou agents IA
 Nothing installed to remove.	Rien d'installé à supprimer.
 Space toggles · Enter removes · nothing selected: removes nothing	Espace coche · Entrée supprime · rien coché : ne supprime rien
 Runtimes (mise)	Environnements d'exécution (mise)
@@ -1282,13 +986,11 @@ Transaction summary	Résumé de la transaction
 install, remove, search catalog/Flathub, and reversible sysext layers	installer, supprimer, rechercher dans le catalogue/Flathub et couches sysext réversibles
 Education	Éducation
 TurboWarp — visual block programming (Scratch)	TurboWarp — programmation visuelle par blocs (Scratch)
-Qwen Code — Alibaba's coding agent (native via mise)	Qwen Code — agent de code d'Alibaba (natif via mise)
 Gemini CLI — Google's agent (native via mise)	Gemini CLI — agent de Google (natif via mise)
 OpenClaw — open-source personal assistant (native via mise)	OpenClaw — assistant personnel open-source (natif via mise)
 Local PostgreSQL inspector (connects to tamagi dev db on 127.0.0.1:5432)	Inspecteur PostgreSQL local (connecté à tamagi dev db sur 127.0.0.1:5432)
 development boxes, local databases, VMs, workspaces, try and isolate	boîtes de développement, bases locales, VMs, espaces, try et isolate
 doctor, status, why, rewind, shield, setup, perf, desktop, skl, state	doctor, status, why, rewind, shield, setup, perf, desktop, skl et état
-Popsicle — COSMIC USB image flasher (Rust)	Popsicle — graveur d'images ISO USB de COSMIC (Rust)
 Add existing partitions to /etc/fstab (nofail, automount) under /mnt/<label-or-disk>. Their files are never erased.	Ajoute les partitions existantes à /etc/fstab (nofail, automount) sous /mnt/<étiquette-ou-disque>. Leurs fichiers ne sont jamais effacés.
 Detected hardware	Matériel détecté
 Filter apps…	Filtrer les applications…
@@ -1296,7 +998,7 @@ GPU & drivers	GPU et pilotes
 GPU & hardware drivers	GPU et pilotes matériels
 Graphics hardware: standard Mesa & Vulkan drivers are active. Tick extra GPU compute or codec layers below only if your workload needs them.	Matériel graphique : les pilotes Mesa et Vulkan standards sont actifs. Cochez ci-dessous des couches de calcul GPU ou des codecs supplémentaires uniquement si nécessaire.
 Keep in /run/media (on demand)	Garder dans /run/media (à la demande)
-Leave secondary disks untouched; mount them when clicked in COSMIC Files.	Laisse les disques secondaires intacts ; ils sont montés d'un clic dans COSMIC Fichiers.
+Leave secondary disks untouched; mount them when clicked in Dolphin.	Laisse les disques secondaires intacts ; ils sont montés d'un clic dans Dolphin.
 /mnt/… (mounted automatically, files kept)	/mnt/… (monté automatiquement, fichiers conservés)
 Mount permanently in /mnt/…	Monter de façon permanente dans /mnt/…
 No matching apps in this list. Search the full catalog anytime with: tamagi pkg	Aucune application correspondante dans cette liste. Cherchez dans tout le catalogue à tout moment avec : tamagi pkg
@@ -1306,8 +1008,7 @@ Other disks	Autres disques
 Other disks detected	Autres disques détectés
 /run/media (on demand)	/run/media (à la demande)
 Secondary HDD/SSD	HDD/SSD secondaire
-Standalone school & institutional fork: student auto-login, locked panel, managed Chromium and teacher SSH.	Fork scolaire et institutionnel autonome : connexion automatique élève, panneau verrouillé, Chromium géré et SSH enseignant.
-Tamagi school edition with classroom policies and remote administration.	Édition scolaire de Tamagi avec politiques de classe et administration à distance.
+School and institutional edition: student auto-login, locked panel, managed Chromium and teacher SSH.	Édition scolaire et institutionnelle : connexion automatique de l'élève, panneau verrouillé, Chromium géré et SSH de l'enseignant.
 tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acceleration.	cochez les pilotes NVIDIA GeForce / RTX ci-dessous pour une accélération complète sous Wayland, Vulkan et NVENC.
 Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.	Cochez l'essentiel, les pilotes GPU et un navigateur, puis vérifiez. Rien n'est installé avant votre confirmation.
 Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg	Cochez ce que vous voulez maintenant (dont LibreOffice, GE-Proton ou OpenCode). Tout le reste est à une commande : tamagi pkg
@@ -1347,8 +1048,6 @@ bootc missing from system image	bootc absent de l'image système
 composefs.digest not active on kernel cmdline	composefs.digest inactif sur la ligne de commande du noyau
 Steam — native in Tamagi-DxAI (or RPM Fusion layer), ready for GE-Proton, gamescope and MangoHud (asks for the password)	Steam — natif dans Tamagi-DxAI (ou couche RPM Fusion), prêt pour GE-Proton, gamescope et MangoHud (demande le mot de passe)
 GE-Proton — community Proton build for Windows games in native Steam	GE-Proton — version communautaire de Proton pour les jeux Windows dans Steam natif
-NVIDIA GeForce / RTX drivers — proprietary userspace, NVENC/VA-API and 32-bit gaming libs, native (asks for the password)	Pilotes NVIDIA GeForce / RTX — espace utilisateur propriétaire, NVENC/VA-API et bibliothèques 32 bits pour le jeu, natif (demande le mot de passe)
-NVIDIA CUDA compute — CUDA runtime and libraries for local AI, PyTorch and Blender, native (asks for the password)	Calcul NVIDIA CUDA — environnement et bibliothèques CUDA pour IA locale, PyTorch et Blender, natif (demande le mot de passe)
 AMD Radeon video extras — VA-API/VDPAU diagnostics and GPU telemetry, native (asks for the password)	Extras vidéo AMD Radeon — diagnostic VA-API/VDPAU et télémétrie GPU, natif (demande le mot de passe)
 Intel Arc / Iris Xe video — Quick Sync VA-API media acceleration and GPU telemetry, native (asks for the password)	Vidéo Intel Arc / Iris Xe — accélération média Quick Sync VA-API et télémétrie GPU, natif (demande le mot de passe)
 Intel Arc / Core Ultra compute — OpenCL and oneAPI Level Zero runtime for AI and media, native (asks for the password)	Calcul Intel Arc / Core Ultra — environnement OpenCL et oneAPI Level Zero pour l'IA et le multimédia, natif (demande le mot de passe)
@@ -1384,3 +1083,46 @@ Security & malware blocking with DNS-over-TLS	Sécurité et blocage des malwares
 Cisco OpenDNS reliable resolver with DNS-over-TLS	Résolveur fiable Cisco OpenDNS avec DNS-over-TLS
 Use network-assigned DNS (best for captive portals)	Utiliser le DNS du réseau/routeur (idéal pour les portails captifs)
 code	code
+Chronos — Pomodoro timer (Rust)	Chronos — minuteur Pomodoro (Rust)
+gamescope asks for HDR; enable HDR for the display in System Settings (Display)	gamescope demande le HDR ; activez le HDR de l'écran dans Configuration du système (Affichage)
+Inside Plasma	Dans Plasma
+KCalc — calculator	KCalc — calculatrice
+Marknote — Markdown notes	Marknote — notes en Markdown
+Pinned to the panel	Épinglé au panneau
+Plasma edits its own panel: right click on the panel › Show Panel Configuration	Plasma modifie son propre panneau : clic droit sur le panneau › Afficher la configuration du panneau
+Plasma has no automatic tiling: Meta+T opens the tile editor, and windows snap to the tiles with Shift held.	Plasma n'a pas de pavage automatique : Meta+T ouvre l'éditeur de tuiles, et les fenêtres s'y placent en maintenant Maj.
+Plasma theme, font, tiling, keys, and capture	thème, police, pavage, raccourcis et capture de Plasma
+Terminals following the Plasma colours	Terminaux suivant les couleurs de Plasma
+Unpinned from the panel	Désépinglé du panneau
+HP printers and scanners — HPLIP drivers for models that need more than driverless printing, native (asks for the password)	Imprimantes et scanners HP — pilotes HPLIP pour les modèles qui demandent plus que l'impression sans pilote, natif (demande le mot de passe)
+Orca — screen reader with speech for blind and low-vision users, native (asks for the password)	Orca — lecteur d'écran vocal pour les personnes aveugles ou malvoyantes, natif (demande le mot de passe)
+Printer drivers for older printers — Gutenprint and Foomatic, native (asks for the password)	Pilotes pour imprimantes anciennes — Gutenprint et Foomatic, natif (demande le mot de passe)
+Kamoso — camera for photos and video	Kamoso — appareil photo pour photos et vidéos
+ISO Image Writer — write ISO images to USB drives	ISO Image Writer — écrit des images ISO sur des clés USB
+Done. Restart the computer to go back to the standard image.	C'est fait. Redémarrez l'ordinateur pour revenir à l'image standard.
+Done. Restart the computer to use the NVIDIA driver (tamagi pkg nvidia shows the state).	C'est fait. Redémarrez l'ordinateur pour utiliser le pilote NVIDIA (tamagi pkg nvidia affiche l'état).
+  Enroll MOK -> Continue -> Yes -> type the password below -> Reboot	  Enroll MOK -> Continue -> Yes -> tapez le mot de passe ci-dessous -> Reboot
+no NVIDIA GPU found	aucun GPU NVIDIA trouvé
+no NVIDIA GPU found (use --force to switch anyway)	aucun GPU NVIDIA trouvé (utilisez --force pour changer quand même)
+not loaded	non chargé
+NVIDIA driver for AI and games — open driver for RTX 20 / GTX 16 and newer, CUDA, NVENC and 32-bit gaming libs; switches to the NVIDIA image (restart; with Secure Boot, accept the Tamagi key once)	Pilote NVIDIA pour l'IA et les jeux — pilote ouvert pour RTX 20 / GTX 16 et plus récentes, CUDA, NVENC et bibliothèques 32 bits pour les jeux ; passe à l'image NVIDIA (redémarrage ; avec Secure Boot, acceptez la clé Tamagi une fois)
+off (no key needed)	désactivé (aucune clé nécessaire)
+older than Turing: stays on nouveau	antérieur à Turing : reste sur nouveau
+Press Enter to close.	Appuyez sur Entrée pour fermer.
+Secure Boot: at the next boot a blue screen asks to accept the Tamagi key.	Secure Boot : au prochain démarrage, un écran bleu demande d'accepter la clé Tamagi.
+supported	prise en charge
+Switching to	Passage à
+Tamagi key enrolled	clé Tamagi enregistrée
+Tamagi key not enrolled	clé Tamagi non enregistrée
+Tamagi key waiting for the next boot	clé Tamagi en attente du prochain démarrage
+the NVIDIA driver is for Tamagi-DxAI	le pilote NVIDIA est destiné à Tamagi-DxAI
+The Tamagi key is already waiting for the next boot.	La clé Tamagi attend déjà le prochain démarrage.
+This computer already runs the NVIDIA image.	Cet ordinateur utilise déjà l'image NVIDIA.
+This computer does not run the NVIDIA image.	Cet ordinateur n'utilise pas l'image NVIDIA.
+this is a local build without a published image; build it with: just build-nvidia	ceci est une compilation locale sans image publiée ; construisez-la avec : just build-nvidia
+this NVIDIA GPU is older than Turing (RTX 20 / GTX 16): the open driver does not support it, and nouveau already drives it	ce GPU NVIDIA est antérieur à Turing (RTX 20 / GTX 16) : le pilote ouvert ne le prend pas en charge, et nouveau le gère déjà
+Write it down now: it is needed once, at that screen.	Notez-le maintenant : il est demandé une fois, sur cet écran.
+Extra VPNs for Plasma — OpenConnect (with browser sign-in), L2TP, PPTP, SSTP, IPsec and SSH plugins, native (asks for the password)	VPN supplémentaires pour Plasma — modules OpenConnect (avec connexion dans le navigateur), L2TP, PPTP, SSTP, IPsec et SSH, natif (demande le mot de passe)
+Extra Plasma widgets — weather, notes, color picker, timer, plus unit converter and dictionary in KRunner (brings a web engine), native (asks for the password)	Widgets Plasma supplémentaires — météo, notes, pipette de couleurs, minuteur, plus convertisseur d'unités et dictionnaire dans KRunner (apporte un moteur web), natif (demande le mot de passe)
+Account and region	Compte et région
+Disk and encryption	Disque et chiffrement

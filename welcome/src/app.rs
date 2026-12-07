@@ -265,13 +265,10 @@ fn dim_class() -> theme::Text {
     theme::Text::Custom(dim)
 }
 
-/// The heading of a page, in Material 3 headline type (as in the installer).
-fn heading<'a>(title: String, subtitle: String) -> Element<'a, Message> {
-    let mut column = widget::column::with_capacity(2).spacing(theme::spacing().space_xxs).push(widget::text::title1(title).size(crate::m3::HEADLINE));
-    if !subtitle.is_empty() {
-        column = column.push(note(subtitle).class(dim_class()));
-    }
-    column.into()
+/// The heading of a page: the installer's Material 3 hero (tonal circle with
+/// the page icon, headline, supporting text), so both windows look alike.
+fn heading<'a>(icon: &'static str, title: String, subtitle: String) -> Element<'a, Message> {
+    crate::m3::hero(icon, title, subtitle)
 }
 
 /// A page (or part of one) whose content scrolls when the window is small.
@@ -556,7 +553,7 @@ impl Welcome {
         let title = widget::row::with_capacity(2)
             .spacing(spacing.space_s)
             .align_y(Alignment::End)
-            .push(widget::container(heading(tr("Apps to start with"), tr("Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg"))).width(Length::Fill))
+            .push(widget::container(heading("folder-download-symbolic", tr("Apps to start with"), tr("Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg"))).width(Length::Fill))
             .push(widget::text::heading(summary).size(NOTE));
 
         let search = widget::text_input::search_input(tr("Filter apps…"), &self.filter)
@@ -592,6 +589,7 @@ impl Welcome {
             .align_y(Alignment::End)
             .push(
                 widget::container(heading(
+                    "video-display-symbolic",
                     tr("GPU & hardware drivers"),
                     tr("Open-source AMD Radeon and Intel Mesa/Vulkan drivers ship built in. Select NVIDIA drivers, GPU compute stacks (CUDA / ROCm / oneAPI), or extra codecs if needed."),
                 ))
@@ -635,13 +633,16 @@ impl Welcome {
     fn view_browser(&self) -> Element<'_, Message> {
         let spacing = theme::spacing();
         let none = BROWSERS.len();
-        let mut browsers = widget::settings::section().title(tr("Which browser?"));
-        for (index, (id, name)) in BROWSERS.iter().enumerate() {
-            let size = self.catalog.iter().find(|item| item.id == *id).map(|item| format!("≈ {}", pretty_size(&item.size))).unwrap_or_default();
-            let label = widget::row::with_capacity(2).align_y(Alignment::Center).push(text(*name).width(Length::Fill)).push(small(size).class(dim_class()));
-            browsers = browsers.add(choice(index, self.browser, Message::Browser, label));
-        }
-        browsers = browsers.add(choice(none, self.browser, Message::Browser, text(capitalized(&tr("not now"))).width(Length::Fill)));
+        let mut items: Vec<_> = BROWSERS
+            .iter()
+            .enumerate()
+            .map(|(index, (id, name))| {
+                let size = self.catalog.iter().find(|item| item.id == *id).map(|item| format!("≈ {}", pretty_size(&item.size)));
+                crate::m3::list_item(index == self.browser, name.to_string(), None, size, Message::Browser(index))
+            })
+            .collect();
+        items.push(crate::m3::list_item(self.browser == none, capitalized(&tr("not now")), None, None, Message::Browser(none)));
+        let browsers = widget::column::with_capacity(2).spacing(spacing.space_xs).push(crate::m3::label(tr("Which browser?"))).push(crate::m3::list(items));
 
         let right: Element<'_, Message> = if self.browser == none {
             panel(text(tr("Keeping pre-installed Chromium. Install another browser anytime: tamagi browser install")).class(dim_class())).into()
@@ -671,7 +672,7 @@ impl Welcome {
         scrolling(
             widget::column::with_capacity(2)
                 .spacing(spacing.space_s)
-                .push(heading(tr("Browser"), tr("Chromium ships pre-installed with Google Account sign-in. Optionally install another browser, or keep Chromium.")))
+                .push(heading("web-browser-symbolic", tr("Browser"), tr("Chromium ships pre-installed with Google Account sign-in. Optionally install another browser, or keep Chromium.")))
                 .push(columns),
         )
     }
@@ -686,7 +687,7 @@ impl Welcome {
         let hint = if self.tpm { tr("The password is asked for when this is set up.") } else { tr("Later: tamagi sys setup tpm-unlock pin") };
         let column = widget::column::with_capacity(3)
             .spacing(spacing.space_m)
-            .push(heading(tr("Encrypted disk"), String::new()))
+            .push(heading("system-lock-screen-symbolic", tr("Encrypted disk"), String::new()))
             .push(question)
             .push(text(hint).class(dim_class()));
         scrolling(column)
@@ -698,7 +699,7 @@ impl Welcome {
         let spacing = theme::spacing();
         let rows = self.review_rows();
         let tpm = self.disk_question && self.tpm;
-        let title = fixed(heading(tr("Review"), String::new()));
+        let title = fixed(heading("emblem-documents-symbolic", tr("Review"), String::new()));
 
         if rows.is_empty() && !tpm {
             let nothing = panel(
@@ -795,7 +796,7 @@ impl Welcome {
         let details = if self.show_log { tr("Hide details") } else { tr("Show details") };
         let mut column = widget::column::with_capacity(5)
             .spacing(spacing.space_s)
-            .push(heading(tr("Installing what you chose"), tr("You can keep using the computer: this window tells you when it is done.")))
+            .push(heading("folder-download-symbolic", tr("Installing what you chose"), tr("You can keep using the computer: this window tells you when it is done.")))
             .push(bar)
             .push(list)
             .push(widget::row::with_capacity(2).push(widget::space::horizontal()).push(widget::button::text(details).on_press(Message::ToggleLog)));
@@ -814,6 +815,7 @@ impl Welcome {
     fn view_done(&self) -> Element<'_, Message> {
         let spacing = theme::spacing();
         let problems = self.failed || !self.failures.is_empty();
+        let icon = if problems { "dialog-error-symbolic" } else { "emblem-ok-symbolic" };
         let (title, subtitle) = if problems {
             (tr("Finished, but not everything was installed"), String::new())
         } else if self.installed {
@@ -821,7 +823,7 @@ impl Welcome {
         } else {
             (tr("Done"), tr("Everything here is optional and stays available later in: tamagi pkg"))
         };
-        let mut column = widget::column::with_capacity(6).spacing(spacing.space_s).push(heading(title, subtitle));
+        let mut column = widget::column::with_capacity(6).spacing(spacing.space_s).push(heading(icon, title, subtitle));
         if problems {
             let mut lines = widget::column::with_capacity(self.failures.len() + 1).spacing(spacing.space_xxs);
             for failure in &self.failures {
@@ -833,7 +835,7 @@ impl Welcome {
         let mut tips = widget::settings::section().title(tr("Good to know"));
         for tip in [
             "Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts.",
-            "Themes and wallpapers: COSMIC Settings (Appearance and Wallpaper).",
+            "Themes and wallpapers: System Settings (Colors & Themes, Wallpaper).",
             "More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub).",
             "Ready-made sets (AI, development, games, office): tamagi sys profiles",
             "Every command of the system: tamagi",

@@ -302,7 +302,7 @@ cmd_hdr() {
     echo "$(t "HDR displays")         : ${displays:-$(t "none (the display does not announce HDR)")}"
     echo "HDR                   : $(gs_get HDR on) · SDR $(gs_get SDR_NITS 400) nits · ITM $(gs_get ITM off) · VRR $(gs_get VRR on)"
     echo "$(t "Gaming session")       : $(t "at the login screen, choose Tamagi Gaming (Steam Big Picture with HDR)")"
-    echo "$(t "Inside COSMIC")      : $(t "gamescope asks for HDR; it only comes out in HDR once COSMIC supports it")"
+    echo "$(t "Inside Plasma")      : $(t "gamescope asks for HDR; enable HDR for the display in System Settings (Display)")"
 }
 
 cmd_run() {

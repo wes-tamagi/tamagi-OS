@@ -76,12 +76,12 @@ case "${1:-show}" in
     status) status ;;
     notify) # called at login: only bothers if there is something new (never on the SKL student account)
         _ed=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
-        if [[ $_ed == skl || $_ed == skl-os ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
+        if [[ $_ed == skl ]] && ! id -nG 2>/dev/null | grep -qw wheel; then
             exit 0
         fi
         [[ -n $(pending) ]] || exit 0
         sleep 6
-        notify-send -a Tamagi -i dialog-warning "$(t "An update failed and was rolled back")" \
+        timeout 10 notify-send -a Tamagi -i dialog-warning "$(t "An update failed and was rolled back")" \
             "$(t "The system rolled back to the previous version. See what happened.")" 2>/dev/null || true
         exec /usr/libexec/tamagi/popup /usr/libexec/tamagi/tamagi-boot-report show ;;
     *) echo "usage: tamagi-boot-report [show|list|status]" >&2; exit 2 ;;

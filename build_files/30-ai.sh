@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Local AI: check the llama.cpp coming from the build stage (Tamagi-DxAI only).
 
-if [[ ${TAMAGI_EDITION:-dxai} == skl || ${TAMAGI_EDITION:-dxai} == skl-os ]]; then
+if [[ ${TAMAGI_EDITION:-dxai} == skl ]]; then
     echo "${TAMAGI_EDITION}: no local llama.cpp (lean school edition)"
     exit 0
 fi

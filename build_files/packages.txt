@@ -62,12 +62,49 @@ generic-logos
 chromium
 chromedriver
 
-# ── COSMIC desktop (System76, Rust; native tiling + unbranded spatial roles) ──
-@cosmic-desktop
-cosmic-wallpapers
-cosmic-greeter
-xdg-desktop-portal-cosmic
-cosmic-osd
+# ── KDE Plasma, minimal shell (RFC §3.5): KDE apps come from Flathub; ──
+# ── Dolphin is the one app in the image (host mounts, kio-admin) ──
+plasma-workspace
+plasma-desktop
+kwin
+plasma-login-manager
+plasma-nm
+plasma-nm-openvpn
+plasma-pa
+powerdevil
+bluedevil
+kscreen
+plasma-systemsettings
+xdg-desktop-portal-kde
+krunner
+kde-gtk-config
+breeze-gtk
+polkit-kde
+dolphin
+# Spectacle: screenshots are a shell function (Print key, KWin screenshot
+# interface) and it is not on Flathub
+spectacle
+kdegraphics-thumbnailers
+kde-settings-plasmalogin
+kde-settings-pulseaudio
+kinfocenter
+plasma-disks
+plasma-print-manager
+plasma-thunderbolt
+plasma-vault
+ksshaskpass
+# Opens the KWallet with the login password (the PAM stack of Plasma Login
+# already calls it): apps that keep secrets stop asking for the wallet password
+pam-kwallet
+kdenetwork-filesharing
+kdialog
+pipewire-gstreamer
+# Discover: Flatpak backend only (system updates belong to tamagi-update);
+# no plasma-discover-notifier (owner decision 2026-12-06)
+plasma-discover
+plasma-discover-flatpak
+# Flatpak app permissions in System Settings (replaces Flatseal as an essential)
+flatpak-kcm
 xdg-desktop-portal-gtk
 gtk4
 libadwaita
@@ -138,6 +175,9 @@ gvfs-mtp
 gvfs-fuse
 
 # ── Virtual machines and Web Console (native DX, socket-activated; no guestfs-tools) ──
+# bcvk (bootc virtualization kit): boots a bootc image as a throwaway VM in
+# seconds, straight from container storage (successor of podman-bootc)
+bcvk
 qemu-kvm
 qemu-img
 qemu-device-display-virtio-gpu-gl

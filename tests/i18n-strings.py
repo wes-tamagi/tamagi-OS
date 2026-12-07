@@ -16,7 +16,7 @@ SCRIPTS = [
     "tamagi", "tamagi-layer", "opencode", "qwen", "hermes",
 ]
 LIBEXEC_SCRIPTS = [
-    "ai", "agent-manager", "flatpak-setup", "skl-browser-launch", "nvidia-setup", "tailscale-setup",
+    "ai", "agent-manager", "flatpak-setup", "skl-browser-launch", "tamagi-nvidia", "tailscale-setup",
     "tamagi-firstrun", "tamagi-keys", "tamagi-lang",
     "tamagi-panel", "tamagi-theme", "tamagi-update",
     "tamagi-mcp", "tamagi-boot-report", "tamagi-windows", "tamagi-db", "tamagi-vm",
@@ -92,17 +92,14 @@ def check_actions_toml(root):
 
 
 def command_list(root):
-    """Groups and descriptions of the COMMANDS table of `tamagi` (shown by
-    `tamagi` with no arguments): they go through t() as variables."""
+    """Descriptions of the PROFILES, COMMANDS and FILE_COMMANDS tables of
+    `tamagi` (shown by `tamagi` with no arguments): they go through t()."""
     # `tamagi` is a Rust program: the table is in its source, in the repository.
     src = root.parent / "rust/tamagi/src/main.rs"
     if not src.is_file():
         return []
     text = src.read_text(encoding="utf-8")
-    found = []
-    for group, desc in re.findall(r'^    \("([^"]+)", "[a-z-]+", "([^"]+)"\),$', text, re.M):
-        found += [group, desc]
-    return found
+    return re.findall(r'^    \("[^"]+", "([^"]+)"\),$', text, re.M)
 
 
 def devbox_labels(root):
@@ -162,9 +159,14 @@ def main():
     bad = 0
     for lang in ("pt", "es", "fr"):
         cat = {}
+        seen_keys = set()
         for line in (root / f"usr/share/tamagi/i18n/{lang}.tsv").read_text(encoding="utf-8").splitlines():
             if line and not line.startswith("#"):
                 key, _, value = line.partition("\t")
+                if key in seen_keys:
+                    print(f"{lang}: duplicate key: {key}")
+                    bad += 1
+                seen_keys.add(key)
                 cat[key] = value
         missing = [s for s in wanted if not cat.get(s)]
         for s in missing:

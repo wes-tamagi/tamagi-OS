@@ -1,0 +1,7 @@
+#!/usr/bin/bash
+# Stub of `foot [options] -- <command>`: the screenshot harness has no
+# terminal, so the command after `--` runs here, as foot would run it.
+echo "foot $*" >> "${STUB_LOG:-/dev/null}"
+while [[ $# -gt 0 && $1 != -- ]]; do shift; done
+[[ ${1:-} == -- ]] && shift
+[[ $# -gt 0 ]] && exec "$@"

@@ -1,6 +1,6 @@
 # Tamagi
 
-**Tamagi 1.7.4 "Kazunobu M"** is an atomic, immutable Linux distribution designed
+**Tamagi 1.7.5 "Kazunobu M"** is an atomic, immutable Linux distribution designed
 for AI workflows and coding agents.
 
 Coding agents (Claude Code, Codex, CLIO, opencode, Qwen Code, Gemini CLI,
@@ -9,8 +9,8 @@ is jailed to the current project directory, blocked from reading credentials,
 and every filesystem or database change can be rolled back.
 
 The host is a [bootc](https://github.com/bootc-dev/bootc) OCI image built on
-[Universal Blue](https://universal-blue.org/) with the Rust-based COSMIC
-desktop and the Open Gaming Collective (OGC) kernel used by Bazzite. Native
+Fedora bootc (`quay.io/fedora/fedora-bootc`) with a minimal KDE Plasma
+desktop (KDE apps come from Flathub) and the official Fedora kernel. Native
 Chromium and ChromeDriver ship out of the box with Google Account OAuth2
 sign-in and Wayland/PipeWire integration, while games, virtual machines, extra
 browsers, AI agents and development runtimes stay opt-in through Flatpak,
@@ -129,8 +129,8 @@ workspace) and its own configuration.
 
 ## First login and ready-made profiles
 
-On first login a native COSMIC window (`tamagi-welcome`, Rust + libcosmic)
-walks through starter apps (`/usr/share/tamagi/basics.list`: COSMIC Rust apps,
+On first login a native window (`tamagi-welcome`, Rust + libcosmic)
+walks through starter apps (`/usr/share/tamagi/basics.list`: KDE apps from Flathub,
 LibreOffice, Okular, GE-Proton, OpenCode, Ignition, Mission Center, Sniffnet
 and WhatsApp), a hardware-aware **GPU & drivers** page (`/usr/share/tamagi/drivers.list`:
 NVIDIA GeForce/RTX, CUDA, AMD ROCm, Intel Arc/Core Ultra oneAPI compute, LACT,
@@ -201,7 +201,7 @@ configured, summarizes it in the user's language.
 
 ## Install
 
-Tamagi has its own installer: a native COSMIC window (`tamagi-welcome
+Tamagi has its own installer: a native window (`tamagi-welcome
 --install`, the same libcosmic program as the first-login choices) in front of
 a shell back end that calls `bootc install`. The flow follows openSUSE Aeon's
 installer in eight steps — welcome with the language, keyboard and time zone,
@@ -219,7 +219,7 @@ just run-iso        # launch the ISO in a windowed VM
 sudo bash live/write-usb.sh /dev/disk/by-id/usb-... --yes
 ```
 
-The UEFI-only ISO boots a dedicated live COSMIC session (with pre-built linker/hwdb caches and host-only services masked so USB drives never stall on `ldconfig.service`), blocks installation early if UEFI Secure Boot is still enabled, and launches the installer.
+The UEFI-only ISO boots a dedicated live Plasma session (with pre-built linker/hwdb caches and host-only services masked so USB drives never stall on `ldconfig.service`), blocks installation early if UEFI Secure Boot is still enabled, and launches the installer.
 
 - **Languages:** English is the default; Brazilian Portuguese is second, then
   Spanish and French. The chosen language applies to the installer, the OS and
@@ -237,12 +237,11 @@ The UEFI-only ISO boots a dedicated live COSMIC session (with pre-built linker/h
   verification. Failed installs clean up the partitions they created.
 - **Secondary HDDs/SSDs:** when additional internal drives are detected during
   installation, the Disk step asks whether to keep them on demand in
-  `/run/media` (COSMIC Files) or mount existing partitions automatically in
+  `/run/media` (Dolphin) or mount existing partitions automatically in
   `/mnt/<label-or-disk>` (`/etc/fstab` with `nofail`, never erasing their data).
-- **Editions (`Tamagi-DxAI`, `Tamagi-SKL`, and `SKL` fork):** the multi-edition
-  ISO embeds `:dxai`, `:skl`, and the standalone `:skl-os` (`SKL` school fork,
-  built from [`skl/`](skl/README.md) via `just build-skl-fork`) deduplicated in
-  `tamagi-oci/`.
+- **Editions (`Tamagi-DxAI` and `SKL`):** the multi-edition ISO embeds `:dxai`
+  and `:skl` (SKL = school + skills, the school edition, on Tamagi's version)
+  deduplicated in `tamagi-oci/`.
 - **TPM 2.0 disk encryption:** with a TPM 2.0 chip the installer asks how
   the disk opens at startup:
   - **TPM + PIN (recommended, default):** a short PIN, bound to no PCR. The
@@ -257,8 +256,8 @@ The UEFI-only ISO boots a dedicated live COSMIC session (with pre-built linker/h
   The disk password always stays as the recovery key. Change it later with
   `tamagi setup tpm-unlock pin|auto|off`; `reseal` seals the automatic mode
   again after a Secure Boot or MOK change. The boot menu's kernel-line editor
-  is off (`editor no`), and Plymouth draws on simpledrm so the password or PIN
-  prompt shows at once. Tested with `just test-iso --tpm`.
+  is off (`editor no`), and a minimal Plymouth (the firmware logo, theme `bgrt`)
+  draws on simpledrm, so the password or PIN box shows at once. Tested with `just test-iso --tpm`.
 
 <details>
 <summary>Internal installer flow</summary>
@@ -363,7 +362,7 @@ tamagi browser default chromium               # set the default browser
 - **Opera GX:** exists for Linux only as a Flatpak (`com.opera.opera-gx`).
 - **ChromeOS-style WebApps (`tamagi webapp`):** fetches PWA manifest/high-res
   icons, shares your signed-in Chromium profile by default (or isolates data with
-  `--isolated` / `--profile <name>`), pins to the COSMIC dock (`pin` / `unpin`),
+  `--isolated` / `--profile <name>`), pins to the Plasma panel (`pin` / `unpin`),
   and includes 16 curated presets (`tamagi webapp presets`, `tamagi webapp install --preset gmail --pin`).
 - **Web apps** (`tamagi webapp`) use Chromium or whichever Chromium-based browser is installed.
 - **Isolated profiles:** each has its own data directory and launcher entry.
@@ -442,8 +441,7 @@ direnv, yq and ShellCheck are not in the image: `tamagi devbox create`
 installs them in the box and exports a launcher for each to `~/.local/bin`,
 so `nvim` or `gh` typed on the host runs the one of the box. `Super+Shift+N`
 and `Super+Shift+G` offer to create the box when it does not exist yet.
-rclone and COSMIC Player are optional native layers (`tamagi pkg rclone`,
-`tamagi pkg cosmic-player`).
+rclone is an optional native layer (`tamagi pkg rclone`).
 
 **Containers:** Podman is the engine. Docker CE (`tamagi pkg docker`, a
 native layer) and lazydocker (`tamagi pkg lazydocker`) are optional.
@@ -522,11 +520,11 @@ tamagi pkg gaming latency                                  # tuned + scx_rusty l
 tamagi pkg gaming status | remove
 ```
 
-**gamescope with HDR.** HDR runs on DRM through gamescope, outside COSMIC (as
+**gamescope with HDR.** HDR runs on DRM through gamescope, outside Plasma (as
 on Bazzite and SteamOS). After `tamagi gaming native`, pick the **Tamagi
 Gaming** session at login for Steam Big Picture with HDR and VRR; leaving
-Steam returns to the login screen. Inside COSMIC, windowed gamescope is SDR
-until COSMIC has HDR upstream.
+Steam returns to the login screen. Inside Plasma, enable HDR for the display
+in System Settings › Display.
 
 ```bash
 tamagi gaming hdr                  # gamescope, HDR displays and configuration
@@ -691,18 +689,24 @@ and always ask for confirmation.
 
 ## Desktop
 
-- **COSMIC 1.11** with tiling on and one floating bottom panel (apps centred,
-  tray and clock on the right). Other layouts: `tamagi panel set centro|classico|cosmic`.
+- **KDE Plasma 6.8**, minimal: the shell, Dolphin and Spectacle are the only
+  KDE programs in the image; every other KDE app (Kate, Ark, Gwenview, Okular…)
+  comes from Flathub. One bottom panel (Tamagi start menu, pinned apps, tray,
+  clock); edit it as in any Plasma (right click › Show Panel Configuration).
+  KWin has no automatic tiling: `Super+T` opens the tile editor.
+- **Apps store:** Discover, Flatpak backend only and without its update
+  notifier (`tamagi-update` updates the system and the Flatpaks); the curated
+  catalog and native layers stay in `tamagi pkg`. SKL has no store.
 - **Terminal:** Ptyxis is the system terminal (`Super+Enter`, container-aware,
   theme-synced, single-tab cold start); lightweight `foot` runs Tamagi's
-  floating/tiled popups and serves as fallback (`cosmic-term` is removed).
-- **Start menu:** `cosmic-ext-classic-menu` 1.1.0, compiled in the image, on
-  `Super+Space`. Command palette on `Super+A`; COSMIC launcher on `Super+Alt+Space`.
-- **Themes:** choose themes and wallpapers in COSMIC Settings. Tamagi's 5
+  floating popups and serves as fallback (Konsole is not in the image).
+- **Start menu:** Plasma's Kickoff with the Tamagi button, on `Super` and
+  `Super+Space`. Search and Tamagi commands (KRunner) on `Super+A` / `Super+Alt+Space`.
+- **Themes:** choose colours and wallpapers in System Settings. Tamagi's 5
   themes (Ipê, the default, with Ipê Claro for light mode; Tokyo Night, Nord
-  and Gruvbox) are in `/usr/share/cosmic-themes`, with Material 3 corners; a user unit
-  (`tamagi-theme-sync.path`) keeps foot, Ptyxis, btop, Neovim and Tamagi's
-  windows in step with any COSMIC theme.
+  and Gruvbox) are Plasma colour schemes (`Tamagi*.colors`, built from Breeze);
+  a user unit (`tamagi-theme-sync.path`) keeps foot, Ptyxis, OpenCode and
+  Neovim in step with any colour scheme.
 - **Wallpapers:** in Settings › Wallpaper.
   - *Generated at build time*, 8 Edo-period motifs (mon, seigaiha, asanoha,
     byobu, shippo, hinode, uroko, ondas) for each of the 5 themes, in
@@ -716,8 +720,8 @@ and always ask for confirmation.
 - **Fonts and locales:** Roboto Flex (UI, Material 3; pinned upstream release,
   OFL-1.1) with Noto Sans as fallback for other scripts, Roboto Slab (serif), JetBrains Mono
   (terminal). Locales: en-US, pt-BR, es, fr (`tamagi lang pick`).
-- **Minimal apps:** only Flatseal, Warehouse, Loupe, Papers and three COSMIC
-  applets are installed automatically.
+- **Minimal apps:** only Kate, Ark and Gwenview (Flathub) are installed
+  automatically.
 - **Networking:** WireGuard, OpenVPN, OpenConnect, L2TP, PPTP, SSTP,
   IKEv2/IPsec, SSH, SMB, NFS, SSHFS, MTP, iPhone, mDNS, driverless
   printing and scanning; Tailscale is opt-in (`tamagi pkg tailscale`).
@@ -729,11 +733,11 @@ and always ask for confirmation.
 | Shortcut | Action |
 |---|---|
 | `Super+Enter` / `Super+Space` | terminal / start menu |
-| `Super+A` / `Super+Alt+Space` | Tamagi command palette / COSMIC launcher |
+| `Super+A` / `Super+Alt+Space` | search and Tamagi commands (KRunner) |
 | `Super+Shift+A` | local AI agent |
-| `Super+W` / `F` / `M` | close / fullscreen / maximize |
-| `Super+1…9`, with `Shift` | switch workspace / move window |
-| `Super+Arrows`, with `Shift` | focus / move window |
+| `Super+W` / `F` / `Up` | close / fullscreen / maximize |
+| `Super+Tab` | overview |
+| `Super+Left` / `Right` | snap to half of the screen |
 | `Super+T` / `Super+Y` | float window / toggle tiling |
 | `Super+B` / `E` | browser / files |
 | `Super+Shift+G` / `D` / `M` / `W` | lazygit (from the dev box; offers to create it) / databases / Mission Center / Windows |
@@ -747,7 +751,7 @@ Needs `podman` and `just`. Runs rootless.
 ```bash
 just build          # build the OS image (about 20 min the first time) + rechunk (about 7 min)
 just test           # about 410 assertions inside the built image
-just test-desktop   # boot a headless COSMIC session and save output/desktop.png
+just test-desktop   # boot a headless Plasma session and save output/desktop.png
 just test-browser   # build and verify the browser box locally
 just test-agent     # download the mini preset (2.8 GB) and test the local agent
 just lint
@@ -838,10 +842,7 @@ daily work do not conflict.
   NVIDIA paths are untested.
 - **NVIDIA proprietary driver:** not in the image; needs another `BASE_IMAGE`
   (untested).
-- **Desktop HDR:** waits for upstream COSMIC
-  ([pop-os/cosmic-comp#1384](https://github.com/pop-os/cosmic-comp/issues/1384));
-  use the Tamagi Gaming session for HDR.
-- **Login screen:** uses COSMIC's default wallpaper.
+- **Login screen:** uses Plasma Login's default look.
 - **TPM unlock, automatic mode:** with Secure Boot on it is sealed to PCR 7;
   toggling Secure Boot or enrolling a MOK asks for the password once, then
   `tamagi setup tpm-unlock reseal`. The PIN mode is bound to no PCR and is
@@ -864,10 +865,11 @@ Tamagi is developed with AI coding agents under the author's direction: Gemini
 (Google, through Antigravity) and Claude (Anthropic) are listed contributors.
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
-Upstream projects: Fedora (`fedora-bootc`, Fedora 45), Universal Blue
-(`ublue-os/akmods` for the signed OGC kernel and kmods), Open
-Gaming Collective (kernel), Bazzite (kernel, tuning, gaming stack), Omarchy
-(keyboard workflow, themes, web apps), COSMIC (System76), the installer flow and the
+Upstream projects: Fedora (`fedora-bootc`, Fedora 45, the official kernel),
+RPM Fusion (codecs, Steam, NVIDIA), Universal Blue (image-template CI flow),
+Bazzite (tuning, gaming stack), KDE (Plasma), Omarchy
+(keyboard workflow, themes, web apps), COSMIC (System76: libcosmic for the
+installer and first-login window), the installer flow and the
 base-only install model (openSUSE Aeon, tik), GrapheneOS / secureblue
 (hardened_malloc and security model), bootc, distrobox, llama.cpp, mise and
 Rust for Linux. None of these projects endorse Tamagi. Forks and the

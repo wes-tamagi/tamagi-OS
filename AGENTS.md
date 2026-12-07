@@ -8,7 +8,8 @@ Adapted from the model of Project Bluefin's Dakota
 built.
 
 Tamagi is an atomic desktop: a bootc OCI image on top of Fedora bootc
-(`quay.io/fedora/fedora-bootc`) with the COSMIC desktop and the official Fedora
+(`quay.io/fedora/fedora-bootc`) with a minimal KDE Plasma desktop (KDE apps from
+Flathub only) and the official Fedora
 kernel (`v4l2loopback` via RPM Fusion Free). It is
 built with `podman build` from the `Containerfile` and `build_files/*.sh`;
 files that go into the image as they are live in `system_files/`. The
@@ -53,7 +54,7 @@ Load only the guide the task needs.
 2. Executable configuration wins over prose: the `Containerfile`,
    `build_files/`, the `Justfile` and `tests/` are the truth; a README or
    doc that disagrees with them is stale and must be fixed.
-3. Check external syntax and behaviour (bootc, composefs, COSMIC, systemd,
+3. Check external syntax and behaviour (bootc, composefs, KDE Plasma, systemd,
    dnf5, cosign) in the current upstream docs before changing how it is used.
 4. Keep knowledge by correcting the existing doc or skill. Do not append
    dated session logs, changelogs or "lessons learned" lists.
@@ -83,7 +84,10 @@ Load only the guide the task needs.
   installed on the host at runtime except through `tamagi-layer`
   (systemd-sysext) or Flatpak in the user.
 - Fedora stable (`fedora-bootc`) plus the official Fedora kernel (`v4l2loopback`
-  via RPM Fusion Free). No Universal Blue `akmods`, no Bazzite unstable, no
+  via RPM Fusion Free). The `tamagi-nvidia` variant (`just build-nvidia`) adds
+  the NVIDIA open kernel modules from RPM Fusion Nonfree. Out-of-tree modules are
+  signed with the Tamagi MOK; its private key is a build secret, never a file
+  in the repository or a layer. No Universal Blue `akmods`, no Bazzite unstable, no
   rawhide base, no Arch/Hummingbird/Liquorix.
 - The image gets smaller, not bigger: whatever is optional goes to the
   catalog (`system_files/usr/share/tamagi/catalog.tsv`). Exceptions fixed by

@@ -1,38 +1,34 @@
  FENÊTRES
    Super + W                 fermer la fenêtre
-   Super + F / M             plein écran / maximiser
-   Super + T                 basculer en fenêtre flottante
-   Super + Y                 activer/désactiver le tiling
-   Super + O                 basculer la division horizontale/verticale
-   Super + Flèches           déplacer le focus
-   Super + Maj + Flèches     déplacer la fenêtre
-   Super + X                 échanger les fenêtres
-   Super + S                 empiler les fenêtres (onglets)
+   Super + F                 plein écran
+   Super + Haut / Bas        maximiser / restaurer
+   Super + Gauche / Droite   placer sur la moitié de l'écran
+   Super + T                 éditeur de tuiles (puis Maj en glissant)
+   Super + Tab               vue d'ensemble (fenêtres et bureaux)
 
- ESPACES DE TRAVAIL
-   Super + 1…9               aller à l'espace de travail
-   Super + Maj + 1…9         envoyer la fenêtre vers l'espace de travail
+ BUREAUX
+   Ctrl + F1…F4              aller au bureau
+   Super + 1…9               ouvrir l'appli épinglée à cette place du panneau
 
  APPLICATIONS
-   Super                     lanceur
-   Super + Alt + Espace      lanceur d'applications
+   Super                     menu de démarrage
+   Super + A                 recherche et commandes Tamagi (KRunner)
+   Super + Alt + Espace      recherche et commandes Tamagi (KRunner)
    Super + Entrée            terminal
    Super + B / E             navigateur / fichiers
-   Super + Maj + N / T       neovim / btop
+   Super + Maj + N / T       neovim (boîte dev) / btm
    Super + Maj + G / D       lazygit / bases de données (tamagi-db)
    Super + Maj + O / M       OnlyOffice / Mission Center
-   Super + Maj + W           Windows 11 (conteneur)
 
  Tamagi
-   Super + Espace            menu démarrer (le bouton Tamagi)
-   Super + A                 palette de commandes de Tamagi
+   Super + Espace            menu de démarrage (le bouton Tamagi)
    Super + Maj + A           agent d'IA local
    Super + K                 cette liste
 
  SYSTÈME
-   Super + Échap             verrouiller l'écran
-   Impr. écran               capture d'écran
-   Maj + Impr. écran         copier le texte d'une zone (OCR)
-   Alt + Impr. écran         enregistrer l'écran / arrêter
+   Super + L                 verrouiller l'écran
+   Impr                      capture d'écran (Spectacle)
+   Maj + Impr                copier le texte d'une zone (OCR)
+   Alt + Impr                enregistrer l'écran / arrêter
    Super + Ctrl + P          mode confidentialité (activer/désactiver)
    Super + Ctrl + Espace     changer la disposition du clavier

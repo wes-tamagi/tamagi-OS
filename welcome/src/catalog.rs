@@ -347,7 +347,9 @@ flathub short.line opcional\n";
         let flatpaks = parse_flatpaks(&flatpaks);
         assert!(!flatpaks.is_empty());
         assert!(flatpaks.iter().all(|i| i.action.starts_with("flatpak:") && !i.desc.is_empty() && i.size_mb().is_some()));
-        assert!(flatpaks.iter().all(|i| !i.id.contains("Flatseal")), "essential apps are not offered");
+        // Essentials are installed, never offered (Kate, Ark, Gwenview); Flatseal is
+        // optional because System Settings has Flatpak permissions (flatpak-kcm).
+        assert!(flatpaks.iter().all(|i| !["org.kde.kate", "org.kde.ark", "org.kde.gwenview"].contains(&i.id.as_str())), "essential apps are not offered");
         // Every line of the basics is in the catalog, and is quick to explain.
         let mut all = catalog;
         all.extend(flatpaks);

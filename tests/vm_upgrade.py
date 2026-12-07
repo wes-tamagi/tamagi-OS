@@ -155,6 +155,10 @@ check("the previous image was kept for rollback", digest(st.get("rollback")) == 
 out = run("systemctl is-active tamagi-boot-check.service; sudo cat /var/lib/tamagi/boot-state/good | cut -c1-12; sudo jq -r '.status.booted.composefs.verity[0:12]' /run/tamagi/bootc-status.json")
 check("boot health check passed and marked the image as good", out.split()[0] == "active" and len(out.split()) == 3 and out.split()[1] == out.split()[2], out)
 check("no service failed", run("systemctl --failed --no-legend --plain | awk '{print $1}' | tr '\\n' ' '") == "")
+# Desktop switch (COSMIC 1.7.4 -> Plasma): the login screen follows the new image.
+if "plasma" in run("test -e /usr/lib/systemd/system/plasmalogin.service && echo plasma || echo none"):
+    out = run("systemctl is-active plasmalogin.service; readlink -f /etc/systemd/system/display-manager.service")
+    check("after the switch from COSMIC the login screen is Plasma Login", out.split() == ["active", "/usr/lib/systemd/system/plasmalogin.service"], out)
 check("this machine's kernel parameter carried over to the new image", run("grep -c 'tamagi.teste=1' /proc/cmdline").endswith("1"))
 check("boot menu still without editing after the update (editor no)", run("sudo grep -c '^editor no' /efi/loader/loader.conf").endswith("1"))
 check("/usr stays read-only", "recusado" in run("sudo touch /usr/teste-escrita 2>/dev/null && echo gravou || echo recusado"))

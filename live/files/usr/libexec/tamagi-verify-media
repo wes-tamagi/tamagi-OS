@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # tamagi-verify-media — verifies every edition embedded in the OCI media
-# (Tamagi-DxAI and Tamagi-SKL), deduplicating shared blobs by SHA-256.
+# (Tamagi-DxAI and SKL), deduplicating shared blobs by SHA-256.
 set -uo pipefail
 dir=${1:?OCI image folder}
 state=${2:-}

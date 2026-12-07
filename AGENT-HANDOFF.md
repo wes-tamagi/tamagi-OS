@@ -1,10 +1,10 @@
-# AGENT-HANDOFF.md — Current State & Active Workboard (v1.7.3 → v1.7.4)
+# AGENT-HANDOFF.md — Current State & Active Workboard (v1.7.4 → v1.7.5)
 
 *Model-agnostic coordination document for Tamagi's active AI stack (**Local LLM (`llama.cpp`), Antigravity / Gemini, and Qwen**). Replaces the retired `claude-serve.md` (which was frozen at v1.3).*
 
 **Owner (final word):** Wes  
-**Active branch:** `feat/v1.7.4` (branched from `v1.7.3`, commit `fdc8942` / `f5bb504`)  
-**Last updated:** 2026-12-03
+**Active branch:** `feat/v1.7.5` (branched from `v1.7.4`, `d2df1f3`; plan in [`docs/tamagi-1.7.5-plan.md`](./docs/tamagi-1.7.5-plan.md)). §2 below is the finished `v1.7.4` record.  
+**Last updated:** 2026-12-06
 
 ---
 
@@ -54,6 +54,9 @@ Fedora 45 stable `updates` = **bootc 1.17.1-1.fc45**; `updates-testing` = **1.17
 | [`RETURN.md`](./RETURN.md) | Build artifacts, validation history, and strategic notes |
 | [`docs/validation.md`](./docs/validation.md) | Required validation chain (`just lint` → `just test-iso`) and reporting rules |
 | [`docs/tamagi-1.7.4-ideas.md`](./docs/tamagi-1.7.4-ideas.md) | Detailed proposals for Tamagi `1.7.4` |
+| [`docs/tamagi-1.7.5-plan.md`](./docs/tamagi-1.7.5-plan.md) | 1.7.5 plan: RAM reduction + AMD CPU/GPU improvements (proposal) |
+| [`docs/tamagi-radical-architecture-rfc.md`](./docs/tamagi-radical-architecture-rfc.md) | Base/kernel/desktop/encryption/launcher RFC, owner gates 1–6, and the BUG-01…33 audit with fix status |
+| [`docs/local-llm-work-ornith-gemma4.md`](./docs/local-llm-work-ornith-gemma4.md) | Open task queues for the local models: Ornith-1.5-9B (code) and the Gemma 4 family (vision, translations, MTP, catalog) |
 | [`docs/ai-models-comparison.md`](./docs/ai-models-comparison.md) | 2026 comparison of Qwen, Mistral, GLM-5.3, DeepSeek, Kimi, MiniMax, Gemini, Codex |
 | [`docs/arquitetura-recomendacoes.md`](./docs/arquitetura-recomendacoes.md) | Architecture audit and pending cleanups (`updates-testing`, Phase 2 applet) |
 | [`ROADMAP-2.0.md`](./ROADMAP-2.0.md) | Long-term plan for Tamagi `2.0` ("Tachico B") |
@@ -61,8 +64,39 @@ Fedora 45 stable `updates` = **bootc 1.17.1-1.fc45**; `updates-testing` = **1.17
 
 ---
 
-## 4. Handoff Rules
+## 4. Next: `1.7.5` (proposal, branch `feat/v1.7.5`)
+
+[`docs/tamagi-1.7.5-plan.md`](./docs/tamagi-1.7.5-plan.md) — owner goals: lower RAM
+consumption (explicit zram config, KV-cache q8_0 + smaller default ctx, sooner
+idle unload, libcosmic applet/gtk4 removal, MemoryHigh) and AMD CPU/GPU
+improvements (amd_pstate active + per-profile EPP, amd_prefcore, scx_lavd,
+opt-in amdgpu GTT tuning, ROCm via catalog). Baseline measurement first
+(`tests/ram.sh` + doctor `mem` section); gated items need owner approval.
+`v1.7.4` shipped: merge `d2df1f3` pushed, CI run `47295588185` success (recorded
+in [`RETURN.md`](./RETURN.md)).
+
+**Working tree of `feat/v1.7.5` (uncommitted):** audit fixes BUG-01…29 from the
+[RFC §7](./docs/tamagi-radical-architecture-rfc.md). Green:
+- `just lint` (981 strings, 0 problems);
+- `just dev-test` (8 suites, 131 tests);
+- `just build` + `just test` (**445 ok, 0 failure(s)**; bootc lint 13 passed);
+- `just build-skl` + `just test-skl` (**409 ok, 0 failure(s)**).
+
+Also green: `test-desktop`, `test-installer-ui`, `build-iso`, `test-iso`, `test-preserve-home`.
+
+**Full chain on `bb339e3` (2026-12-06, base kernel 7.3.7):** `lint → build → test` (445 ok) `→ build-skl → test-skl` (409 ok) `→ build-iso` (5.9 GiB, `6b3ed884…a089`) `→ test-iso → test-iso-skl`, all green. BUG-27, the single SKL image, the BUG-30/31 jail tunnel and llama.cpp `v1.1.1` are now validated in a real build.
+
+Also green on this ISO: `test-upgrade` (update staged, atomic switch on reboot, bad image rolls back) and `test-preserve-home`.
+
+Commit only with the owner's agreement. Open owner decisions: RFC §9 gates 1–6 + the CJK
+font question (BUG-18).
+
+**Approved 2026-12-06 and implemented:** Tamagi Launcher.
+- Standalone crate `rust/tamagi-launcher/`, prefix-free matches, `ia <question>` → `tamagi ai ask --local`; see the [RFC §5–6](./docs/tamagi-radical-architecture-rfc.md).
+- Published on 2026-12-06 as the GitHub pre-release `tamagi-launcher-v1.1.0` (static x86_64 tarball + SHA256SUMS), built from `b71af14`.
+
+## 5. Handoff Rules
 
 1. **Before editing code:** Read `AGENTS.md`, check this file for owner-approved scope, and inspect the actual executable files (`Containerfile`, `build_files/`, `Justfile`, `tests/`).
 2. **Before claiming work is done:** Run the required checks from [`docs/validation.md`](./docs/validation.md) and report exact pass/fail/not-run status.
-3. **Never commit or push to `main`:** Always work on a feature branch (currently `feat/v1.7.4`) and wait for owner approval before committing or releasing.
+3. **Never commit or push to `main`:** Always work on a feature branch (currently `feat/v1.7.5`) and wait for owner approval before committing or releasing.

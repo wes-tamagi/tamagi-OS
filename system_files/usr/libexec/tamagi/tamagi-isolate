@@ -14,7 +14,7 @@
 #   tamagi isolate <file> [arguments]       .sh, .py, AppImage or executable
 #   tamagi isolate -- <command> [arguments] any command of the system
 #   options (before the file): --net  --keep  --no-gui
-# In COSMIC Files: right click → Open with → "Open isolated".
+# In Dolphin: right click → Open with → "Open isolated".
 set -euo pipefail
 . /usr/libexec/tamagi/i18n
 

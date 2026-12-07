@@ -134,7 +134,7 @@ GPU & drivers
 GPU & hardware drivers
 Graphics hardware: standard Mesa & Vulkan drivers are active. Tick extra GPU compute or codec layers below only if your workload needs them.
 Keep in /run/media (on demand)
-Leave secondary disks untouched; mount them when clicked in COSMIC Files.
+Leave secondary disks untouched; mount them when clicked in Dolphin.
 /mnt/… (mounted automatically, files kept)
 Mount permanently in /mnt/…
 No matching apps in this list. Search the full catalog anytime with: tamagi pkg
@@ -144,9 +144,10 @@ Other disks
 Other disks detected
 /run/media (on demand)
 Secondary HDD/SSD
-Standalone school & institutional fork: student auto-login, locked panel, managed Chromium and teacher SSH.
-Tamagi school edition with classroom policies and remote administration.
+School and institutional edition: student auto-login, locked panel, managed Chromium and teacher SSH.
 tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acceleration.
 Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.
 Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg
 Workstation, local AI, OpenCode, containers, VMs and native Steam gaming.
+Account and region
+Disk and encryption
