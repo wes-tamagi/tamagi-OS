@@ -865,10 +865,11 @@ Tamagi is developed with AI coding agents under the author's direction: Gemini
 (Google, through Antigravity) and Claude (Anthropic) are listed contributors.
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
-Upstream projects: Fedora (`fedora-bootc`, Fedora 45), Universal Blue
-(`ublue-os/akmods` for the signed OGC kernel and kmods), Open
-Gaming Collective (kernel), Bazzite (kernel, tuning, gaming stack), Omarchy
-(keyboard workflow, themes, web apps), COSMIC (System76), the installer flow and the
+Upstream projects: Fedora (`fedora-bootc`, Fedora 45, the official kernel),
+RPM Fusion (codecs, Steam, NVIDIA), Universal Blue (image-template CI flow),
+Bazzite (tuning, gaming stack), KDE (Plasma), Omarchy
+(keyboard workflow, themes, web apps), COSMIC (System76: libcosmic for the
+installer and first-login window), the installer flow and the
 base-only install model (openSUSE Aeon, tik), GrapheneOS / secureblue
 (hardened_malloc and security model), bootc, distrobox, llama.cpp, mise and
 Rust for Linux. None of these projects endorse Tamagi. Forks and the

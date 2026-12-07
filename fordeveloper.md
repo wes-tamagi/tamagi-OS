@@ -9,7 +9,7 @@ A concise guide to get oriented in the Tamagi OS repository and start contributi
 Tamagi OS is an **atomic desktop Linux distribution** built as a `bootc` OCI container image on top of **Fedora `bootc`** (`quay.io/fedora/fedora-bootc:45`):
 
 - **Kernel:** Official Fedora stock kernel (`KERNEL_FLAVOR=main`, native Secure Boot) + `v4l2loopback` built from RPM Fusion Free (`akmod-v4l2loopback`) with build tools stripped afterward.
-- **Desktop:** System76 COSMIC (Wayland, Rust) with custom themes, `systemd-boot`, and `composefs`.
+- **Desktop:** KDE Plasma 6 (Wayland), curated and minimal, KDE apps from Flathub only; `systemd-boot` and `composefs`. The installer and first-login window are Rust + libcosmic.
 - **Editions (from the same source):**
   - `Tamagi-DxAI` (`dxai`) — daily workstation for AI agents (`llama.cpp`, `opencode`, MCP Quadlets), containers (`podman`/`distrobox`), VMs (`QEMU/KVM + Cockpit`), and native Steam/gaming.
   - `SKL` (`skl`; school + skills) — lean classroom/institutional edition, on Tamagi's version (managed Chromium, locked panel, SSH + Cockpit admin, no gaming/AI bloat).
@@ -21,10 +21,10 @@ Tamagi OS is an **atomic desktop Linux distribution** built as a `bootc` OCI con
 
 | Path | Purpose |
 |---|---|
-| `Containerfile` | Main multi-stage image build (`llama.cpp`, COSMIC Rust apps, static Rust CLI tools, final `fedora-bootc` image) |
+| `Containerfile` | Main multi-stage image build (`llama.cpp`, libcosmic theme data for the welcome window, static Rust CLI tools, final `fedora-bootc` image; `TAMAGI_VARIANT=nvidia` for the NVIDIA image) |
 | `skl/Containerfile` | Standalone `SKL` fork image build |
 | `build_files/` | Ordered build scripts (`05-latest.sh` → `90-finalize.sh`) and package lists (`packages.txt`, `packages-skl.txt`) |
-| `system_files/` | Static files copied directly into `/` of the image (CLI helpers, systemd units, COSMIC defaults, `catalog.tsv`, `actions.toml`, `i18n/`) |
+| `system_files/` | Static files copied directly into `/` of the image (CLI helpers, systemd units, Plasma defaults, `catalog.tsv`, `actions.toml`, `i18n/`) |
 | `rust/` | Static Rust CLI workspace (`tamagi`, `tamagi-layer`, `tamagi-doctor`, `tamagi-why`, `tamagi-boot`, `agent-jail`) |
 | `welcome/` | First-login assistant and live installer GUI (Rust + `libcosmic`) |
 | `live/` | Multi-edition live ISO builder (`build-live.sh`, `build-iso.sh`, `/usr/libexec/tamagi-install`) |

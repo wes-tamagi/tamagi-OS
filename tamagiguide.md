@@ -32,9 +32,9 @@ migration from Bluefin/Aurora), what it offers, and how to keep it up to date.
 
 Why a fresh install is the recommendation for who comes from another system:
 
-- **A different desktop.** Bluefin uses GNOME and Aurora uses KDE; Tamagi uses
-  COSMIC. Migration swaps the system image, but `/etc` and your home folder
-  stay as they were, with the old desktop's settings.
+- **A different desktop.** Bluefin uses GNOME; Aurora and Tamagi both use KDE
+  Plasma, but with different defaults. Migration swaps the system image, but
+  `/etc` and your home folder stay as they were, with the old desktop's settings.
 - **The disk stays as the old installer left it.** Home-folder snapshots
   (`tamagi rewind`), compression and mount options are prepared by Tamagi's
   installer. A migrated machine may not have them.
@@ -91,20 +91,20 @@ do not. For the full system, install from the ISO.
    sudo bootc switch ghcr.io/wes-tamagi/tamagi:latest
    ```
 
-4. **Before rebooting, enable COSMIC's login screen.** The choice of login
-   screen lives in `/etc`, which migration does not replace; without this step
-   the system may come up with no login screen.
+4. **Before rebooting, enable Tamagi's login screen (Plasma Login).** The
+   choice of login screen lives in `/etc`, which migration does not replace;
+   without this step the system may come up with the old one or none.
 
    ```bash
    sudo systemctl disable gdm.service sddm.service 2>/dev/null
-   sudo systemctl enable --force cosmic-greeter.service
+   sudo systemctl enable --force plasmalogin.service
    ```
 
    If `enable` says the service does not exist (it only exists in the new
    image), reboot and run it from a text console (`Ctrl+Alt+F3`), followed by
-   `sudo systemctl start cosmic-greeter.service`.
+   `sudo systemctl start plasmalogin.service`.
 
-5. **Reboot.** At login, choose the COSMIC session.
+5. **Reboot.** At login, choose the Plasma session.
 6. **If something goes wrong**, go back to the previous system: pick the
    previous entry in the boot menu, or run `sudo bootc rollback` and reboot.
    The old image stays on disk until the next update.
@@ -117,8 +117,10 @@ What changes and what stays after migrating:
 | Flatpak apps | Stay. |
 | Distrobox boxes and containers | Stay. |
 | Homebrew (`brew`) | Tamagi does not ship Homebrew. The files in `/home/linuxbrew` stay on disk, but the command leaves the path. Use development boxes (`tamagi devbox`). |
-| GNOME or KDE | Leave with the old image. Their settings stay in the home folder, unused. |
-| GNOME extensions, KDE widgets | Do not work on COSMIC. |
+| GNOME | Leaves with the old image. Its settings stay in the home folder, unused. |
+| KDE Plasma (Aurora) | Stays the desktop. Your Plasma settings in the home folder are kept and take precedence over Tamagi's defaults; delete `~/.config/plasma-org.kde.plasma.desktop-appletsrc` to get Tamagi's panel. |
+| GNOME extensions | Do not work on Plasma. |
+| KDE widgets you installed | Keep working if they are in your home folder (`~/.local/share/plasma`). |
 | `ujust` commands | Do not exist in Tamagi: everything is `tamagi` (`ujust update` becomes `tamagi update`; Secure Boot key, TPM, firmware and cleanup are in `tamagi setup`). |
 | Home-folder snapshots (`tamagi rewind`) | Depend on how the disk was installed; may not be available. `tamagi doctor` tells. |
 | First-login window | Run `tamagi-welcome --force` if it does not open by itself. |
