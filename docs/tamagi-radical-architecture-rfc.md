@@ -534,6 +534,29 @@ Improvements:
 
 ---
 
+## 5b. tamagi-welcome on Kirigami (owner decision 2026-12-07)
+
+The first-login window, the live installer and the sudo password dialog moved
+from libcosmic to Kirigami, so they look and behave like the rest of Plasma.
+
+- **Stack:** Rust with `cxx-qt` 0.10 (KDAB, the stack KDE documents for Rust
+  apps) and `cxx-kde-frameworks` pinned to commit `092cf13` (KIconTheme,
+  KStyleManager, KCrash, KI18n). Both were approved by the owner. Qt, Kirigami,
+  Kirigami Addons and the KDE QML style are already in the image, so it does
+  not grow; the libcosmic git dependency and the COSMIC theme build stage are
+  gone.
+- **Shape:** the logic is two state machines with no toolkit in them
+  (`welcome/src/firstrun.rs`, `welcome/src/installer.rs`, with unit tests);
+  `*_qobject.rs` hand their state to QML as JSON and take actions back. The
+  windows are `welcome/qml/*.qml`, drawn with FormCard and the Plasma colour
+  scheme (Ipê dark or light).
+- **Translations:** our texts stay in the TSV catalogs (`i18n`); KI18n only
+  serves the KDE components' own texts.
+- **Tests:** `tools/screenshots.sh` runs the image's own binary inside the
+  image with Qt offscreen; each scenario is a script the window runs itself
+  (`act`, `type`, `click`, `shot`, `state`), so no pointer coordinates are
+  left to recalibrate when the layout changes.
+
 ## 5–6. UX/UI and "Tamagi launcher: only a launcher, never a bar"
 
 **From 1.7.5 (Plasma):** the bar is Plasma's bottom panel (Kickoff with the Tamagi icon, pinned apps, tray, clock), built by the `org.tamagi.desktop` look-and-feel `layout.js`. The launcher is `tamagi-launcher-plugin` behind a KRunner D-Bus runner (`/usr/libexec/tamagi/krunner-tamagi`, `org.tamagi.launcher`), opened with `Meta+A` / `Alt+Space`. `tamagi panel` is retired, and `tamagi menu` opens KRunner. The plugin's pop-launcher protocol and its `plugin.ron` stay in the crate, so the published launcher still works on COSMIC. The text below records the 1.7.4 (COSMIC) analysis that led to the rule.

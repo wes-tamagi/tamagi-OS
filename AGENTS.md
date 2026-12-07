@@ -13,8 +13,8 @@ Flathub only) and the official Fedora
 kernel (`v4l2loopback` via RPM Fusion Free). It is
 built with `podman build` from the `Containerfile` and `build_files/*.sh`;
 files that go into the image as they are live in `system_files/`. The
-installer of the live media is `tamagi-welcome --install` (Rust + libcosmic,
-`welcome/`) over the `/usr/libexec/tamagi-install` engine (`live/`).
+installer of the live media is `tamagi-welcome --install` (Rust + Kirigami
+through cxx-qt, `welcome/`) over the `/usr/libexec/tamagi-install` engine (`live/`).
 
 ## Roles
 

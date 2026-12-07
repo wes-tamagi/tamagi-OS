@@ -1,8 +1,17 @@
+Account and region
+Add existing partitions to /etc/fstab (nofail, automount) under /mnt/<label-or-disk>. Their files are never erased.
+Almost nothing comes installed: you choose what you want, now or later.
 Approximate download
+Apps
 Apps to start with
+A short PIN at startup. Safe if the computer is stolen, and updates never lock the disk.
 asks for the password
 Asks for the password
+Atomic, lean system: the host is read-only and updates itself.
 Back
+Box
+box — in a Fedora box, with hardware video decoding
+Browser
 Browser and apps you chose
 Cancel
 Choose a disk.
@@ -13,59 +22,88 @@ Close
 Command
 Container
 Continue
+Could not install
 Could not prepare the disk password.
 Could not prepare the password (openssl).
 Could not write the answers of the installation.
 Current disk password
+Detected hardware
 Disk
-Disk password
+Disk and encryption
 Disk password (at least 8 characters)
+Disk password only
 distrobox
 Done
+Edition
+Encrypted disk
 Encryption
 Encrypt the disk (LUKS2)
 Erase the disk and install
+Every command of the system: tamagi
 Every item says how it is installed
+Everything here is optional and stays available later in: tamagi pkg
 Everything on this disk will be erased. Once it starts there is no way to undo it.
+Filter apps…
 Finish
 Finished, but not everything was installed
+Finished with failures in
 Flathub app
 Flatpak
+Flatpak — Flathub app, sandboxed (recommended)
 Full name
 Good to know
+GPU & drivers
+GPU & hardware drivers
+Graphics hardware: standard Mesa & Vulkan drivers are active. Tick extra GPU compute or codec layers below only if your workload needs them.
 Hide details
 home folder
 Incorrect password for the encrypted partition.
 inside a distrobox
+Install
+Install how?
 Installing
 Installing native items changes the system: type your password to continue.
 Installing Tamagi
+Installing what you chose
 Install now
 Install Tamagi
 in your home folder
 In your user
 its own Podman container
 Just try it
-Keep Chromium (default)
 Keeping pre-installed Chromium. Install another browser anytime: tamagi browser install
+Keep in /run/media (on demand)
 Keep my files (/var/home) and reinstall only the system
 Keyboard
 Language
+Later: tamagi sys setup tpm-unlock pin
+Leave secondary disks untouched; mount them when clicked in Dolphin.
 Log
 Looking at the disk…
 Looking at the disk… one moment.
+/mnt/… (mounted automatically, files kept)
 More apps, by name: tamagi pkg (what the catalog does not list comes from Flathub).
+Mount permanently in /mnt/…
 Native
+native — RPM in a layer over the image (asks for the password)
 Next
 no
 No disk found for the installation.
+No matching apps in this list. Search the full catalog anytime with: tamagi pkg
 Nothing found.
 Nothing here asks for the password.
 Nothing selected
 Nothing selected: nothing will be installed.
 Nothing to offer here. Later: tamagi pkg
+not now
+Opens by itself. Protects a disk taken out of the computer, not a stolen computer.
+Open-source AMD Radeon and Intel Mesa/Vulkan drivers ship built in. Select NVIDIA drivers, GPU compute stacks (CUDA / ROCm / oneAPI), or extra codecs if needed.
+open-source Mesa & 32/64-bit Vulkan are already active; compute stacks (ROCm / oneAPI) and extra codecs below are optional.
+Other disks
+Other disks detected
 Password
 Password needed
+PIN (at least 6 characters)
 Podman
 Preparing…
 Ready-made sets (AI, development, games, office): tamagi sys profiles
@@ -73,81 +111,84 @@ Reinstall, keeping my files
 removable
 Remove the installation media when the computer restarts.
 Repeat the password
+Repeat the PIN
 Restart now
 Review
+/run/media (on demand)
 runs a setup command
 sandboxed app from Flathub
+School and institutional edition: student auto-login, locked panel, managed Chromium and teacher SSH.
+School homepage
+School homepage URL (Chromium)
 Search a city or zone
+Secondary HDD/SSD
 Secure Boot is enabled in UEFI firmware. Turn Secure Boot off before installing: the installed system uses unsigned systemd-boot and will not start while Secure Boot is on.
 selected
+Set the administrator password (teacher/IT) and the student auto-login account.
 setup command
 Show details
 Skip for now
 Start
 Stay in live mode
 Step
+Student account
+Student auto-login account (no sudo)
+Super+Space opens the menu · Super+A the command palette · Super+K the shortcuts.
 system layer, asks for the password
 Tamagi has been installed
 Tamagi needs a computer started in UEFI mode. Check the firmware (BIOS) options.
 That username is reserved by the system. Choose another one.
 The disk only starts Tamagi at the very last step. If anything stops halfway, it is not left with a half-installed system.
 The disk password needs at least 8 characters.
+The disk password stays as the recovery key.
+The files kept on this disk are not encrypted. Encrypting needs erasing the disk.
 The installation did not finish. You can try again from the launcher: Install Tamagi.
 The installation failed
-The installation is atomic
+The long password at every startup.
+Themes and wallpapers: System Settings (Colors & Themes, Wallpaper).
 The password cannot be empty.
 The password is asked for when this is set up.
-The password stays as a fallback (motherboard replacement, firmware update).
+The PIN needs at least 6 characters.
+The school homepage URL must start with https:// or http://.
+The student account must have a different username from the administrator.
 The system on this disk is replaced and your home folder is kept
 The two passwords are not the same.
+The two PINs are not the same.
 The username must start with a lowercase letter and contain only lowercase letters, digits, hyphen or underscore.
 This assistant installs Tamagi on this computer. Just a few questions: keyboard, time zone, your account and the disk.
 This browser exists for Linux only as a Flatpak.
 This disk has an encrypted partition
+This disk is already encrypted and keeps its current password.
 This disk is too small: Tamagi needs at least 24 GB.
 This takes a few minutes. Do not turn the computer off.
 This will be the administrator account of the computer.
-Tick the basics and pick a browser, then review. Nothing is installed before you confirm.
-Tick what you want now. Everything else is one command away: tamagi pkg
+tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acceleration.
+Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.
+Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg
 Time zone
 To only try the system, choose Just try it. The installer stays in the launcher: Install Tamagi.
 too small
+TPM chip, automatic
+TPM chip + PIN
+TPM chip + PIN (recommended)
+Try again with
 Turn Secure Boot off in the firmware (BIOS/UEFI) settings before installing Tamagi.
 Type its current password to look for your files and keep them. Or go on: the disk is erased.
 Unlock
-Unlock it by itself at startup, with the TPM chip
-Unlock the disk with the TPM chip at boot
-Unlock with the TPM chip
+Unlock at startup
+Unlock the disk with the TPM chip and a PIN
+Unlock the disk with the TPM chip and a short PIN at boot, instead of the long password?
 Username
 Users found
 Welcome
 Welcome to Tamagi
+What you chose at first login has been installed.
+Which browser?
 Which keyboard does this computer have?
 With encryption, nobody can read your files if the computer is lost or stolen.
 Without the disk password there is no way to recover the files.
-yes
-Your account
-Add existing partitions to /etc/fstab (nofail, automount) under /mnt/<label-or-disk>. Their files are never erased.
-Detected hardware
-Filter apps…
-GPU & drivers
-GPU & hardware drivers
-Graphics hardware: standard Mesa & Vulkan drivers are active. Tick extra GPU compute or codec layers below only if your workload needs them.
-Keep in /run/media (on demand)
-Leave secondary disks untouched; mount them when clicked in Dolphin.
-/mnt/… (mounted automatically, files kept)
-Mount permanently in /mnt/…
-No matching apps in this list. Search the full catalog anytime with: tamagi pkg
-Open-source AMD Radeon and Intel Mesa/Vulkan drivers ship built in. Select NVIDIA drivers, GPU compute stacks (CUDA / ROCm / oneAPI), or extra codecs if needed.
-open-source Mesa & 32/64-bit Vulkan are already active; compute stacks (ROCm / oneAPI) and extra codecs below are optional.
-Other disks
-Other disks detected
-/run/media (on demand)
-Secondary HDD/SSD
-School and institutional edition: student auto-login, locked panel, managed Chromium and teacher SSH.
-tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acceleration.
-Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.
-Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg
 Workstation, local AI, OpenCode, containers, VMs and native Steam gaming.
-Account and region
-Disk and encryption
+yes
+You can keep using the computer: this window tells you when it is done.
+Your account
+Your apps are ready

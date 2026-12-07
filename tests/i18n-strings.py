@@ -52,7 +52,8 @@ def strings(root):
     # the image carries only the binaries): t("…") calls, same English keys.
     for src in sorted((root.parent / "rust").glob("*/src/*.rs")):
         found += [m.replace('\\"', '"') for m in PY_CALLS_DQ.findall(src.read_text(encoding="utf-8"))]
-    # The first-login window (welcome/, Rust + libcosmic): its list of strings.
+    # The first-login window and installer (welcome/, Rust + Kirigami): its list
+    # of strings (welcome/tools/new-strings.sh --all).
     welcome = root.parent / "welcome/NEW_STRINGS.txt"
     if welcome.is_file():
         found += welcome.read_text(encoding="utf-8").splitlines()

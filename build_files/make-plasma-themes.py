@@ -91,7 +91,15 @@ def build(c, template):
             continue
         for key, value in roles.items():
             ini.set(group, key, value)
-        base = mix(bg, fg, shade) if shade >= 0 else mix(bg, pal[0], -shade * 10)
+        if shade >= 0:
+            base = mix(bg, fg, shade)
+        elif c["scheme"] == "dark":
+            # Lists and fields a little deeper than the window, toward black.
+            base = mix(bg, pal[0], -shade * 10)
+        else:
+            # Light: lists and fields lighter than the window, as in Breeze
+            # (toward the palette's black they turned grey, darker than it).
+            base = mix(bg, "#ffffff", -shade * 20)
         ini.set(group, "BackgroundNormal", kde(base))
     if ini.has_section("Colors:Selection"):
         for key, value in roles.items():

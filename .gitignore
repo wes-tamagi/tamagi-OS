@@ -10,3 +10,6 @@ __pycache__/
 # Private image signing key: never enter the repository (stored in SIGNING_SECRET)
 cosign.key
 *.key
+
+# Written by cxx-qt-build for the QML language server (build paths)
+welcome/.qmlls.ini

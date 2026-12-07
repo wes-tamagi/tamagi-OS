@@ -129,6 +129,13 @@ activeFont=Roboto Flex,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1
 [Icons]
 Theme=Papirus-Dark
 INI
+# The colours of the Ipê scheme themselves. ColorScheme= only names it: Plasma
+# copies the colours into the user's kdeglobals at the first login, so a Qt
+# window shown before that (the live installer under a bare KWin, the first
+# login window on its first frame) would otherwise fall back to Breeze Light.
+awk '/^\[/ { keep = ($0 ~ /^\[(Colors|ColorEffects):/) } keep' /usr/share/color-schemes/TamagiIpe.colors >> /etc/xdg/kdeglobals
+grep -q '^\[Colors:Window\]' /etc/xdg/kdeglobals \
+    || { echo "the Ipê colours did not reach /etc/xdg/kdeglobals" >&2; exit 1; }
 install -Dm644 /dev/stdin /etc/dconf/db/local.d/10-tamagi-fonts <<'DCONF'
 [org/gnome/desktop/interface]
 font-name='Roboto Flex 11'
