@@ -31,7 +31,7 @@ echo "Detected edition: $EDITION_NAME ($EDITION)$( (( IS_NVIDIA )) && echo ', NV
 section "Identity"
 check "os-release says $EDITION_NAME"       grep -q "^NAME=\"${EDITION_NAME}\"" /usr/lib/os-release
 # SKL follows Tamagi's version and codename (owner decision, 2026-12-06).
-check "version 1.7.4, codename Kazunobu M" grep -q "^PRETTY_NAME=\"${EDITION_NAME} 1.7.4 (Kazunobu M)\"" /usr/lib/os-release
+check "version 1.7.5, codename Kazunobu M" grep -q "^PRETTY_NAME=\"${EDITION_NAME} 1.7.5 (Kazunobu M)\"" /usr/lib/os-release
 check "VERSION_ID stays Fedora's"    grep -qE '^VERSION_ID=4[0-9]' /usr/lib/os-release
 check "ID stays fedora"                 grep -q '^ID=fedora' /usr/lib/os-release
 check "image-info.json is valid JSON"      jq -e '."image-name"' /usr/share/tamagi/image-info.json

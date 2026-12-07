@@ -32,25 +32,25 @@ pub fn run() -> cosmic::iced::Result {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     Welcome,
+    /// Keyboard, time zone and the account, side by side.
     Region,
-    Account,
-    Encryption,
+    /// The disk and how it is protected (encryption, TPM, PIN), side by side.
     Disk,
     Review,
     Installing,
     Done,
 }
 
-const PAGES: [Page; 8] = [Page::Welcome, Page::Region, Page::Account, Page::Disk, Page::Encryption, Page::Review, Page::Installing, Page::Done];
+const PAGES: [Page; 6] = [Page::Welcome, Page::Region, Page::Disk, Page::Review, Page::Installing, Page::Done];
+/// Steps shown to the person: installing and done are the same last step.
+const STEPS: usize = 5;
 
 impl Page {
     fn label(self) -> &'static str {
         match self {
             Page::Welcome => "Welcome",
-            Page::Region => "Keyboard and time zone",
-            Page::Account => "Your account",
-            Page::Encryption => "Encryption",
-            Page::Disk => "Disk",
+            Page::Region => "Account and region",
+            Page::Disk => "Disk and encryption",
             Page::Review => "Review",
             Page::Installing => "Installing",
             Page::Done => "Done",
@@ -133,6 +133,16 @@ pub struct Setup {
     log: Vec<String>,
     show_log: bool,
     result: Option<i32>,
+}
+
+/// Two equal columns that fill the page height (each one scrolls on its own).
+fn two_columns<'a>(left: impl Into<Element<'a, Message>>, right: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
+    widget::row::with_capacity(2)
+        .spacing(theme::spacing().space_l)
+        .height(Length::Fill)
+        .push(widget::container(left).width(Length::FillPortion(1)).height(Length::Fill))
+        .push(widget::container(right).width(Length::FillPortion(1)).height(Length::Fill))
+        .into()
 }
 
 fn scrolling<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
@@ -361,8 +371,6 @@ impl Application for Setup {
         let page = match self.page {
             Page::Welcome => self.view_welcome(),
             Page::Region => self.view_region(),
-            Page::Account => self.view_account(),
-            Page::Encryption => self.view_encryption(),
             Page::Disk => self.view_disk(),
             Page::Review => self.view_review(),
             Page::Installing => self.view_installing(),
@@ -476,9 +484,6 @@ impl Setup {
             Page::Welcome if sys::secure_boot() => Some(tr("Turn Secure Boot off in the firmware (BIOS/UEFI) settings before installing Tamagi.")),
             Page::Region => {
                 sys::apply_keyboard(&KEYBOARDS[self.keyboard]);
-                None
-            }
-            Page::Account => {
                 let fullname_user = if self.user.is_empty() { suggest_username(&self.fullname) } else { self.user.clone() };
                 self.user = fullname_user;
                 if let Err(key) = check_username(&self.user, sys::user_taken) {
@@ -497,23 +502,16 @@ impl Setup {
                     None
                 }
             }
-            Page::Encryption => {
-                if self.new_encryption() && self.luks1.chars().count() < MIN_DISK_PASSWORD {
-                    Some(tr("The disk password needs at least 8 characters."))
-                } else if self.new_encryption() && self.luks1 != self.luks2 {
-                    Some(tr("The two passwords are not the same."))
-                } else if self.tpm_mode() == TpmMode::Pin && self.pin1.chars().count() < MIN_TPM_PIN {
-                    Some(tr("The PIN needs at least 6 characters."))
-                } else if self.tpm_mode() == TpmMode::Pin && self.pin1 != self.pin2 {
-                    Some(tr("The two PINs are not the same."))
-                } else {
-                    None
-                }
-            }
             Page::Disk => match self.disk.and_then(|i| self.disks.get(i)) {
                 None => Some(tr("Choose a disk.")),
                 Some(d) if !d.big_enough() => Some(tr("This disk is too small: Tamagi needs at least 24 GB.")),
                 Some(_) if self.detecting => Some(tr("Looking at the disk… one moment.")),
+                Some(_) if self.new_encryption() && self.luks1.chars().count() < MIN_DISK_PASSWORD => {
+                    Some(tr("The disk password needs at least 8 characters."))
+                }
+                Some(_) if self.new_encryption() && self.luks1 != self.luks2 => Some(tr("The two passwords are not the same.")),
+                Some(_) if self.tpm_mode() == TpmMode::Pin && self.pin1.chars().count() < MIN_TPM_PIN => Some(tr("The PIN needs at least 6 characters.")),
+                Some(_) if self.tpm_mode() == TpmMode::Pin && self.pin1 != self.pin2 => Some(tr("The two PINs are not the same.")),
                 Some(_) => None,
             },
             Page::Review => return self.start(),
@@ -634,8 +632,8 @@ impl Setup {
     // ── Around the page ────────────────────────────────────────────────────
 
     fn view_steps(&self) -> Element<'_, Message> {
-        let current = PAGES.iter().position(|p| *p == self.page).unwrap_or(0);
-        m3::step_header(current + 1, PAGES.len(), tr("Step"), tr(self.page.label()))
+        let step = (PAGES.iter().position(|p| *p == self.page).unwrap_or(0) + 1).min(STEPS);
+        m3::step_header(step, STEPS, tr("Step"), tr(self.page.label()))
     }
 
     fn view_footer(&self) -> Element<'_, Message> {
@@ -724,7 +722,23 @@ impl Setup {
     }
 
     /// Keyboard (a drop-down: it already follows the language) and time zone.
+    /// Account and region: keyboard and time zone on the left, the account on
+    /// the right (each column scrolls on its own, so no field hides below).
     fn view_region(&self) -> Element<'_, Message> {
+        let spacing = theme::spacing();
+        let subtitle = if self.is_skl() {
+            tr("Set the administrator password (teacher/IT) and the student auto-login account.")
+        } else {
+            tr("This will be the administrator account of the computer.")
+        };
+        widget::column::with_capacity(2)
+            .spacing(spacing.space_m)
+            .push(m3::supporting(subtitle))
+            .push(two_columns(self.region_column(), scrolling(self.account_card())))
+            .into()
+    }
+
+    fn region_column(&self) -> Element<'_, Message> {
         let spacing = theme::spacing();
         let chosen = self.zones.get(self.zone).cloned().unwrap_or_default().replace('_', " ");
         let matches = filter_zones(&self.zones, &self.zone_query);
@@ -748,7 +762,6 @@ impl Setup {
         );
         let mut column = widget::column::with_capacity(6)
             .spacing(spacing.space_m)
-            .push(m3::hero("input-keyboard-symbolic", tr("Keyboard and time zone"), String::new()))
             .push(keyboard)
             .push(widget::row::with_capacity(2).spacing(spacing.space_s).push(m3::body(tr("Time zone"))).push(m3::supporting(format!("{}: {}", tr("Chosen"), chosen))))
             .push(search);
@@ -758,7 +771,7 @@ impl Setup {
         column.push(scrolling(m3::list(items))).into()
     }
 
-    fn view_account(&self) -> Element<'_, Message> {
+    fn account_card(&self) -> Element<'_, Message> {
         let spacing = theme::spacing();
         let mut fields = widget::column::with_capacity(6)
             .spacing(spacing.space_s)
@@ -771,17 +784,15 @@ impl Setup {
                 .push(widget::text_input("aluno", &self.student_user).label(tr("Student auto-login account (no sudo)")).on_input(Message::StudentUser))
                 .push(widget::text_input("https://classroom.google.com", &self.skl_homepage).label(tr("School homepage URL (Chromium)")).on_input(Message::SklHomepage));
         }
-        let subtitle = if self.is_skl() {
-            tr("Set the administrator password (teacher/IT) and the student auto-login account.")
-        } else {
-            tr("This will be the administrator account of the computer.")
-        };
-        Self::page(m3::hero("system-users-symbolic", tr("Your account"), subtitle), m3::card(fields))
+        widget::column::with_capacity(2).spacing(spacing.space_s).push(m3::label(tr("Your account"))).push(m3::card(fields)).into()
     }
 
-    fn view_encryption(&self) -> Element<'_, Message> {
+    fn encryption_column(&self) -> Element<'_, Message> {
         let spacing = theme::spacing();
-        let mut body = widget::column::with_capacity(4).spacing(spacing.space_m);
+        let subtitle = if self.keeping_luks() { tr("This disk is already encrypted and keeps its current password.") } else { tr("With encryption, nobody can read your files if the computer is lost or stolen.") };
+        let mut body = widget::column::with_capacity(5)
+            .spacing(spacing.space_m)
+            .push(widget::column::with_capacity(2).spacing(2).push(m3::label(tr("Encryption"))).push(m3::supporting(subtitle)));
         if self.keeping_luks() {
             // Said in the title line, to leave room for the PIN.
         } else if self.keeping_plain() {
@@ -813,11 +824,21 @@ impl Setup {
                 body = body.push(m3::card(widget::column::with_capacity(2).spacing(spacing.space_xs).push(fields).push(m3::supporting(tr("The disk password stays as the recovery key.")))));
             }
         }
-        let subtitle = if self.keeping_luks() { tr("This disk is already encrypted and keeps its current password.") } else { tr("With encryption, nobody can read your files if the computer is lost or stolen.") };
-        Self::page(m3::hero("system-lock-screen-symbolic", tr("Encryption"), subtitle), body)
+        body.into()
     }
 
+    /// Disk and encryption: the disk (and keeping the files) on the left, how
+    /// it is protected on the right, the PIN fields always in sight.
     fn view_disk(&self) -> Element<'_, Message> {
+        let spacing = theme::spacing();
+        widget::column::with_capacity(2)
+            .spacing(spacing.space_m)
+            .push(m3::supporting(tr("Choose the disk where Tamagi will be installed. Everything on it will be erased, unless you keep your files below.")))
+            .push(two_columns(scrolling(self.disk_column()), scrolling(self.encryption_column())))
+            .into()
+    }
+
+    fn disk_column(&self) -> Element<'_, Message> {
         let spacing = theme::spacing();
         let items: Vec<m3::Item<Message>> = self
             .disks
@@ -904,7 +925,7 @@ impl Setup {
                     .push(m3::list(mount_items)),
             );
         }
-        Self::page(m3::hero("drive-harddisk-symbolic", tr("Disk"), tr("Choose the disk where Tamagi will be installed. Everything on it will be erased, unless you keep your files below.")), body)
+        body.into()
     }
 
     fn view_review(&self) -> Element<'_, Message> {

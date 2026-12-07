@@ -15,7 +15,7 @@ MODE=${2:-installer}
 FEDORA=${FEDORA_VERSION:-45}
 CACHE=.cache/installer-ui
 case $MODE in
-    installer) OUT=output/installer-shots SCENARIO=installer PAGES=19 GLOB='i*.png' ;;
+    installer) OUT=output/installer-shots SCENARIO=installer PAGES=17 GLOB='i*.png' ;;
     firstrun)  OUT=output/firstrun-shots  SCENARIO=pages     PAGES=10 GLOB='[0-9]*.png' ;;
     *) echo "usage: $0 [image] [installer|firstrun]" >&2; exit 2 ;;
 esac

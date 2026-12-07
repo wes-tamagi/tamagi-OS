@@ -149,3 +149,5 @@ tick NVIDIA GeForce / RTX drivers below for full Wayland, Vulkan, and NVENC acce
 Tick the basics, GPU drivers, and a browser, then review. Nothing is installed before you confirm.
 Tick what you want now (including LibreOffice, GE-Proton, or OpenCode). Everything else is one command away: tamagi pkg
 Workstation, local AI, OpenCode, containers, VMs and native Steam gaming.
+Account and region
+Disk and encryption

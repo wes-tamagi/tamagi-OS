@@ -1,6 +1,6 @@
 # Tamagi
 
-**Tamagi 1.7.4 "Kazunobu M"** is an atomic, immutable Linux distribution designed
+**Tamagi 1.7.5 "Kazunobu M"** is an atomic, immutable Linux distribution designed
 for AI workflows and coding agents.
 
 Coding agents (Claude Code, Codex, CLIO, opencode, Qwen Code, Gemini CLI,

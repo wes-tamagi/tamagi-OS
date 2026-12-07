@@ -16,7 +16,9 @@ command -v tamagi-welcome >/dev/null || { echo "the installer window (tamagi-wel
 # ── Live session files ──────────────────────────────────────────────────
 cp -a "$CTX/files/." /
 chmod 755 /usr/libexec/tamagi-install /usr/libexec/tamagi-autoinstall /usr/libexec/tamagi-installer-launch /usr/libexec/tamagi-installer-session /usr/libexec/tamagi-verify-media /usr/libexec/tamagi-detect-home
-desktop-file-validate /usr/share/applications/tamagi-installer.desktop /usr/share/wayland-sessions/tamagi-installer.desktop
+desktop-file-validate /usr/share/applications/tamagi-installer.desktop
+# A session file (DesktopNames, like Plasma's own) is not an app entry: check its Exec only.
+grep -qx "Exec=/usr/libexec/tamagi-installer-session" /usr/share/wayland-sessions/tamagi-installer.desktop
 cat > /etc/tamagi-live.conf <<CONF
 # Where the installer takes the system from and where the installed system looks.
 PAYLOAD_DIR=/run/initramfs/live/tamagi-oci

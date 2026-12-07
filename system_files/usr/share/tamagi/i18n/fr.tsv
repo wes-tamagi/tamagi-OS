@@ -1124,3 +1124,5 @@ this NVIDIA GPU is older than Turing (RTX 20 / GTX 16): the open driver does not
 Write it down now: it is needed once, at that screen.	Notez-le maintenant : il est demandé une fois, sur cet écran.
 Extra VPNs for Plasma — OpenConnect (with browser sign-in), L2TP, PPTP, SSTP, IPsec and SSH plugins, native (asks for the password)	VPN supplémentaires pour Plasma — modules OpenConnect (avec connexion dans le navigateur), L2TP, PPTP, SSTP, IPsec et SSH, natif (demande le mot de passe)
 Extra Plasma widgets — weather, notes, color picker, timer, plus unit converter and dictionary in KRunner (brings a web engine), native (asks for the password)	Widgets Plasma supplémentaires — météo, notes, pipette de couleurs, minuteur, plus convertisseur d'unités et dictionnaire dans KRunner (apporte un moteur web), natif (demande le mot de passe)
+Account and region	Compte et région
+Disk and encryption	Disque et chiffrement
