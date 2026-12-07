@@ -293,9 +293,9 @@ def main():
         target.write_text(svg(wall), encoding="utf-8")       # "waves" style
         for style, draw in STYLES.items():
             if style == "mon":
-                # Only 2 wallpapers (ipe-mon and ipe-light-mon) carry 'TAMAGI' written;
-                # the other 4 of the Ipê set (waves and seigaiha) stay clean, without text.
-                branded = conf.stem in ("ipe", "ipe-light")
+                # Only 3 wallpapers (ipe-mon, ipe-light-mon and tamagi-mon) carry 'TAMAGI'
+                # written; the other 4 of the Ipê set (waves and seigaiha) stay clean.
+                branded = conf.stem in ("ipe", "ipe-light", "tamagi")
                 (out / f"{conf.stem}-{style}.svg").write_text(draw(wall, branded=branded), encoding="utf-8")
             else:
                 (out / f"{conf.stem}-{style}.svg").write_text(draw(wall), encoding="utf-8")

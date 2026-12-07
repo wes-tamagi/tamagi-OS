@@ -459,7 +459,7 @@ Candidates named by the owner, checked on 2026-12-06:
 
 **Image set (P1):**
 - Shell: `plasma-workspace plasma-desktop kwin plasma-login-manager plasma-nm plasma-pa powerdevil bluedevil kscreen plasma-systemsettings xdg-desktop-portal-kde xdg-desktop-portal-gtk krunner kde-gtk-config breeze-gtk polkit-kde`.
-- **Two app exceptions, Dolphin and Spectacle:** the file manager needs host mounts and `kio-admin` (its Flathub build is sandboxed), and Spectacle is not on Flathub at all while the Print key and KWin's screenshot interface need it. The terminal stays **Ptyxis** (already in the image, container-aware, theme-synced), so Konsole is not added.
+- **Three app exceptions, Dolphin, Spectacle and Konsole:** the file manager needs host mounts and `kio-admin` (its Flathub build is sandboxed), and Spectacle is not on Flathub at all while the Print key and KWin's screenshot interface need it. Konsole replaced Ptyxis as the system terminal (owner decision 2026-12-07): a terminal in a Flatpak sandbox cannot reach the host. foot stays for the instant popups.
 - **Fonts:** `kde-settings-plasma` and `plasma-integration` require the *static* `google-noto-sans-fonts`, while the langpacks require the variable one; both stay installed and a fontconfig rule (`09-tamagi-one-noto-sans.conf`) hides the static files, so only one Noto Sans family is visible (two copies made text vanish).
 - From the Kinoite checklist, cheap (2–12 packages each): `kdegraphics-thumbnailers kde-settings-plasmalogin kde-settings-pulseaudio kinfocenter plasma-disks plasma-nm-openvpn plasma-print-manager plasma-thunderbolt plasma-vault ksshaskpass kdenetwork-filesharing kdialog pipewire-gstreamer`.
 - `kdeplasma-addons` and `plasma-nm-openconnect` pull **QtWebEngine** (276 MiB installed): add them only if Discover is in (it pulls QtWebEngine too, so the cost is shared).
@@ -556,6 +556,36 @@ from libcosmic to Kirigami, so they look and behave like the rest of Plasma.
   image with Qt offscreen; each scenario is a script the window runs itself
   (`act`, `type`, `click`, `shot`, `state`), so no pointer coordinates are
   left to recalibrate when the layout changes.
+
+## 5c. KDE-first pass (owner decisions 2026-12-07, from newpropos.md)
+
+- **Konsole is the system terminal** (Super+Enter, menu, panel, xdg-terminal-exec),
+  in place of Ptyxis, in both editions. It starts on a "Tamagi" profile whose
+  colour scheme and font `tamagi-theme` keeps in step; the image ships the Ipê
+  one in `/usr/share/konsole`. foot stays for the instant popups. Ptyxis's
+  podman/distrobox tabs are lost; `tamagi dev` and the distrobox wrappers cover
+  that flow.
+- **Plasma System Monitor** in both editions; Mission Center left the catalog and
+  `Super+Shift+M` opens the Plasma one.
+- **Tamagi Status** (`tamagi-status/`, `org.tamagi.Status`): a read-only Kirigami
+  window with os-release and the bootc deployments (running, waiting for the
+  next boot, rollback), read from the status copy the system publishes in
+  `/run/tamagi/bootc-status.json` (no root needed). Built in the image next to
+  tamagi-welcome, sharing its i18n and JSON modules; also a Flatpak manifest
+  (`tamagi-status/flatpak/`).
+- **Local AI widget** (`org.tamagi.aistatus`) on the DxAI panel: server state,
+  loaded model, performance profile and the AI autopilot, from
+  `tamagi ai status --json`. It changes only what is clicked (start the
+  server, the autopilot through pkexec, the AI popup, the chat).
+- **Tamagi theme** (yellow, black and salmon, by Qwen Code) and `gocryptfs` for
+  Plasma Vault. The default theme stays Ipê.
+- **KDE Partition Manager — evaluated, not adopted.** It is a KDE Gear app; as a
+  Flatpak it cannot touch disks, so it would be a fourth RPM exception after
+  Dolphin, Spectacle and Konsole (plus `kpmcore`). gnome-disk-utility does more
+  of what Tamagi users need from a disk tool (format a USB stick, restore an
+  image, SMART data, benchmark) and SMART alerts already come from
+  plasma-disks. Revisit only if `gtk4`/libadwaita can leave the image, which
+  gnome-disks also keeps.
 
 ## 5–6. UX/UI and "Tamagi launcher: only a launcher, never a bar"
 
@@ -714,7 +744,7 @@ The earlier draft's `temp 0.2 / min_p 0.05` contradicted the model card and was 
 - G3: an MTP speculative-decoding benchmark script for the shipped `mtp-*.gguf` drafts — **script written** (`tools/ai-spec-bench.sh`, ShellCheck-clean); owner decision 2026-12-06: **MTP stays disabled by default** (enable per-user via the presets INI only).
 - G4: the catalog trim proposal.
 
-Track O adds O7: prefer the MoE preset on AMD APUs.
+Track O adds O7: prefer the MoE preset on AMD APUs. **Done:** on an AMD GPU with under 4 GiB of VRAM, `tamagi ai recommend` picks the largest general MoE that fits (32 GB: `gemma26`, 48 GB: `grande`, 24 GB: `gpt-oss`); machines with a dedicated GPU keep the old pick. Ornith's output was lost before review, so it was written by hand.
 
 **Runs on the owner's machine (2026-12-06).** Each ran on a second `llama-server` (CPU only, port 9941), so the shared server and the agents using it were left alone. A Ryzen 7 5700 manages about 2.5 tok/s for a 9B model.
 - **O6 (allowlist review), Ornith-1.5-9B Q4_K_M:**
@@ -734,7 +764,7 @@ Track O adds O7: prefer the MoE preset on AMD APUs.
 - **G4 (preset catalog trim), Gemma 4 12B:**
   - 49 min on CPU. It proposed 16 of 30 rows, with `ornith` added and every Gemma QAT entry and `qwen3-emb` kept.
   - Not applied (Gate 6, owner decision). Its "removed" list contradicts its table (`mistral-24b` is both), some size labels are odd ("(24B)" on the 26B MoE), and it drops `qwen35-9b`, the model the owner's agents use today.
-- Also done: O1, the lint gate written by Ornith (`bb339e3`), and G3, `tools/ai-spec-bench.sh`. Open: O2, O3, O5, O7 and G1, the G2 slices and G4 (owner decision).
+- Also done: O1, the lint gate written by Ornith (`bb339e3`), and G3, `tools/ai-spec-bench.sh`. O7 is done too. Open: O2, O3, O5 and G1, the G2 slices and G4 (owner decision).
 
 ---
 

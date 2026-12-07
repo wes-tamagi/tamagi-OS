@@ -66,6 +66,17 @@ RUN cd /src/welcome && CARGO_TARGET_DIR=/target-welcome cargo test --release --l
     && CARGO_TARGET_DIR=/target-welcome cargo build --release --locked \
     && install -Dm755 /target-welcome/release/tamagi-welcome /out/usr/bin/tamagi-welcome \
     && strip /out/usr/bin/tamagi-welcome
+# Tamagi Status (tamagi-status/): same stack; it shares welcome/src/i18n.rs and
+# json.rs, so it is built next to the welcome sources. Also a Flatpak
+# (tamagi-status/flatpak/org.tamagi.Status.json).
+COPY tamagi-status /src/tamagi-status
+RUN cd /src/tamagi-status && CARGO_TARGET_DIR=/target-status cargo test --release --locked \
+    && CARGO_TARGET_DIR=/target-status cargo build --release --locked \
+    && install -Dm755 /target-status/release/tamagi-status-window /out/usr/bin/tamagi-status-window \
+    && strip /out/usr/bin/tamagi-status-window \
+    && install -Dm644 org.tamagi.Status.desktop /out/usr/share/applications/org.tamagi.Status.desktop \
+    && install -Dm644 org.tamagi.Status.metainfo.xml /out/usr/share/metainfo/org.tamagi.Status.metainfo.xml \
+    && install -Dm644 org.tamagi.Status.svg /out/usr/share/icons/hicolor/scalable/apps/org.tamagi.Status.svg
 
 # ── Stage 1c: Tamagi CLI tools in static Rust (rust/) ─────────
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS tamagitools
@@ -99,7 +110,7 @@ FROM ${BASE_IMAGE}:${FEDORA_VERSION}
 ARG FEDORA_VERSION=45
 ARG TAMAGI_EDITION=dxai
 ARG IMAGE_NAME=tamagi
-ARG TAMAGI_VERSION=1.7.5
+ARG TAMAGI_VERSION=1.7.6
 ARG TAMAGI_CODENAME="Kazunobu M"
 ARG IMAGE_VENDOR=local
 ARG IMAGE_REF=

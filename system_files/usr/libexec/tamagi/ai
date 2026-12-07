@@ -117,11 +117,14 @@ set_conf() { # set_conf KEY value
     mv "$tmp" "$ENV_FILE"
 }
 
-ram_gb() { awk '/MemTotal/ {printf "%d", $2/1024/1024 + 0.5}' /proc/meminfo; }
+DRM_DIR="${TAMAGI_AI_DRM:-/sys/class/drm}"          # tests: a fake sysfs tree
+MEMINFO="${TAMAGI_AI_MEMINFO:-/proc/meminfo}"
+
+ram_gb() { awk '/MemTotal/ {printf "%d", $2/1024/1024 + 0.5}' "$MEMINFO"; }
 
 vram_gb() { # largest dedicated VRAM found, in GiB (0 = no dedicated GPU)
     local best=0 v f
-    for f in /sys/class/drm/card*/device/mem_info_vram_total; do
+    for f in "$DRM_DIR"/card*/device/mem_info_vram_total; do
         [[ -r $f ]] || continue
         v=$(( ($(cat "$f") + 536870912) / 1073741824 ))  # rounds: 8176 MiB counts as 8 GiB
         (( v > best )) && best=$v
@@ -139,17 +142,30 @@ preset_field() { # preset_field name column
     preset_rows | awk -F'\t' -v n="$1" -v c="$2" '$1 == n {print $c; found=1} END {exit !found}'
 }
 
+# An AMD GPU without dedicated VRAM (an APU: the BIOS carve-out stays under 4 GiB).
+amd_apu() { # amd_apu vram_gb
+    (( $1 < 4 )) || return 1
+    grep -qx 0x1002 "$DRM_DIR"/card*/device/vendor 2>/dev/null
+}
+
 recommend() {
     # Largest general-purpose preset that fits in VRAM (with 25% headroom) or in half the RAM.
-    local ram vram name _r _f size _ctx role best=mini
+    # On an AMD APU, decoding is bound by memory bandwidth and a MoE reads only its
+    # active experts per token, so a MoE that fits wins over a larger dense model.
+    local ram vram name _r _f size _ctx role _dp desc_en best=mini moe=""
     ram=$(ram_gb); vram=$(vram_gb)
-    while IFS=$'\t' read -r name _r _f size _ctx role _ _; do
+    while IFS=$'\t' read -r name _r _f size _ctx role _dp desc_en; do
         [[ $role == general ]] || continue
         if awk -v s="$size" -v r="$ram" -v v="$vram" 'BEGIN {exit !(s*1.25 <= v || s*2 <= r)}'; then
             best=$name
+            [[ $desc_en == *MoE* ]] && moe=$name
         fi
     done < <(preset_rows)
-    echo "$best"
+    if [[ -n $moe ]] && amd_apu "$vram"; then
+        echo "$moe"
+    else
+        echo "$best"
+    fi
 }
 
 cmd_presets() {
@@ -406,7 +422,32 @@ cmd_setup() {
     fi
 }
 
+# For the Plasma widget (org.tamagi.aistatus): the state as JSON, with its
+# labels already translated. Reads only.
+cmd_status_json() {
+    local state loaded="" profile autopilot=off
+    state=$(systemctl --user is-active "$UNIT" 2>/dev/null || true)
+    if curl -fsS -m 2 -o /dev/null "$URL/health" 2>/dev/null; then
+        loaded=$(curl -fsS -m 2 "$URL/v1/models" | jq -r '[.data[] | select((.status.value // "") == "loaded") | .id] | join(", ")' 2>/dev/null || true)
+    fi
+    profile=$(head -1 "${TAMAGI_PERF_STATE:-/var/lib/tamagi/perf-profile}" 2>/dev/null || echo balanced)
+    [[ -f ${TAMAGI_PERF_AUTOPILOT:-/var/lib/tamagi/perf-autopilot} ]] && autopilot=on
+    jq -n --arg state "$state" --arg url "$URL" --arg model "${TAMAGI_AI_MODEL:-}" --arg loaded "$loaded" \
+        --arg profile "$profile" --arg autopilot "$autopilot" \
+        --arg l_title "$(t "Local AI")" --arg l_server "$(t "Server")" --arg l_running "$(t "running")" \
+        --arg l_stopped "$(t "stopped")" --arg l_model "$(t "Model")" --arg l_loaded "$(t "Loaded now")" \
+        --arg l_none "$(t "none")" --arg l_profile "$(t "Performance profile")" --arg l_autopilot "$(t "AI autopilot")" \
+        --arg l_ask "$(t "Ask the local AI")" --arg l_chat "$(t "Open the chat")" --arg l_start "$(t "Start the server")" \
+        --arg l_setup "$(t "No model yet: tamagi ai setup")" \
+        '{active: ($state == "active"), state: $state, url: $url, model: $model, loaded: $loaded,
+          profile: $profile, autopilot: ($autopilot == "on"),
+          labels: {title: $l_title, server: $l_server, running: $l_running, stopped: $l_stopped, model: $l_model,
+                   loaded: $l_loaded, none: $l_none, profile: $l_profile, autopilot: $l_autopilot,
+                   ask: $l_ask, chat: $l_chat, start: $l_start, setup: $l_setup}}'
+}
+
 cmd_status() {
+    [[ ${1:-} == --json ]] && { cmd_status_json; return; }
     echo "$(t "Server") : $(systemctl --user is-active "$UNIT" 2>/dev/null || true) ($URL)"
     echo "$(t "Model")   : ${TAMAGI_AI_MODEL:-($(t "none — run 'tamagi ai setup'"))}"
     echo "$(t "Context") : $CTX tokens"
@@ -459,7 +500,7 @@ dispatch_local() {
         use)      shift; cmd_use "$@" ;;
         rm)       shift; cmd_rm "$@" ;;
         start|stop|restart) systemctl --user "$1" "$UNIT" ;;
-        status)   cmd_status ;;
+        status)   cmd_status "${2:-}" ;;
         logs)     journalctl --user -u "$UNIT" -n 80 --no-pager ;;
         chat)     systemctl --user start "$UNIT"; wait_ready || die "$(t "llama-server did not respond; check 'tamagi ai logs'")"; xdg-open "$URL" ;;
         code|opencode)

@@ -927,7 +927,6 @@ Okular — universal PDF and document viewer	Okular — leitor universal de PDF 
 Rnote — vector sketching and handwritten notes (Rust)	Rnote — notas vetoriais e desenho à mão livre (Rust)
 Warp — encrypted peer-to-peer file transfer (Rust)	Warp — transferência criptografada de arquivos P2P (Rust)
 Authenticator — two-factor authentication (2FA) codes (Rust)	Authenticator — códigos de autenticação em dois fatores 2FA (Rust)
-Mission Center — system monitor (Rust)	Mission Center — monitor de sistema (Rust)
 Pika Backup — backups to a disk or server (Rust)	Pika Backup — backups para disco ou servidor (Rust)
 DistroShelf — distrobox boxes with a GUI (Rust)	DistroShelf — gerenciar caixas distrobox com interface (Rust)
 Zed — code editor (Rust)	Zed — editor de código (Rust)
@@ -1137,3 +1136,31 @@ GCompris — learning activities for children	GCompris — atividades educativas
 KGeography — learn geography (maps, capitals, flags)	KGeography — aprender geografia (mapas, capitais, bandeiras)
 Kalzium — periodic table and chemistry	Kalzium — tabela periódica e química
 KTurtle — first steps in programming with turtle graphics	KTurtle — primeiros passos em programação com a tartaruga
+Tamagi Status	Estado do Tamagi
+Refresh	Atualizar
+Name	Nome
+Version	Versão
+Build	Compilação
+Deployments	Implantações
+No update status yet	Ainda sem estado de atualização
+Running now	Rodando agora
+At the next boot	No próximo boot
+No update waiting	Nenhuma atualização esperando
+To go back to (rollback)	Para voltar (rollback)
+None	Nenhuma
+Updates come from	As atualizações vêm de
+Checked	Verificado
+Updates are applied at the next boot, as a whole. To go back to the previous version: tamagi update rollback	As atualizações entram no próximo boot, por inteiro. Para voltar à versão anterior: tamagi update rollback
+Downloaded, but held back: it is not applied at the next boot.	Baixada, mas retida: não entra no próximo boot.
+just now	agora mesmo
+minutes ago	minutos atrás
+hours ago	horas atrás
+days ago	dias atrás
+unknown version	versão desconhecida
+The system has not published its update status yet: it is written at every boot and after every update.	O sistema ainda não publicou o estado de atualização: ele é gravado a cada boot e depois de cada atualização.
+Could not read the update status	Não foi possível ler o estado de atualização
+Loaded now	Carregado agora
+Ask the local AI	Perguntar à IA local
+Open the chat	Abrir o chat
+Start the server	Iniciar o servidor
+No model yet: tamagi ai setup	Nenhum modelo ainda: tamagi ai setup

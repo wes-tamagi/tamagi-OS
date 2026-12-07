@@ -927,7 +927,6 @@ Okular — universal PDF and document viewer	Okular — visionneuse universelle 
 Rnote — vector sketching and handwritten notes (Rust)	Rnote — notes vectorielles et dessin à main levée (Rust)
 Warp — encrypted peer-to-peer file transfer (Rust)	Warp — transfert chiffré de fichiers P2P (Rust)
 Authenticator — two-factor authentication (2FA) codes (Rust)	Authenticator — codes d'authentification à deux facteurs 2FA (Rust)
-Mission Center — system monitor (Rust)	Mission Center — moniteur système (Rust)
 Pika Backup — backups to a disk or server (Rust)	Pika Backup — sauvegardes sur disque ou serveur (Rust)
 DistroShelf — distrobox boxes with a GUI (Rust)	DistroShelf — gérer les boîtes distrobox en interface graphique (Rust)
 Zed — code editor (Rust)	Zed — éditeur de code (Rust)
@@ -1138,3 +1137,31 @@ GCompris — learning activities for children	GCompris — activités éducative
 KGeography — learn geography (maps, capitals, flags)	KGeography — apprendre la géographie (cartes, capitales, drapeaux)
 Kalzium — periodic table and chemistry	Kalzium — tableau périodique et chimie
 KTurtle — first steps in programming with turtle graphics	KTurtle — premiers pas en programmation avec la tortue
+Tamagi Status	État de Tamagi
+Refresh	Actualiser
+Name	Nom
+Version	Version
+Build	Compilation
+Deployments	Déploiements
+No update status yet	Pas encore d’état de mise à jour
+Running now	En cours d’utilisation
+At the next boot	Au prochain démarrage
+No update waiting	Aucune mise à jour en attente
+To go back to (rollback)	Pour revenir en arrière (rollback)
+None	Aucune
+Updates come from	Les mises à jour viennent de
+Checked	Vérifié
+Updates are applied at the next boot, as a whole. To go back to the previous version: tamagi update rollback	Les mises à jour s’appliquent au prochain démarrage, en entier. Pour revenir à la version précédente : tamagi update rollback
+Downloaded, but held back: it is not applied at the next boot.	Téléchargée, mais retenue : elle ne s’applique pas au prochain démarrage.
+just now	à l’instant
+minutes ago	minutes plus tôt
+hours ago	heures plus tôt
+days ago	jours plus tôt
+unknown version	version inconnue
+The system has not published its update status yet: it is written at every boot and after every update.	Le système n’a pas encore publié son état de mise à jour : il est écrit à chaque démarrage et après chaque mise à jour.
+Could not read the update status	Impossible de lire l’état de mise à jour
+Loaded now	Chargé maintenant
+Ask the local AI	Demander à l’IA locale
+Open the chat	Ouvrir le chat
+Start the server	Démarrer le serveur
+No model yet: tamagi ai setup	Pas encore de modèle : tamagi ai setup

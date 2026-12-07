@@ -1,5 +1,5 @@
 [Unit]
-Description=Tamagi: apply the Plasma colour scheme to Ptyxis, foot, OpenCode and Neovim
+Description=Tamagi: apply the Plasma colour scheme to Konsole, foot, OpenCode and Neovim
 
 [Service]
 Type=oneshot

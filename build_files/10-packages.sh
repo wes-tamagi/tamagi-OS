@@ -66,9 +66,10 @@ dnf5 -y remove firefox firefox-langpacks 2>/dev/null || true
 # Minimal Plasma shell (RFC §3.5): KDE apps come from Flathub, never from RPMs.
 rpm -q plasma-workspace kwin plasma-login-manager dolphin >/dev/null || { echo "the Plasma shell is incomplete" >&2; exit 1; }
 # Discover: Flatpak backend only, no notifier (system updates are tamagi-update's).
-# A base that ships them (fedora-kinoite) loses them here; Ptyxis is the terminal.
-dnf5 -y remove --no-autoremove plasma-discover-rpm-ostree plasma-discover-packagekit plasma-discover-notifier konsole 2>/dev/null || true
-for p in plasma-discover-rpm-ostree plasma-discover-packagekit plasma-discover-notifier konsole; do
+# A base that ships them (fedora-kinoite) loses them here. Konsole is the terminal
+# (packages.txt), Ptyxis is not.
+dnf5 -y remove --no-autoremove plasma-discover-rpm-ostree plasma-discover-packagekit plasma-discover-notifier ptyxis 2>/dev/null || true
+for p in plasma-discover-rpm-ostree plasma-discover-packagekit plasma-discover-notifier ptyxis; do
     if rpm -q "$p" >/dev/null 2>&1; then echo "$p must not be in the image" >&2; exit 1; fi
 done
 # A single command: `tamagi` (no ujust).

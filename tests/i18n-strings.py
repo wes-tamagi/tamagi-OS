@@ -29,6 +29,7 @@ LIBEXEC_SCRIPTS = [
 STR = r'"((?:[^"\\$]|\\.)*)"'
 CALLS = re.compile(r'(?:\$\(|\b)(?:tl?|step|confirm|input|timer_line)\s+' + STR)
 PY_CALLS_DQ = re.compile(r'\bt\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,|\))')
+TR_CALLS = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"\s*\)')
 PY_CALLS_SQ = re.compile(r"\bt\(\s*'((?:[^'\\]|\\.)*)'\s*(?:,|\))")
 ASK = re.compile(r'\bask\s+(?:--no\s+)?' + STR)
 PICK = re.compile(r'"[a-z]+=([^"]+)"')
@@ -54,6 +55,9 @@ def strings(root):
         found += [m.replace('\\"', '"') for m in PY_CALLS_DQ.findall(src.read_text(encoding="utf-8"))]
     # The first-login window and installer (welcome/, Rust + Kirigami): its list
     # of strings (welcome/tools/new-strings.sh --all).
+    # Tamagi Status (tamagi-status/, Rust + Kirigami): tr("…") in Rust and QML.
+    for src in sorted((root.parent / "tamagi-status").glob("*/*.rs")) + sorted((root.parent / "tamagi-status").glob("qml/*.qml")):
+        found += [m.replace('\\"', '"') for m in TR_CALLS.findall(src.read_text(encoding="utf-8"))]
     welcome = root.parent / "welcome/NEW_STRINGS.txt"
     if welcome.is_file():
         found += welcome.read_text(encoding="utf-8").splitlines()

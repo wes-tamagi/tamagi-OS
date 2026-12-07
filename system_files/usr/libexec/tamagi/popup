@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Opens a terminal command in a lightweight window of its own (foot primary, Ptyxis fallback).
+# Opens a terminal command in a lightweight window of its own (foot primary: it opens in a few ms; Konsole fallback).
 #   popup <command...>          floating/standalone window (app-id: tamagi-popup)
 #   popup --tile <command...>   ordinary window, joins the tiling
 #   popup --class <id> --title <text> <command...>   window with custom app-id and title
@@ -23,4 +23,4 @@ fi
 if command -v foot >/dev/null 2>&1; then
     exec foot --app-id="$app_id" --title="$title" -- "$@"
 fi
-exec ptyxis --new-window --title="$title" -- "$@"
+exec konsole --hide-menubar --hide-tabbar -p "tabtitle=$title" -e "$@"

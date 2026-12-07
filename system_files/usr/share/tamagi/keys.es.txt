@@ -18,7 +18,7 @@
    Super + B / E             navegador / archivos
    Super + Shift + N / T     neovim (caja dev) / btm
    Super + Shift + G / D     lazygit / bases de datos (tamagi-db)
-   Super + Shift + O / M     OnlyOffice / Mission Center
+   Super + Shift + O / M     OnlyOffice / Monitor del sistema
 
  Tamagi
    Super + Espacio           menú de inicio (el botón de Tamagi)

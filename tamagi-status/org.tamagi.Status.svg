@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Tamagi Status: the Tamagi crest (ring and three jewels, as in
+       build_files/make-wallpapers.py) in Ipê gold on the Ipê green, with a
+       green check for "the system is in order". Drawn for Tamagi. -->
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="#16211c"/>
+  <circle cx="60" cy="60" r="37.4" fill="none" stroke="#d99d2b" stroke-width="5.2"/>
+  <circle cx="60" cy="60" r="30.9" fill="none" stroke="#d99d2b" stroke-width="1.1"/>
+  <g fill="#d99d2b"><path d="M0,-13.5 C2.4,-8.6 10.8,-5.9 10.8,1.1 A10.8,10.8 0 1 1 -10.8,1.1 C-10.8,-5.9 -2.4,-8.6 0,-13.5 Z" transform="rotate(0 60 60) translate(60 43.3)"/><path d="M0,-13.5 C2.4,-8.6 10.8,-5.9 10.8,1.1 A10.8,10.8 0 1 1 -10.8,1.1 C-10.8,-5.9 -2.4,-8.6 0,-13.5 Z" transform="rotate(120 60 60) translate(60 43.3)"/><path d="M0,-13.5 C2.4,-8.6 10.8,-5.9 10.8,1.1 A10.8,10.8 0 1 1 -10.8,1.1 C-10.8,-5.9 -2.4,-8.6 0,-13.5 Z" transform="rotate(240 60 60) translate(60 43.3)"/></g>
+  <circle cx="60" cy="60" r="4.5" fill="#63b5a5"/>
+  <circle cx="96" cy="96" r="20" fill="#82bd7d" stroke="#16211c" stroke-width="5"/>
+  <path d="M86.5,96.5 L93.5,103.5 L106,89" fill="none" stroke="#16211c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

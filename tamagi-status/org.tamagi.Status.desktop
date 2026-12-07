@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Tamagi Status
+Name[pt]=Estado do Tamagi
+Name[es]=Estado de Tamagi
+Name[fr]=État de Tamagi
+GenericName=System status
+GenericName[pt]=Estado do sistema
+GenericName[es]=Estado del sistema
+GenericName[fr]=État du système
+Comment=Which version is running, which update waits for the next boot, which one to go back to
+Comment[pt]=Qual versão está rodando, qual atualização espera o próximo boot e para qual voltar
+Comment[es]=Qué versión está en uso, qué actualización espera el próximo arranque y a cuál volver
+Comment[fr]=Quelle version tourne, quelle mise à jour attend le prochain démarrage et vers laquelle revenir
+Exec=tamagi-status-window
+Icon=org.tamagi.Status
+Terminal=false
+Categories=System;Monitor;
+Keywords=bootc;update;rollback;version;deployment;atomic;atualização;versão;
+StartupNotify=true
