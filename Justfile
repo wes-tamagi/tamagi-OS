@@ -7,6 +7,11 @@ fedora := env("FEDORA_VERSION", "45")
 kernel := env("KERNEL_FLAVOR", "main")
 target := env("TAMAGI_TARGET_IMGREF", "ghcr.io/wes-tamagi/tamagi:latest")
 skl_target := env("TAMAGI_SKL_TARGET_IMGREF", "ghcr.io/wes-tamagi/skl:latest")
+nvidia_image := env("TAMAGI_NVIDIA_IMAGE", "localhost/tamagi-nvidia")
+# Private half of the Tamagi kernel module signing key (never in the repository).
+# When the file exists, builds sign v4l2loopback and NVIDIA with it.
+mok_key := env("TAMAGI_MOK_KEY", env("HOME", "") + "/.local/share/tamagi-signing/tamagi-mok.priv")
+mok_secret := if path_exists(mok_key) == "true" { "--secret id=tamagi_mok_key,src=" + mok_key } else { "" }
 iso := "output/imagens_iso/tamagi_nova.iso"
 bib := "quay.io/centos-bootc/bootc-image-builder:latest"
 
@@ -22,7 +27,7 @@ build *ARGS:
         --build-arg IMAGE_REF={{ image }} \
         --build-arg KERNEL_FLAVOR={{ kernel }} \
         --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
-        -t {{ image }}:{{ tag }}-layers {{ ARGS }} .
+        {{ mok_secret }} -t {{ image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; else podman tag {{ image }}:{{ tag }}-layers {{ image }}:{{ tag }}; fi
 
 # Build the SKL OCI image (school + skills: locked panel, managed Chromium, admin SSH)
@@ -34,8 +39,25 @@ build-skl *ARGS:
         --build-arg IMAGE_REF={{ skl_image }} \
         --build-arg KERNEL_FLAVOR={{ kernel }} \
         --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
-        -t {{ skl_image }}:{{ tag }}-layers {{ ARGS }} .
+        {{ mok_secret }} -t {{ skl_image }}:{{ tag }}-layers {{ ARGS }} .
     if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }} "$(pwd)/output/rechunk-skl"; else podman tag {{ skl_image }}:{{ tag }}-layers {{ skl_image }}:{{ tag }}; fi
+
+# Build Tamagi-DxAI NVIDIA (driver open modules + CUDA, signed with the Tamagi MOK when the key exists)
+build-nvidia *ARGS:
+    podman build --pull=newer \
+        --build-arg FEDORA_VERSION={{ fedora }} \
+        --build-arg TAMAGI_EDITION=dxai \
+        --build-arg TAMAGI_VARIANT=nvidia \
+        --build-arg IMAGE_NAME=tamagi-nvidia \
+        --build-arg IMAGE_REF={{ nvidia_image }} \
+        --build-arg KERNEL_FLAVOR={{ kernel }} \
+        --build-arg TAMAGI_DEFAULT_LANG={{ env("TAMAGI_DEFAULT_LANG", "en") }} \
+        {{ mok_secret }} -t {{ nvidia_image }}:{{ tag }}-layers {{ ARGS }} .
+    if [ "${TAMAGI_RECHUNK:-1}" = 1 ]; then bash rechunk.sh {{ nvidia_image }}:{{ tag }}-layers {{ nvidia_image }}:{{ tag }} "$(pwd)/output/rechunk-nvidia"; else podman tag {{ nvidia_image }}:{{ tag }}-layers {{ nvidia_image }}:{{ tag }}; fi
+
+# Tamagi-DxAI NVIDIA image tests (the DxAI checks plus the driver, signature and kernel arguments)
+test-nvidia:
+    podman run --rm -v ./tests:/tests:ro,Z {{ nvidia_image }}:{{ tag }} bash /tests/image.sh
 
 # Build both editions (Tamagi-DxAI + SKL)
 build-all: build build-skl
@@ -54,7 +76,7 @@ test-agent:
     podman run --rm -v ./tests:/tests:ro,Z -v ./.cache/models:/models:Z \
         {{ image }}:{{ tag }} bash /tests/agent.sh
 
-# Start a COSMIC session on a virtual X server, check the components and save output/desktop.png
+# Start a Plasma session (KWin virtual backend), check the components and save output/desktop.png
 test-desktop:
     mkdir -p output
     podman run --rm --cap-add SYS_NICE -v ./tests:/tests:ro,Z -v ./output:/out:Z {{ image }}:{{ tag }} bash /tests/desktop.sh

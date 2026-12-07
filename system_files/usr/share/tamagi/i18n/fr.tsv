@@ -1049,8 +1049,7 @@ bootc missing from system image	bootc absent de l'image système
 composefs.digest not active on kernel cmdline	composefs.digest inactif sur la ligne de commande du noyau
 Steam — native in Tamagi-DxAI (or RPM Fusion layer), ready for GE-Proton, gamescope and MangoHud (asks for the password)	Steam — natif dans Tamagi-DxAI (ou couche RPM Fusion), prêt pour GE-Proton, gamescope et MangoHud (demande le mot de passe)
 GE-Proton — community Proton build for Windows games in native Steam	GE-Proton — version communautaire de Proton pour les jeux Windows dans Steam natif
-NVIDIA GeForce / RTX drivers — proprietary userspace, NVENC/VA-API and 32-bit gaming libs, native (asks for the password)	Pilotes NVIDIA GeForce / RTX — espace utilisateur propriétaire, NVENC/VA-API et bibliothèques 32 bits pour le jeu, natif (demande le mot de passe)
-NVIDIA CUDA compute — CUDA runtime and libraries for local AI, PyTorch and Blender, native (asks for the password)	Calcul NVIDIA CUDA — environnement et bibliothèques CUDA pour IA locale, PyTorch et Blender, natif (demande le mot de passe)
+AMD Radeon video extras — VA-API/VDPAU diagnostics and GPU telemetry, native (asks for the password)	Extras vidéo AMD Radeon — diagnostic VA-API/VDPAU et télémétrie GPU, natif (demande le mot de passe)
 Intel Arc / Iris Xe video — Quick Sync VA-API media acceleration and GPU telemetry, native (asks for the password)	Vidéo Intel Arc / Iris Xe — accélération média Quick Sync VA-API et télémétrie GPU, natif (demande le mot de passe)
 Intel Arc / Core Ultra compute — OpenCL and oneAPI Level Zero runtime for AI and media, native (asks for the password)	Calcul Intel Arc / Core Ultra — environnement OpenCL et oneAPI Level Zero pour l'IA et le multimédia, natif (demande le mot de passe)
 Vulkan diagnostics & validation — vulkaninfo, vkcube and validation layers, native (asks for the password)	Diagnostic et validation Vulkan — vulkaninfo, vkcube et couches de validation, natif (demande le mot de passe)
@@ -1101,3 +1100,26 @@ Orca — screen reader with speech for blind and low-vision users, native (asks 
 Printer drivers for older printers — Gutenprint and Foomatic, native (asks for the password)	Pilotes pour imprimantes anciennes — Gutenprint et Foomatic, natif (demande le mot de passe)
 Kamoso — camera for photos and video	Kamoso — appareil photo pour photos et vidéos
 ISO Image Writer — write ISO images to USB drives	ISO Image Writer — écrit des images ISO sur des clés USB
+Done. Restart the computer to go back to the standard image.	C'est fait. Redémarrez l'ordinateur pour revenir à l'image standard.
+Done. Restart the computer to use the NVIDIA driver (tamagi pkg nvidia shows the state).	C'est fait. Redémarrez l'ordinateur pour utiliser le pilote NVIDIA (tamagi pkg nvidia affiche l'état).
+  Enroll MOK -> Continue -> Yes -> type the password below -> Reboot	  Enroll MOK -> Continue -> Yes -> tapez le mot de passe ci-dessous -> Reboot
+no NVIDIA GPU found	aucun GPU NVIDIA trouvé
+no NVIDIA GPU found (use --force to switch anyway)	aucun GPU NVIDIA trouvé (utilisez --force pour changer quand même)
+not loaded	non chargé
+NVIDIA driver for AI and games — open driver for RTX 20 / GTX 16 and newer, CUDA, NVENC and 32-bit gaming libs; switches to the NVIDIA image (restart; with Secure Boot, accept the Tamagi key once)	Pilote NVIDIA pour l'IA et les jeux — pilote ouvert pour RTX 20 / GTX 16 et plus récentes, CUDA, NVENC et bibliothèques 32 bits pour les jeux ; passe à l'image NVIDIA (redémarrage ; avec Secure Boot, acceptez la clé Tamagi une fois)
+off (no key needed)	désactivé (aucune clé nécessaire)
+older than Turing: stays on nouveau	antérieur à Turing : reste sur nouveau
+Press Enter to close.	Appuyez sur Entrée pour fermer.
+Secure Boot: at the next boot a blue screen asks to accept the Tamagi key.	Secure Boot : au prochain démarrage, un écran bleu demande d'accepter la clé Tamagi.
+supported	prise en charge
+Switching to	Passage à
+Tamagi key enrolled	clé Tamagi enregistrée
+Tamagi key not enrolled	clé Tamagi non enregistrée
+Tamagi key waiting for the next boot	clé Tamagi en attente du prochain démarrage
+the NVIDIA driver is for Tamagi-DxAI	le pilote NVIDIA est destiné à Tamagi-DxAI
+The Tamagi key is already waiting for the next boot.	La clé Tamagi attend déjà le prochain démarrage.
+This computer already runs the NVIDIA image.	Cet ordinateur utilise déjà l'image NVIDIA.
+This computer does not run the NVIDIA image.	Cet ordinateur n'utilise pas l'image NVIDIA.
+this is a local build without a published image; build it with: just build-nvidia	ceci est une compilation locale sans image publiée ; construisez-la avec : just build-nvidia
+this NVIDIA GPU is older than Turing (RTX 20 / GTX 16): the open driver does not support it, and nouveau already drives it	ce GPU NVIDIA est antérieur à Turing (RTX 20 / GTX 16) : le pilote ouvert ne le prend pas en charge, et nouveau le gère déjà
+Write it down now: it is needed once, at that screen.	Notez-le maintenant : il est demandé une fois, sur cet écran.

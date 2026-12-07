@@ -108,7 +108,7 @@ pub fn classify(action: &str) -> Method {
         // Before docker-setup: "lazydocker-setup" also ends in "docker-setup".
         // A web app is a menu entry in the home folder.
         "lazydocker-setup" | "llm-scripts-setup" | "tamagi-webapp" => Method::User,
-        "docker-setup" | "vscode-setup" | "tailscale-setup" | "nvidia-setup" | "lark-setup" | "sniffnet-setup" => Method::Native,
+        "docker-setup" | "vscode-setup" | "tailscale-setup" | "tamagi-nvidia" | "lark-setup" | "sniffnet-setup" => Method::Native,
         _ => Method::Command,
     }
 }

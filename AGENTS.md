@@ -84,7 +84,10 @@ Load only the guide the task needs.
   installed on the host at runtime except through `tamagi-layer`
   (systemd-sysext) or Flatpak in the user.
 - Fedora stable (`fedora-bootc`) plus the official Fedora kernel (`v4l2loopback`
-  via RPM Fusion Free). No Universal Blue `akmods`, no Bazzite unstable, no
+  via RPM Fusion Free). The `tamagi-nvidia` variant (`just build-nvidia`) adds
+  the NVIDIA open kernel modules from RPM Fusion Nonfree. Out-of-tree modules are
+  signed with the Tamagi MOK; its private key is a build secret, never a file
+  in the repository or a layer. No Universal Blue `akmods`, no Bazzite unstable, no
   rawhide base, no Arch/Hummingbird/Liquorix.
 - The image gets smaller, not bigger: whatever is optional goes to the
   catalog (`system_files/usr/share/tamagi/catalog.tsv`). Exceptions fixed by

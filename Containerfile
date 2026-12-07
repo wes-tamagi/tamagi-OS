@@ -124,6 +124,8 @@ ARG BOTTOM_SHA256=051888e0e064aa037728efed3fcf77820714f8f4dc7bea2b0179d40c54400c
 ARG MISE_VERSION=v2026.11.9
 ARG KERNEL_FLAVOR=main
 ARG TAMAGI_DEFAULT_LANG=en
+# standard | nvidia (Tamagi-DxAI with the NVIDIA driver and CUDA, see 12-kernel.sh)
+ARG TAMAGI_VARIANT=standard
 
 COPY --from=llama /out/usr /usr
 COPY --from=rustdesk /out/usr /usr
@@ -131,11 +133,17 @@ COPY --from=cosmictheme /out/usr /usr
 COPY --from=ctx /system_files /
 COPY --from=tamagitools /out/usr /usr
 
+# tamagi_mok_key: the private half of the Tamagi kernel module signing key
+# (CI secret MOK_PRIVATE_KEY; locally ~/.local/share/tamagi-signing). Optional:
+# without it the out-of-tree modules are built unsigned. 12-kernel.sh deletes it
+# from /etc/pki/akmods before this RUN ends, so no layer ever contains it.
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
+    --mount=type=secret,id=tamagi_mok_key,required=false \
     FEDORA_VERSION=${FEDORA_VERSION} TAMAGI_EDITION=${TAMAGI_EDITION} \
+    TAMAGI_VARIANT=${TAMAGI_VARIANT} \
     IMAGE_NAME=${IMAGE_NAME} \
     TAMAGI_VERSION="${TAMAGI_VERSION}" TAMAGI_CODENAME="${TAMAGI_CODENAME}" \
     IMAGE_VENDOR=${IMAGE_VENDOR} IMAGE_REF=${IMAGE_REF} \

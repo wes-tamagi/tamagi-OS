@@ -192,6 +192,7 @@ fn route_pkg(args: &[String]) -> ! {
         Some("webapp") => exec_helper("tamagi-webapp", &args[1..]),
         Some("gaming") => exec_helper("tamagi-gaming", &args[1..]),
         Some("windows") => exec_helper("tamagi-windows", &args[1..]),
+        Some("nvidia") => exec_libexec("tamagi-nvidia", &args[1..]),
         _ => exit(pkg::run(args)),
     }
 }
@@ -561,6 +562,8 @@ fn main() {
         "ai" => route_ai(rest),
         "dev" => route_dev(rest),
         "sys" => route_sys(rest),
+        // Short form of `tamagi pkg nvidia` (not one of the five commands).
+        "nvidia" => exec_libexec("tamagi-nvidia", rest),
         _ => die(&format!("tamagi: {}: {first}  ({}: tamagi)", t("unknown command"), t("see"))),
     }
 }

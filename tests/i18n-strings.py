@@ -16,7 +16,7 @@ SCRIPTS = [
     "tamagi", "tamagi-layer", "opencode", "qwen", "hermes",
 ]
 LIBEXEC_SCRIPTS = [
-    "ai", "agent-manager", "flatpak-setup", "skl-browser-launch", "nvidia-setup", "tailscale-setup",
+    "ai", "agent-manager", "flatpak-setup", "skl-browser-launch", "tamagi-nvidia", "tailscale-setup",
     "tamagi-firstrun", "tamagi-keys", "tamagi-lang",
     "tamagi-panel", "tamagi-theme", "tamagi-update",
     "tamagi-mcp", "tamagi-boot-report", "tamagi-windows", "tamagi-db", "tamagi-vm",
@@ -159,9 +159,14 @@ def main():
     bad = 0
     for lang in ("pt", "es", "fr"):
         cat = {}
+        seen_keys = set()
         for line in (root / f"usr/share/tamagi/i18n/{lang}.tsv").read_text(encoding="utf-8").splitlines():
             if line and not line.startswith("#"):
                 key, _, value = line.partition("\t")
+                if key in seen_keys:
+                    print(f"{lang}: duplicate key: {key}")
+                    bad += 1
+                seen_keys.add(key)
                 cat[key] = value
         missing = [s for s in wanted if not cat.get(s)]
         for s in missing:

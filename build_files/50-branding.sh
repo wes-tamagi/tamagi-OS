@@ -64,6 +64,7 @@ cat > /usr/share/tamagi/image-info.json <<JSON
 {
   "image-name": "${IMAGE_NAME}",
   "edition": "${EDITION}",
+  "variant": "${TAMAGI_VARIANT:-standard}",
   "product-name": "${PRODUCT_NAME}",
   "image-vendor": "${IMAGE_VENDOR}",
   "image-ref": "${IMAGE_REF}",

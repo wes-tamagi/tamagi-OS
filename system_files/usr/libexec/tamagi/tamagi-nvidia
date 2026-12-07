@@ -1,0 +1,174 @@
+#!/usr/bin/bash
+# tamagi-nvidia — the NVIDIA driver for AI and games. The driver lives in its
+# own image, Tamagi-DxAI NVIDIA: the open kernel modules (Turing, RTX 20 and
+# newer) built for the image's exact kernel from RPM Fusion and signed in
+# Tamagi's CI, plus the driver userspace and CUDA. Installing switches this
+# computer to that image; updates and rollback keep working the same way.
+#
+#   tamagi pkg nvidia             what is here: GPU, image, driver, Secure Boot key
+#   tamagi pkg nvidia install     check the GPU, prepare the key, switch image
+#   tamagi pkg nvidia remove      back to the standard Tamagi-DxAI image
+#   tamagi pkg nvidia key         only queue the Tamagi key (Secure Boot)
+#
+# With Secure Boot on, the firmware asks once, at the next boot, to accept the
+# Tamagi key (blue "MOK management" screen). That confirmation needs a person
+# at the computer: it cannot be skipped, by design.
+set -euo pipefail
+. /usr/libexec/tamagi/i18n
+
+INFO=${TAMAGI_NVIDIA_INFO:-/usr/share/tamagi/image-info.json}
+CERT=/usr/share/tamagi/mok/tamagi-mok.der
+LSPCI=${TAMAGI_NVIDIA_LSPCI:-}   # tests: a file with `lspci -Dnm` output
+
+die() { echo "$(t "error"): $*" >&2; exit 1; }
+info() { jq -r --arg k "$1" '.[$k] // empty' "$INFO" 2>/dev/null || true; }
+
+# NVIDIA display controllers, one per line: "<slot> <device id>".
+gpus() {
+    { if [[ -n $LSPCI ]]; then cat "$LSPCI"; else lspci -Dnm 2>/dev/null; fi; } \
+        | awk -F'"' '$4 == "10de" && $2 ~ /^03/ { split($1, s, " "); print s[1], tolower($6) }'
+}
+
+# Turing (TU1xx) and newer have device ids from 0x1e00 up; the open kernel
+# modules support exactly those. Volta, Pascal and older stay on nouveau.
+supported() { (( 16#$1 >= 16#1e00 )); }
+
+sb_on() { mokutil --sb-state 2>/dev/null | grep -qi 'SecureBoot enabled'; }
+key_enrolled() { mokutil --test-key "$CERT" 2>/dev/null | grep -qi 'already enrolled'; }
+key_queued() { mokutil --list-new 2>/dev/null | grep -q 'Tamagi OS kernel module signing'; }
+
+# The image to switch to: the same image name with or without "-nvidia".
+target_ref() { # target_ref nvidia|standard
+    local ref; ref=$(info image-ref)
+    [[ -n $ref ]] || die "$(t "this is a local build without a published image; build it with: just build-nvidia")"
+    ref=${ref%-nvidia}
+    [[ $1 == nvidia ]] && ref+=-nvidia
+    echo "$ref:$(info image-tag | sed 's/^$/latest/')"
+}
+
+# The steps that ask for a password and show the key password run in a
+# terminal: from the first-login window or the catalog there is none.
+need_terminal() {
+    if [[ ! -t 0 && -n ${WAYLAND_DISPLAY:-} ]] && command -v foot >/dev/null; then
+        exec foot --title "Tamagi NVIDIA" -- "$0" "$@" --pause
+    fi
+}
+
+pause() { [[ $PAUSE == 1 ]] || return 0; echo; read -r -p "$(t "Press Enter to close.") " _ || true; }
+
+cmd_status() {
+    local slot dev any=0
+    while read -r slot dev; do
+        [[ -n $slot ]] || continue
+        any=1
+        if supported "$dev"; then
+            echo "GPU           : $slot 10de:$dev ($(t "supported"))"
+        else
+            echo "GPU           : $slot 10de:$dev ($(t "older than Turing: stays on nouveau"))"
+        fi
+    done < <(gpus)
+    (( any )) || echo "GPU           : $(t "no NVIDIA GPU found")"
+    echo "Image         : $(info image-name) ($(info variant | sed 's/^$/standard/'))"
+    if [[ -r /proc/driver/nvidia/version ]]; then
+        echo "Driver        : $(head -1 /proc/driver/nvidia/version | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)"
+    else
+        echo "Driver        : $(t "not loaded")"
+    fi
+    if sb_on; then
+        if key_enrolled; then echo "Secure Boot   : on, $(t "Tamagi key enrolled")"
+        elif key_queued; then echo "Secure Boot   : on, $(t "Tamagi key waiting for the next boot")"
+        else echo "Secure Boot   : on, $(t "Tamagi key not enrolled")"; fi
+    else
+        echo "Secure Boot   : $(t "off (no key needed)")"
+    fi
+}
+
+# Queues the Tamagi certificate for the firmware; prints the one-time password.
+queue_key() {
+    sb_on || return 0
+    key_enrolled && return 0
+    if key_queued; then
+        tl "The Tamagi key is already waiting for the next boot."
+        return 0
+    fi
+    local pw hash
+    # Digits only: the firmware screen uses a US keyboard layout.
+    pw=$(od -An -N8 -tu8 /dev/urandom | tr -dc '0-9' | cut -c1-8)
+    hash=$(mktemp)
+    mokutil --generate-hash="$pw" > "$hash"
+    sudo mokutil --import "$CERT" --hash-file "$hash"
+    rm -f "$hash"
+    echo
+    tl "Secure Boot: at the next boot a blue screen asks to accept the Tamagi key."
+    tl "  Enroll MOK -> Continue -> Yes -> type the password below -> Reboot"
+    echo
+    echo "      $(t "Password"): $pw"
+    echo
+    tl "Write it down now: it is needed once, at that screen."
+}
+
+cmd_install() {
+    [[ $(info edition) == dxai ]] || die "$(t "the NVIDIA driver is for Tamagi-DxAI")"
+    local slot dev ok=0 old=0
+    while read -r slot dev; do
+        [[ -n $slot ]] || continue
+        if supported "$dev"; then ok=1; else old=1; fi
+    done < <(gpus)
+    if (( ! ok )); then
+        (( old )) && die "$(t "this NVIDIA GPU is older than Turing (RTX 20 / GTX 16): the open driver does not support it, and nouveau already drives it")"
+        [[ $FORCE == 1 ]] || die "$(t "no NVIDIA GPU found (use --force to switch anyway)")"
+    fi
+    need_terminal install "${ARGS[@]}"
+    if [[ $(info variant) == nvidia ]]; then
+        tl "This computer already runs the NVIDIA image."
+        queue_key
+        pause
+        return 0
+    fi
+    local target; target=$(target_ref nvidia)
+    # The old userspace-only layers would clash with the image's driver.
+    for layer in video-nvidia nvidia-cuda; do
+        if tamagi pkg layer list 2>/dev/null | grep -q "^$layer "; then
+            tamagi pkg layer remove "$layer" || true
+        fi
+    done
+    queue_key
+    echo "$(t "Switching to"): $target"
+    sudo bootc switch "$target"
+    echo
+    tl "Done. Restart the computer to use the NVIDIA driver (tamagi pkg nvidia shows the state)."
+    pause
+}
+
+cmd_remove() {
+    if [[ $(info variant) != nvidia ]]; then
+        tl "This computer does not run the NVIDIA image."
+        return 0
+    fi
+    need_terminal remove "${ARGS[@]}"
+    local target; target=$(target_ref standard)
+    echo "$(t "Switching to"): $target"
+    sudo bootc switch "$target"
+    tl "Done. Restart the computer to go back to the standard image."
+    pause
+}
+
+cmd=${1:-status}
+[[ $# -gt 0 ]] && shift
+FORCE=0 PAUSE=0 ARGS=()
+for a in "$@"; do
+    case $a in
+        --force) FORCE=1; ARGS+=("$a") ;;
+        --pause) PAUSE=1 ;;
+        *) die "$(t "unknown option"): $a" ;;
+    esac
+done
+case $cmd in
+    status)  cmd_status ;;
+    install) cmd_install ;;
+    remove)  cmd_remove ;;
+    key)     need_terminal key; queue_key; pause ;;
+    gpus)    gpus ;;   # for tests and diagnostics
+    -h|--help|help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' ;;
+    *) echo "usage: tamagi pkg nvidia [status|install|remove|key]" >&2; exit 2 ;;
+esac

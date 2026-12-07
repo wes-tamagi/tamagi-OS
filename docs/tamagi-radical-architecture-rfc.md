@@ -23,12 +23,12 @@ Companion task queue for the local model: [`local-llm-work-ornith-gemma4.md`](./
 | 0 | Base | Stay **100 % `fedora-bootc`** for every edition now. `centos-bootc:stream10` only for the school edition, and only when the triggers in §0.1 are met | Gate 1 |
 | 0 | Kernel | **Official Fedora kernel, no change.** No CachyOS/XanMod/custom builds | — |
 | 1 | Rust in the kernel | Use what Fedora already ships (Rust `drm_panic` QR, Rust binder, `sched_ext`); invest in Rust **userspace that drives kernel interfaces** (sched_ext, eBPF), never a forked `vmlinuz` | Gate 2 for new sources |
-| 2 | AI models | Add `ornith` (coding, 8 GB VRAM), keep Gemma 4 on the QAT `Q4_0` builds, auto-download `mmproj` (done), right-size `--cache-ram` | Gate 6 |
+| 2 | AI models | Add `ornith` (coding, 8 GB VRAM), keep Gemma 4 on the QAT `Q4_0` builds, auto-download `mmproj` (done), right-size `--cache-ram`; NVIDIA: signed `tamagi-nvidia` image with CUDA (§2.3, implemented) | Gate 6 ✔ |
 | 3 | Desktop | **KDE Plasma from 1.7.5** (owner decision, 2026-12-06, replaces "keep COSMIC"). Base for 1.7.5: `fedora-bootc` + curated Plasma (§3.5); KDE Linux stays the long-term "Dakota for KDE" track (§3.4); GNOME and XFCE: no | Gate 3b ✔ |
 | 4 | Encryption | **Encrypt everything** (single LUKS2 under `/efi`, as today) + `no-read/write-workqueue` (measured: +12–46 % random IOPS, §4) | Gate 5 ✔ |
 | 5 | UX/UI | M3 polish in `welcome/` (Oklab mixing, selected-shape morph, shorter installer) | — |
 | 6 | Launcher | **`tamagi-launcher` is only a launcher:** a standalone, publishable launcher plugin (pop-launcher protocol; a KRunner D-Bus runner in the 1.7.5 Plasma image) with prefix-free verbs and an "ask the local AI" option. The bar and classic menu stay. Cancel the panel applet | Gate 4 ✔ |
-| 7 | Bugs | 45 findings (BUG-01–45): 18 from the audit, the rest found while verifying them and during the Plasma port; details in §7 | Gate 6 |
+| 7 | Bugs | 46 findings (BUG-01–46): 18 from the audit, the rest found while verifying them and during the Plasma port; details in §7 | Gate 6 |
 | 8 | Local LLM | Two task queues with verified sampling, context and memory math: Ornith-1.5-9B (code) and the Gemma 4 family (vision, translations, MTP drafts, catalog) | — |
 
 ---
@@ -177,18 +177,33 @@ Keep them.
 
 ---
 
-### 2.3 NVIDIA for AI: `tamagi nvidia` (open, owner choice pending)
+### 2.3 NVIDIA for AI: `tamagi pkg nvidia` (option A, approved and implemented 2026-12-06)
 
-The current `nvidia-setup` layers only the userspace driver (from RPM Fusion nonfree), with no kernel module. RPM Fusion for Fedora 45 carries `akmod-nvidia` 620.73.04 (Turing and newer, open kernel module) and `580xx` (Pascal), plus `cuda-libs`. Terra adds nothing here.
+The old `nvidia-setup` layered only the driver userspace, with no kernel module. Its VA-API package name (`nvidia-vaapi-driver`) did not even exist on Fedora 45 (BUG-46). It is gone.
 
-| | A: CI-built `tamagi-nvidia` image (recommended) | B: local build on each machine |
-|---|---|---|
-| Kernel module | built and signed in CI with a Tamagi MOK | built per machine with a per-machine MOK, on every image update |
-| User steps | `tamagi nvidia`: detect GPU, enroll the MOK once, `bootc switch` | `tamagi nvidia`: enroll the MOK once; a compiler container runs at each update |
-| Failure mode | a broken build fails in CI, not on the machine | a failed rebuild means no driver (black screen) after an update |
-| Cost | one more image in CI; private key as a CI secret the owner sets | minutes of compiling per update; fragile `depmod` overlay |
+**Option A:** a separate image, `tamagi-nvidia`, built and signed in CI. The scope was cross-checked with Kimi.
+- **Build** (`build_files/12-kernel.sh`, `TAMAGI_VARIANT=nvidia`, Tamagi-DxAI only):
+  - RPM Fusion Nonfree `akmod-nvidia` (620.73.04 at the time of writing) is built for the image's exact kernel, the same path as `v4l2loopback`, without ublue akmods.
+  - The open kernel modules only (`%_with_kmod_nvidia_open`): Turing, RTX 20 / GTX 16 and newer. Older GPUs stay on nouveau in the standard image.
+  - Userspace: driver, 32-bit libraries, CUDA, `libva-nvidia-driver`, `nvidia-persistenced`.
+  - `kargs.d` blacklists nouveau and sets `nvidia-drm.modeset=1`.
+- **Signing:**
+  - A Tamagi MOK (RSA 2048, module-signing EKU, valid to 2036). The public certificate is `system_files/usr/share/tamagi/mok/tamagi-mok.der`.
+  - The private key is the CI secret `MOK_PRIVATE_KEY`; locally it lives in `~/.local/share/tamagi-signing/`, outside the repository.
+  - It reaches the build only as an optional secret mount, readable by the `akmods` group, and is deleted before the `RUN` ends.
+  - The build checks that the key matches the certificate and that every out-of-tree module carries the Tamagi signature. Every image is now signed this way, so `v4l2loopback` loads with Secure Boot too once the key is enrolled.
+  - CI refuses to publish an unsigned NVIDIA image.
+- **User flow** (`tamagi pkg nvidia`, short form `tamagi nvidia`; catalog entry `nvidia`):
+  - The tool checks the GPU and removes the old userspace layers.
+  - With Secure Boot on, it queues the key with `mokutil --import`, using an 8-digit password because the firmware screen has a US layout. The blue MokManager confirmation at the next boot needs a person; it cannot be automated.
+  - It then runs `bootc switch` to `…/tamagi-nvidia`. `tamagi pkg nvidia remove` switches back.
+- **Checked** (`just build-nvidia` + `just test-nvidia`, 444/0; DxAI 442/0; SKL 410/0):
+  - `modinfo` signer "Tamagi OS kernel module signing 2026" and license `Dual MIT/GPL`.
+  - No private key in any image.
+  - GPU classification with Turing, Pascal and no-GPU fixtures; SKL refuses.
+  - **Not tested on NVIDIA hardware:** the owner's GPU is AMD.
 
-Out of scope until a new source is approved: CUDA `llama.cpp` and `nvidia-container-toolkit` (NVIDIA's repository; neither is in Fedora or RPM Fusion).
+Out of scope until NVIDIA's own repository is approved as a source: CUDA `llama.cpp` and `nvidia-container-toolkit`.
 
 ## 3. Desktop: GNOME OS model vs COSMIC vs KDE vs XFCE
 
@@ -617,6 +632,7 @@ Status legend:
 | BUG-43 | 3 | `welcome` (`write_clock`), `catalog.rs` test, strings | Leftovers of COSMIC: the 12/24 h choice went to the COSMIC clock applet (dead: Plasma's clock follows the region with `use24hFormat=1`); two user-facing hints named COSMIC Settings and COSMIC Files; a stale unit test still required Flatseal to be an essential | **Fixed:** writer removed; hints name System Settings and Dolphin (pt/es/fr); `flatpak-kcm` (Flatpak permissions in System Settings) listed explicitly in the DxAI packages and checked in `tests/image.sh`, so Flatseal stays optional |
 | BUG-44 | 3 | `welcome/tools/stubs` | The first-login screenshot harness has no `foot`, so the TPM step (`foot -- tamagi sys setup tpm-unlock pin`) failed there, and the "happy path" shot `8-done` showed "Finished, but not everything was installed" (since the TPM step moved into foot in 1.3). Not a product bug, but it hid the success page from review | **Fixed:** a `foot` stub runs the command after `--`; `test-firstrun-ui` now shows "Your apps are ready" |
 | BUG-45 | 2 | `agent-local` `is_read_only` | The allowlist matches by prefix, and `("sys", "diff")` accepts a source argument that may be a URL: `tamagi sys diff https://…` runs `curl` without asking. An agent could reach any HTTPS host (and put data in the URL) through a command classified as read-only. Found while preparing task O6 for Ornith; also, the retired `sys desktop panel` entries were still listed | **Fixed:** `sys diff` with any `://` argument needs approval (bare and local-file diffs stay read-only); the panel entries removed; 2 unsafe + 2 safe cases added to the classifier test. `tests/image.sh` with the file mounted: 438/0 |
+| BUG-46 | 2 | `nvidia-setup` | The NVIDIA catalog entry layered `nvidia-vaapi-driver`, a package that does not exist on Fedora 45 (the name is `libva-nvidia-driver`), so the install failed; it also had no kernel module | **Fixed:** replaced by the `tamagi-nvidia` image flow (§2.3) |
 | BUG-28 | 3 | `ai` `cmd_presets` | the English-only sweep made the `pt` and English branches identical, so `← recommended here` showed in English in every language and skipped `t()` (lint could not see it) | **Fixed** (one branch, `t "recommended here"` + pt/es/fr) |
 | BUG-26 | 3 | `tests/image.sh` theme block | expected an OpenCode theme for a user without OpenCode config; `tamagi-theme` themes OpenCode only when `~/.config/opencode` exists (intended). Hidden by BUG-03 | **Fixed** (test creates the config directory first) |
 

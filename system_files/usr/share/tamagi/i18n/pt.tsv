@@ -1049,8 +1049,6 @@ bootc missing from system image	bootc ausente na imagem do sistema
 composefs.digest not active on kernel cmdline	composefs.digest inativo na linha de comando do kernel
 Steam — native in Tamagi-DxAI (or RPM Fusion layer), ready for GE-Proton, gamescope and MangoHud (asks for the password)	Steam — nativo no Tamagi-DxAI (ou camada RPM Fusion), pronto para GE-Proton, gamescope e MangoHud (pede a senha)
 GE-Proton — community Proton build for Windows games in native Steam	GE-Proton — versão comunitária do Proton para jogos Windows no Steam nativo
-NVIDIA GeForce / RTX drivers — proprietary userspace, NVENC/VA-API and 32-bit gaming libs, native (asks for the password)	Drivers NVIDIA GeForce / RTX — userspace proprietário, NVENC/VA-API e bibliotecas 32 bits para jogos, nativo (pede a senha)
-NVIDIA CUDA compute — CUDA runtime and libraries for local AI, PyTorch and Blender, native (asks for the password)	Computação NVIDIA CUDA — runtime e bibliotecas CUDA para IA local, PyTorch e Blender, nativo (pede a senha)
 Intel Arc / Iris Xe video — Quick Sync VA-API media acceleration and GPU telemetry, native (asks for the password)	Vídeo Intel Arc / Iris Xe — aceleração de mídia Quick Sync VA-API e telemetria de GPU, nativo (pede a senha)
 Intel Arc / Core Ultra compute — OpenCL and oneAPI Level Zero runtime for AI and media, native (asks for the password)	Computação Intel Arc / Core Ultra — runtime OpenCL e oneAPI Level Zero para IA e mídia, nativo (pede a senha)
 Vulkan diagnostics & validation — vulkaninfo, vkcube and validation layers, native (asks for the password)	Diagnóstico e validação Vulkan — vulkaninfo, vkcube e camadas de validação, nativo (pede a senha)
@@ -1101,3 +1099,26 @@ Orca — screen reader with speech for blind and low-vision users, native (asks 
 Printer drivers for older printers — Gutenprint and Foomatic, native (asks for the password)	Drivers para impressoras antigas — Gutenprint e Foomatic, nativo (pede a senha)
 Kamoso — camera for photos and video	Kamoso — câmera para fotos e vídeos
 ISO Image Writer — write ISO images to USB drives	ISO Image Writer — grava imagens ISO em pendrives
+Done. Restart the computer to go back to the standard image.	Pronto. Reinicie o computador para voltar à imagem padrão.
+Done. Restart the computer to use the NVIDIA driver (tamagi pkg nvidia shows the state).	Pronto. Reinicie o computador para usar o driver NVIDIA (tamagi pkg nvidia mostra o estado).
+  Enroll MOK -> Continue -> Yes -> type the password below -> Reboot	  Enroll MOK -> Continue -> Yes -> digite a senha abaixo -> Reboot
+no NVIDIA GPU found	nenhuma GPU NVIDIA encontrada
+no NVIDIA GPU found (use --force to switch anyway)	nenhuma GPU NVIDIA encontrada (use --force para trocar mesmo assim)
+not loaded	não carregado
+NVIDIA driver for AI and games — open driver for RTX 20 / GTX 16 and newer, CUDA, NVENC and 32-bit gaming libs; switches to the NVIDIA image (restart; with Secure Boot, accept the Tamagi key once)	Driver NVIDIA para IA e jogos — driver aberto para RTX 20 / GTX 16 em diante, CUDA, NVENC e bibliotecas 32-bit para jogos; troca para a imagem NVIDIA (reiniciar; com Secure Boot, aceite a chave do Tamagi uma vez)
+off (no key needed)	desligado (não precisa de chave)
+older than Turing: stays on nouveau	anterior à Turing: fica no nouveau
+Press Enter to close.	Pressione Enter para fechar.
+Secure Boot: at the next boot a blue screen asks to accept the Tamagi key.	Secure Boot: no próximo boot, uma tela azul pede para aceitar a chave do Tamagi.
+supported	suportada
+Switching to	Trocando para
+Tamagi key enrolled	chave do Tamagi registrada
+Tamagi key not enrolled	chave do Tamagi não registrada
+Tamagi key waiting for the next boot	chave do Tamagi aguardando o próximo boot
+the NVIDIA driver is for Tamagi-DxAI	o driver NVIDIA é para o Tamagi-DxAI
+The Tamagi key is already waiting for the next boot.	A chave do Tamagi já está aguardando o próximo boot.
+This computer already runs the NVIDIA image.	Este computador já usa a imagem NVIDIA.
+This computer does not run the NVIDIA image.	Este computador não usa a imagem NVIDIA.
+this is a local build without a published image; build it with: just build-nvidia	este é um build local sem imagem publicada; gere-a com: just build-nvidia
+this NVIDIA GPU is older than Turing (RTX 20 / GTX 16): the open driver does not support it, and nouveau already drives it	esta GPU NVIDIA é anterior à Turing (RTX 20 / GTX 16): o driver aberto não a suporta, e o nouveau já cuida dela
+Write it down now: it is needed once, at that screen.	Anote agora: ela é pedida uma vez, nessa tela.

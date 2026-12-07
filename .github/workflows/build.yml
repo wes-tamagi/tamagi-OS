@@ -35,16 +35,23 @@ concurrency:
 
 jobs:
   build:
-    name: Build, test and publish (${{ matrix.edition }})
+    name: Build, test and publish (${{ matrix.image_name }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
           - edition: dxai
+            variant: standard
             image_name: tamagi
           - edition: skl
+            variant: standard
             image_name: skl
+          # Tamagi-DxAI with the NVIDIA open kernel modules and CUDA, signed with
+          # the Tamagi MOK (machines switch to it with `tamagi pkg nvidia install`).
+          - edition: dxai
+            variant: nvidia
+            image_name: tamagi-nvidia
     permissions:
       contents: read
       packages: write
@@ -65,11 +72,33 @@ jobs:
           echo "TAMAGI_EDITION=${{ matrix.edition }}" >> "$GITHUB_ENV"
           echo "BUILD_DATE=$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
 
+      # The private half of the Tamagi kernel module signing key. The public
+      # certificate is system_files/usr/share/tamagi/mok/tamagi-mok.der. Set once:
+      #   gh secret set MOK_PRIVATE_KEY < ~/.local/share/tamagi-signing/tamagi-mok.priv
+      # It reaches the build only as a secret mount (never a layer) and the file
+      # is deleted right after. Without it, modules are unsigned: fine for pull
+      # requests, refused for a published NVIDIA image.
       - name: Build
+        env:
+          MOK_PRIVATE_KEY: ${{ secrets.MOK_PRIVATE_KEY }}
+          PUBLISHING: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         run: |
+          set -euo pipefail
+          secret_arg=()
+          if [ -n "${MOK_PRIVATE_KEY}" ]; then
+            key="${RUNNER_TEMP}/tamagi-mok.priv"
+            ( umask 077; printf '%s\n' "${MOK_PRIVATE_KEY}" > "$key" )
+            trap 'shred -u "$key" 2>/dev/null || rm -f "$key"' EXIT
+            secret_arg=(--secret "id=tamagi_mok_key,src=$key")
+          elif [ "${{ matrix.variant }}" = nvidia ] && [ "${PUBLISHING}" = true ]; then
+            echo "::error::MOK_PRIVATE_KEY not configured: the NVIDIA image would ship unsigned modules that Secure Boot refuses."
+            exit 1
+          fi
           sudo podman build \
+            "${secret_arg[@]}" \
             --build-arg FEDORA_VERSION=${FEDORA_VERSION} \
             --build-arg TAMAGI_EDITION=${TAMAGI_EDITION} \
+            --build-arg TAMAGI_VARIANT=${{ matrix.variant }} \
             --build-arg IMAGE_NAME=${IMAGE_NAME} \
             --build-arg KERNEL_FLAVOR=main \
             --build-arg IMAGE_VENDOR=${GITHUB_REPOSITORY_OWNER,,} \
@@ -78,7 +107,7 @@ jobs:
             .
           # Rechunk: the image rebuilt with only the real content, in layers by
           # content (see rechunk.sh). This is the one tested and published.
-          sudo bash rechunk.sh ${IMAGE_NAME}:layers ${IMAGE_NAME}:build "$PWD/output/rechunk-${TAMAGI_EDITION}"
+          sudo bash rechunk.sh ${IMAGE_NAME}:layers ${IMAGE_NAME}:build "$PWD/output/rechunk-${IMAGE_NAME}"
 
       - name: Test
         run: sudo podman run --rm -v ./tests:/tests:ro ${IMAGE_NAME}:build bash /tests/image.sh
