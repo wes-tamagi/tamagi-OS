@@ -10,15 +10,14 @@ flathub io.github.flattool.Warehouse             opcional    System          2MB
 flathub org.turbowarp.TurboWarp                  opcional    Education       120MB  TurboWarp — visual block programming (Scratch)
 flathub org.kde.okular                           opcional    Office          90MB   Okular — universal PDF and document viewer
 flathub org.kde.marknote                         opcional    Office          30MB   Marknote — Markdown notes
-flathub com.francescogaglione.chronos            opcional    Office          20MB   Chronos — Pomodoro timer (Rust)
+flathub org.kde.francis                        opcional    Office          5MB    Francis — Pomodoro timer
 flathub com.github.flxzt.rnote                   opcional    Creative        65MB   Rnote — vector sketching and handwritten notes (Rust)
-flathub app.drey.KeyRack                         opcional    System          15MB   Key Rack — view and manage system secrets and keys (Rust)
+flathub org.kde.kwalletmanager                 opcional    System          2MB    KWallet Manager — passwords and secrets kept in the KDE Wallet
 flathub org.kde.kamoso                           opcional    Creative        40MB   Kamoso — camera for photos and video
 flathub app.drey.Warp                            opcional    Networks        15MB   Warp — encrypted peer-to-peer file transfer (Rust)
 flathub org.kde.isoimagewriter                   opcional    System          15MB   ISO Image Writer — write ISO images to USB drives
 flathub com.belmoussaoui.Authenticator           opcional    System          20MB   Authenticator — two-factor authentication (2FA) codes (Rust)
 flathub io.missioncenter.MissionCenter           opcional    System          35MB   Mission Center — system monitor (Rust)
-flathub io.github.flattool.Ignition              opcional    System          5MB    Ignition — apps and scripts that start with the session
 flathub org.gnome.World.PikaBackup               opcional    System          45MB   Pika Backup — backups to a disk or server (Rust)
 flathub org.onlyoffice.desktopeditors            opcional    Office          1.1GB  OnlyOffice — documents, spreadsheets and presentations
 flathub org.libreoffice.LibreOffice              opcional    Office          800MB  LibreOffice — documents, spreadsheets and presentations
@@ -39,3 +38,16 @@ flathub com.ranfdev.DistroShelf                  opcional    Development     10M
 flathub dev.zed.Zed                              opcional    Development     250MB  Zed — code editor (Rust)
 flathub dev.edfloreshz.Tasks                     opcional    Office          40MB   Tasks — to-do lists (Rust)
 flathub org.kde.kcalc                            opcional    Office          30MB   KCalc — calculator
+flathub org.kde.calligra                       opcional    Office          110MB  Calligra — light KDE office suite (documents, spreadsheets, presentations)
+flathub org.kde.skanpage                       opcional    Office          440MB  Skanpage — scan documents (several pages, text recognition)
+flathub org.kde.arianna                        opcional    Office          300MB  Arianna — e-book reader
+flathub org.kde.itinerary                      opcional    Office          50MB   KDE Itinerary — travel tickets and bookings
+flathub org.kde.haruna                         opcional    Creative        20MB   Haruna — light video player (mpv)
+flathub org.kde.elisa                          opcional    Creative        10MB   Elisa — music player and online radio
+flathub org.kde.kdenlive                       opcional    Creative        250MB  Kdenlive — video editing
+flathub org.kde.krita                          opcional    Creative        610MB  Krita — digital painting
+flathub org.kde.kolourpaint                    opcional    Creative        5MB    KolourPaint — simple drawing and image touch-ups
+flathub org.kde.gcompris                       opcional    Education       90MB   GCompris — learning activities for children
+flathub org.kde.kgeography                     opcional    Education       10MB   KGeography — learn geography (maps, capitals, flags)
+flathub org.kde.kalzium                        opcional    Education       20MB   Kalzium — periodic table and chemistry
+flathub org.kde.kturtle                        opcional    Education       2MB    KTurtle — first steps in programming with turtle graphics

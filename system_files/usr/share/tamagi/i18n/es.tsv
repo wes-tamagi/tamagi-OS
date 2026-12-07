@@ -726,7 +726,6 @@ what came from Google is not an install script; nothing was installed	lo que lle
 the installer did not leave the executable	el instalador no dejó el ejecutable
 available only as a Flatpak	disponible solo como Flatpak
 web apps need Chrome, Chromium, Vivaldi or Opera GX	las web apps necesitan Chrome, Chromium, Vivaldi u Opera GX
-Ignition — apps and scripts that start with the session	Ignition — apps y scripts que se inician con la sesión
 Opera GX (Flatpak)	Opera GX (Flatpak)
 WhatsApp — web app in its own window, opened by your Chromium-based browser	WhatsApp — web app en su propia ventana, abierta por su navegador basado en Chromium
 Antigravity CLI — Google's coding agent in the terminal (agy)	Antigravity CLI — agente de programación de Google en la terminal (agy)
@@ -926,7 +925,6 @@ explain where any file, command, port, or service came from	explica el origen de
 Target	Objetivo
 Okular — universal PDF and document viewer	Okular — visor universal de PDF y documentos
 Rnote — vector sketching and handwritten notes (Rust)	Rnote — notas vectoriales y dibujo a mano alzada (Rust)
-Key Rack — view and manage system secrets and keys (Rust)	Key Rack — ver y gestionar secretos y claves del sistema (Rust)
 Warp — encrypted peer-to-peer file transfer (Rust)	Warp — transferencia cifrada de archivos P2P (Rust)
 Authenticator — two-factor authentication (2FA) codes (Rust)	Authenticator — códigos de autenticación en dos factores 2FA (Rust)
 Mission Center — system monitor (Rust)	Mission Center — monitor del sistema (Rust)
@@ -1083,7 +1081,6 @@ Security & malware blocking with DNS-over-TLS	Seguridad y bloqueo de malware con
 Cisco OpenDNS reliable resolver with DNS-over-TLS	Resolvedor confiable Cisco OpenDNS con DNS-over-TLS
 Use network-assigned DNS (best for captive portals)	Usar el DNS de la red/router (mejor para portales cautivos)
 code	código
-Chronos — Pomodoro timer (Rust)	Chronos — temporizador Pomodoro (Rust)
 gamescope asks for HDR; enable HDR for the display in System Settings (Display)	gamescope pide HDR; activa el HDR de la pantalla en Preferencias del sistema (Pantalla)
 Inside Plasma	Dentro de Plasma
 KCalc — calculator	KCalc — calculadora
@@ -1126,3 +1123,18 @@ Extra VPNs for Plasma — OpenConnect (with browser sign-in), L2TP, PPTP, SSTP, 
 Extra Plasma widgets — weather, notes, color picker, timer, plus unit converter and dictionary in KRunner (brings a web engine), native (asks for the password)	Widgets adicionales de Plasma — tiempo, notas, selector de color, temporizador, además de conversor de unidades y diccionario en KRunner (incluye un motor web), nativo (pide la contraseña)
 Account and region	Cuenta y región
 Disk and encryption	Disco y cifrado
+Francis — Pomodoro timer	Francis — temporizador Pomodoro
+KWallet Manager — passwords and secrets kept in the KDE Wallet	KWallet Manager — contraseñas y secretos guardados en la Cartera de KDE
+Calligra — light KDE office suite (documents, spreadsheets, presentations)	Calligra — suite ofimática ligera de KDE (documentos, hojas de cálculo, presentaciones)
+Skanpage — scan documents (several pages, text recognition)	Skanpage — escanear documentos (varias páginas, reconocimiento de texto)
+Arianna — e-book reader	Arianna — lector de libros electrónicos
+KDE Itinerary — travel tickets and bookings	KDE Itinerary — billetes y reservas de viaje
+Haruna — light video player (mpv)	Haruna — reproductor de vídeo ligero (mpv)
+Elisa — music player and online radio	Elisa — reproductor de música y radio en línea
+Kdenlive — video editing	Kdenlive — edición de vídeo
+Krita — digital painting	Krita — pintura digital
+KolourPaint — simple drawing and image touch-ups	KolourPaint — dibujo sencillo y retoques de imágenes
+GCompris — learning activities for children	GCompris — actividades educativas para niños
+KGeography — learn geography (maps, capitals, flags)	KGeography — aprender geografía (mapas, capitales, banderas)
+Kalzium — periodic table and chemistry	Kalzium — tabla periódica y química
+KTurtle — first steps in programming with turtle graphics	KTurtle — primeros pasos en programación con la tortuga

@@ -726,7 +726,6 @@ what came from Google is not an install script; nothing was installed	o que veio
 the installer did not leave the executable	o instalador não deixou o executável
 available only as a Flatpak	disponível só como Flatpak
 web apps need Chrome, Chromium, Vivaldi or Opera GX	os web apps precisam do Chrome, Chromium, Vivaldi ou Opera GX
-Ignition — apps and scripts that start with the session	Ignition — apps e scripts que iniciam com a sessão
 Opera GX (Flatpak)	Opera GX (Flatpak)
 WhatsApp — web app in its own window, opened by your Chromium-based browser	WhatsApp — web app em janela própria, aberto pelo seu navegador baseado em Chromium
 Antigravity CLI — Google's coding agent in the terminal (agy)	Antigravity CLI — agente de programação do Google no terminal (agy)
@@ -926,7 +925,6 @@ explain where any file, command, port, or service came from	explica de onde veio
 Target	Alvo
 Okular — universal PDF and document viewer	Okular — leitor universal de PDF e documentos
 Rnote — vector sketching and handwritten notes (Rust)	Rnote — notas vetoriais e desenho à mão livre (Rust)
-Key Rack — view and manage system secrets and keys (Rust)	Key Rack — ver e gerenciar segredos e chaves do sistema (Rust)
 Warp — encrypted peer-to-peer file transfer (Rust)	Warp — transferência criptografada de arquivos P2P (Rust)
 Authenticator — two-factor authentication (2FA) codes (Rust)	Authenticator — códigos de autenticação em dois fatores 2FA (Rust)
 Mission Center — system monitor (Rust)	Mission Center — monitor de sistema (Rust)
@@ -1082,7 +1080,6 @@ Security & malware blocking with DNS-over-TLS	Segurança e bloqueio de malware c
 Cisco OpenDNS reliable resolver with DNS-over-TLS	Resolvedor confiável Cisco OpenDNS com DNS-over-TLS
 Use network-assigned DNS (best for captive portals)	Usar o DNS da rede/roteador (melhor para portais cativos)
 code	código
-Chronos — Pomodoro timer (Rust)	Chronos — timer Pomodoro (Rust)
 gamescope asks for HDR; enable HDR for the display in System Settings (Display)	o gamescope pede HDR; ative o HDR da tela em Configurações do sistema (Tela)
 Inside Plasma	Dentro do Plasma
 KCalc — calculator	KCalc — calculadora
@@ -1125,3 +1122,18 @@ Extra VPNs for Plasma — OpenConnect (with browser sign-in), L2TP, PPTP, SSTP, 
 Extra Plasma widgets — weather, notes, color picker, timer, plus unit converter and dictionary in KRunner (brings a web engine), native (asks for the password)	Widgets extras do Plasma — clima, notas, seletor de cores, cronômetro, além de conversor de unidades e dicionário no KRunner (traz um motor web), nativo (pede a senha)
 Account and region	Conta e região
 Disk and encryption	Disco e criptografia
+Francis — Pomodoro timer	Francis — timer Pomodoro
+KWallet Manager — passwords and secrets kept in the KDE Wallet	KWallet Manager — senhas e segredos guardados na Carteira do KDE
+Calligra — light KDE office suite (documents, spreadsheets, presentations)	Calligra — suíte de escritório leve do KDE (documentos, planilhas, apresentações)
+Skanpage — scan documents (several pages, text recognition)	Skanpage — digitalizar documentos (várias páginas, reconhecimento de texto)
+Arianna — e-book reader	Arianna — leitor de e-books
+KDE Itinerary — travel tickets and bookings	KDE Itinerary — passagens e reservas de viagem
+Haruna — light video player (mpv)	Haruna — player de vídeo leve (mpv)
+Elisa — music player and online radio	Elisa — músicas e rádio on-line
+Kdenlive — video editing	Kdenlive — edição de vídeo
+Krita — digital painting	Krita — pintura digital
+KolourPaint — simple drawing and image touch-ups	KolourPaint — desenho simples e retoques em imagens
+GCompris — learning activities for children	GCompris — atividades educativas para crianças
+KGeography — learn geography (maps, capitals, flags)	KGeography — aprender geografia (mapas, capitais, bandeiras)
+Kalzium — periodic table and chemistry	Kalzium — tabela periódica e química
+KTurtle — first steps in programming with turtle graphics	KTurtle — primeiros passos em programação com a tartaruga
