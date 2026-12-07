@@ -48,12 +48,16 @@ RUN cmake -B build -G Ninja \
     && rm -rf /out/usr/include /out/usr/lib64/cmake /out/usr/lib64/pkgconfig \
     && install -Dm644 LICENSE /out/usr/share/licenses/llama.cpp/LICENSE
 
-# ── Stage 1b: first-login window and installer (welcome/, libcosmic) ──
+# ── Stage 1b: first-login window and installer (welcome/, Rust + Kirigami) ──
+# cxx-qt builds the QML module into the binary; the KDE Frameworks bindings
+# (cxx-kde-frameworks, pinned in Cargo.toml) link KI18n, KIconThemes, KCrash,
+# KCoreAddons, KConfigWidgets and KCMUtils, all already in the image.
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS rustdesk
 RUN dnf -y install --setopt=install_weak_deps=False \
-        git-core cargo rust just gcc clang clang-libs pkgconf-pkg-config \
-        libxkbcommon-devel wayland-devel fontconfig-devel freetype-devel \
-        openssl-devel \
+        git-core cargo rust gcc gcc-c++ cmake pkgconf-pkg-config \
+        extra-cmake-modules qt6-qtbase-devel qt6-qtdeclarative-devel \
+        kf6-ki18n-devel kf6-kcoreaddons-devel kf6-kcrash-devel \
+        kf6-kconfigwidgets-devel kf6-kcmutils-devel kf6-kiconthemes-devel \
     && dnf clean all
 ENV CARGO_HOME=/cargo CARGO_TERM_COLOR=never CARGO_NET_GIT_FETCH_WITH_CLI=true
 # First-login window and installer (welcome/)
@@ -62,25 +66,6 @@ RUN cd /src/welcome && CARGO_TARGET_DIR=/target-welcome cargo test --release --l
     && CARGO_TARGET_DIR=/target-welcome cargo build --release --locked \
     && install -Dm755 /target-welcome/release/tamagi-welcome /out/usr/bin/tamagi-welcome \
     && strip /out/usr/bin/tamagi-welcome
-
-# ── Stage 1b2: the Tamagi colours for libcosmic apps (tamagi-welcome) ──
-# Plasma replaced COSMIC, but the first-login window and the installer are
-# libcosmic apps that read their theme from /usr/share/cosmic. Only the theme
-# files are made here (cosmic-settings imports the Tamagi themes); nothing of
-# the COSMIC desktop reaches the image.
-FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS cosmictheme
-RUN dnf -y install --setopt=install_weak_deps=False cosmic-settings python3 \
-    && dnf clean all
-COPY build_files/make-cosmic-themes.py build_files/templates /src/
-COPY system_files/usr/share/tamagi/themes /src/themes
-RUN python3 /src/make-cosmic-themes.py /src/themes /tmp/ron /src/nebula-dark.ron /src/comet-light.ron \
-    && for t in ipe-light ipe; do \
-         XDG_CONFIG_HOME=/tmp/cfg HOME=/tmp/cfg timeout 60 cosmic-settings appearance import /tmp/ron/tamagi-$t.ron >/dev/null 2>&1; \
-       done \
-    && ls -d /tmp/cfg/cosmic/com.system76.CosmicTheme.Dark.Builder/v*/ /tmp/cfg/cosmic/com.system76.CosmicTheme.Light.Builder/v*/ \
-    && grep -rqi "16211C" /tmp/cfg/cosmic/com.system76.CosmicTheme.Dark.Builder \
-    && mkdir -p /out/usr/share/cosmic \
-    && cp -a /tmp/cfg/cosmic/com.system76.CosmicTheme.* /out/usr/share/cosmic/
 
 # ── Stage 1c: Tamagi CLI tools in static Rust (rust/) ─────────
 FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS tamagitools
@@ -129,7 +114,6 @@ ARG TAMAGI_VARIANT=standard
 
 COPY --from=llama /out/usr /usr
 COPY --from=rustdesk /out/usr /usr
-COPY --from=cosmictheme /out/usr /usr
 COPY --from=ctx /system_files /
 COPY --from=tamagitools /out/usr /usr
 

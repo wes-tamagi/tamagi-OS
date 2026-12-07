@@ -129,7 +129,7 @@ workspace) and its own configuration.
 
 ## First login and ready-made profiles
 
-On first login a native window (`tamagi-welcome`, Rust + libcosmic)
+On first login a native KDE window (`tamagi-welcome`, Rust + Kirigami)
 walks through starter apps (`/usr/share/tamagi/basics.list`: KDE apps from Flathub,
 LibreOffice, Okular, GE-Proton, OpenCode, Ignition, Mission Center, Sniffnet
 and WhatsApp), a hardware-aware **GPU & drivers** page (`/usr/share/tamagi/drivers.list`:
@@ -202,12 +202,12 @@ configured, summarizes it in the user's language.
 ## Install
 
 Tamagi has its own installer: a native window (`tamagi-welcome
---install`, the same libcosmic program as the first-login choices) in front of
+--install`, the same Kirigami program as the first-login choices) in front of
 a shell back end that calls `bootc install`. The flow follows openSUSE Aeon's
-installer in eight steps — welcome with the language, keyboard and time zone,
-account, disk, encryption (with how the disk unlocks: TPM + PIN, automatic or
-password), review —
-and nothing is written before the review is confirmed. Until 1.1 Tamagi used
+installer in five steps — welcome with the language and the edition; account
+and region (keyboard, time zone); disk and encryption (with how the disk
+unlocks: TPM + PIN, automatic or password); review; installing — and nothing
+is written before the review is confirmed. Until 1.1 Tamagi used
 [tik](https://github.com/sysrich/tik), Aeon's installer, with a module of its
 own. The ISO builds rootless:
 
@@ -787,7 +787,7 @@ just lint
 Containerfile            stages: llama.cpp -> start menu + welcome -> Rust tools -> image
 build_files/             numbered build scripts; packages.txt
 rust/                    tamagi (update/pkg/ai/dev/sys), tamagi-layer, tamagi-doctor, tamagi-why, tamagi-boot and agent-jail (static Rust binaries)
-welcome/                 tamagi-welcome, the first-login window (Rust + libcosmic)
+welcome/                 tamagi-welcome, the first-login window and installer (Rust + Kirigami, cxx-qt)
 system_files/            files overlaid onto the image root
   usr/bin/tamagi-*       update, setup, browser, harden, ai, agents…
   usr/libexec/tamagi/    container provisioners, firstboot, popups

@@ -1,216 +1,263 @@
 #!/usr/bin/bash
-# Renders tamagi-welcome headless and saves a PNG of each page. Runs inside a
-# Fedora container (see headless-env.sh for the packages), under a D-Bus
-# session:
-#   OUT=/shots SHARE=/sysfiles/usr/share/tamagi BIN=/target/release/tamagi-welcome \
-#       dbus-run-session tools/screenshots.sh [scenario…]
-# The back ends are the stubs in tools/stubs: nothing is installed.
+# Walks tamagi-welcome without a monitor (Qt offscreen) and saves a PNG of
+# each page. Runs inside the Tamagi image itself, so the windows use the Qt,
+# Kirigami, Breeze icons, fonts, colour schemes and translations the system
+# really has:
+#   podman run --rm -v ./welcome/tools:/tools:ro -v ./out:/shots:z IMAGE \
+#       bash /tools/screenshots.sh [scenario…]
+# Each scenario is a script the window runs itself (src/script_qobject.rs:
+# act / type / click / size / shot / wait / state / quit): no compositor, no
+# pointer coordinates. The back ends are the stubs in tools/stubs: nothing is
+# installed.
+#   THEME=dark|light   the Ipê colour scheme, dark (the default) or light
+#   BIN                the binary (default: the image's /usr/bin/tamagi-welcome)
+#   OUT                where the PNGs go (default: /shots)
 set -u
-. "$(dirname "$0")/headless-env.sh"
-build_tools
-W=960 H=740
+TOOLS=$(cd "$(dirname "$0")" && pwd)
+: "${BIN:=/usr/bin/tamagi-welcome}" "${OUT:=/shots}" "${THEME:=dark}"
+STUBS=$TOOLS/stubs
+ORIGINAL_PATH=$PATH
+FAILED=0
+
+fail() { echo "  FAIL: $*"; FAILED=1; }
+
+# session: a fresh home with the colour scheme, stubs first on PATH.
+session() {
+    export HOME XDG_RUNTIME_DIR
+    HOME=$(mktemp -d) XDG_RUNTIME_DIR=$(mktemp -d)
+    chmod 700 "$XDG_RUNTIME_DIR"
+    export PATH="$STUBS:$ORIGINAL_PATH" STUB_LOG="$HOME/stub.log"
+    # As in a Plasma session (the live installer session says DesktopNames=KDE):
+    # the KDE platform theme brings the colour scheme and the fonts.
+    export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1 LANG=C.UTF-8
+    export XDG_CURRENT_DESKTOP=KDE QT_QPA_PLATFORMTHEME=kde
+    unset TAMAGI_LANG LC_ALL LC_MESSAGES XDG_CONFIG_HOME
+    mkdir -p "$HOME/.config"
+    if [[ $THEME == light ]]; then
+        # KColorScheme reads the colours from kdeglobals itself.
+        { cat /usr/share/color-schemes/TamagiIpeLight.colors; printf '\n[General]\nColorScheme=TamagiIpeLight\n'; } > "$HOME/.config/kdeglobals"
+    fi
+}
+
+# run <script> [args…]: runs the window with that script; its stdout in
+# $HOME/out.log, the exit code in $RC. QML warnings fail the scenario.
+run() {
+    local script=$1; shift
+    printf '%s\n' "$script" > "$HOME/script"
+    # A private session bus when the tools for one are there (the image runs
+    # dbus-broker and has no dbus-run-session; the window works without it).
+    local bus=(); command -v dbus-run-session >/dev/null && bus=(dbus-run-session --)
+    TAMAGI_WELCOME_SCRIPT=$HOME/script TAMAGI_WELCOME_SHOTS=$OUT timeout 90 "${bus[@]}" "$BIN" "$@" >"$HOME/out.log" 2>"$HOME/err.log"
+    RC=$?
+    grep -h '\.png$' "$HOME/out.log"
+    if grep -E 'qrc:/|ReferenceError|TypeError|Unable to assign' "$HOME/err.log"; then
+        fail "QML warnings"
+    fi
+    (( RC != 124 )) || fail "the window did not close (timeout)"
+}
 
 # Every page, in English, with the encrypted-disk question.
 pages() {
-    echo "pages (English)"
-    TAMAGI_WELCOME_TPM=1 STUB_SLEEP=2 session_start $W $H
-    TAMAGI_WELCOME_TPM=1 STUB_SLEEP=2 app
-    shot 1-welcome
-    key Return
-    shot 2-apps
-    click 400 "${Y_ONLYOFFICE:-560}"   # a row of the list: the whole row ticks
-    shot 2b-apps-ticked
-    next
-    shot 2c-drivers
-    next
-    shot 3-browser
-    click 200 "${Y_CHROME:-300}"       # Google Chrome: three ways to install
-    shot 3b-browser-chrome
-    next
-    click 450 "${Y_TPM:-190}"          # unlock with the TPM
-    shot 5-disk
-    next
-    shot 6-review
-    key Return
-    shot 7-installing 2.5
-    sleep 12
-    shot 8-done
-    cat "$STUB_LOG"
-    ls "$HOME/.config/tamagi"
-    key Return; sleep 1
-    kill -0 "$APP_PID" 2>/dev/null && echo "  !! still running after Enter on the last page" || echo "  window closed with Enter"
-    session_end
+    echo "pages (English, $THEME)"
+    session
+    TAMAGI_WELCOME_TPM=1 STUB_SLEEP=1 run "
+wait 800
+shot 1-welcome
+act next
+shot 2-apps
+click item-org.libreoffice.LibreOffice
+shot 2b-apps-ticked
+act next
+shot 2c-drivers
+act next
+shot 3-browser
+click browser-1
+shot 3b-browser-chrome
+act next
+click tpm
+shot 5-disk
+act next
+shot 6-review
+act next
+wait 2500
+shot 7-installing
+wait 14000
+shot 8-done
+act next" --force
+    grep -q 'tamagi pkg --actions' "$STUB_LOG" || fail "nothing was installed"
+    grep -qi 'libreoffice' "$STUB_LOG" || fail "the ticked LibreOffice was not installed"
+    [[ -e $HOME/.config/tamagi/firstrun-done ]] || fail "no stamp"
 }
 
-# The default path: Enter on every page (the basics ticked by default, the first browser).
+# The default path: Next on every page (the basics ticked by default, no browser).
 defaults() {
-    echo "defaults (Enter all the way)"
-    STUB_SLEEP=1 session_start $W $H
-    STUB_SLEEP=1 app
-    key Return; key Return; key Return; key Return
-    shot d6-review
-    key Return
-    sleep 6
-    shot d8-done
-    cat "$STUB_LOG"
-    session_end
+    echo "defaults (Next all the way)"
+    session
+    STUB_SLEEP=0.5 run "
+wait 600
+act next
+act next
+act next
+act next
+shot d6-review
+act next
+wait 8000
+shot d8-done
+act next" --force
+    grep -q 'org.kde.kcalc' "$STUB_LOG" || fail "the default basics were not installed"
 }
 
-# A laptop panel: 1366x768, the window maximised by the compositor.
+# A laptop panel: 1366x768.
 laptop() {
     echo "laptop (1366x768)"
-    session_start 1366 768
-    app
-    key Return
-    shot laptop-2-apps
-    next
-    shot laptop-2c-drivers
-    next
-    shot laptop-3-browser
-    session_end
+    session
+    run "
+size 1366 768
+wait 600
+act next
+shot laptop-2-apps
+act next
+shot laptop-2c-drivers
+act next
+shot laptop-3-browser
+quit" --force
 }
 
 # Portuguese: translated interface, categories and descriptions.
 pt() {
     echo "pt (TAMAGI_LANG=pt)"
-    TAMAGI_LANG=pt session_start $W $H
-    TAMAGI_LANG=pt app
-    shot pt-1-welcome
-    key Return
-    shot pt-2-apps
-    next
-    shot pt-2c-drivers
-    next
-    shot pt-3-browser
-    session_end
-}
-
-# The light theme.
-light() {
-    echo "light theme"
-    session_start $W $H light
-    app
-    key Return
-    shot light-2-apps
-    key Return; key Return; key Return
-    shot light-6-review
-    session_end
+    session
+    TAMAGI_LANG=pt run "
+wait 600
+shot pt-1-welcome
+act next
+shot pt-2-apps
+act next
+shot pt-2c-drivers
+act next
+shot pt-3-browser
+quit" --force
 }
 
 # An installer fails: what the last page says.
 failure() {
     echo "failure"
-    STUB_FAIL="Calculator" STUB_SLEEP=0.3 session_start $W $H
-    STUB_FAIL="Calculator" STUB_SLEEP=0.3 app
-    key Return; key Return; key Return; key Return; key Return
-    sleep 5
-    shot fail-8-done
-    session_end
+    session
+    STUB_FAIL="Calculator" STUB_SLEEP=0.3 run "
+wait 600
+act next
+act next
+act next
+act next
+act next
+wait 6000
+shot fail-8-done
+state problems
+act next" --force
+    grep -q 'state true' "$HOME/out.log" || fail "the failure was not reported"
 }
 
 # Skip on the first page: straight to the end, stamp written, nothing installed.
 skip() {
     echo "skip"
-    session_start $W $H
-    app
-    click 90 "${Y_SKIP:-698}"          # Skip for now
-    shot skip-8-done
-    cat "$STUB_LOG"; ls "$HOME/.config/tamagi"
-    session_end
+    session
+    run "
+wait 600
+act skip
+wait 1500
+shot skip-8-done
+act next" --force
+    ! grep -q -- '--actions' "$STUB_LOG" 2>/dev/null || fail "skip installed something"
+    [[ -e $HOME/.config/tamagi/firstrun-done ]] || fail "no stamp after skip"
 }
 
-# The password dialog alone: prints what is typed, exit 1 on Esc.
+# The password dialog alone: prints what is typed, exit 1 on Cancel.
 askpass() {
     echo "askpass"
-    session_start 520 300
-    "$BIN" --askpass "[sudo] password for ana: " >"$HOME/answer" 2>"$HOME/app.log" &
-    APP_PID=$!
-    sleep 2
-    type_text "s3cret"
-    shot askpass
-    key Return; sleep 1
-    echo "  stdout: $(cat "$HOME/answer")"
-    "$BIN" --askpass "Password:" >"$HOME/answer" 2>>"$HOME/app.log" &
-    APP_PID=$!
-    sleep 2
-    key Escape; sleep 1
-    wait "$APP_PID"; echo "  Esc: exit $? stdout: '$(cat "$HOME/answer")'"
-    session_end
+    session
+    run "
+wait 600
+type password s3cret
+shot askpass
+act answer" --askpass "[sudo] password for ana: "
+    [[ $RC -eq 0 && $(grep -v '\.png$' "$HOME/out.log") == s3cret ]] || fail "askpass printed '$(cat "$HOME/out.log")' (exit $RC)"
+    run "
+wait 600
+act cancel" --askpass "Password:"
+    [[ $RC -eq 1 && ! -s $HOME/out.log ]] || fail "cancel: exit $RC, stdout '$(cat "$HOME/out.log")'"
 }
 
-# Real sudo (needs a user with a password and sudo rights; see the report):
-# the installer stub calls sudo, sudo opens the dialog through SUDO_ASKPASS.
-sudo_dialog() {
-    echo "sudo through SUDO_ASKPASS (password: ${SUDO_TEST_PASSWORD:?})"
-    TAMAGI_WELCOME_TPM=1 STUB_SUDO=1 STUB_SLEEP=1 session_start $W $H
-    TAMAGI_WELCOME_TPM=1 STUB_SUDO=1 STUB_SLEEP=1 app
-    key Return; next; next; next
-    click 450 "${Y_TPM:-190}"          # unlock with the TPM
-    next
-    shot sudo-6-review
-    key Return
-    shot sudo-7-askpass 2.5
-    type_text "$SUDO_TEST_PASSWORD"
-    key Return
-    sleep 3
-    click 802 446 2>/dev/null
-    shot sudo-8-done
-    cat "$STUB_LOG"
-    session_end
-}
-
-# The installer of the live media (--install), with stub back ends.
-# THEME=light renders it in the light theme.
+# The installer of the live media (--install), with stub back ends: every
+# page, then the answers file must hold what was typed.
 installer() {
-    echo "installer (--install, ${THEME:-dark})"
-    local stubs; stubs="$(dirname "$0")/stubs/setup"
-    export TAMAGI_SETUP_LSBLK="$stubs/lsblk.txt" TAMAGI_SETUP_BACKEND="$stubs/backend" TAMAGI_SETUP_DETECT="$stubs/detect" TAMAGI_SETUP_PRIV= TAMAGI_SETUP_TPM=1
-    STUB_SLEEP=0.6 session_start $W $H "${THEME:-dark}"
-    STUB_SLEEP=0.6 app --install
-    shot i01-welcome
-    click 400 "${Y_LANG_PT:-366}"                 # Português
-    shot i01b-welcome-pt
-    # Step 2: account and region side by side (left: keyboard + time zone).
-    next; shot i02-region
-    click "${X_KEYBOARD:-340}" "${Y_KEYBOARD:-214}"; sleep 0.5; shot i02c-keyboard-menu
-    click "${X_KEYBOARD:-340}" "${Y_KEYBOARD:-214}"; sleep 0.5
-    click 230 "${Y_ZONE_SEARCH:-347}"; type_text "sao"; shot i02b-region-search
-    next; shot i03b-account-error                 # empty account: the error, still step 2
-    click 690 "${Y_FULLNAME:-264}"; type_text "Ana Lima"
-    click 690 "${Y_PASS1:-420}"; type_text "secret1"
-    click 690 "${Y_PASS2:-496}"; type_text "secret1"
-    shot i03c-account-filled
-    # Step 3: disk (left) and encryption (right).
-    next; shot i04-disk
-    click 230 "${Y_DISK_VDA:-292}"; sleep 1.5
-    shot i04b-disk-keep
-    click 230 "${Y_DISK_NVME:-217}"; sleep 1.5
-    shot i04c-disk-locked
-    click 180 "${Y_OLDPASS:-615}"; type_text "oldpassword"; key Return; sleep 1.5
-    shot i04d-disk-unlocked                       # encrypted home kept: only how it opens
-    click 600 "${Y_PIN1:-636}"; type_text "246810"
-    click 790 "${Y_PIN2:-636}"; type_text "246810"
-    shot i05b-encryption-pin
-    next; shot i06-review
-    key Return
-    shot i07-installing 1.5
-    sleep 6
-    shot i08-done
-    echo "--- stub log"; cat "$STUB_LOG"
-    echo "--- answers"; sed 's/^PASSWORD_HASH=.*/PASSWORD_HASH=(hash)/' "$STUB_LOG.answers"
-    echo "--- secrets left: $(ls "$XDG_RUNTIME_DIR/tamagi-install" 2>/dev/null | tr '\n' ' ')"
-    session_end
-    # Secure Boot guard on the Welcome screen: warning shown and Next stays on step 1.
-    export TAMAGI_SETUP_SECUREBOOT=1
-    STUB_SLEEP=0.4 session_start $W $H "${THEME:-dark}"
-    STUB_SLEEP=0.4 app --install
-    shot i01c-secureboot
-    key Return; sleep 0.6
-    shot i01d-secureboot-blocked
-    session_end
-    unset TAMAGI_SETUP_LSBLK TAMAGI_SETUP_BACKEND TAMAGI_SETUP_DETECT TAMAGI_SETUP_PRIV TAMAGI_SETUP_TPM TAMAGI_SETUP_SECUREBOOT
+    echo "installer (--install, $THEME)"
+    session
+    export TAMAGI_SETUP_LSBLK="$STUBS/setup/lsblk.txt" TAMAGI_SETUP_BACKEND="$STUBS/setup/backend" TAMAGI_SETUP_DETECT="$STUBS/setup/detect" TAMAGI_SETUP_PRIV='' TAMAGI_SETUP_TPM=1
+    STUB_SLEEP=0.6 run "
+wait 800
+shot i01-welcome
+click lang-1
+shot i01b-welcome-pt
+act next
+shot i02-region
+type zoneQuery sao
+shot i02b-region-search
+act next
+shot i03b-account-error
+type fullname Ana Lima
+type pass1 secret1
+type pass2 secret1
+shot i03c-account-filled
+act next
+shot i04-disk
+click disk-1
+wait 1500
+shot i04b-disk-keep
+click disk-0
+wait 1500
+shot i04c-disk-locked
+type oldLuks oldpassword
+click unlock
+wait 1500
+shot i04d-disk-unlocked
+type pin1 246810
+type pin2 246810
+shot i05b-encryption-pin
+act next
+shot i06-review
+act next
+wait 1500
+shot i07-installing
+wait 6000
+shot i08-done
+state result
+quit" --install
+    local answers=$STUB_LOG.answers want left
+    for want in LOCALE=pt_BR.UTF-8 KEYMAP=br-abnt2 TIMEZONE=America/Sao_Paulo USER=ana "FULLNAME=Ana Lima" LUKS_KEYFILE= LUKS_TPM=pin LUKS_TPM_PINFILE= PRESERVE_LUKS=1; do
+        grep -q "^$want" "$answers" 2>/dev/null || fail "the answers lack $want"
+    done
+    grep -q 'state 0' "$HOME/out.log" || fail "the installation did not end well"
+    for left in luks.key existing-luks.key tpm.pin answers; do
+        [[ ! -e $XDG_RUNTIME_DIR/tamagi-install/$left ]] || fail "secret left behind: $left"
+    done
+    # Secure Boot guard on the Welcome page: warning shown, Next stays on step 1.
+    session
+    TAMAGI_SETUP_SECUREBOOT=1 STUB_SLEEP=0.4 run "
+wait 800
+shot i01c-secureboot
+act next
+shot i01d-secureboot-blocked
+state page
+quit" --install
+    grep -q 'state "welcome"' "$HOME/out.log" || fail "Secure Boot did not keep the first page"
+    unset TAMAGI_SETUP_LSBLK TAMAGI_SETUP_BACKEND TAMAGI_SETUP_DETECT TAMAGI_SETUP_PRIV TAMAGI_SETUP_TPM
 }
 
-[[ $# -gt 0 ]] || set -- pages defaults laptop pt light failure skip askpass
+mkdir -p "$OUT"
+[[ $# -gt 0 ]] || set -- pages defaults laptop pt failure skip askpass
 for scenario in "$@"; do "$scenario"; done
-rm -rf "$WORK"
+if (( FAILED )); then
+    echo "RESULT: failed"
+    exit 1
+fi
+echo "RESULT: ok"

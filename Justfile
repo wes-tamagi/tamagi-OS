@@ -131,7 +131,7 @@ dev-wallpapers *ARGS:
 lint:
     podman run --rm -v .:/src:ro,Z -w /src quay.io/fedora/fedora:{{ fedora }} bash -c '\
         dnf -y -q install --setopt=install_weak_deps=False ShellCheck python3 >/dev/null && \
-        shellcheck -x -S warning build_files/*.sh tests/*.sh live/*.sh welcome/tools/test-installer-ui.sh welcome/tools/stubs/setup/backend welcome/tools/stubs/setup/detect \
+        shellcheck -x -S warning build_files/*.sh tests/*.sh live/*.sh welcome/tools/test-installer-ui.sh welcome/tools/screenshots.sh welcome/tools/new-strings.sh welcome/tools/stubs/setup/backend welcome/tools/stubs/setup/detect \
             system_files/etc/profile.d/tamagi.sh system_files/usr/share/bash-completion/completions/tamagi \
             $(grep -lE "^#!/usr/bin/(env )?bash" system_files/usr/bin/* system_files/usr/libexec/tamagi/* live/files/usr/libexec/*) \
         && python3 -c "import ast, sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]" \

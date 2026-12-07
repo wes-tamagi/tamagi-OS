@@ -2,7 +2,7 @@
 # Turns the Tamagi image into the live environment of the install media.
 # Runs inside the build (live/Containerfile). The live environment is the
 # system itself, with: the installer (tamagi-welcome --install, the same
-# libcosmic window as the first login), an initramfs that knows how to boot
+# Kirigami window as the first login), an initramfs that knows how to boot
 # from an ISO, and a passwordless "live" user that logs straight into Plasma.
 set -euo pipefail
 

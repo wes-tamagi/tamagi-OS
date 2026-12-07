@@ -10,10 +10,11 @@
 ARG FEDORA_VERSION=45
 FROM quay.io/fedora/fedora:${FEDORA_VERSION}
 RUN dnf -y install --setopt=install_weak_deps=False \
-        git-core cargo rust rustfmt clippy gcc glibc-static just \
-        clang clang-libs pkgconf-pkg-config \
-        libxkbcommon-devel wayland-devel fontconfig-devel freetype-devel \
-        openssl-devel \
+        git-core cargo rust rustfmt clippy gcc gcc-c++ glibc-static just \
+        cmake pkgconf-pkg-config \
+        extra-cmake-modules qt6-qtbase-devel qt6-qtdeclarative-devel \
+        kf6-ki18n-devel kf6-kcoreaddons-devel kf6-kcrash-devel \
+        kf6-kconfigwidgets-devel kf6-kcmutils-devel kf6-kiconthemes-devel \
         ShellCheck python3 python3-pillow librsvg2-tools \
         google-noto-sans-vf-fonts google-noto-serif-cjk-vf-fonts \
     && dnf clean all

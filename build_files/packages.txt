@@ -105,6 +105,11 @@ plasma-discover
 plasma-discover-flatpak
 # Flatpak app permissions in System Settings (replaces Flatseal as an essential)
 flatpak-kcm
+# tamagi-welcome (first login, installer): Kirigami, its form cards and the
+# KDE style for QML (already pulled by Plasma; listed because Tamagi needs them)
+kf6-kirigami
+kf6-kirigami-addons
+kf6-qqc2-desktop-style
 xdg-desktop-portal-gtk
 gtk4
 libadwaita

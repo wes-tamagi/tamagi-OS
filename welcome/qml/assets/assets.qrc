@@ -1,0 +1,10 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <!-- The Ipê art of the windows: a crop of the "makoto" wallpaper (seigaiha
+         waves, system_files/usr/share/backgrounds/tamagi/art) and an
+         ipê-amarelo branch drawn for Tamagi. -->
+    <qresource prefix="/tamagi">
+        <file>banner-makoto.jpg</file>
+        <file>ipe-flowers.svg</file>
+    </qresource>
+</RCC>

@@ -87,6 +87,11 @@ kdegraphics-thumbnailers
 kde-settings-plasmalogin
 kde-settings-pulseaudio
 pam-kwallet
+# tamagi-welcome (first login, installer): Kirigami, its form cards and the
+# KDE style for QML (already pulled by Plasma; listed because Tamagi needs them)
+kf6-kirigami
+kf6-kirigami-addons
+kf6-qqc2-desktop-style
 plasma-print-manager
 kdialog
 pipewire-gstreamer
