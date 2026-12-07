@@ -47,6 +47,10 @@ jobs:
           - edition: skl
             variant: standard
             image_name: skl
+            # The same image also under the name SKL had until 1.7.4: the school
+            # machines installed then track ghcr.io/<owner>/tamagi-skl and keep
+            # updating without anyone typing `bootc switch`.
+            alias_name: tamagi-skl
           # Tamagi-DxAI with the NVIDIA open kernel modules and CUDA, signed with
           # the Tamagi MOK (machines switch to it with `tamagi pkg nvidia install`).
           - edition: dxai
@@ -130,6 +134,13 @@ jobs:
             sudo podman push --digestfile=/tmp/digestfile ${IMAGE_NAME}:build ${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}
           done
           echo "digest=$(sudo cat /tmp/digestfile)" >> "$GITHUB_OUTPUT"
+          # The old name of the image, when it has one (SKL: tamagi-skl).
+          if [ -n "${{ matrix.alias_name }}" ]; then
+            for tag in $tags; do
+              sudo podman push --digestfile=/tmp/alias-digestfile ${IMAGE_NAME}:build ${IMAGE_REGISTRY}/${{ matrix.alias_name }}:${tag}
+            done
+            echo "alias_digest=$(sudo cat /tmp/alias-digestfile)" >> "$GITHUB_OUTPUT"
+          fi
 
       # Image signing (cosign), as in image-template. Only runs if the
       # SIGNING_SECRET secret exists in the repository:
@@ -149,6 +160,8 @@ jobs:
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
           COSIGN_PRIVATE_KEY_2: ${{ secrets.SIGNING_SECRET_2 }}
           DIGEST: ${{ steps.push.outputs.digest }}
+          ALIAS: ${{ matrix.alias_name }}
+          ALIAS_DIGEST: ${{ steps.push.outputs.alias_digest }}
         run: |
           if [ -z "${COSIGN_PRIVATE_KEY}" ]; then
             # The installed system refuses an unsigned Tamagi image: publishing
@@ -157,15 +170,23 @@ jobs:
             exit 1
           fi
           echo "${{ secrets.GITHUB_TOKEN }}" | cosign login ghcr.io -u "${{ github.actor }}" --password-stdin
-          # Old bundle format, as in image-template (compatible with rpm-ostree).
-          cosign sign -y --new-bundle-format=false --use-signing-config=false \
-            --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
-          # Second key (cosign-2.pub), the one backed up with the
-          # maintainer: systems accept either of the two. While the
-          # SIGNING_SECRET_2 secret does not exist, the image ships only with the first.
-          if [ -n "${COSIGN_PRIVATE_KEY_2}" ]; then
-            cosign sign -y --new-bundle-format=false --use-signing-config=false \
-              --key env://COSIGN_PRIVATE_KEY_2 ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
-          else
-            echo "::warning::SIGNING_SECRET_2 not configured: image signed only with the first key."
+          # The image, and its old name when it has one: systems tracking
+          # either name refuse it unsigned.
+          refs="${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+          if [ -n "${ALIAS}" ]; then
+            refs="$refs ${IMAGE_REGISTRY}/${ALIAS}@${ALIAS_DIGEST}"
           fi
+          for ref in $refs; do
+            # Old bundle format, as in image-template (compatible with rpm-ostree).
+            cosign sign -y --new-bundle-format=false --use-signing-config=false \
+              --key env://COSIGN_PRIVATE_KEY "$ref"
+            # Second key (cosign-2.pub), the one backed up with the
+            # maintainer: systems accept either of the two. While the
+            # SIGNING_SECRET_2 secret does not exist, the image ships only with the first.
+            if [ -n "${COSIGN_PRIVATE_KEY_2}" ]; then
+              cosign sign -y --new-bundle-format=false --use-signing-config=false \
+                --key env://COSIGN_PRIVATE_KEY_2 "$ref"
+            else
+              echo "::warning::SIGNING_SECRET_2 not configured: $ref signed only with the first key."
+            fi
+          done
