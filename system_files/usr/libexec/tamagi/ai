@@ -117,11 +117,14 @@ set_conf() { # set_conf KEY value
     mv "$tmp" "$ENV_FILE"
 }
 
-ram_gb() { awk '/MemTotal/ {printf "%d", $2/1024/1024 + 0.5}' /proc/meminfo; }
+DRM_DIR="${TAMAGI_AI_DRM:-/sys/class/drm}"          # tests: a fake sysfs tree
+MEMINFO="${TAMAGI_AI_MEMINFO:-/proc/meminfo}"
+
+ram_gb() { awk '/MemTotal/ {printf "%d", $2/1024/1024 + 0.5}' "$MEMINFO"; }
 
 vram_gb() { # largest dedicated VRAM found, in GiB (0 = no dedicated GPU)
     local best=0 v f
-    for f in /sys/class/drm/card*/device/mem_info_vram_total; do
+    for f in "$DRM_DIR"/card*/device/mem_info_vram_total; do
         [[ -r $f ]] || continue
         v=$(( ($(cat "$f") + 536870912) / 1073741824 ))  # rounds: 8176 MiB counts as 8 GiB
         (( v > best )) && best=$v
@@ -139,17 +142,30 @@ preset_field() { # preset_field name column
     preset_rows | awk -F'\t' -v n="$1" -v c="$2" '$1 == n {print $c; found=1} END {exit !found}'
 }
 
+# An AMD GPU without dedicated VRAM (an APU: the BIOS carve-out stays under 4 GiB).
+amd_apu() { # amd_apu vram_gb
+    (( $1 < 4 )) || return 1
+    grep -qx 0x1002 "$DRM_DIR"/card*/device/vendor 2>/dev/null
+}
+
 recommend() {
     # Largest general-purpose preset that fits in VRAM (with 25% headroom) or in half the RAM.
-    local ram vram name _r _f size _ctx role best=mini
+    # On an AMD APU, decoding is bound by memory bandwidth and a MoE reads only its
+    # active experts per token, so a MoE that fits wins over a larger dense model.
+    local ram vram name _r _f size _ctx role _dp desc_en best=mini moe=""
     ram=$(ram_gb); vram=$(vram_gb)
-    while IFS=$'\t' read -r name _r _f size _ctx role _ _; do
+    while IFS=$'\t' read -r name _r _f size _ctx role _dp desc_en; do
         [[ $role == general ]] || continue
         if awk -v s="$size" -v r="$ram" -v v="$vram" 'BEGIN {exit !(s*1.25 <= v || s*2 <= r)}'; then
             best=$name
+            [[ $desc_en == *MoE* ]] && moe=$name
         fi
     done < <(preset_rows)
-    echo "$best"
+    if [[ -n $moe ]] && amd_apu "$vram"; then
+        echo "$moe"
+    else
+        echo "$best"
+    fi
 }
 
 cmd_presets() {

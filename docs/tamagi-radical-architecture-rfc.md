@@ -714,7 +714,7 @@ The earlier draft's `temp 0.2 / min_p 0.05` contradicted the model card and was 
 - G3: an MTP speculative-decoding benchmark script for the shipped `mtp-*.gguf` drafts — **script written** (`tools/ai-spec-bench.sh`, ShellCheck-clean); owner decision 2026-12-06: **MTP stays disabled by default** (enable per-user via the presets INI only).
 - G4: the catalog trim proposal.
 
-Track O adds O7: prefer the MoE preset on AMD APUs.
+Track O adds O7: prefer the MoE preset on AMD APUs. **Done:** on an AMD GPU with under 4 GiB of VRAM, `tamagi ai recommend` picks the largest general MoE that fits (32 GB: `gemma26`, 48 GB: `grande`, 24 GB: `gpt-oss`); machines with a dedicated GPU keep the old pick. Ornith's output was lost before review, so it was written by hand.
 
 **Runs on the owner's machine (2026-12-06).** Each ran on a second `llama-server` (CPU only, port 9941), so the shared server and the agents using it were left alone. A Ryzen 7 5700 manages about 2.5 tok/s for a 9B model.
 - **O6 (allowlist review), Ornith-1.5-9B Q4_K_M:**
@@ -734,7 +734,7 @@ Track O adds O7: prefer the MoE preset on AMD APUs.
 - **G4 (preset catalog trim), Gemma 4 12B:**
   - 49 min on CPU. It proposed 16 of 30 rows, with `ornith` added and every Gemma QAT entry and `qwen3-emb` kept.
   - Not applied (Gate 6, owner decision). Its "removed" list contradicts its table (`mistral-24b` is both), some size labels are odd ("(24B)" on the 26B MoE), and it drops `qwen35-9b`, the model the owner's agents use today.
-- Also done: O1, the lint gate written by Ornith (`bb339e3`), and G3, `tools/ai-spec-bench.sh`. Open: O2, O3, O5, O7 and G1, the G2 slices and G4 (owner decision).
+- Also done: O1, the lint gate written by Ornith (`bb339e3`), and G3, `tools/ai-spec-bench.sh`. O7 is done too. Open: O2, O3, O5 and G1, the G2 slices and G4 (owner decision).
 
 ---
 

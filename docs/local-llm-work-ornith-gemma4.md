@@ -177,16 +177,6 @@ tamagi ai run --host --full-net --shadow --shadow-id gemma4-sprint opencode   # 
 
 ---
 
-## Track O addition — O7: prefer MoE presets on AMD APUs (for Ornith)
-
-- **Read only:** `system_files/usr/libexec/tamagi/ai` lines `117–150` (`ram_gb`, `vram_gb`, `recommend`).
-- **Change:** in `recommend()`, when the machine has an AMD GPU (`/sys/class/drm/card*/device/vendor` contains `0x1002`), `vram_gb` is below 4 and RAM is ≥ 32 GB, return `gemma26` if it fits (`size * 2 <= ram`).
-  - Decode on an APU is memory-bandwidth-bound, and the 26B-A4B MoE reads only its active experts per token.
-  - Otherwise keep today's logic.
-- **Verify:** `bash -n system_files/usr/libexec/tamagi/ai && shellcheck -S warning system_files/usr/libexec/tamagi/ai`. The owner checks `tamagi ai presets` on the APU laptop.
-
----
-
 ## Host gate (owner or host agent, outside the jail)
 
 Cross-review before applying: Gemma reads Ornith's diff for i18n and doc regressions, and Ornith reads Gemma's diff (`tools/ai-spec-bench.sh`) for shell edge cases.
