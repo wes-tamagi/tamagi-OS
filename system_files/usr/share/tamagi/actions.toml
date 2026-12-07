@@ -613,7 +613,7 @@ terminal = true
 confirm = false
 agent = false
 command = "tamagi sys desktop theme pick"
-keywords = "theme tema colors cores plasma ipe ipê claro light tokyo gruvbox nord"
+keywords = "theme tema colors cores plasma ipe ipê claro light tokyo gruvbox nord tamagi"
 [action.title]
 pt = "Escolher tema do desktop"
 en = "Choose desktop theme"

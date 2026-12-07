@@ -40,6 +40,14 @@ if grep -q "^launchers=applications:tamagi-browser.desktop,applications:org.kde.
 else
     echo "  panel: pinned apps missing"; fail=1
 fi
+# The Local AI widget sits on the DxAI panel and its QML loads cleanly.
+if [[ $(cat /usr/share/tamagi/edition 2>/dev/null) != skl ]]; then
+    if grep -q "^plugin=org.tamagi.aistatus" "$A" 2>/dev/null && ! grep -E "org.tamagi.aistatus.*(rror|is not a type|not installed)" /tmp/plasmashell.log; then
+        echo "  panel: Local AI widget loaded"
+    else
+        echo "  panel: Local AI widget missing or broken"; grep -i "aistatus" /tmp/plasmashell.log | head -5; fail=1
+    fi
+fi
 # Update from COSMIC, in the live session: the old dock's apps join the panel
 # (COSMIC ids mapped, unknown apps skipped) and the migration runs only once.
 F=$HOME/.config/cosmic/com.system76.CosmicAppList/v1

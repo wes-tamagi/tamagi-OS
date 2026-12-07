@@ -3,7 +3,7 @@
 #
 # Every Tamagi theme is a Plasma colour scheme (Tamagi<Name>, made at build
 # time by make-plasma-themes.py), so it can also be chosen the normal way, in
-# System Settings › Colours. What Plasma does not reach — Ptyxis, foot,
+# System Settings › Colours. What Plasma does not reach — Konsole, foot,
 # OpenCode and Neovim — is kept in step by `tamagi sys desktop theme sync`,
 # which a user unit runs whenever kdeglobals changes. The icon theme follows
 # light/dark (Papirus-Dark / Papirus-Light).
@@ -66,22 +66,41 @@ load() {
     source "$conf"
 }
 
-apply_ptyxis() { # the terminal of the system: a palette "Tamagi" with the colours of the theme
-    local dir="${XDG_DATA_HOME:-$HOME/.local/share}/org.gnome.Ptyxis/palettes" i section uuid
+rgb() { printf '%d,%d,%d' "0x${1:1:2}" "0x${1:3:2}" "0x${1:5:2}"; }
+
+# konsole_files <dir>: the Konsole colour scheme and profile "Tamagi" of the
+# loaded theme, in <dir> (the user's ~/.local/share/konsole, or the image's
+# /usr/share/konsole at build time).
+konsole_files() {
+    local dir=$1 i font
+    font=$(mono_font)
     mkdir -p "$dir"
     {
-        printf '[Palette]\nName=Tamagi\n'
-        for section in Light Dark; do
-            printf '\n[%s]\nForeground=%s\nBackground=%s\nCursor=%s\n' "$section" "$FG" "$BG" "$CURSOR"
-            for i in "${!PALETTE[@]}"; do printf 'Color%s=%s\n' "$i" "${PALETTE[$i]}"; done
+        printf '[General]\nDescription=Tamagi\nOpacity=1\n'
+        printf '\n[Background]\nColor=%s\n\n[BackgroundIntense]\nColor=%s\n' "$(rgb "$BG")" "$(rgb "$BG")"
+        printf '\n[Foreground]\nColor=%s\n\n[ForegroundIntense]\nColor=%s\n' "$(rgb "$FG")" "$(rgb "${PALETTE[15]}")"
+        for i in 0 1 2 3 4 5 6 7; do
+            printf '\n[Color%s]\nColor=%s\n\n[Color%sIntense]\nColor=%s\n' "$i" "$(rgb "${PALETTE[$i]}")" "$i" "$(rgb "${PALETTE[$((i + 8))]}")"
         done
-    } > "$dir/tamagi.palette"
-    # Chosen for the default profile, when Ptyxis has already made one.
-    gsettings set org.gnome.Ptyxis restore-session false 2>/dev/null || true
-    uuid=$(gsettings get org.gnome.Ptyxis default-profile-uuid 2>/dev/null | tr -d "'") || true
-    if [[ -n $uuid ]]; then
-        gsettings set "org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/$uuid/" palette tamagi 2>/dev/null || true
-    fi
+    } > "$dir/Tamagi.colorscheme"
+    cat > "$dir/Tamagi.profile" <<PROFILE
+[Appearance]
+ColorScheme=Tamagi
+Font=${font},11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[General]
+Name=Tamagi
+Parent=FALLBACK/
+TerminalMargin=12
+
+[Scrolling]
+HistoryMode=2
+PROFILE
+}
+
+apply_konsole() { # the terminal of the system: profile and colours "Tamagi"
+    konsole_files "${XDG_DATA_HOME:-$HOME/.local/share}/konsole"
+    kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Tamagi.profile 2>/dev/null || true
 }
 
 apply_foot() { # lightweight Wayland terminal for popups and quick windows
@@ -210,12 +229,12 @@ apply_plasma() { # colour scheme, icon theme, GTK light/dark and the wallpaper
     fi
 }
 
-apply_terminal() { # Ptyxis, foot, OpenCode and Neovim
+apply_terminal() { # Konsole, foot, OpenCode and Neovim
     local name=$1
     load "$name"
     mkdir -p "$CONFIG/tamagi"
     rm -f "$CONFIG/tamagi/alacritty.toml" "$CONFIG/tamagi/foot.ini"
-    apply_ptyxis
+    apply_konsole
     apply_foot
     apply_opencode
     apply_nvim "$name"
@@ -326,6 +345,7 @@ case "${1:-}" in
     apps)    # re-applies the current theme to the terminal apps only
              apply_terminal "$(current)" ;;
     nvim)    load "${2:-$DEFAULT_DARK}"; nvim_spec "${2:-$DEFAULT_DARK}" ;;
+    konsole) load "${2:-$DEFAULT_DARK}"; konsole_files "${3:?konsole <theme> <dir>}" ;;   # build time
     -h|--help|help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' ;;
     *)       echo "usage: tamagi theme [list|current|set <theme>|next|pick|sync|settings|wallpaper]" >&2; exit 2 ;;
 esac

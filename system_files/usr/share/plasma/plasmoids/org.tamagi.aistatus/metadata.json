@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tamagi OS" }],
+        "Category": "System Information",
+        "Description": "State of the local AI: server, loaded model, performance profile and autopilot",
+        "Description[pt]": "Estado da IA local: servidor, modelo carregado, perfil de desempenho e piloto automático",
+        "Description[es]": "Estado de la IA local: servidor, modelo cargado, perfil de rendimiento y piloto automático",
+        "Description[fr]": "État de l’IA locale : serveur, modèle chargé, profil de performance et pilote automatique",
+        "Icon": "tamagi-agent",
+        "Id": "org.tamagi.aistatus",
+        "License": "BSD-3-Clause",
+        "Name": "Local AI",
+        "Name[pt]": "IA local",
+        "Name[es]": "IA local",
+        "Name[fr]": "IA locale",
+        "Version": "1.0",
+        "Website": "https://github.com/wes-tamagi/tamagi-OS"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

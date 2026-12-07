@@ -122,6 +122,8 @@ dev-test:
         -w /src/rust {{ dev_image }} cargo test --release --locked
     podman run --rm -v .:/src:Z -v tamagi-dev-cargo:/cargo:Z -v tamagi-dev-target:/target:Z \
         -w /src/welcome {{ dev_image }} cargo test --release --locked
+    podman run --rm -v .:/src:Z -v tamagi-dev-cargo:/cargo:Z -v tamagi-dev-target:/target:Z \
+        -w /src/tamagi-status {{ dev_image }} cargo test --release --locked
 
 # Regenerate the illustrated wallpapers (crests); no names means all, with names only those
 dev-wallpapers *ARGS:

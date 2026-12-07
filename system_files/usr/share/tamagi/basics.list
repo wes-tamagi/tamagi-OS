@@ -18,7 +18,6 @@ off com.github.flxzt.rnote
 off org.kde.kamoso
 off app.drey.Warp
 off com.belmoussaoui.Authenticator
-off io.missioncenter.MissionCenter
 off org.videolan.VLC
 off org.inkscape.Inkscape
 off org.gimp.GIMP

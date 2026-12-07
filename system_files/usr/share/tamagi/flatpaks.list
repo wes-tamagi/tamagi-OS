@@ -17,7 +17,6 @@ flathub org.kde.kamoso                           opcional    Creative        40M
 flathub app.drey.Warp                            opcional    Networks        15MB   Warp — encrypted peer-to-peer file transfer (Rust)
 flathub org.kde.isoimagewriter                   opcional    System          15MB   ISO Image Writer — write ISO images to USB drives
 flathub com.belmoussaoui.Authenticator           opcional    System          20MB   Authenticator — two-factor authentication (2FA) codes (Rust)
-flathub io.missioncenter.MissionCenter           opcional    System          35MB   Mission Center — system monitor (Rust)
 flathub org.gnome.World.PikaBackup               opcional    System          45MB   Pika Backup — backups to a disk or server (Rust)
 flathub org.onlyoffice.desktopeditors            opcional    Office          1.1GB  OnlyOffice — documents, spreadsheets and presentations
 flathub org.libreoffice.LibreOffice              opcional    Office          800MB  LibreOffice — documents, spreadsheets and presentations

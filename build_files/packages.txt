@@ -89,9 +89,15 @@ kde-settings-plasmalogin
 kde-settings-pulseaudio
 kinfocenter
 plasma-disks
+# System monitor: the Plasma one (libksysguard is already in the shell), in
+# place of the Mission Center Flatpak (owner decision 2026-12-07)
+plasma-systemmonitor
 plasma-print-manager
 plasma-thunderbolt
 plasma-vault
+# Plasma Vault needs a backend binary to create vaults; gocryptfs is the
+# recommended one (official Fedora repository).
+gocryptfs
 ksshaskpass
 # Opens the KWallet with the login password (the PAM stack of Plasma Login
 # already calls it): apps that keep secrets stop asking for the wallet password
@@ -137,14 +143,17 @@ langpacks-core-fr
 gnome-disk-utility
 rclone
 
-# ── Rust terminal tools + terminals (Ptyxis default + lightweight foot) ──
+# ── Rust terminal tools + terminals (Konsole default + lightweight foot) ──
 bash-completion
 ripgrep
 fd-find
 bat
 eza
 zoxide
-ptyxis
+# The system terminal. A KDE app as an RPM on purpose, like Dolphin and
+# Spectacle: a terminal in a Flatpak sandbox cannot reach the host (owner
+# decision 2026-12-07; foot stays for the instant popups).
+konsole
 foot
 git
 gum

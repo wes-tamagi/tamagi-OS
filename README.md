@@ -1,6 +1,6 @@
 # Tamagi
 
-**Tamagi 1.7.5 "Kazunobu M"** is an atomic, immutable Linux distribution designed
+**Tamagi 1.7.6 "Kazunobu M"** is an atomic, immutable Linux distribution designed
 for AI workflows and coding agents.
 
 Coding agents (Claude Code, Codex, CLIO, opencode, Qwen Code, Gemini CLI,
@@ -131,7 +131,7 @@ workspace) and its own configuration.
 
 On first login a native KDE window (`tamagi-welcome`, Rust + Kirigami)
 walks through starter apps (`/usr/share/tamagi/basics.list`: KDE apps from Flathub,
-LibreOffice, Okular, GE-Proton, OpenCode, Calligra, Kdenlive, Krita, Mission Center, Sniffnet
+LibreOffice, Okular, GE-Proton, OpenCode, Calligra, Kdenlive, Krita, Sniffnet
 and WhatsApp), a hardware-aware **GPU & drivers** page (`/usr/share/tamagi/drivers.list`:
 NVIDIA GeForce/RTX, CUDA, AMD ROCm, Intel Arc/Core Ultra oneAPI compute, LACT,
 Vulkan diagnostics and extra codecs), and optional extra browsers (native
@@ -697,20 +697,23 @@ and always ask for confirmation.
 - **Apps store:** Discover, Flatpak backend only and without its update
   notifier (`tamagi-update` updates the system and the Flatpaks); the curated
   catalog and native layers stay in `tamagi pkg`. SKL has no store.
-- **Terminal:** Ptyxis is the system terminal (`Super+Enter`, container-aware,
-  theme-synced, single-tab cold start); lightweight `foot` runs Tamagi's
-  floating popups and serves as fallback (Konsole is not in the image).
+- **Terminal:** Konsole is the system terminal (`Super+Enter`, with the
+  Tamagi profile: theme colours and the monospace font, kept in step);
+  lightweight `foot` runs Tamagi's floating popups, where it opens in a few
+  milliseconds, and serves as fallback.
 - **Start menu:** Plasma's Kickoff with the Tamagi button, on `Super` and
   `Super+Space`. Search and Tamagi commands (KRunner) on `Super+A` / `Super+Alt+Space`.
-- **Themes:** choose colours and wallpapers in System Settings. Tamagi's 5
-  themes (Ipê, the default, with Ipê Claro for light mode; Tokyo Night, Nord
-  and Gruvbox) are Plasma colour schemes (`Tamagi*.colors`, built from Breeze);
-  a user unit (`tamagi-theme-sync.path`) keeps foot, Ptyxis, OpenCode and
+- **Themes:** choose colours and wallpapers in System Settings. Tamagi's 6
+  themes (Ipê, the default, with Ipê Claro for light mode; Tamagi in yellow,
+  black and salmon; Tokyo Night, Nord and Gruvbox) are Plasma colour schemes
+  (`Tamagi*.colors`, built from Breeze);
+  a user unit (`tamagi-theme-sync.path`) keeps Konsole, foot, OpenCode and
   Neovim in step with any colour scheme.
 - **Wallpapers:** in Settings › Wallpaper.
   - *Generated at build time*, 8 Edo-period motifs (mon, seigaiha, asanoha,
-    byobu, shippo, hinode, uroko, ondas) for each of the 5 themes, in
-    `/usr/share/backgrounds/tamagi/`.
+    byobu, shippo, hinode, uroko, ondas) drawn for every theme; only 10 lean
+    PNGs at 2560px are rendered into `/usr/share/backgrounds/tamagi/` (the
+    Ipê set plus a mon crest for each other theme).
   - *Illustrated*, thirteen pictures in `/usr/share/backgrounds/tamagi/art/`
     (source in `system_files/usr/share/backgrounds/tamagi/art/`, produced by
     `tools/art-wallpapers.py`).
@@ -740,7 +743,7 @@ and always ask for confirmation.
 | `Super+Left` / `Right` | snap to half of the screen |
 | `Super+T` / `Super+Y` | float window / toggle tiling |
 | `Super+B` / `E` | browser / files |
-| `Super+Shift+G` / `D` / `M` / `W` | lazygit (from the dev box; offers to create it) / databases / Mission Center / Windows |
+| `Super+Shift+G` / `D` / `M` / `W` | lazygit (from the dev box; offers to create it) / databases / System Monitor / Windows |
 | `Super+Ctrl+P` | privacy mode |
 | `Shift+Print` / `Alt+Print` | OCR of a region (`tamagi pkg ocr`) / screen recording |
 

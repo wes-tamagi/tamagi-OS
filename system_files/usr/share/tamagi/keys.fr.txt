@@ -18,7 +18,7 @@
    Super + B / E             navigateur / fichiers
    Super + Maj + N / T       neovim (boîte dev) / btm
    Super + Maj + G / D       lazygit / bases de données (tamagi-db)
-   Super + Maj + O / M       OnlyOffice / Mission Center
+   Super + Maj + O / M       OnlyOffice / Moniteur système
 
  Tamagi
    Super + Espace            menu de démarrage (le bouton Tamagi)

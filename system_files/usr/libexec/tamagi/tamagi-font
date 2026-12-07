@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# tamagi-font — changes the monospace font everywhere at once: Ptyxis, foot,
+# tamagi-font — changes the monospace font everywhere at once: Konsole, foot,
 # Plasma (the fixed-width font of every KDE app) and GTK apps.
 #
 #   tamagi font                 choose from a list (installed mono fonts)

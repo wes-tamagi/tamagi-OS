@@ -1,0 +1,40 @@
+{
+    "id": "org.tamagi.Status",
+    "runtime": "org.kde.Platform",
+    "runtime-version": "6.11",
+    "sdk": "org.kde.Sdk",
+    "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
+    "command": "tamagi-status-window",
+    "finish-args": [
+        "--share=ipc",
+        "--socket=wayland",
+        "--socket=fallback-x11",
+        "--device=dri",
+        "--filesystem=host-os:ro",
+        "--talk-name=org.freedesktop.Flatpak"
+    ],
+    "build-options": {
+        "append-path": "/usr/lib/sdk/rust-stable/bin",
+        "env": {
+            "CARGO_HOME": "/run/build/tamagi-status/cargo",
+            "CARGO_NET_OFFLINE": "true"
+        }
+    },
+    "modules": [
+        {
+            "name": "tamagi-status",
+            "buildsystem": "simple",
+            "build-commands": [
+                "cd tamagi-status && cargo --offline build --release",
+                "install -Dm755 tamagi-status/target/release/tamagi-status-window /app/bin/tamagi-status-window",
+                "install -Dm644 tamagi-status/org.tamagi.Status.desktop /app/share/applications/org.tamagi.Status.desktop",
+                "install -Dm644 tamagi-status/org.tamagi.Status.metainfo.xml /app/share/metainfo/org.tamagi.Status.metainfo.xml",
+                "install -Dm644 tamagi-status/org.tamagi.Status.svg /app/share/icons/hicolor/scalable/apps/org.tamagi.Status.svg"
+            ],
+            "sources": [
+                { "type": "dir", "path": "../..", "skip": [".git", "output", ".cache", "target"] },
+                "cargo-sources.json"
+            ]
+        }
+    ]
+}

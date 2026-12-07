@@ -84,6 +84,7 @@ fd-find
 # interface) and it is not on Flathub
 spectacle
 kdegraphics-thumbnailers
+plasma-systemmonitor
 kde-settings-plasmalogin
 kde-settings-pulseaudio
 pam-kwallet
@@ -118,9 +119,9 @@ langpacks-core-pt_BR
 langpacks-core-es
 langpacks-core-fr
 
-# ── Chosen terminals (Ptyxis + lightweight foot) + minimal utilities ──
+# ── Chosen terminals (Konsole + lightweight foot) + minimal utilities ──
 bash-completion
-ptyxis
+konsole
 foot
 git-core
 gum
