@@ -10,7 +10,7 @@
 Tamagi requires cryptographic signing (`cosign`, public keys in `cosign.pub` and `cosign-2.pub`) to accept any image coming from `ghcr.io/wes-tamagi`. The workflow `.github/workflows/build.yml` automatically builds, tests (`tests/image.sh`), publishes and signs both editions:
 
 - **Tamagi-DxAI:** `ghcr.io/wes-tamagi/tamagi:latest`
-- **Tamagi-SKL:** `ghcr.io/wes-tamagi/tamagi-skl:latest`
+- **SKL:** `ghcr.io/wes-tamagi/skl:latest`, also published as `ghcr.io/wes-tamagi/tamagi-skl:latest` (its name until 1.7.4: school machines installed then keep updating with no `bootc switch`)
 
 ### 1.1 Push the branch to GitHub
 
@@ -44,7 +44,7 @@ On the first publication, GHCR may create the packages as private. Since `bootc`
 
 1. Go to the `wes-tamagi` profile/organization on GitHub → **Packages** tab.
 2. Open the **`tamagi`** package → **Package settings** → **Change visibility** → **Public**.
-3. Repeat the same for the **`tamagi-skl`** package.
+3. Repeat the same for the **`skl`**, **`tamagi-skl`** and **`tamagi-nvidia`** packages.
 
 ---
 
@@ -59,10 +59,10 @@ sudo bootc switch ghcr.io/wes-tamagi/tamagi:latest
 systemctl reboot
 ```
 
-### Tamagi-SKL
+### SKL
 
 ```bash
-sudo bootc switch ghcr.io/wes-tamagi/tamagi-skl:latest
+sudo bootc switch ghcr.io/wes-tamagi/skl:latest
 systemctl reboot
 ```
 
@@ -73,7 +73,7 @@ sudo bootc status
 tamagi sys doctor
 ```
 
-In `bootc status`, the `Booted image` field should show `ghcr.io/wes-tamagi/tamagi:latest` (or `tamagi-skl:latest`).
+In `bootc status`, the `Booted image` field should show `ghcr.io/wes-tamagi/tamagi:latest` (or `skl:latest`; machines installed with 1.7.4 or earlier show `tamagi-skl:latest`, the same image).
 On `Tamagi-DxAI`, the new features of this revision (native `mise`, `tamagi remove`, `tamagi install --native chrome`, `tamagi-fboot`, unified `tamagi-agent`) will already be active immediately.
 
 ---
@@ -118,7 +118,7 @@ This updates, in sequence:
 Since commit `dd52268`, the `Justfile` already defines as default:
 
 - `TAMAGI_TARGET_IMGREF=ghcr.io/wes-tamagi/tamagi:latest`
-- `TAMAGI_SKL_TARGET_IMGREF=ghcr.io/wes-tamagi/tamagi-skl:latest`
+- `TAMAGI_SKL_TARGET_IMGREF=ghcr.io/wes-tamagi/skl:latest`
 
 Therefore, any ISO generated with `just build-iso` still installs **100% offline** from the payload embedded in the media, but the installed system already comes pointing to GHCR — skipping the `bootc switch` step.
 
