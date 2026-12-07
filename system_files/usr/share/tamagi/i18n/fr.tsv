@@ -726,7 +726,6 @@ what came from Google is not an install script; nothing was installed	ce qui est
 the installer did not leave the executable	l'installateur n'a pas laissé l'exécutable
 available only as a Flatpak	disponible uniquement en Flatpak
 web apps need Chrome, Chromium, Vivaldi or Opera GX	les applications web nécessitent Chrome, Chromium, Vivaldi ou Opera GX
-Ignition — apps and scripts that start with the session	Ignition — applications et scripts lancés avec la session
 Opera GX (Flatpak)	Opera GX (Flatpak)
 WhatsApp — web app in its own window, opened by your Chromium-based browser	WhatsApp — application web dans sa propre fenêtre, ouverte par votre navigateur basé sur Chromium
 Antigravity CLI — Google's coding agent in the terminal (agy)	Antigravity CLI — agent de programmation de Google dans le terminal (agy)
@@ -926,7 +925,6 @@ explain where any file, command, port, or service came from	explique l'origine d
 Target	Cible
 Okular — universal PDF and document viewer	Okular — visionneuse universelle de PDF et documents
 Rnote — vector sketching and handwritten notes (Rust)	Rnote — notes vectorielles et dessin à main levée (Rust)
-Key Rack — view and manage system secrets and keys (Rust)	Key Rack — afficher et gérer les secrets et clés du système (Rust)
 Warp — encrypted peer-to-peer file transfer (Rust)	Warp — transfert chiffré de fichiers P2P (Rust)
 Authenticator — two-factor authentication (2FA) codes (Rust)	Authenticator — codes d'authentification à deux facteurs 2FA (Rust)
 Mission Center — system monitor (Rust)	Mission Center — moniteur système (Rust)
@@ -1083,7 +1081,6 @@ Security & malware blocking with DNS-over-TLS	Sécurité et blocage des malwares
 Cisco OpenDNS reliable resolver with DNS-over-TLS	Résolveur fiable Cisco OpenDNS avec DNS-over-TLS
 Use network-assigned DNS (best for captive portals)	Utiliser le DNS du réseau/routeur (idéal pour les portails captifs)
 code	code
-Chronos — Pomodoro timer (Rust)	Chronos — minuteur Pomodoro (Rust)
 gamescope asks for HDR; enable HDR for the display in System Settings (Display)	gamescope demande le HDR ; activez le HDR de l'écran dans Configuration du système (Affichage)
 Inside Plasma	Dans Plasma
 KCalc — calculator	KCalc — calculatrice
@@ -1126,3 +1123,18 @@ Extra VPNs for Plasma — OpenConnect (with browser sign-in), L2TP, PPTP, SSTP, 
 Extra Plasma widgets — weather, notes, color picker, timer, plus unit converter and dictionary in KRunner (brings a web engine), native (asks for the password)	Widgets Plasma supplémentaires — météo, notes, pipette de couleurs, minuteur, plus convertisseur d'unités et dictionnaire dans KRunner (apporte un moteur web), natif (demande le mot de passe)
 Account and region	Compte et région
 Disk and encryption	Disque et chiffrement
+Francis — Pomodoro timer	Francis — minuteur Pomodoro
+KWallet Manager — passwords and secrets kept in the KDE Wallet	KWallet Manager — mots de passe et secrets gardés dans le portefeuille KDE
+Calligra — light KDE office suite (documents, spreadsheets, presentations)	Calligra — suite bureautique légère de KDE (documents, tableurs, présentations)
+Skanpage — scan documents (several pages, text recognition)	Skanpage — numériser des documents (plusieurs pages, reconnaissance de texte)
+Arianna — e-book reader	Arianna — liseuse de livres numériques
+KDE Itinerary — travel tickets and bookings	KDE Itinerary — billets et réservations de voyage
+Haruna — light video player (mpv)	Haruna — lecteur vidéo léger (mpv)
+Elisa — music player and online radio	Elisa — lecteur de musique et radio en ligne
+Kdenlive — video editing	Kdenlive — montage vidéo
+Krita — digital painting	Krita — peinture numérique
+KolourPaint — simple drawing and image touch-ups	KolourPaint — dessin simple et retouches d’images
+GCompris — learning activities for children	GCompris — activités éducatives pour les enfants
+KGeography — learn geography (maps, capitals, flags)	KGeography — apprendre la géographie (cartes, capitales, drapeaux)
+Kalzium — periodic table and chemistry	Kalzium — tableau périodique et chimie
+KTurtle — first steps in programming with turtle graphics	KTurtle — premiers pas en programmation avec la tortue

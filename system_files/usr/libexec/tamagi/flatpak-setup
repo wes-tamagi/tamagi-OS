@@ -30,8 +30,11 @@ SAID=${XDG_RUNTIME_DIR:-/tmp}/tamagi-flatpak-setup.said
 EDITION=$(cat /usr/share/tamagi/edition 2>/dev/null || echo dxai)
 failed=0
 if [[ $EDITION == skl ]]; then
-    # SKL: OnlyOffice, TurboWarp and Okular for student sessions.
-    for app in org.onlyoffice.desktopeditors org.turbowarp.TurboWarp org.kde.okular; do
+    # SKL: OnlyOffice, TurboWarp and Okular for student sessions, and the KDE
+    # learning apps (GCompris, KGeography, Kalzium, KTurtle: small, on the same
+    # KDE runtime as Okular).
+    for app in org.onlyoffice.desktopeditors org.turbowarp.TurboWarp org.kde.okular \
+               org.kde.gcompris org.kde.kgeography org.kde.kalzium org.kde.kturtle; do
         flatpak install --user --noninteractive --or-update flathub "$app" || failed=1
     done
 else

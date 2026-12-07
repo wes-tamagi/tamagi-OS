@@ -131,7 +131,7 @@ workspace) and its own configuration.
 
 On first login a native window (`tamagi-welcome`, Rust + libcosmic)
 walks through starter apps (`/usr/share/tamagi/basics.list`: KDE apps from Flathub,
-LibreOffice, Okular, GE-Proton, OpenCode, Ignition, Mission Center, Sniffnet
+LibreOffice, Okular, GE-Proton, OpenCode, Calligra, Kdenlive, Krita, Mission Center, Sniffnet
 and WhatsApp), a hardware-aware **GPU & drivers** page (`/usr/share/tamagi/drivers.list`:
 NVIDIA GeForce/RTX, CUDA, AMD ROCm, Intel Arc/Core Ultra oneAPI compute, LACT,
 Vulkan diagnostics and extra codecs), and optional extra browsers (native
