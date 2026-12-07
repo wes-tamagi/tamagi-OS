@@ -946,7 +946,6 @@ Solaar — Logitech Unifying and Bolt receiver manager, native (asks for the pas
 Disk diagnostics — NVMe CLI and SMART health tools, native (asks for the password)	Diagnostic disque — NVMe CLI et santé SMART, natif (demande le mot de passe)
 Sniffnet (Rust/Iced) — real-time network traffic monitor with packet capture, native (asks for the password)	Sniffnet (Rust/Iced) — moniteur de trafic réseau en temps réel, natif (demande le mot de passe)
 Wireshark — deep network packet analyzer, native (asks for the password)	Wireshark — analyseur approfondi de paquets réseau, natif (demande le mot de passe)
-Extra VPNs — OpenVPN, OpenConnect, L2TP, PPTP, SSTP, IPsec and SSH plugins, native (asks for the password)	VPN supplémentaires — modules OpenVPN, OpenConnect, L2TP, PPTP, SSTP, IPsec et SSH, natif (demande le mot de passe)
 Remote filesystems — NFS and SSHFS mounts, native (asks for the password)	Systèmes de fichiers distants — montages NFS et SSHFS, natif (demande le mot de passe)
 Extra hardening — USBGuard and hardened_malloc, native (asks for the password)	Durcissement supplémentaire — USBGuard et hardened_malloc, natif (demande le mot de passe)
 Edition	Édition
@@ -1123,3 +1122,5 @@ This computer does not run the NVIDIA image.	Cet ordinateur n'utilise pas l'imag
 this is a local build without a published image; build it with: just build-nvidia	ceci est une compilation locale sans image publiée ; construisez-la avec : just build-nvidia
 this NVIDIA GPU is older than Turing (RTX 20 / GTX 16): the open driver does not support it, and nouveau already drives it	ce GPU NVIDIA est antérieur à Turing (RTX 20 / GTX 16) : le pilote ouvert ne le prend pas en charge, et nouveau le gère déjà
 Write it down now: it is needed once, at that screen.	Notez-le maintenant : il est demandé une fois, sur cet écran.
+Extra VPNs for Plasma — OpenConnect (with browser sign-in), L2TP, PPTP, SSTP, IPsec and SSH plugins, native (asks for the password)	VPN supplémentaires pour Plasma — modules OpenConnect (avec connexion dans le navigateur), L2TP, PPTP, SSTP, IPsec et SSH, natif (demande le mot de passe)
+Extra Plasma widgets — weather, notes, color picker, timer, plus unit converter and dictionary in KRunner (brings a web engine), native (asks for the password)	Widgets Plasma supplémentaires — météo, notes, pipette de couleurs, minuteur, plus convertisseur d'unités et dictionnaire dans KRunner (apporte un moteur web), natif (demande le mot de passe)

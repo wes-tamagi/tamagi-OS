@@ -946,7 +946,6 @@ Solaar — Logitech Unifying and Bolt receiver manager, native (asks for the pas
 Disk diagnostics — NVMe CLI and SMART health tools, native (asks for the password)	Diagnóstico de discos — NVMe CLI e saúde SMART, nativo (pede a senha)
 Sniffnet (Rust/Iced) — real-time network traffic monitor with packet capture, native (asks for the password)	Sniffnet (Rust/Iced) — monitor visual de tráfego de rede em tempo real, nativo (pede a senha)
 Wireshark — deep network packet analyzer, native (asks for the password)	Wireshark — analisador profundo de pacotes de rede, nativo (pede a senha)
-Extra VPNs — OpenVPN, OpenConnect, L2TP, PPTP, SSTP, IPsec and SSH plugins, native (asks for the password)	VPNs extras — plugins OpenVPN, OpenConnect, L2TP, PPTP, SSTP, IPsec e SSH, nativo (pede a senha)
 Remote filesystems — NFS and SSHFS mounts, native (asks for the password)	Sistemas de arquivos remotos — montagens NFS e SSHFS, nativo (pede a senha)
 Extra hardening — USBGuard and hardened_malloc, native (asks for the password)	Endurecimento extra — USBGuard e hardened_malloc, nativo (pede a senha)
 Edition	Edição
@@ -1122,3 +1121,5 @@ This computer does not run the NVIDIA image.	Este computador não usa a imagem N
 this is a local build without a published image; build it with: just build-nvidia	este é um build local sem imagem publicada; gere-a com: just build-nvidia
 this NVIDIA GPU is older than Turing (RTX 20 / GTX 16): the open driver does not support it, and nouveau already drives it	esta GPU NVIDIA é anterior à Turing (RTX 20 / GTX 16): o driver aberto não a suporta, e o nouveau já cuida dela
 Write it down now: it is needed once, at that screen.	Anote agora: ela é pedida uma vez, nessa tela.
+Extra VPNs for Plasma — OpenConnect (with browser sign-in), L2TP, PPTP, SSTP, IPsec and SSH plugins, native (asks for the password)	VPNs extras para o Plasma — plugins OpenConnect (com login pelo navegador), L2TP, PPTP, SSTP, IPsec e SSH, nativo (pede a senha)
+Extra Plasma widgets — weather, notes, color picker, timer, plus unit converter and dictionary in KRunner (brings a web engine), native (asks for the password)	Widgets extras do Plasma — clima, notas, seletor de cores, cronômetro, além de conversor de unidades e dicionário no KRunner (traz um motor web), nativo (pede a senha)

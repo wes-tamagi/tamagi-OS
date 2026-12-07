@@ -86,6 +86,7 @@ spectacle
 kdegraphics-thumbnailers
 kde-settings-plasmalogin
 kde-settings-pulseaudio
+pam-kwallet
 plasma-print-manager
 kdialog
 pipewire-gstreamer

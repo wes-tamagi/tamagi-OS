@@ -76,6 +76,13 @@ install -Dm644 /dev/stdin /etc/xdg/kxkbrc <<INI
 LayoutList=${XKB_DEFAULT}
 Use=true
 INI
+# No splash at login: Plymouth already covers the boot, and the desktop
+# appears as soon as plasmashell has its panel.
+install -Dm644 /dev/stdin /etc/xdg/ksplashrc <<'INI'
+[KSplash]
+Engine=none
+Theme=None
+INI
 # KWin floats every window already (no automatic tiling in Plasma), so the
 # COSMIC tiling exceptions for Tamagi's popups need no replacement.
 
@@ -425,7 +432,8 @@ library=org.kde.breeze
 theme=Breeze
 
 [ksplashrc][KSplash]
-Theme=org.kde.breeze.desktop
+Engine=none
+Theme=None
 INI
 json_list() { local first=1; printf '['; for x in "$@"; do (( first )) || printf ', '; first=0; printf '"%s"' "$x"; done; printf ']'; }
 PAGER=true

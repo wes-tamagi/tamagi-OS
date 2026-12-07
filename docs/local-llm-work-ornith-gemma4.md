@@ -63,26 +63,6 @@ tamagi ai run --host --offline --shadow --shadow-id ornith-sprint opencode
 
 ---
 
-## Task O1 — Lint gate against bare internal helpers (BUG-17, remaining part)
-
-- **Read only:**
-  - `Justfile` lines `101–117` (the `lint` recipe);
-  - `system_files/usr/share/tamagi/actions.toml`: `grep -n 'command = ' | head -40` for the shape.
-- **Change:** in the `lint` recipe, after the existing `! grep -rnE "tamagi (agents|devbox|db) "` line, add a gate that fails when `actions.toml` `command =` lines call a retired bare helper:
-  ```bash
-  && ! grep -nE "^command = .*[^/[:alnum:]_-]tamagi-(try|devbox|db|doctor|update|perf|boot-report|snap|setup)([^[:alnum:]_-]|$)" system_files/usr/share/tamagi/actions.toml \
-  ```
-  The recipe body is inside single quotes (`bash -c '…'`), so the pattern uses double quotes and no quote characters inside. `$` before `)` is literal to bash there.
-  - Paths like `/usr/libexec/tamagi/tamagi-…` must stay allowed: the `[^/…]` guard does that.
-  - Do **not** write `(^|[^/…])`: GNU grep then matches libexec paths too (verified).
-  - Expected: 0 hits on the current tree, 3 hits on the pre-audit `c9bf015^` (the BUG-10 lines, fixed in `c9bf015`).
-- **Verify:**
-  ```bash
-  R='^command = .*[^/[:alnum:]_-]tamagi-(try|devbox|db|doctor|update|perf|boot-report|snap|setup)([^[:alnum:]_-]|$)'
-  grep -nE "$R" system_files/usr/share/tamagi/actions.toml; echo "exit=$? (1 = clean)"
-  git show c9bf015^:system_files/usr/share/tamagi/actions.toml | grep -cE "$R"   # 3
-  ```
-
 ## Task O2 — `egress-guard --self-test` (BUG-08, remaining part)
 
 - **Read only:**
@@ -110,15 +90,6 @@ tamagi ai run --host --offline --shadow --shadow-id ornith-sprint opencode
   - Use it in `detached()` (`Command::new(resolve_program(program))`). This mirrors `rust/tamagi/src/state.rs` `which()` L73–87.
   - Add a unit test for the pure part: names containing `/` or not starting with `tamagi-` come back unchanged.
 - **Verify (host):** `just dev-test`.
-
-## Task O4 — Scale `--cache-ram` to the machine (1.7.5 RAM goal, plan A2 "next")
-
-- **Read only:** `system_files/usr/libexec/tamagi/ai` lines `117` (`ram_gb`) and `383–403` (`cmd_serve`).
-- **Fact:** `llama-server`'s `--cache-ram` defaults to **8192 MiB**. That is host RAM reserved for prompt-cache reuse, too much on 8–16 GB laptops.
-- **Change:** in `cmd_serve`, compute a default from `ram_gb`: ≤ 16 → `1024`, ≤ 32 → `2048`, else `4096`.
-  - Honour `TAMAGI_AI_CACHE_RAM` (validated `^-?[0-9]+$`) as an override, and pass `--cache-ram "$value"`.
-  - Add one line to the `help` text near the other `TAMAGI_AI_*` variables, if such a list exists in the lines you read.
-- **Verify:** `bash -n system_files/usr/libexec/tamagi/ai && shellcheck -S warning system_files/usr/libexec/tamagi/ai`.
 
 ## Task O5 — `ornith` preset (only after owner Gate 6)
 
@@ -191,17 +162,6 @@ tamagi ai run --host --full-net --shadow --shadow-id gemma4-sprint opencode   # 
 - **Deliverable:** a list of `file:line`, current translation, suggested translation and why. Look for wrong meaning, untranslated text, wrong placeholders (`%s`, `{name}`, `$var` must survive), Brazilian Portuguese vs European Portuguese, and inconsistent terms ("camada", "caixa", "instantâneo").
 - **Do not edit the TSVs.** The owner applies accepted lines.
 - **Verify:** `python3 -I tests/i18n-strings.py system_files --check` must still report `0 problem(s)` after the owner applies them.
-
-### Task G3 — MTP speculative decoding trial (`gemma26` or `medio`)
-
-- **Fact:** ggml-org ships MTP draft heads (`mtp-<model>-Q4_0.gguf`), and the pinned `llama-server` has `--spec-type draft-mtp` + `--spec-draft-model`. In the router INI these are the keys `spec-type` and `spec-draft-model`.
-- **Task:** write `tools/ai-spec-bench.sh` (Bash, ShellCheck-clean). Given a model id and its MTP file, it:
-  1. sends the same 3 fixed prompts (≈ 300-token answers) to the running `127.0.0.1:9931` server via `POST /completion` with `"n_predict": 300`;
-  2. prints `timings.predicted_per_second` for each.
-
-  The owner then runs it twice: without, and with `spec-type = draft-mtp` + `spec-draft-model = <path>` in the model's INI section (restart with `systemctl --user restart llama-server`).
-- **Deliverable:** the script plus a short results table template. **No preset or default changes**; enabling MTP by default is an owner decision (RFC Gate 6).
-- **Verify:** `bash -n tools/ai-spec-bench.sh && shellcheck -S warning tools/ai-spec-bench.sh`.
 
 ### Task G4 — Preset catalog trim proposal (`medio`)
 

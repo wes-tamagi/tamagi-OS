@@ -21,14 +21,14 @@ Companion task queue for the local model: [`local-llm-work-ornith-gemma4.md`](./
 | # | Topic | Recommendation | Gate |
 |---|---|---|---|
 | 0 | Base | Stay **100 % `fedora-bootc`** for every edition now. `centos-bootc:stream10` only for the school edition, and only when the triggers in §0.1 are met | Gate 1 |
-| 0 | Kernel | **Official Fedora kernel, no change.** No CachyOS/XanMod/custom builds | — |
+| 0 | Kernel | **Official Fedora kernel, always the newest one** (owner decision 2026-12-07): the build moves the image to the newest kernel in Fedora updates when the base lags. No CachyOS/XanMod/custom builds | — |
 | 1 | Rust in the kernel | Use what Fedora already ships (Rust `drm_panic` QR, Rust binder, `sched_ext`); invest in Rust **userspace that drives kernel interfaces** (sched_ext, eBPF), never a forked `vmlinuz` | Gate 2 for new sources |
 | 2 | AI models | Add `ornith` (coding, 8 GB VRAM), keep Gemma 4 on the QAT `Q4_0` builds, auto-download `mmproj` (done), right-size `--cache-ram`; NVIDIA: signed `tamagi-nvidia` image with CUDA (§2.3, implemented) | Gate 6 ✔ |
 | 3 | Desktop | **KDE Plasma from 1.7.5** (owner decision, 2026-12-06, replaces "keep COSMIC"). Base for 1.7.5: `fedora-bootc` + curated Plasma (§3.5); KDE Linux stays the long-term "Dakota for KDE" track (§3.4); GNOME and XFCE: no | Gate 3b ✔ |
 | 4 | Encryption | **Encrypt everything** (single LUKS2 under `/efi`, as today) + `no-read/write-workqueue` (measured: +12–46 % random IOPS, §4) | Gate 5 ✔ |
 | 5 | UX/UI | M3 polish in `welcome/` (Oklab mixing, selected-shape morph, shorter installer) | — |
 | 6 | Launcher | **`tamagi-launcher` is only a launcher:** a standalone, publishable launcher plugin (pop-launcher protocol; a KRunner D-Bus runner in the 1.7.5 Plasma image) with prefix-free verbs and an "ask the local AI" option. The bar and classic menu stay. Cancel the panel applet | Gate 4 ✔ |
-| 7 | Bugs | 46 findings (BUG-01–46): 18 from the audit, the rest found while verifying them and during the Plasma port; details in §7 | Gate 6 |
+| 7 | Bugs | 47 findings (BUG-01–47): 18 from the audit, the rest found while verifying them and during the Plasma port; details in §7 | Gate 6 |
 | 8 | Local LLM | Two task queues with verified sampling, context and memory math: Ornith-1.5-9B (code) and the Gemma 4 family (vision, translations, MTP drafts, catalog) | — |
 
 ---
@@ -610,6 +610,7 @@ Status legend:
 | BUG-24 | 3 | `tamagi-dns` `main()` | `tamagi sys dns --list` never listed providers: argparse puts `--list` in the unknown options, so `cmd` was `None` and it printed the status. Hidden by BUG-03 | **Fixed** |
 | BUG-25 | 3 | `tamagi-cfs status --json` | no `cfsctl` field (only the text output showed the engine), while tests and diagnostics expect it. Hidden by BUG-03 | **Fixed** (`cfsctl: true/false`) |
 | BUG-27 | 1 | `build_files/12-kernel.sh` | `kernel-devel-matched` (also pulled by `akmods`' rich dependency `(kernel-devel-matched if kernel-core)`) resolves to the newest kernel. When a mirror carries a kernel newer than the `fedora-bootc` base, dnf upgrades the image's kernel mid-build, `kernel-install` fails (`EXDEV`) and `akmods` targets the old kernel. Seen on 2026-12-05 when Fedora shipped 7.3.7 | **Fixed in code, not yet build-validated:** pins `kernel-devel-$kver` + `kernel-devel-matched-$kver` to the base kernel, asserts the kernel did not change, and fails with a clear message while the mirrors lack the exact headers (the case right now: `updates-archive` has not synced 7.3.6). Validate with the next `just build` once the mirrors sync or the base image moves to 7.3.7 |
+| BUG-47 | 2 | `build_files/12-kernel.sh` | BUG-27's fix still stalled the build: on 2026-12-07 the base shipped 7.3.7 while updates had 7.3.8 and `kernel-devel-7.3.7` had left the mirrors (not yet in updates-archive) | **Fixed by the newest-kernel policy:** the build swaps the base kernel for the newest Fedora one (packages without scriptlets, then `depmod`), whose headers are published together with it. 50-branding.sh compares the new initramfs against the base's dracut module list, saved in `/run`, since the base initramfs no longer exists |
 | BUG-29 | 3 | `ai` `download()` / `cmd_pull` | a Hugging Face `/blob/` link downloads the web page with HTTP 200, and `tamagi ai pull` installed it as `<name>.gguf`. Found on the owner's machine: `Ornith-1.5-9B-BF16.gguf` was 208 KB of HTML, and `llama-server` logs `invalid magic characters: '<!do'` at every start | **Fixed** (`/blob/` → `/resolve/`; a download without the `GGUF` magic is deleted with a clear error; tested against a served HTML file) |
 | BUG-30 | 1 | `agent-jail`, `egress-guard --bridge`, `agent-manager --offline` | The local llama.cpp model was unreachable from airgapped agent jails. `--offline` unshared the network with nothing forwarded, and egress-guard jails set `NO_PROXY=127.0.0.1`, so clients bypassed the proxy and hit the jail's empty loopback. Found when the owner ran Ornith as the task queue said (`000` inside, `200` on the host) | **Fixed:** the bridge tunnels `127.0.0.1:9931` inside the jail through a `CONNECT` on the guard, which allows only the host's `127.0.0.1:9931`. `--offline` runs a `--local-only` guard: no internet, local model only. Tested end to end with the real `agent-manager` (offline: model `200`, internet blocked; egress: model `200`, allowed API reached, unknown domain blocked) |
 | BUG-31 | 1 | `agent-manager` `start_egress_daemon` | The guard was started inside `$( … )`. The backgrounded daemon kept the command substitution's pipe open, so `tamagi ai run --shadow` / `--egress-guard` hung before starting, and `EGRESS_PID` never reached the cleanup trap (leaked daemon) | **Fixed:** called directly (sets `EGRESS_SOCK`), daemon output detached; guard runs wait for the jail so the EXIT trap stops the daemon (0 leftovers in the test) |
@@ -703,6 +704,14 @@ Track O adds O7: prefer the MoE preset on AMD APUs.
   - 18 min on CPU, 1,127 tokens, one finding. It was real: an older duplicate of the "Themes and wallpapers" hint ("Colours and Wallpaper", used by `tamagi-firstrun`) translated `fondos` instead of `fondos de pantalla`.
   - Fixed by unifying both hints on Plasma 6's "Colors & Themes" name and removing the duplicate from the TSVs.
   - No false positives. The 100-line slices of G2 remain in the queue.
+- **O4 (`--cache-ram` scaled to RAM), Ornith-1.5-9B:**
+  - 24 min on CPU. The logic was right: it validates the override and falls back to 1024 / 2048 / 4096 MiB for ≤ 16 / ≤ 32 / more GB.
+  - The diff headers were malformed, so the change was applied by hand.
+  - Checked with fake `MemTotal` values (8, 16, 32, 64 GB) and the overrides `512`, `-1` and `abc`.
+- **G4 (preset catalog trim), Gemma 4 12B:**
+  - 49 min on CPU. It proposed 16 of 30 rows, with `ornith` added and every Gemma QAT entry and `qwen3-emb` kept.
+  - Not applied (Gate 6, owner decision). Its "removed" list contradicts its table (`mistral-24b` is both), some size labels are odd ("(24B)" on the 26B MoE), and it drops `qwen35-9b`, the model the owner's agents use today.
+- Also done: O1, the lint gate written by Ornith (`bb339e3`), and G3, `tools/ai-spec-bench.sh`. Open: O2, O3, O5, O7 and G1, the G2 slices and G4 (owner decision).
 
 ---
 

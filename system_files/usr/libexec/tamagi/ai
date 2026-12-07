@@ -430,6 +430,17 @@ cmd_serve() { # used by the user's systemd service
         --reasoning-format "${TAMAGI_AI_REASONING_FORMAT:-deepseek}"
         --sleep-idle-seconds "${TAMAGI_AI_IDLE:-900}"
     )
+    # Host RAM kept for prompt-cache reuse. llama-server's default (8192 MiB)
+    # is too much on 8-16 GB laptops: scale it to the machine unless
+    # TAMAGI_AI_CACHE_RAM (MiB; -1 = no limit, 0 = off) says otherwise.
+    local cache_ram=${TAMAGI_AI_CACHE_RAM:-} ram
+    if [[ ! $cache_ram =~ ^-?[0-9]+$ ]]; then
+        ram=$(ram_gb)
+        if (( ram <= 16 )); then cache_ram=1024
+        elif (( ram <= 32 )); then cache_ram=2048
+        else cache_ram=4096; fi
+    fi
+    args+=(--cache-ram "$cache_ram")
     [[ -n ${TAMAGI_AI_REASONING_BUDGET:-} ]] && args+=(--reasoning-budget "$TAMAGI_AI_REASONING_BUDGET")
     local kv_cache="${TAMAGI_AI_CACHE_TYPE:-q8_0}"
     [[ -n $kv_cache && $kv_cache != none ]] && args+=(--cache-type-k "$kv_cache" --cache-type-v "$kv_cache")

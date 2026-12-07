@@ -1,0 +1,13 @@
+#!/usr/bin/bash
+# Session of the install media: KWin with only the installer window (no panel,
+# no plasmashell), so the installer shows up fast and the live system uses
+# little memory. KWin keeps the installer's live keyboard switch working
+# (kwriteconfig6 --notify on kxkbrc). Closing the installer ("Try Tamagi")
+# starts the full Plasma session in this same login.
+# Unattended install (tamagi.autoinstall=): tamagi-autoinstall.service does the
+# work; the session is plain Plasma.
+if ! grep -qE '(^| )tamagi\.autoinstall=' /proc/cmdline; then
+    kwin_wayland --no-lockscreen --no-global-shortcuts --no-kactivities \
+        --exit-with-session /usr/libexec/tamagi-installer-launch
+fi
+exec /usr/bin/startplasma-wayland

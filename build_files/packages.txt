@@ -70,7 +70,6 @@ kwin
 plasma-login-manager
 plasma-nm
 plasma-nm-openvpn
-plasma-nm-openconnect
 plasma-pa
 powerdevil
 bluedevil
@@ -93,8 +92,10 @@ plasma-disks
 plasma-print-manager
 plasma-thunderbolt
 plasma-vault
-kdeplasma-addons
 ksshaskpass
+# Opens the KWallet with the login password (the PAM stack of Plasma Login
+# already calls it): apps that keep secrets stop asking for the wallet password
+pam-kwallet
 kdenetwork-filesharing
 kdialog
 pipewire-gstreamer

@@ -15,8 +15,8 @@ command -v tamagi-welcome >/dev/null || { echo "the installer window (tamagi-wel
 
 # ── Live session files ──────────────────────────────────────────────────
 cp -a "$CTX/files/." /
-chmod 755 /usr/libexec/tamagi-install /usr/libexec/tamagi-autoinstall /usr/libexec/tamagi-installer-launch /usr/libexec/tamagi-verify-media /usr/libexec/tamagi-detect-home
-desktop-file-validate /usr/share/applications/tamagi-installer.desktop /etc/xdg/autostart/tamagi-installer.desktop
+chmod 755 /usr/libexec/tamagi-install /usr/libexec/tamagi-autoinstall /usr/libexec/tamagi-installer-launch /usr/libexec/tamagi-installer-session /usr/libexec/tamagi-verify-media /usr/libexec/tamagi-detect-home
+desktop-file-validate /usr/share/applications/tamagi-installer.desktop /usr/share/wayland-sessions/tamagi-installer.desktop
 cat > /etc/tamagi-live.conf <<CONF
 # Where the installer takes the system from and where the installed system looks.
 PAYLOAD_DIR=/run/initramfs/live/tamagi-oci
@@ -27,16 +27,17 @@ CONF
 echo 'f /run/tamagi-live 0644 root root -' > /usr/lib/tmpfiles.d/tamagi-live.conf
 systemctl enable tamagi-autoinstall.service
 
-# ── Live user: no password, logs straight into Plasma ───────────────────
+# ── Live user: no password, logs straight into the installer session ────
 useradd --create-home --comment "Tamagi Live" --groups wheel live
 passwd -d live >/dev/null
 echo 'live ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/tamagi-live
 chmod 440 /etc/sudoers.d/tamagi-live
 install -Dm644 /dev/stdin /etc/plasmalogin.conf.d/10-tamagi-live.conf <<'INI'
-# Install media: logs straight into the live user session.
+# Install media: the installer alone in KWin (tamagi-installer-session);
+# closing it opens Plasma.
 [Autologin]
 User=live
-Session=plasma
+Session=tamagi-installer
 INI
 # The live session (panel, installer window) in English with a US keyboard,
 # Tamagi's default language; the installer asks for the language right at the

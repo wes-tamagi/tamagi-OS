@@ -96,7 +96,10 @@ plymouth-set-default-theme bgrt
 kver=$(ls /usr/lib/modules)
 img="/usr/lib/modules/$kver/initramfs.img"
 # drm only rides along with Plymouth (a base with a splash, e.g. fedora-kinoite).
-before=$(lsinitrd -m "$img" 2>/dev/null | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=|plymouth$|drm$)' | sort)
+# The base initramfs, or its module list saved by 12-kernel.sh when the kernel
+# was moved to the newest Fedora one.
+if [[ -s /run/tamagi-base-initramfs-modules ]]; then base_list=$(cat /run/tamagi-base-initramfs-modules); else base_list=$(lsinitrd -m "$img" 2>/dev/null); fi
+before=$(echo "$base_list" | sed -n '/^dracut modules:/,/^=/p' | grep -vE '^(dracut modules:|=|plymouth$|drm$)' | sort)
 [[ $(wc -l <<<"$before") -gt 20 ]] || { echo "could not read the base initramfs modules" >&2; exit 1; }
 dracut --force --no-hostonly --reproducible --zstd --add "ostree plymouth" --kver "$kver" "$img"
 chmod 0600 "$img"

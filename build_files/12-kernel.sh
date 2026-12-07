@@ -33,21 +33,46 @@ esac
 kver=$(ls /usr/lib/modules)
 [[ $(wc -w <<<"$kver") -eq 1 ]] || { echo "expected one kernel in the base, found: $kver" >&2; exit 1; }
 [[ -f /usr/lib/modules/$kver/vmlinuz ]] || { echo "no vmlinuz in /usr/lib/modules/$kver" >&2; exit 1; }
+
+# Always the newest kernel Fedora ships (owner decision 2026-12-07). The base
+# image can be a day or two behind the updates repository; its kernel's headers
+# then leave the main mirrors before updates-archive has them, so following
+# the base would stall the build (BUG-27). The newest kernel and its headers
+# are published together. Same Fedora signature for Secure Boot.
+latest=$(dnf5 -q repoquery --latest-limit=1 --arch x86_64 --qf '%{version}-%{release}.%{arch}\n' kernel-core 2>/dev/null | tail -1)
+[[ -n $latest ]] || { echo "could not query the newest Fedora kernel" >&2; exit 1; }
+if [[ $latest != "$kver" ]]; then
+    echo "kernel: base $kver -> newest Fedora $latest"
+    # 50-branding.sh checks that the rebuilt initramfs keeps every dracut module
+    # of the base one; with a new kernel that initramfs is gone, so keep its
+    # list (in /run: tmpfs, never part of the image).
+    lsinitrd -m "/usr/lib/modules/$kver/initramfs.img" > /run/tamagi-base-initramfs-modules
+    mapfile -t kpkgs < <(rpm -qa --qf '%{name}\n' 'kernel*' | grep -xE 'kernel|kernel-core|kernel-modules(-core|-extra)?' | sort -u)
+    # Without scriptlets: the rpm-ostree kernel-install plugin would run dracut
+    # inside the container and fail (EXDEV); depmod runs below and 50-branding.sh
+    # builds the initramfs.
+    dnf5 -y install --setopt=install_weak_deps=False --setopt=tsflags=noscripts \
+        "${kpkgs[@]/%/-$latest}"
+    for old in $(rpm -q --qf '%{version}-%{release}.%{arch}\n' kernel-core | grep -vx "$latest"); do
+        dnf5 -y remove --setopt=tsflags=noscripts --no-autoremove "${kpkgs[@]/%/-$old}"
+    done
+    rm -rf "/usr/lib/modules/$kver"
+    kver=$latest
+    [[ $(ls /usr/lib/modules) == "$kver" && -f /usr/lib/modules/$kver/vmlinuz ]] \
+        || { echo "kernel swap failed: $(ls /usr/lib/modules | tr '\n' ' ')" >&2; exit 1; }
+    depmod -a "$kver"
+fi
 echo "kernel: official Fedora ($kver, flavor $FLAVOR)"
 
 # Build kmod-v4l2loopback for the image's exact kernel using RPM Fusion Free
 # (the repo was already installed and disabled in 10-packages.sh) and remove the
 # build dependencies (gcc, kernel-devel, akmods) right after to
 # keep the image lean and free of compilers.
-# Headers for EXACTLY the base kernel (served by updates or updates-archive).
-# akmods requires "(kernel-devel-matched if kernel-core)"; left unversioned,
-# dnf picks the newest kernel-devel-matched, which requires the newest kernel, so
-# a mirror already carrying a newer kernel would upgrade the image's kernel
-# mid-build (05-latest.sh excludes kernel* on purpose) and break akmods.
+# Headers for EXACTLY the image's kernel. akmods requires
+# "(kernel-devel-matched if kernel-core)"; pinned to $kver so dnf never pulls
+# another kernel mid-build (05-latest.sh excludes kernel* on purpose).
 dnf5 -q repoquery "kernel-devel-$kver" | grep -q . || {
-    echo "kernel-devel-$kver is not on the mirrors: Fedora published a newer kernel and" >&2
-    echo "updates-archive has not synced yet. Retry in a few hours, or once the" >&2
-    echo "fedora-bootc base image ships the new kernel." >&2
+    echo "kernel-devel-$kver is not on the mirrors yet (Fedora is publishing it); retry shortly." >&2
     exit 1
 }
 dnf5 -y install --setopt=install_weak_deps=False \
