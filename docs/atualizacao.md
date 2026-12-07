@@ -10,7 +10,8 @@
 Tamagi requires cryptographic signing (`cosign`, public keys in `cosign.pub` and `cosign-2.pub`) to accept any image coming from `ghcr.io/wes-tamagi`. The workflow `.github/workflows/build.yml` automatically builds, tests (`tests/image.sh`), publishes and signs both editions:
 
 - **Tamagi-DxAI:** `ghcr.io/wes-tamagi/tamagi:latest`
-- **SKL:** `ghcr.io/wes-tamagi/skl:latest`, also published as `ghcr.io/wes-tamagi/tamagi-skl:latest` (its name until 1.7.4: school machines installed then keep updating with no `bootc switch`)
+- **SKL:** `ghcr.io/wes-tamagi/skl:latest`
+- **Tamagi-DxAI with NVIDIA:** `ghcr.io/wes-tamagi/tamagi-nvidia:latest`
 
 ### 1.1 Push the branch to GitHub
 
@@ -44,7 +45,7 @@ On the first publication, GHCR may create the packages as private. Since `bootc`
 
 1. Go to the `wes-tamagi` profile/organization on GitHub → **Packages** tab.
 2. Open the **`tamagi`** package → **Package settings** → **Change visibility** → **Public**.
-3. Repeat the same for the **`skl`**, **`tamagi-skl`** and **`tamagi-nvidia`** packages.
+3. Repeat the same for the **`skl`** and **`tamagi-nvidia`** packages.
 
 ---
 
@@ -73,7 +74,7 @@ sudo bootc status
 tamagi sys doctor
 ```
 
-In `bootc status`, the `Booted image` field should show `ghcr.io/wes-tamagi/tamagi:latest` (or `skl:latest`; machines installed with 1.7.4 or earlier show `tamagi-skl:latest`, the same image).
+In `bootc status`, the `Booted image` field should show `ghcr.io/wes-tamagi/tamagi:latest` (or `skl:latest`, `tamagi-nvidia:latest`).
 On `Tamagi-DxAI`, the new features of this revision (native `mise`, `tamagi remove`, `tamagi install --native chrome`, `tamagi-fboot`, unified `tamagi-agent`) will already be active immediately.
 
 ---
