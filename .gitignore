@@ -11,5 +11,5 @@ __pycache__/
 cosign.key
 *.key
 
-# Written by cxx-qt-build for the QML language server (build paths)
-welcome/.qmlls.ini
+# Written by cxx-qt-build for the QML language server (build paths), in every crate
+.qmlls.ini
