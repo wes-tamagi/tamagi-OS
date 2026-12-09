@@ -1,0 +1,4 @@
+# AMD GPU tuning of the performance profile (tamagi perf set …): the power
+# limit and the workload heuristic live in sysfs and a reboot resets them, so
+# the saved profile is applied again whenever an AMD card appears.
+ACTION=="add", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", ENV{DEVTYPE}=="drm_minor", ATTRS{vendor}=="0x1002", TAG+="systemd", ENV{SYSTEMD_WANTS}+="tamagi-gpu-profile.service"

@@ -52,6 +52,22 @@ npu_status() { # AI accelerators exposed by the kernel's DRM accel subsystem
     echo "${out:-none}"
 }
 
+gpu_status() { # AMD GPUs: active workload mode(s) and power limit (perf-helper sets both)
+    local dev hw mode cap max out=""
+    for dev in /sys/class/drm/card[0-9]*/device; do
+        [[ $(cat "$dev/vendor" 2>/dev/null) == 0x1002 ]] || continue
+        mode=$(grep -oE '[0-9A-Z_]{3,}\*' "$dev/pp_power_profile_mode" 2>/dev/null | tr -d '*' | paste -sd+ || true)
+        cap=0 max=0
+        for hw in "$dev"/hwmon/hwmon*; do
+            [[ -r $hw/power1_cap ]] || continue
+            cap=$(( $(cat "$hw/power1_cap") / 1000000 ))
+            max=$(( $(cat "$hw/power1_cap_max" 2>/dev/null || echo 0) / 1000000 ))
+        done
+        out+="${out:+, }${mode:--} · ${cap} W / ${max} W"
+    done
+    echo "${out:-none}"
+}
+
 on_battery() {
     local f
     for f in /sys/class/power_supply/AC*/online /sys/class/power_supply/ADP*/online; do
@@ -62,9 +78,10 @@ on_battery() {
 }
 
 cmd_status_json() {
-    local prof kver kflav drv gov epp pst pref scx npu dirty_bg dirty_b vfs nmi bbr
+    local prof kver kflav drv gov epp pst pref scx npu gpu dirty_bg dirty_b vfs nmi bbr
     prof=$(current_profile)
     npu=$(npu_status)
+    gpu=$(gpu_status)
     kver=$(uname -r)
     kflav=$(read_first /usr/share/tamagi/kernel-flavor)
     drv=$(read_first /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver)
@@ -89,12 +106,13 @@ cmd_status_json() {
         --arg prefcore "$pref" \
         --arg sched_ext "$scx" \
         --arg npu "$npu" \
+        --arg gpu "$gpu" \
         --argjson dirty_background_bytes "${dirty_bg:-0}" \
         --argjson dirty_bytes "${dirty_b:-0}" \
         --argjson vfs_cache_pressure "${vfs:-100}" \
         --argjson nmi_watchdog "${nmi:-1}" \
         --arg tcp_cc "$bbr" \
-        '{profile:$profile, kernel:$kernel, flavor:$flavor, cpu:{driver:$cpu_driver, governor:$governor, epp:$epp, amd_pstate:$amd_pstate, prefcore:$prefcore}, sched_ext:$sched_ext, npu:$npu, vm:{dirty_background_bytes:$dirty_background_bytes, dirty_bytes:$dirty_bytes, vfs_cache_pressure:$vfs_cache_pressure}, nmi_watchdog:$nmi_watchdog, tcp_cc:$tcp_cc}'
+        '{profile:$profile, kernel:$kernel, flavor:$flavor, cpu:{driver:$cpu_driver, governor:$governor, epp:$epp, amd_pstate:$amd_pstate, prefcore:$prefcore}, sched_ext:$sched_ext, npu:$npu, gpu:$gpu, vm:{dirty_background_bytes:$dirty_background_bytes, dirty_bytes:$dirty_bytes, vfs_cache_pressure:$vfs_cache_pressure}, nmi_watchdog:$nmi_watchdog, tcp_cc:$tcp_cc}'
 }
 
 cmd_status() {
@@ -120,6 +138,7 @@ cmd_status() {
     [[ $pst == - ]] || echo "$(t "AMD P-State (mode/prefcore)") : $pst · $pref"
     echo "$(t "sched_ext scheduler") : $scx"
     echo "$(t "NPU (AI accelerator)")  : $(npu_status)"
+    echo "$(t "AMD GPU (mode/power limit)") : $(gpu_status)"
     echo "$(t "Writeback (dirty)")     : $(( dirty_bg / 1048576 )) MB / $(( dirty_b / 1048576 )) MB · vfs_cache_pressure=$vfs"
     echo "$(t "NMI watchdog")          : $([[ $nmi == 0 ]] && t "off" || t "running")"
     echo "$(t "Network (TCP)")            : $bbr ($qdisc)"

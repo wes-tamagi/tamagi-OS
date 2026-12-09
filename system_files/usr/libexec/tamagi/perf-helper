@@ -1,6 +1,7 @@
 #!/usr/bin/bash
 # perf-helper — privileged half of tamagi-perf (called via pkexec).
-# Accepts closed profiles: eco, balanced, ai, performance, latency,
+# Accepts closed profiles: eco, balanced, ai, performance, latency, gpu
+# (re-applies the AMD GPU part of the saved profile),
 # plus autopilot-on / autopilot-off (AI-aware scheduler switching).
 set -euo pipefail
 
@@ -14,7 +15,40 @@ AUTOPILOT_FLAG="$STATE_DIR/perf-autopilot"
 AUTOPILOT_PREV="$STATE_DIR/perf-autopilot-prev"
 AUTOPILOT_STATE="$STATE_DIR/perf-autopilot.state"
 
+# AMD GPUs follow the profile: performance/latency ask the driver for the 3D
+# full-screen heuristic and ai for the compute one, both with the full power
+# limit the board allows; eco and balanced give the driver its defaults back.
+# These are sysfs values a reboot resets: 61-tamagi-gpu.rules runs
+# tamagi-gpu-profile.service, which calls "perf-helper gpu", when a card appears.
+amdgpu_mode_index() { # amdgpu_mode_index <pp_power_profile_mode file> <NAME>
+    grep -oE '\b[0-9]+ +[0-9A-Z_]{3,}' "$1" | awk -v m="$2" '$2 == m { print $1; exit }'
+}
+
+amdgpu_tune() { # amdgpu_tune <profile>
+    local dev hw mode idx cap
+    case "$1" in
+        performance|latency) mode=3D_FULL_SCREEN cap=power1_cap_max ;;
+        ai)                  mode=COMPUTE        cap=power1_cap_max ;;
+        eco)                 mode=POWER_SAVING   cap=power1_cap_default ;;
+        *)                   mode=BOOTUP_DEFAULT cap=power1_cap_default ;;
+    esac
+    for dev in /sys/class/drm/card[0-9]*/device; do
+        [[ $(cat "$dev/vendor" 2>/dev/null) == 0x1002 ]] || continue
+        if [[ -w $dev/pp_power_profile_mode ]]; then
+            idx=$(amdgpu_mode_index "$dev/pp_power_profile_mode" "$mode" || true)
+            [[ -n $idx ]] && { echo "$idx" > "$dev/pp_power_profile_mode"; } 2>/dev/null || true
+        fi
+        for hw in "$dev"/hwmon/hwmon*; do
+            [[ -r $hw/$cap && -w $hw/power1_cap ]] || continue
+            cat "$hw/$cap" > "$hw/power1_cap" 2>/dev/null || true
+        done
+    done
+}
+
 case "$PROFILE" in
+    gpu) # re-apply the GPU part of the saved profile (boot, GPU hot-plug)
+        amdgpu_tune "$(head -n 1 "$STATE_FILE" 2>/dev/null || echo balanced)"
+        exit 0 ;;
     autopilot-on)
         mkdir -p "$STATE_DIR"
         touch "$AUTOPILOT_FLAG"
@@ -56,7 +90,7 @@ case "$PROFILE" in
         want_scx=1
         scx_sched=scx_rustland ;;
     *)
-        echo "usage: perf-helper <eco|balanced|ai|performance|latency|autopilot-on|autopilot-off>" >&2
+        echo "usage: perf-helper <eco|balanced|ai|performance|latency|gpu|autopilot-on|autopilot-off>" >&2
         exit 2 ;;
 esac
 
@@ -71,9 +105,21 @@ if [[ -d /sys/kernel/sched_ext ]]; then
         printf 'SCX_SCHED=%s\n' "$scx_sched" > "$SCX_ENV"
         systemctl enable --now tamagi-scx.service 2>/dev/null || true
         systemctl restart tamagi-scx.service 2>/dev/null || true
+        # A scheduler whose BPF program the running kernel refuses exits at
+        # once and systemd would restart it forever: wait for it to attach,
+        # otherwise keep the kernel's own scheduler (EEVDF).
+        for _ in 1 2 3 4 5 6; do
+            [[ $(cat /sys/kernel/sched_ext/state 2>/dev/null) == enabled ]] && break
+            sleep 0.5
+        done
+        if [[ $(cat /sys/kernel/sched_ext/state 2>/dev/null) != enabled ]]; then
+            systemctl disable --now tamagi-scx.service 2>/dev/null || true
+            echo "warning: $scx_sched did not load on this kernel; keeping the kernel scheduler (EEVDF)" >&2
+        fi
     else
         systemctl disable --now tamagi-scx.service 2>/dev/null || true
     fi
 fi
 
+amdgpu_tune "$PROFILE"
 printf '%s\n' "$PROFILE" > "$STATE_FILE"

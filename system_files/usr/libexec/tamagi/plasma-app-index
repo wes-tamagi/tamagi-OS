@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+# plasma-app-index — once per image and user, at login: rebuilds Plasma's app
+# index (KSycoca) from scratch. Every file of a bootc image carries the same
+# mtime (the epoch), so KSycoca's own freshness check never sees that an update
+# added or removed apps: the menu, KRunner and the panel kept showing apps that
+# were gone (Ptyxis) and missed new ones (Konsole), while Global Shortcuts,
+# which reads the .desktop files itself, listed them.
+set -uo pipefail
+
+STAMP=${XDG_STATE_HOME:-$HOME/.local/state}/tamagi/app-index-image
+image=$(grep -oE 'composefs\.digest=[^ ]+|ostree=[^ ]+' /proc/cmdline 2>/dev/null | head -1)
+# shellcheck source=/dev/null
+[[ -n $image ]] || image=$(. /usr/lib/os-release 2>/dev/null; echo "${VERSION:-}${BUILD_ID:+-$BUILD_ID}")
+[[ -n $image && $(cat "$STAMP" 2>/dev/null) == "$image" ]] && exit 0
+
+command -v kbuildsycoca6 >/dev/null 2>&1 || exit 0
+kbuildsycoca6 --noincremental >/dev/null 2>&1 || exit 0
+mkdir -p "$(dirname "$STAMP")"
+printf '%s\n' "$image" > "$STAMP"

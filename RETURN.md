@@ -1,8 +1,122 @@
-# RETURN.md — Tamagi OS 1.7.4 ("Kazunobu M") Project State
+# RETURN.md — Tamagi OS 1.7.6 ("Kazunobu M") Project State
 
-Last updated: 2026-12-03 (base tag `v1.7.3`, commit `fdc8942` / `f5bb504`; active development branch `feat/v1.7.4` — **1.7.4 validated locally and committed; owner approved the local merge to `main` on 2026-12-04 (no push), executed in the same session**).
+Last updated: 2026-12-08. `main` == `origin/main` at `ad336a4` (**1.7.6, KDE Plasma first**, PR #8). Maintenance fixes for 1.7.6 users live on branch `fix/1.7.6-maintenance` (uncommitted until the owner agrees); **1.7.7 is not released yet** — its task queue is [below](#177-task-queue-small-tasks-for-other-agents).
 
-> **Active handoff & 1.7.4 planning:** See [`AGENT-HANDOFF.md`](./AGENT-HANDOFF.md), [`docs/tamagi-1.7.4-ideas.md`](./docs/tamagi-1.7.4-ideas.md), [`docs/ai-models-comparison.md`](./docs/ai-models-comparison.md), and [`docs/validation.md`](./docs/validation.md).
+> **Read first:** [`AGENTS.md`](./AGENTS.md) (rules), [`docs/validation.md`](./docs/validation.md) (checks), [`AGENT-HANDOFF.md`](./AGENT-HANDOFF.md) (older handoff, stale after 1.7.5 — see task D1), [`docs/tamagi-radical-architecture-rfc.md`](./docs/tamagi-radical-architecture-rfc.md) (owner gates, BUG audit).
+
+## What Shipped in `1.7.5` and `1.7.6` (on `main`)
+
+- **1.7.5** (`a455e4c`, `b323562`, PR #4): newest Fedora kernel, installer-only live session, leaner Plasma, five-step installer.
+- **KDE-first** (PR #5, `8013cdd`): first-login window and installer on Kirigami with the Ipê look; COSMIC is gone (`tamagi-cosmic-to-plasma` carries keyboard, theme and dock pins over once).
+- **Apps** (PR #6, `c49535a`): more opt-in KDE apps from Flathub at first login; GCompris/KGeography/Kalzium/KTurtle for SKL.
+- **SKL alias** (PR #7, `10423a5`): the single `skl` image is also pushed as `tamagi-skl` so 1.7.4 school machines keep updating.
+- **1.7.6** (`4a4ed2c`, PR #8): Konsole replaces Ptyxis (foot stays for popups), Plasma System Monitor replaces Mission Center, Tamagi Status window, Local AI panel widget, Tamagi theme + gocryptfs for Plasma Vault; `tamagi ai recommend` prefers a MoE preset on AMD APUs (`40f42ee`).
+
+## 1.7.6 Maintenance Fixes (branch `fix/1.7.6-maintenance`, not a new version)
+
+Small fixes that reach every 1.7.6 user with the next image update; the version string stays `1.7.6`. Found on the owner's workstation (Ryzen 7 5700 + Radeon RX 7600, kernel `7.3.8-300.fc45`, Plasma 6.8.4).
+
+| # | Problem | Fix | Files |
+|---|---|---|---|
+| M1 | Konsole missing from the menu, KRunner and the panel (only Global Shortcuts listed it) after updating from 1.7.5; Ptyxis still listed. Every file of a bootc image has the epoch as mtime, so KSycoca never noticed that apps were added or removed. | Once per image and user, at login, `kbuildsycoca6 --noincremental` (stamp keyed on `composefs.digest=`). | `system_files/usr/libexec/tamagi/plasma-app-index`, `system_files/etc/xdg/autostart/tamagi-app-index.desktop` |
+| M2 | The COSMIC → Plasma migration dropped the terminal pin (`com.system76.CosmicTerm` was skipped, `org.gnome.Ptyxis` no longer exists). | Map both to `org.kde.konsole`; users already migrated get Konsole pinned once (second stamp `plasma-migrated-terminal`). | `system_files/usr/libexec/tamagi/cosmic-to-plasma` |
+| M3 | foot 1.28 refused `/etc/xdg/foot/foot.ini` and every theme-generated `~/.config/foot/foot.ini` (`[cursor].color` and `[colors]` were removed upstream). | `[colors-dark]` with `cursor=`; tests now run `foot --check-config` on both. | `system_files/etc/xdg/foot/foot.ini`, `system_files/usr/libexec/tamagi/tamagi-theme`, `tests/image.sh` |
+| M4 | `tamagi perf set performance/ai/latency` never touched the GPU. | `perf-helper` sets AMD `pp_power_profile_mode` (3D_FULL_SCREEN / COMPUTE / POWER_SAVING / BOOTUP_DEFAULT) and `power1_cap` (max in performance/latency/ai, default otherwise); `61-tamagi-gpu.rules` + `tamagi-gpu-profile.service` re-apply it at boot; `tamagi perf status`/`--json` show it. | `perf-helper`, `tamagi-perf`, `system_files/usr/lib/udev/rules.d/61-tamagi-gpu.rules`, `system_files/usr/lib/systemd/system/tamagi-gpu-profile.service`, `i18n/{pt,es,fr}.tsv` |
+| M5 | Fedora 45 only ships `scx_rusty 0.5.4` / `scx_rustland 0.0.3`; on kernel 7.3 their BPF fails to load ("Invalid argument") and `tamagi-scx.service` restarted every 5 s forever in the ai/performance/latency profiles. | `perf-helper` waits for `/sys/kernel/sched_ext/state` = `enabled`, otherwise disables the unit and keeps EEVDF (warning on stderr); the unit gets `StartLimitBurst=3`. Real fix is task P1. | `perf-helper`, `system_files/usr/lib/systemd/system/tamagi-scx.service` |
+| M6 | `tamagi-combustion.service` still had a Portuguese `Description=` (repository text is English-only). | Translated (text only; after the M1–M5 build, covered by `just lint` only). | `system_files/usr/lib/systemd/system/tamagi-combustion.service` |
+
+Validation of M1–M5: see the table at the end of the [1.7.7 task queue](#validation-of-the-maintenance-fixes).
+
+## 1.7.7 Task Queue (Small Tasks for Other Agents)
+
+Written for agents with a small context (local models included). Each task is self-contained: read only the files it names, plus [`AGENTS.md`](./AGENTS.md).
+
+**Rules for every task**
+
+1. Branch from `main` (after M1–M5 merge: from the branch that holds them) as `task/<id>-<slug>`, e.g. `task/p2-perf-menu`. Never commit to `main`; commit only when the owner agrees.
+2. English in code, comments and docs. Every new string passed to `t "…"` (shell) or shown to users needs a line in `system_files/usr/share/tamagi/i18n/{pt,es,fr}.tsv` (`English<TAB>translation`).
+3. `just lint` must end with `lint ok`. Shell edits: also `shellcheck -x -S warning <file>`.
+4. Tasks marked **gate** stop at a written proposal or a branch; the owner decides before merge.
+5. Do not run `tamagi-theme set …` or `perf-helper` on a real session to test: export `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME` to a temp dir **and** `unset WAYLAND_DISPLAY DISPLAY`, otherwise the live desktop (wallpaper, colours) changes.
+6. Report: the diff summary, which checks ran (and which did not), in `RETURN.md` under the task — replace its "Status" line, do not append logs.
+
+### Performance
+
+**P1 — sched_ext schedulers that load on kernel 7.3** (research, **gate**: new third-party source)
+- Context: M5. `rpm -q scx_rusty scx_rustland` = `0.5.4-9.fc45` / `0.0.3-9.fc45`; both fail with `Failed to load BPF program: Invalid argument` on `7.3.x`. Upstream is `github.com/sched-ext/scx` (1.x, ships `scx_lavd`, `scx_bpfland`, `scx_rusty`).
+- Do: check whether Fedora 45/46 or `updates-testing` has a current `scx-scheds` package (`dnf5 repoquery 'scx*'` in `quay.io/fedora/fedora:45`); if not, write the options (A: drop sched_ext from the profiles; B: build pinned upstream `scx` in a Containerfile stage with checksum, like `bottom`/`starship`). Size each option (MB in the image).
+- Output: a section "sched_ext on 7.3" in `docs/tamagi-radical-architecture-rfc.md` §9 (owner gates) with a recommendation. No code.
+- Status: open.
+
+**P2 — `tamagi perf pick` menu matches the profiles** (S)
+- File: `system_files/usr/libexec/tamagi/tamagi-perf`, function `cmd_pick`.
+- Bugs: the menu has no `ai` entry; `latency` says `scx_rusty` but `perf-helper` uses `scx_rustland`; `performance` should say the GPU part too.
+- Do: add `ai` ("Local AI: throughput + GPU compute mode"), fix the two descriptions (mention "AMD GPU at full power limit" for performance/latency). Add the new/changed strings to the three `.tsv` files; remove lines of strings no longer used.
+- Done when: `just lint` ok; `grep -c scx_rusty` in `cmd_pick` is 1 (performance only).
+- Status: open.
+
+**P3 — aligned `tamagi perf status` columns** (S)
+- File: same, `cmd_status`. Labels are padded by hand (`"Kernel"                :`), so columns drift and break in pt/es/fr.
+- Do: print every line with `printf '%-30s: %s\n' "$(t "Label")" "$value"`; keep the same labels (no i18n change).
+- Done when: `TAMAGI_LANG=pt bash system_files/usr/libexec/tamagi/tamagi-perf status` shows all `:` in one column; `tamagi-perf --json` unchanged.
+- Status: open.
+
+**P4 — testable GPU tuning (fake sysfs)** (S/M)
+- Files: `system_files/usr/libexec/tamagi/perf-helper` (`amdgpu_tune`, `amdgpu_mode_index`), `tamagi-perf` (`gpu_status`), `tests/image.sh` (check after "tamagi-perf: AMD GPU follows the profile").
+- Do: read the DRM root from `${TAMAGI_PERF_DRM:-/sys/class/drm}` (same pattern as `TAMAGI_AI_DRM` in commit `40f42ee`). Add an image test that builds a fake `card0/device/{vendor,pp_power_profile_mode,hwmon/hwmon0/power1_cap{,_max,_default}}` tree in `/tmp`, runs the profile logic for `performance` and `balanced`, and asserts the written index and cap. `perf-helper` needs root and calls `tuned-adm`: test only the two functions (source-able split or a `gpu` subcommand honouring the env var).
+- Done when: the new check passes in `just test`.
+- Status: open.
+
+**P5 — GameMode switches the profile during games** (M, **gate**: behaviour change)
+- Context: `gamemode` is installed (DxAI) but has no Tamagi config; `tamagi perf set latency` now also gives the AMD GPU its 3D mode and full power limit.
+- Do: propose `system_files/etc/gamemode.ini` with `[custom] start=`/`end=` running `/usr/libexec/tamagi/tamagi-perf set latency` and restoring the previous profile (save it in `$XDG_RUNTIME_DIR/tamagi-perf-before-game`). `pkexec` of `perf-helper` needs no password for wheel users (`50-tamagi-perf.rules`).
+- Done when: the branch exists, `just lint` ok, a manual test with `gamemoderun sleep 5` shows the switch and the restore (`tamagi perf status`). Owner approves before merge.
+- Status: open.
+
+### Terminals
+
+**T1 — foot: keep, replace with Konsole, or xterm?** (proposal, **gate**)
+- Context: M3 fixed foot's config. Owner asked whether a simpler terminal (xterm) should replace foot. foot is used only by `system_files/usr/libexec/tamagi/popup` (floating windows, `--app-id` drives KWin rules) and as fallback in `term`.
+- Facts to weigh: xterm is X11-only (runs under XWayland, no Wayland app-id, so the `tamagi-popup` window rules stop matching; bitmap/Xft fonts, no Ipê theme sync); Konsole is already the fallback in `popup` (`--hide-menubar --hide-tabbar`) but starts slower than foot (measure: `hyperfine 'foot -e true' 'konsole -e true'`).
+- Do: write the comparison (startup ms, RSS, image MB, what breaks) in `docs/newpropos.md` with a recommendation. Default recommendation unless measurements disagree: **no xterm**; either keep foot (now valid config) or drop it for Konsole.
+- Status: open.
+
+**T2 — (only if the owner picks "drop foot" in T1) remove foot** (M)
+- Files: `build_files/packages.txt`, `build_files/packages-skl.txt`, `build_files/40-desktop.sh` (`xdg-terminals.list`), `system_files/etc/xdg/foot/`, `system_files/usr/libexec/tamagi/{popup,term,tamagi-theme (apply_foot),tamagi-font}`, `tests/image.sh` (checks that mention foot: `grep -n foot tests/image.sh`).
+- Done when: `just lint`, `just build`, `just test` green; `rpm -q foot` fails in the image.
+- Status: blocked on T1.
+
+### Plasma
+
+**K1 — Kickoff favourites of users who came from COSMIC** (investigation, M)
+- Context: on the owner's machine the Kickoff favourites in `~/.local/share/kactivitymanagerd/resources/database` (table `ResourceLink`, agent `org.kde.plasma.favorites.applications`) are Plasma's stock list (kontact, kwrite, discover — not installed) instead of Tamagi's `MENU_FAVORITES` (`build_files/40-desktop.sh` lines ~386 and ~449–468), and the applet config still names `org.gnome.Ptyxis.desktop`.
+- Do: find why (layout script vs. KAStats port order), then propose a once-per-user fix-up in `cosmic-to-plasma` (it already has a second-stamp pattern, see M2). Read the DB with `python3 -c 'import sqlite3…'` in read-only mode (`?mode=ro`); never write it while `kactivitymanagerd` runs.
+- Status: open.
+
+**K2 — M1 on a real upgrade** (validation, S)
+- Do: after M1 merges, run `just test-upgrade` and add a step to `tests/vm_upgrade.py` asserting `~/.local/state/tamagi/app-index-image` changes after the staged update reboots (log in the test user once).
+- Status: open.
+
+### Docs and release
+
+**D1 — refresh `AGENT-HANDOFF.md`** (S): its header still says active branch `feat/v1.7.5` and lists v1.7.4 work. Replace §1–§4 with a short 1.7.6 baseline (copy the "What Shipped in 1.7.5 and 1.7.6" list above) and point to this queue. Status: open.
+
+**D2 — 2.0 desktop target after KDE-first** (S, product agent, **gate**): rewrite the *Desktop Target* row of "Release Scenarios for Edition 2.0" below for Plasma (6.x on Fedora 46/47) and drop the `libcosmic` applet items; owner decides. Status: open.
+
+**R1 — version bump to 1.7.7** (S, **gate**: only when the owner says "release"): `grep -rn '1\.7\.6' Containerfile tests/image.sh README.md` and change each to `1.7.7` (codename stays `Kazunobu M`); comments that name 1.7.6 as history (e.g. in `cosmic-to-plasma`) stay. Done when `just build && just test` are green on the bumped image. Status: waiting for the owner.
+
+### Validation of the Maintenance Fixes
+
+| Check | Result |
+|---|---|
+| `just lint` (ShellCheck + AST + i18n) | **Passed** — `1072 strings + actions.toml, 0 problem(s)`, `lint ok` |
+| `foot --check-config` on `/etc/xdg/foot/foot.ini` and on `tamagi-theme`-generated configs (ipe, nord) | **Passed** (foot 1.28.0) |
+| `cosmic-to-plasma` in a temp `HOME`: fresh migration (CosmicTerm → Konsole) and already-migrated fix-up (Ptyxis → Konsole), idempotent | **Passed** |
+| GPU tuning on hardware (RX 7600, `perf-helper performance`) | **Passed** — `3D_FULL_SCREEN · 145 W / 145 W` (was `BOOTUP_DEFAULT · 135 W`) |
+| scx fallback on hardware | **Passed** — warning printed, `tamagi-scx` inactive + disabled, no restart loop |
+| `kbuildsycoca6 --noincremental` on the owner's session (M1 by hand) | **Passed** — Konsole indexed, Ptyxis gone |
+| `just build` + `just test` (`localhost/tamagi:latest`, M1–M5 + the 4 new/extended checks) | **Passed** — `Result: 457 ok, 0 failure(s)` (log `output/validation-1.7.6-maint.log`; the `dracut-install … /root` error line is pre-existing, also in the 1.7.4 logs) |
+| `just test-upgrade`, `just build-iso`, `just test-iso` | **Not run** |
 
 ## What Shipped in `1.7.4` (branch `feat/v1.7.4`, committed `542daaf..40ca14b`)
 
@@ -79,7 +193,7 @@ Full `qwen_work.md` Task 1 chain ran in order on `feat/v1.7.4` (run 2, after fix
 2. **`composefs-rs` + `bootc 1.17.5` + Complete AI Coding Agent Suite (`opencode`, `qwen-code`, `hermes`):**
    - Added `/usr/bin/cfsctl` (`bootc internals cfs` from `containers/composefs-rs`) and `tamagi sys cfs` (`/usr/bin/tamagi-cfs`: `status [--json]`, `fsck` with `--require-verity`, `images`, `measure` via `fs-verity`, `gc`), upgraded `system-update` to mount staged deployments via `bootc internals cfs --system mount`, fixed `composefs.digest=` parsing in `tamagi-boot`, added `composefs` as the 14th check in `tamagi-doctor`, and tagged `/usr` provenance with `[composefs + fs-verity]` in `tamagi-why`.
    - Added on-demand bootstrappers for `/usr/bin/opencode` (AVX2/baseline auto-detection, SHA-256 verified), `/usr/bin/qwen` + `/usr/bin/qwen-code` (`@qwen-code/qwen-code`, native via `mise`), and `/usr/bin/hermes` (`NousResearch/hermes-agent`, non-interactive installer), plus `egress-guard` allowlists (`qwen.ai`, `chat.qwen.ai`, `portal.qwen.ai`, `nousresearch.com`, `portal.nousresearch.com`, `inference-api.nousresearch.com`, `hermes-agent.nousresearch.com`), Landlock secret protection for `.qwen` and `.hermes`, `tamagi-mcp` auto-sync for `~/.qwen/settings.json`, and First Boot (`basics.list`) & bash completion entries.
-3. **Terminals (`Ptyxis` + `foot`, no `cosmic-term`, single-tab fix):**
+3. **Terminals (`Ptyxis` + `foot`, no `cosmic-term`, single-tab fix) — historical, Konsole replaced Ptyxis in 1.7.6:**
    - Fixed `Super+Enter` opening two tabs in Ptyxis (`restore-session=false` in dconf + `gsettings`, cold-start `ptyxis -d "$PWD"` without `--new-window`), added lightweight `foot` (`/etc/xdg/foot/foot.ini` + theme sync) for instant popups and fallback, and removed `cosmic-term`.
 4. **Icons & UI/UX Polish:**
    - Fixed warning-triangle (`!`) missing icons by creating complete `Papirus`, `Papirus-Dark`, and `Papirus-Light` inheritance chains (`Cosmic,Pop,Adwaita,hicolor`), replacing 4 non-existent symbolic icon names in `actions.toml`, adding `width`/`height` attributes to all custom SVGs, designing 6 new custom vector icons (`opencode`, `tamagi-agent`, `tamagi-menu`, `tamagi-vm`, `tamagi-lark`, `skl`), syncing `tamagi-menu` highlight color to the active theme accent, and adding live app search in `tamagi-welcome`.
@@ -97,6 +211,8 @@ Full `qwen_work.md` Task 1 chain ran in order on `feat/v1.7.4` (run 2, after fix
 ## Strategic Planning — Tamagi OS 2.0 ("Tachico B")
 
 ### 0. Release Scenarios for Edition 2.0 ("Tachico B")
+
+> **Superseded in part (2026-12-07):** since 1.7.6 the desktop is **KDE Plasma**, not COSMIC. The *Desktop Target* row and the `libcosmic` applet below are historical; the 2.0 desktop target needs a new owner decision (task D2).
 
 | Dimension | Scenario 0.1 — After Fedora 46 | Scenario 0.2 — Together with / After Fedora 47 |
 |---|---|---|
@@ -139,6 +255,6 @@ Never sell "OS licenses" — keep the image open-source and monetize **deploymen
 
 ### 3. Latest Packages & Freshness Policy
 
-- **Fedora RPMs & Official Kernel:** Always pull the latest stable Fedora (`45` → `46` → `47`) RPMs and official Fedora kernel (`v4l2loopback` via RPM Fusion Free, no Universal Blue `akmods`) on every build; prefer official Fedora RPMs over third-party binaries whenever upstream Fedora is current (`bootc`, `cosmic-*`, `ptyxis`, `foot`, `scx_*`, `mesa`, `pipewire`, `qemu`, `podman`, `distrobox`).
+- **Fedora RPMs & Official Kernel:** Always pull the latest stable Fedora (`45` → `46` → `47`) RPMs and official Fedora kernel (`v4l2loopback` via RPM Fusion Free, no Universal Blue `akmods`) on every build; prefer official Fedora RPMs over third-party binaries whenever upstream Fedora is current (`bootc`, `plasma-*`/`kwin`, `konsole`, `foot`, `mesa`, `pipewire`, `qemu`, `podman`, `distrobox`) — except `scx_*`: Fedora 45's builds are too old for kernel 7.3 (see M5 / task P1).
 - **Pinned Third-Party Sources (`Containerfile`):** Keep explicit version/checksum pins for `llama.cpp` (`LLAMA_CPP_REF`), `cosmic-ext-classic-menu` (`CLASSIC_MENU_REF`), `starship` (`STARSHIP_VERSION`), `bottom` (`BOTTOM_VERSION` + `BOTTOM_SHA256`), and `mise` (`MISE_VERSION`), paired with an automated CI freshness check (Dependabot/Renovate + Upstream Shadowing Gate in `ROADMAP-2.0.md`) so pins never fall behind upstream releases or security fixes.
 - **Zero Unpinned COPRs in 2.0:** Replace any remaining optional COPR layers (`lact`, `hardening-extra`) with official Fedora packages or checksum-verified upstream releases.

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tamagi: refresh the app list after an update
+Exec=/usr/libexec/tamagi/plasma-app-index
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=0
