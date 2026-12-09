@@ -394,8 +394,9 @@ unknown profile	perfil desconocido
 Performance profile activated	Perfil de rendimiento activado
 Battery saver (powersave, default EEVDF)	Ahorro de batería (powersave, EEVDF estándar)
 Balanced for daily use (default)	Equilibrado para uso diario (predeterminado)
-Max performance (throughput-performance + scx_rusty)	Rendimiento máximo (throughput-performance + scx_rusty)
-Low latency for gaming and audio (latency-performance + scx_rusty)	Baja latencia para juegos y audio (latency-performance + scx_rusty)
+Local AI: throughput + AMD GPU compute mode (throughput-performance + scx_rustland)	IA local: rendimiento + modo de cómputo de la GPU AMD (throughput-performance + scx_rustland)
+Max performance, AMD GPU at full power limit (throughput-performance + scx_rusty)	Rendimiento máximo, GPU AMD al límite máximo de potencia (throughput-performance + scx_rusty)
+Low latency for gaming and audio, AMD GPU at full power limit (latency-performance + scx_rustland)	Baja latencia para juegos y audio, GPU AMD al límite máximo de potencia (latency-performance + scx_rustland)
 current	actual
 Running quick micro-benchmark…	Ejecutando micro-benchmark rápido…
 SHA-256 (256 MiB)	SHA-256 (256 MiB)

@@ -203,8 +203,9 @@ cmd_pick() {
     choice=$(printf '%s\n' \
         "eco         $(t "Battery saver (powersave, default EEVDF)")" \
         "balanced    $(t "Balanced for daily use (default)")" \
-        "performance $(t "Max performance (throughput-performance + scx_rusty)")" \
-        "latency     $(t "Low latency for gaming and audio (latency-performance + scx_rusty)")" \
+        "ai          $(t "Local AI: throughput + AMD GPU compute mode (throughput-performance + scx_rustland)")" \
+        "performance $(t "Max performance, AMD GPU at full power limit (throughput-performance + scx_rusty)")" \
+        "latency     $(t "Low latency for gaming and audio, AMD GPU at full power limit (latency-performance + scx_rustland)")" \
         | gum choose --header "$(t "Performance profile") ($(t "current"): $(current_profile))") || exit 0
     prof=$(awk '{print $1}' <<<"$choice")
     cmd_set "$prof"
