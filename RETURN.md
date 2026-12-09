@@ -53,7 +53,7 @@ Written for agents with a small context (local models included). Each task is se
 - Bugs: the menu has no `ai` entry; `latency` says `scx_rusty` but `perf-helper` uses `scx_rustland`; `performance` should say the GPU part too.
 - Do: add `ai` ("Local AI: throughput + GPU compute mode"), fix the two descriptions (mention "AMD GPU at full power limit" for performance/latency). Add the new/changed strings to the three `.tsv` files; remove lines of strings no longer used.
 - Done when: `just lint` ok; `grep -c scx_rusty` in `cmd_pick` is 1 (performance only).
-- Status: open.
+- Status: **done on `task/p2-perf-menu`** (from `fix/1.7.6-maintenance`, uncommitted) — `ai` entry added, latency says `scx_rustland`, performance/latency mention the AMD GPU power limit; 2 strings replaced + 1 new in `pt/es/fr`. Checks: `just lint` (1073 strings, 0 problems), `grep -c scx_rusty` in `cmd_pick` = 1. Not run: `just build`/`just test` (no test covers the menu text).
 
 **P3 — aligned `tamagi perf status` columns** (S)
 - File: same, `cmd_status`. Labels are padded by hand (`"Kernel"                :`), so columns drift and break in pt/es/fr.
@@ -116,7 +116,11 @@ Written for agents with a small context (local models included). Each task is se
 | scx fallback on hardware | **Passed** — warning printed, `tamagi-scx` inactive + disabled, no restart loop |
 | `kbuildsycoca6 --noincremental` on the owner's session (M1 by hand) | **Passed** — Konsole indexed, Ptyxis gone |
 | `just build` + `just test` (`localhost/tamagi:latest`, M1–M5 + the 4 new/extended checks) | **Passed** — `Result: 457 ok, 0 failure(s)` (log `output/validation-1.7.6-maint.log`; the `dracut-install … /root` error line is pre-existing, also in the 1.7.4 logs) |
-| `just test-upgrade`, `just build-iso`, `just test-iso` | **Not run** |
+| `just build-skl` + `just test-skl` (owner, local) | **Passed** — `Result: 424 ok, 0 failure(s)` |
+| CI on PR #10 (`build.yml`, run `48253976002`: tamagi, tamagi-nvidia, skl) | **Passed** — all three jobs green |
+| `just build-iso` (owner, after PR #10 merge) | **Passed** — `output/imagens_iso/tamagi_nova.iso`, `7,016,382,464 bytes`, SHA-256 `6136af433726f7082d6ad915514e81dc69eae250e3f2b0ddfa6de09baa5c299b` |
+| `just test-iso` (owner) | **Passed** — `RESULT: ok`; VM install booted `Tamagi-DxAI 1.7.6` to the login screen (`vm-greeter.png`), 0 `FAILED:` in the boot report, 0 `dracut Warning`/`deprecated` in `vm-install.log` |
+| `just test-upgrade` (owner) | **Passed** — `RESULT: ok`: the automatic update stages the new image, the reboot switches atomically and a bad image rolls back on its own |
 
 ## What Shipped in `1.7.4` (branch `feat/v1.7.4`, committed `542daaf..40ca14b`)
 
