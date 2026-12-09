@@ -1,0 +1,8 @@
+[Unit]
+Description=Tamagi: AMD GPU power limit and workload mode of the performance profile
+ConditionPathExists=/var/lib/tamagi/perf-profile
+RequiresMountsFor=/var/lib/tamagi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/tamagi/perf-helper gpu

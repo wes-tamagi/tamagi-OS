@@ -118,9 +118,10 @@ lines=10000
 
 [cursor]
 style=block
-color=${BG#\#} ${CURSOR#\#}
 
-[colors]
+# foot 1.24+ names the palette [colors-dark]; [colors] and [cursor].color are gone.
+[colors-dark]
+cursor=${BG#\#} ${CURSOR#\#}
 background=${BG#\#}
 foreground=${FG#\#}
 regular0=${PALETTE[0]#\#}

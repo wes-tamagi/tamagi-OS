@@ -13,9 +13,26 @@ set -uo pipefail
 CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
 COSMIC=$CONFIG/cosmic
 STAMP=${XDG_STATE_HOME:-$HOME/.local/state}/tamagi/plasma-migrated
-[[ -e $STAMP ]] && exit 0
+# The first 1.7.6 migration dropped the terminal pin (COSMIC Terminal and
+# Ptyxis had no Plasma counterpart in the map below): users migrated by it get
+# Konsole pinned once, through this second stamp.
+TERM_STAMP=$STAMP-terminal
+favs=$COSMIC/com.system76.CosmicAppList/v1/favorites
+TERMINALS='"(com\.system76\.CosmicTerm|org\.gnome\.Ptyxis)"'
+if [[ -e $STAMP ]]; then
+    [[ -e $TERM_STAMP ]] && exit 0
+    if [[ -f $favs ]] && grep -qE "$TERMINALS" "$favs"; then
+        if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+            /usr/libexec/tamagi/plasma-pin wait 90 || exit 0
+        fi
+        /usr/libexec/tamagi/plasma-pin list 2>/dev/null | grep -qx org.kde.konsole \
+            || /usr/libexec/tamagi/plasma-pin add org.kde.konsole >/dev/null 2>&1 || true
+    fi
+    : > "$TERM_STAMP"
+    exit 0
+fi
 mkdir -p "$(dirname "$STAMP")"
-if [[ ! -d $COSMIC ]]; then : > "$STAMP"; exit 0; fi
+if [[ ! -d $COSMIC ]]; then : > "$STAMP"; : > "$TERM_STAMP"; exit 0; fi
 
 ron_value() { # ron_value <file> <key>: the quoted value of a RON key
     sed -n "s/^[[:space:]]*$2:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" "$1" 2>/dev/null | head -1
@@ -34,7 +51,6 @@ if [[ -s $CONFIG/tamagi/theme ]]; then
     /usr/libexec/tamagi/tamagi-theme set "$(cat "$CONFIG/tamagi/theme")" >/dev/null 2>&1 || true
 fi
 
-favs=$COSMIC/com.system76.CosmicAppList/v1/favorites
 if [[ -f $favs ]]; then
     # On the first login plasmashell may still be building its panel when the
     # autostart runs; pins sent before that would be lost. If the panel never
@@ -48,6 +64,7 @@ if [[ -f $favs ]]; then
             com.system76.CosmicFiles) id=org.kde.dolphin ;;
             com.system76.CosmicSettings) id=systemsettings ;;
             com.system76.CosmicEdit) id=org.kde.kate ;;
+            com.system76.CosmicTerm|org.gnome.Ptyxis) id=org.kde.konsole ;;
             com.system76.*) continue ;;
         esac
         grep -qx "$id" <<<"$pinned" && continue
@@ -59,3 +76,4 @@ if [[ -f $favs ]]; then
 fi
 
 : > "$STAMP"
+: > "$TERM_STAMP"

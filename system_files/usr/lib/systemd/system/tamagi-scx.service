@@ -3,6 +3,9 @@ Description=Tamagi sched_ext CPU scheduler (scx_rustland / scx_rusty)
 Documentation=https://github.com/sched-ext/scx
 ConditionPathExists=/sys/kernel/sched_ext
 After=multi-user.target
+# A scheduler the kernel refuses must not restart forever (every 5 s).
+StartLimitIntervalSec=120
+StartLimitBurst=3
 
 [Service]
 Type=simple

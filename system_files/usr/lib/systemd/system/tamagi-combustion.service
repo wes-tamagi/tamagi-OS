@@ -1,5 +1,5 @@
 [Unit]
-Description=Tamagi: provisionamento no primeiro boot (mídia com rótulo "combustion", como no openSUSE Aeon)
+Description=Tamagi: first-boot provisioning from a medium labelled "combustion" (as in openSUSE Aeon)
 Documentation=file:///usr/share/doc/tamagi/README.md
 ConditionPathExists=/etc/tamagi/first-boot
 After=local-fs.target systemd-tmpfiles-setup.service tamagi-firstboot.service NetworkManager.service
